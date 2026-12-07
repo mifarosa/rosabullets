@@ -7,7 +7,10 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 ## Oynamak için
 `index.html` dosyasını bir tarayıcıda açın.
 
-## Kontroller
+**Telefonda:** Sayfayı açıp telefonu yatay çevirin. Ekranda dokunmatik kontroller belirir: solda yön pedi, sağda **A** (vur), **S** (al) ve **BT** (Bullet-Time). Tarayıcı menüsündeki "Ana ekrana ekle" ile uygulama gibi açılabilir.
+
+## Klavye kontrolleri
+
 | Tuş | İşlev |
 |---|---|
 | ← → | Hareket / yön |
