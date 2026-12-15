@@ -270,6 +270,9 @@ const TILE_HEAL_DELAY = 100;
 const BODY_W = 14, BODY_H = 38;
 const BODY_HIT_XS = 9, BODY_HIT_YS = 7;
 const PLAYER_HP = 100;
+// Lives: Neox comes back where he fell, shielded for a moment
+const PLAYER_LIVES = 3, MAX_LIVES = 5, LIFE_EVERY_LEVELS = 5;
+const RESPAWN_DELAY = 2.2, SHIELD_TIME = 2.5;
 const MIN_ENEMY_HP = 10, MIN_ENEMIES = 3, MAX_ENEMIES = 10;
 const TEAM_NONE = 0, TEAM_PLAYER = 1, TEAM_ENEMY = 2;
 
@@ -288,6 +291,16 @@ const GLYPHS = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅ�
 // =====================================================================
 // Utilities
 // =====================================================================
+
+// 7x6 pixel heart for the lives counter
+const HEART = [
+  '.XX.XX.',
+  'XXXXXXX',
+  'XXXXXXX',
+  '.XXXXX.',
+  '..XXX..',
+  '...X...',
+];
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -393,7 +406,7 @@ const STRINGS = {
     keys: '← → ↑ ↓ hareket · A vur · S al · SPACE yavaşlat · P duraklat',
     best: 'EN YÜKSEK SKOR', paused: 'DURAKLATILDI', resume: 'DEVAM ET', restart: 'YENİDEN',
     mainMenu: 'ANA MENÜ', pauseHint: 'ESC / P ile devam et',
-    crash: 'SİSTEM ÇÖKTÜ', stScore: 'SKOR', stKills: 'ÖLDÜRÜLEN AJAN', stLevel: 'SEVİYE', stCombo: 'EN İYİ KOMBO',
+    crash: 'SİSTEM ÇÖKTÜ', lifeLost: 'BAĞLANTI KOPTU', livesLeft: 'KALAN CAN', lastLife: 'SON CAN!', extraLife: '+1 CAN', stLives: 'CAN', stScore: 'SKOR', stKills: 'ÖLDÜRÜLEN AJAN', stLevel: 'SEVİYE', stCombo: 'EN İYİ KOMBO',
     stRank: 'SIRA', newRecord: '★ YENİ REKOR ★', again: 'TEKRAR OYNA',
     colRank: '#', colScore: 'SKOR', colKills: 'AJAN', colLevel: 'SVY', colDate: 'TARİH', noScores: 'Henüz skor yok. Hadi oyna!',
     optLang: 'Dil', optSfx: 'Ses efektleri', optMusic: 'Müzik', optQuality: 'Grafik', optControls: 'Tuş boyutu',
@@ -410,7 +423,7 @@ const STRINGS = {
     keys: '← → ↑ ↓ move · A hit · S grab · SPACE slow-mo · P pause',
     best: 'BEST SCORE', paused: 'PAUSED', resume: 'RESUME', restart: 'RESTART',
     mainMenu: 'MAIN MENU', pauseHint: 'ESC / P to resume',
-    crash: 'SYSTEM CRASH', stScore: 'SCORE', stKills: 'AGENTS KILLED', stLevel: 'LEVEL', stCombo: 'BEST COMBO',
+    crash: 'SYSTEM CRASH', lifeLost: 'CONNECTION LOST', livesLeft: 'LIVES LEFT', lastLife: 'LAST LIFE!', extraLife: '+1 LIFE', stLives: 'LIVES', stScore: 'SCORE', stKills: 'AGENTS KILLED', stLevel: 'LEVEL', stCombo: 'BEST COMBO',
     stRank: 'RANK', newRecord: '★ NEW RECORD ★', again: 'PLAY AGAIN',
     colRank: '#', colScore: 'SCORE', colKills: 'KILLS', colLevel: 'LVL', colDate: 'DATE', noScores: 'No scores yet. Go play!',
     optLang: 'Language', optSfx: 'Sound effects', optMusic: 'Music', optQuality: 'Graphics', optControls: 'Button size',
@@ -1453,7 +1466,7 @@ class Actor {
     this.loop = 0; this.loop_land = 0; this.dropRow = -1;
     this.hp = 1; this.type_name = null; this.body_type = 1;
     this.gravity = 1.5; this.friction = 0.9; this.friction_air = 0.85; this.is_heavy = false;
-    this.alpha = 1; this.fade = 0; this.appear = 0;
+    this.alpha = 1; this.fade = 0; this.appear = 0; this.shield = 0;
     this.calc_body = null;
     this.bodyBox = { x: -BODY_W / 2, y: -BODY_H, w: BODY_W, h: BODY_H };
     this.weapon = null;
@@ -2231,6 +2244,7 @@ class Game {
     this.combo = 0; this.bestCombo = 0; this.comboTimer = 0;
     this.runQueue = [-1, -1, -1, -1]; this.runZero = 0;
     this.ended = false; this.overTimer = 0;
+    this.lives = PLAYER_LIVES; this.respawnTimer = 0; this.lifeLostAt = -1;
     this.ramp = { frame: 0, total: 0 };
     this.populate();
     this.flushAdds();
@@ -2451,7 +2465,7 @@ class Game {
     const rect = { x: x0, y: y0, w: box.w + Math.abs(a.xp - a.last_xp), h: box.h + Math.abs(a.yp - a.last_yp) };
     const player = this.player;
     for (const t of this.actors) {
-      if (t === a || t === a.spawner || t.hp <= 0 || t.removed) continue;
+      if (t === a || t === a.spawner || t.hp <= 0 || t.removed || t.shield > 0) continue;
       if (t.team === a.team && a.team !== TEAM_NONE) continue;
       if (t.body_type === 0 || !t.calc_body) continue;
       if (a.check_dam_actor.has(t)) continue;
@@ -2586,7 +2600,7 @@ class Game {
         const b = a.bodyBox;
         const strip = { x: a.xp + (a.face === -1 ? -b.x - b.w : b.x), y: a.yp - (a.isChar ? 0 : b.h * 0.6), w: b.w, h: a.isChar ? 3 : b.h * 0.6 + 3 };
         for (const t of this.actors) {
-          if (t === a || t === a.spawner || t.hp <= 0 || t.removed) continue;
+          if (t === a || t === a.spawner || t.hp <= 0 || t.removed || t.shield > 0) continue;
           if (t.body_type === 0 || !t.calc_body || t.type_name === 'fixed') continue;
           if (a.check_dam_actor.has(t)) continue;
           const hit = intersectRect(t.calc_body, strip);
@@ -2697,6 +2711,10 @@ class Game {
       this.level = lvl;
       p.score += lvl * 100;
       this.setBanner(`${tx('levelUp')} ${lvl + 1}`, null, 2.0);
+      if (lvl % LIFE_EVERY_LEVELS === 0 && this.lives < MAX_LIVES) {
+        this.lives++;
+        p.actorScan(tx('extraLife'));
+      }
       this.audio.levelUp();
       this.appearItem('heal');
       if (carries <= 3) this.appearItem(choose(CARRIES));
@@ -2710,21 +2728,62 @@ class Game {
     for (let i = enemies; i < want; i++) this.spawnSkyAgent(weapons <= 5);
   }
 
+  // Neox went down: lose a life, or end the run when none are left
   gameEnd() {
-    if (this.ended) return;
+    if (this.ended || this.respawnTimer > 0) return;
     const p = this.player;
-    this.ended = true;
-    this.overTimer = 3.4;
     p.hp = 0;
     p.ai = null;
     p.key_left = p.key_right = p.key_up = p.key_down = p.key_attack = p.key_pickup = false;
-    p.actorScan(tx('crash'));
-    this.audio.musicOff = true;
+    this.lives = Math.max(0, this.lives - 1);
+    this.lifeLostAt = this.lives;
     this.audio.death();
     this.bt.active = false;
+    this.combo = 0;
     this.addShake(10);
     this.hitStopFor(0.12);
+    if (this.lives > 0) {
+      this.respawnTimer = RESPAWN_DELAY;
+      p.actorScan(tx('lifeLost'));
+      this.setBanner(this.lives === 1 ? tx('lastLife') : `${tx('livesLeft')}: ${this.lives}`, null, RESPAWN_DELAY);
+      return;
+    }
+    this.ended = true;
+    this.overTimer = 3.4;
+    p.actorScan(tx('crash'));
+    this.audio.musicOff = true;
     this.canvas.classList.add('grey');
+  }
+
+  // Neox reboots where he fell, shielded, and the blast pushes nearby Agents away
+  respawn() {
+    const p = this.player;
+    this.respawnTimer = 0;
+    this.lifeLostAt = -1;
+    p.hp = PLAYER_HP;
+    p.ai = aiPlayer;
+    p.alpha = 1; p.fade = 0;
+    p.xs = p.ys = 0;
+    p.yp = Math.min(p.yp, STREET_Y); p.last_yp = p.yp;
+    p.loop = 0;
+    p.goto = p.on_ground ? 'stand' : 'jump_air';
+    setNormalReactions(p);
+    p.materialize = 1;
+    p.shield = Math.round(SHIELD_TIME * FPS);
+    for (const a of this.actors) {
+      if (a.kind !== 'agent' || a.hp <= 0 || a.removed || a.anim === 'thrown') continue;
+      const dx = a.xp - p.xp, dy = a.yp - p.yp;
+      if (Math.abs(dx) > 90 || Math.abs(dy) > 30) continue;
+      const dir = dx >= 0 ? 1 : -1;
+      a.xs = 8 * dir; a.ys = -6; a.on_ground = false;
+      a.loop = 2;
+      if (a.on_hit) a.goto = a.on_hit;
+    }
+    this.particles.ring(p.xp, p.yp - 20, 90, '125,255,176', 0.5);
+    this.particles.glyphs(p.xp, p.yp, 18, '#7dffb0');
+    this.addShake(6);
+    this.audio.bulletTime();
+    this.input.clearPressed();
   }
 
   onExplosion(a) {
@@ -2735,7 +2794,7 @@ class Game {
   }
 
   tryBulletTime() {
-    if (this.focus < 100 || this.bt.active || this.ended) return;
+    if (this.focus < 100 || this.bt.active || this.ended || this.respawnTimer > 0) return;
     this.bt.active = true;
     this.bt.timer = 3;
     this.audio.bulletTime();
@@ -2809,6 +2868,7 @@ class Game {
       a.alpha -= a.fade;
       if (a.alpha <= 0) { a.alpha = 0; a.fade = 0; if (a !== this.player) a.goto = '_die'; }
     }
+    if (a.shield > 0) a.shield--;
     if (a.materialize > 0) {
       a.materialize -= 0.04;
       if (Math.random() < 0.5) this.particles.glyphs(a.xp, a.yp, 1, '#7dffb0');
@@ -2902,6 +2962,10 @@ class Game {
       this.particles.update(dt * (this.bt.active ? 0.4 : 1));
     }
 
+    if (this.respawnTimer > 0 && this.state === 'playing') {
+      this.respawnTimer -= dt;
+      if (this.respawnTimer <= 0) this.respawn();
+    }
     if (this.ended && this.state === 'playing') {
       this.overTimer -= dt;
       if (this.overTimer <= 0) this.gameOver();
@@ -3882,7 +3946,12 @@ class Renderer {
             const a0 = a.alpha;
             a.alpha = a0 * 0.25; this.drawChar(wg, a, x - a.xs * 0.6, y - a.ys * 0.6); a.alpha = a0;
           }
-          this.drawChar(wg, a, x, y);
+          if (a.shield > 0 && Math.floor(this.time * 14) % 2 === 0) {
+            const a0 = a.alpha;
+            a.alpha = a0 * 0.35; this.drawChar(wg, a, x, y); a.alpha = a0;
+          } else {
+            this.drawChar(wg, a, x, y);
+          }
           // Agent health: a small bar over the head once it has been hurt
           if (a.kind === 'agent' && a.hp > 0 && a.alpha > 0.5 && a.maxHp && a.hp < a.maxHp) {
             const bx = Math.round(x) - 8, by = Math.round(y) - 46;
@@ -4009,6 +4078,25 @@ class Renderer {
     }
   }
 
+  // Remaining lives as small pixel hearts; the one just lost blinks until Neox is back
+  drawLives(g, x, y, blink) {
+    const game = this.game;
+    const slots = Math.max(PLAYER_LIVES, game.lives);
+    const px = 2, size = 7 * px + 4;
+    for (let i = 0; i < slots; i++) {
+      let col = i < game.lives ? ROSA : '#3a1f27';
+      if (i === game.lifeLostAt && game.respawnTimer > 0) col = blink ? '#ffffff' : '#3a1f27';
+      this.heart(g, x + i * size, y - 6, px, col);
+    }
+  }
+  heart(g, x, y, px, col) {
+    g.fillStyle = col;
+    for (let r = 0; r < HEART.length; r++) {
+      const row = HEART[r];
+      for (let c = 0; c < row.length; c++) if (row[c] === 'X') g.fillRect(x + c * px, y + r * px, px, px);
+    }
+  }
+
   drawBanner(g, b) {
     const a = clamp(b.life / b.max * 2, 0, 1), us = this.us;
     const cw = W / us, ch = H / us;
@@ -4083,6 +4171,7 @@ class Renderer {
     }
     g.font = F(fs + 1);
     g.fillStyle = hp <= 25 && blink ? ROSA : '#ffffff'; g.fillText(String(hp), bx + barW + 8, rows[0]);
+    this.drawLives(g, bx + barW + 8 + g.measureText('000').width + 10, rows[0], blink);
 
     // Focus (bullet-time) meter
     g.font = F(fs);

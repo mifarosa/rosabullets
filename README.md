@@ -36,7 +36,8 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 - **Ajanlar:** Bekle → hedef seç → yürü / zıpla / in → saldır döngüsüyle çalışır. Silahsızken yakındaki silah ve eşyalara gider, sokaktaysa lobi kapılarından içeri girer.
 - **Seviye:** Her 10 öldürmede seviye atlarsın: bonus puan, can çantası ve yeni silah düşer, Ajanlar hızlanır, aynı anda daha çok Ajan gökten iner (en çok 10).
 - **Bullet-Time (BT):** Vuruşlar odak barını doldurur. Bar dolunca BT tuşu yanar. Basınca 3 saniye boyunca dünya 0,4 hızda, Neox 0,8 hızda akar: kalabalıktan kaçmak, mermilerden sıyrılmak ve rakipleri tek tek indirmek için kullanılır.
-- **Can:** Üstteki HP barı canını gösterir. Hasar alınca ekran kenarı kırmızı yanar. Hasar almış Ajanların başının üstünde can barı belirir.
+- **3 can:** HP bitince bir can gider. Neox düştüğü yerde yeniden doğar, yakındaki Ajanları iter ve 2,5 saniye hasar almaz. Her 5. seviyede +1 can kazanılır (en çok 5). Canlar HP sayısının yanında kalp olarak görünür.
+- **HP:** Üstteki HP barı canını gösterir. Hasar alınca ekran kenarı kırmızı yanar. Hasar almış Ajanların başının üstünde can barı belirir.
 
 Tüm grafikler kodla çizilir, tüm sesler ve müzik Web Audio ile sentezlenir. Hiçbir dış oyundan görsel, ses ya da harita kullanılmamıştır.
 
