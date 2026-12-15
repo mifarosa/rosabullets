@@ -53,13 +53,14 @@ npx eas-cli@latest build --platform ios --profile production --auto-submit
 
 ### GitHub'dan otomatik TestFlight
 
-`mobile/.eas/workflows/testflight.yml`, `main` dalına yapılan her push'ta iOS build'i alır ve bitince TestFlight'a gönderir. Çalışması için bir kez:
+`.github/workflows/testflight.yml`, `main` dalına `index.html` ya da `mobile/` değiştiğinde GitHub'ın Mac makinesinde iOS build'i alır ve TestFlight'a yükler. Build GitHub'da yapıldığı için (`eas build --local`) Expo'nun bulut build hakkından düşmez. Public depoda GitHub Actions dakikaları ücretsizdir. GitHub'da **Actions → TestFlight → Run workflow** ile elle de başlatılabilir.
 
-1. expo.dev'de projeyi aç, **Project settings → GitHub** bölümünden bu depoyu bağla ve **Base directory** alanına `mobile` yaz.
-2. `eas init`'in `mobile/app.json` içine yazdığı `extra.eas.projectId` satırını depoya commit'le.
-3. İlk build'i bilgisayardan yukarıdaki `build` komutuyla al, böylece Apple sertifikaları ve App Store Connect bağlantısı Expo hesabına kaydedilir.
+Bir kez yapılacak ayarlar (depoda **Settings → Secrets and variables → Actions**):
 
-Her push bir iOS build'i harcar. Ücretsiz Expo planında aylık build sayısı sınırlıdır.
+1. **Secret** `EXPO_TOKEN`: expo.dev → Account settings → Access tokens bölümünden oluşturulan anahtar.
+2. **Variable** `ASC_APP_ID`: App Store Connect → uygulama → App Information → **Apple ID** (sayı).
+
+İmza sertifikaları ve App Store Connect anahtarı, daha önce alınmış bir EAS build'inde Expo hesabına kaydedilmiş olanlardır. İş akışı bunları kullanır.
 
 `index.html` değiştiğinde uygulamaya almak için:
 
