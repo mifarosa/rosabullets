@@ -1,6 +1,6 @@
 # RosaBullets
 
-Mitrax evreninde geçen, 2000'lerin Flash beat 'em up oyunlarından ilham alan, tarayıcıda çalışan 2D piksel-art beat 'em up.
+Matrisk evreninde geçen, 2000'lerin Flash beat 'em up oyunlarından ilham alan, tarayıcıda çalışan 2D piksel-art beat 'em up.
 
 Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici görsel veya ses dosyası yoktur.
 
