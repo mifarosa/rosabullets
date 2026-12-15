@@ -1062,7 +1062,7 @@ class Projectile {
 }
 
 // =====================================================================
-// Character - shared physics, combat and pose logic for Neo and Agents
+// Character - shared physics, combat and pose logic for Nio and Agents
 // =====================================================================
 class Character {
   constructor(game, x, floor, team) {
@@ -1392,7 +1392,7 @@ class Character {
 }
 
 // =====================================================================
-// Player - Neo
+// Player - Nio
 // =====================================================================
 class Player extends Character {
   constructor(game) {
@@ -1624,7 +1624,7 @@ class Agent extends Character {
 // =====================================================================
 // Renderer - all procedural pixel-art drawing
 // =====================================================================
-const NEO_PAL = {
+const NIO_PAL = {
   coat: '#0d0d10', coatHi: '#2a2c33', coatDark: '#040406',
   pants: '#111114', pantsDark: '#0a0a0c', shoe: '#030303',
   skin: '#e2b896', skinShade: '#b88a6a', hair: '#0b0b0b',
@@ -1648,7 +1648,7 @@ class Renderer {
     this.cc = document.createElement('canvas');
     this.cc.width = 220; this.cc.height = 220;
     this.cctx = this.cc.getContext('2d');
-    // Tinted copy used to give Neo a rosa rim so the black coat reads on dark walls
+    // Tinted copy used to give Nio a rosa rim so the black coat reads on dark walls
     this.oc = document.createElement('canvas');
     this.oc.width = 220; this.oc.height = 220;
     this.octx = this.oc.getContext('2d');
@@ -1864,7 +1864,7 @@ class Renderer {
     g.font = 'bold 15px "Courier New", monospace';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillText("— MATRIX RAMPAGE (2006) ESİNTİLİ PİKSEL BEAT 'EM UP —", W / 2, 196);
+    g.fillText("— MITRAX ESİNTİLİ RETRO PİKSEL BEAT 'EM UP —", W / 2, 196);
     g.textAlign = 'left';
     g.drawImage(this.scan, 0, 0);
     g.drawImage(this.vignette, 0, 0);
@@ -2036,7 +2036,7 @@ class Renderer {
     }
   }
 
-  neoTorso(g, pal, pose) {
+  nioTorso(g, pal, pose) {
     const trail = Math.max(0, pose.hem);
     // Long trench coat skirt; the hem trails behind and ripples with speed
     for (let r = 0; r < 5; r++) {
@@ -2061,24 +2061,24 @@ class Renderer {
     g.fillStyle = '#0b0b0b'; g.fillRect(1.9, -8.2, 0.45, 0.45); g.fillRect(1.9, -7, 0.45, 0.45);
   }
 
-  head(g, pal, isNeo) {
+  head(g, pal, isNio) {
     g.fillStyle = pal.skinShade; g.fillRect(-0.7, -14.2, 1.8, 1.2);
     g.fillStyle = pal.skin; g.fillRect(-2, -18.6, 4.3, 4.6);
     g.fillStyle = pal.skinShade; g.fillRect(-2, -14.4, 4.3, 0.4); g.fillRect(1.3, -15, 1, 0.3);
     g.fillStyle = pal.hair;
-    if (isNeo) { g.fillRect(-2.4, -19.6, 4.9, 1.7); g.fillRect(-2.4, -19, 1.6, 3.6); g.fillRect(1.8, -19.2, 0.7, 0.8); }
+    if (isNio) { g.fillRect(-2.4, -19.6, 4.9, 1.7); g.fillRect(-2.4, -19, 1.6, 3.6); g.fillRect(1.8, -19.2, 0.7, 0.8); }
     else { g.fillRect(-2.2, -19.3, 4.6, 1.2); g.fillRect(-2.2, -19, 1.1, 2.4); }
     g.fillStyle = pal.skinShade; g.fillRect(-0.7, -16.6, 0.8, 1.3);
     g.fillStyle = pal.glasses; g.fillRect(0.1, -17.4, 2.4, 1.05); g.fillRect(-0.7, -17.2, 0.9, 0.35);
     g.fillStyle = pal.glint; g.fillRect(1.7, -17.3, 0.5, 0.35);
-    if (!isNeo) {
+    if (!isNio) {
       // Earpiece with coiled wire
       g.fillStyle = pal.ear; g.fillRect(-0.9, -16.3, 0.55, 0.6);
       g.fillStyle = '#bfc5bf'; g.fillRect(-1.1, -15.8, 0.3, 1.8); g.fillRect(-1.3, -14.2, 0.4, 0.35);
     }
   }
 
-  drawFigure(g, c, pose, pal, isNeo) {
+  drawFigure(g, c, pose, pal, isNio) {
     if (pose.lying) { g.translate(0, -3); g.rotate(-Math.PI / 2); }
     g.translate(0, pose.bob);
     this.limb(g, -0.9, -6, pose.legB, 6, 2.1, pal.pantsDark, pal.shoe, true);
@@ -2086,8 +2086,8 @@ class Renderer {
     // Upper body leans around the hip
     g.translate(0, -6); g.rotate(pose.lean); g.translate(0, 6);
     this.limb(g, -0.6, -12.4, pose.armB, 5.6, 1.9, pal.armBack, pal.skinShade, false, null);
-    if (isNeo) this.neoTorso(g, pal, pose); else this.agentTorso(g, pal);
-    this.head(g, pal, isNeo);
+    if (isNio) this.nioTorso(g, pal, pose); else this.agentTorso(g, pal);
+    this.head(g, pal, isNio);
     if (pose.overhead) {
       g.save();
       g.translate(0.4, -20.3);
@@ -2110,7 +2110,7 @@ class Renderer {
 
   drawCharacter(c) {
     const g = this.ctx, cg = this.cctx;
-    const isNeo = c.team === 'player';
+    const isNio = c.team === 'player';
     // Ground shadow
     const sf = c.climb ? c.y : surfaceY(floorAt(c.y));
     const dist = clamp((sf - c.y) / 120, 0, 1);
@@ -2125,7 +2125,7 @@ class Renderer {
     cg.save();
     cg.translate(110, 150);
     cg.scale(c.dir * P, P);
-    this.drawFigure(cg, c, c.getPose(), isNeo ? NEO_PAL : c.pal, isNeo);
+    this.drawFigure(cg, c, c.getPose(), isNio ? NIO_PAL : c.pal, isNio);
     cg.restore();
     if (c.flash > 0) {
       cg.globalCompositeOperation = 'source-atop';
@@ -2140,10 +2140,10 @@ class Renderer {
 
     let alpha = 1;
     if (c.dead) alpha = clamp(1 - (c.deadT - 0.9) / 1.0, 0, 1);
-    if (isNeo && c.invuln > 0 && !c.dead && Math.floor(this.time * 24) % 2 === 0) alpha = 0.45;
+    if (isNio && c.invuln > 0 && !c.dead && Math.floor(this.time * 24) % 2 === 0) alpha = 0.45;
     g.globalAlpha = alpha;
     const ox = Math.round(c.x) - 110, oy = Math.round(c.y) - 150;
-    if (isNeo && !c.dead) {
+    if (isNio && !c.dead) {
       const og = this.octx;
       og.globalCompositeOperation = 'source-over';
       og.clearRect(0, 0, 220, 220);
@@ -2160,14 +2160,14 @@ class Renderer {
     g.drawImage(this.cc, ox, oy);
     g.globalAlpha = 1;
 
-    if (!isNeo && c.windup > 0 && !c.dead) {
+    if (!isNio && c.windup > 0 && !c.dead) {
       g.fillStyle = ROSA;
       g.font = 'bold 18px "Courier New", monospace';
       g.textAlign = 'center';
       g.fillText('!', c.x, c.y - 70);
       g.textAlign = 'left';
     }
-    if (!isNeo && !c.dead && c.hp < c.maxHp) {
+    if (!isNio && !c.dead && c.hp < c.maxHp) {
       g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(c.x - 15, c.y - 66, 30, 4);
       g.fillStyle = CRIMSON; g.fillRect(c.x - 15, c.y - 66, 30 * (c.hp / c.maxHp), 4);
     }
@@ -2473,7 +2473,7 @@ class Renderer {
     g.font = 'bold 13px "Courier New", monospace';
 
     // Left: HP + focus
-    g.fillStyle = '#ffd3e2'; g.fillText('NEO', 18, 17);
+    g.fillStyle = '#ffd3e2'; g.fillText('NIO', 18, 17);
     this.bar(g, 62, 10, 230, 14, p.hp / p.maxHp, CRIMSON, ROSA, '#2a1419');
     g.fillStyle = '#fff'; g.fillText(`${Math.ceil(p.hp)}/${p.maxHp}`, 300, 17);
     g.fillStyle = '#9dffc4'; g.fillText('ODAK', 18, 41);
@@ -3176,7 +3176,7 @@ class Game {
       if (this.bt.timer <= 0) { this.bt.active = false; this.focus = 0; }
     }
     const dtW = dt * (this.bt.active ? 0.4 : 1);   // world slowed to 40%
-    const dtP = dt * (this.bt.active ? 0.8 : 1);   // Neo keeps a tactical speed edge
+    const dtP = dt * (this.bt.active ? 0.8 : 1);   // Nio keeps a tactical speed edge
 
     this.player.update(dtP, input);
     for (const a of this.agents) a.update(dtW);
