@@ -51,6 +51,16 @@ npx eas-cli@latest build --platform ios --profile production --auto-submit
 
 `build` komutu ilk seferde Apple hesabıyla giriş ister. Sertifika, provisioning profile ve bundle ID'yi kendisi oluşturur. `--auto-submit` derleme bitince uygulamayı App Store Connect'e yükler. Ardından App Store Connect → TestFlight bölümünden test kullanıcılarını ekleyin ve iPhone'a TestFlight uygulamasını kurun.
 
+### GitHub'dan otomatik TestFlight
+
+`mobile/.eas/workflows/testflight.yml`, `main` dalına yapılan her push'ta iOS build'i alır ve bitince TestFlight'a gönderir. Çalışması için bir kez:
+
+1. expo.dev'de projeyi aç, **Project settings → GitHub** bölümünden bu depoyu bağla ve **Base directory** alanına `mobile` yaz.
+2. `eas init`'in `mobile/app.json` içine yazdığı `extra.eas.projectId` satırını depoya commit'le.
+3. İlk build'i bilgisayardan yukarıdaki `build` komutuyla al, böylece Apple sertifikaları ve App Store Connect bağlantısı Expo hesabına kaydedilir.
+
+Her push bir iOS build'i harcar. Ücretsiz Expo planında aylık build sayısı sınırlıdır.
+
 `index.html` değiştiğinde uygulamaya almak için:
 
 ```bash
