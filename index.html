@@ -41,11 +41,13 @@
   /* ---------- screens ---------- */
   .overlay {
     position: fixed; inset: 0; z-index: 20; overflow-y: auto;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
     gap: clamp(10px, 2.4vmin, 18px); text-align: center;
     padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px)
              calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px);
   }
+  .overlay > :first-child { margin-top: auto; }
+  .overlay > :last-child { margin-bottom: auto; }
   .overlay.dim { background: rgba(14, 15, 16, 0.88); }
   .menu { background: radial-gradient(ellipse at center, rgba(20,22,23,0.35), rgba(13,14,15,0.8)); }
   .hidden { display: none !important; }
@@ -97,7 +99,35 @@
     padding: clamp(7px, 1.6vmin, 10px) clamp(10px, 2.4vmin, 16px); min-width: 54px; cursor: pointer;
     background: #2b2f32; color: #bfb2b8; border: 2px solid #4a5054; margin-left: -2px; }
   .seg button.sel { background: var(--rosa); color: var(--anth); border-color: var(--rosa); position: relative; }
+  @media (min-width: 700px) and (max-height: 520px) { .opts { grid-template-columns: repeat(4, auto); column-gap: 22px; } }
   body:not(.touch) .touchonly { display: none; }
+  /* Credits and shop */
+  .coins { color: #ffd34d; font-weight: bold; letter-spacing: 2px; }
+  button.gold { background: #ffd34d; color: #2a2006; box-shadow: 0 5px 0 #b8860b, 0 0 18px rgba(255, 211, 77, 0.35); }
+  button.gold:active { box-shadow: 0 1px 0 #b8860b; }
+  @media (hover: hover) { button.gold:hover { background: #ffe38a; } }
+  #runCoins { font-size: clamp(15px, 3.4vmin, 20px); }
+  #shopCoins { font-size: clamp(18px, 4vmin, 24px); }
+  #shopGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; width: min(94vw, 760px); }
+  .card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px;
+    background: rgba(20, 22, 24, 0.92); border: 2px solid #3a3f42; }
+  .card.worn { border-color: var(--rosa); box-shadow: 0 0 14px rgba(255, 79, 139, 0.35); }
+  .card canvas { width: 72px; height: 96px; image-rendering: pixelated; }
+  .card .cname { font-size: 12px; font-weight: bold; letter-spacing: 1px; color: #e8dce1; min-height: 1.2em; }
+  .cbtn { font-family: inherit; font-weight: bold; font-size: 13px; letter-spacing: 1px; width: 100%; padding: 6px 4px; cursor: pointer;
+    background: #3a3f42; color: var(--text); border: none; box-shadow: 0 3px 0 #1d2022; }
+  .cbtn.price { background: #ffd34d; color: #2a2006; box-shadow: 0 3px 0 #b8860b; }
+  .cbtn.price.poor { background: #4a4636; color: #8f8770; box-shadow: 0 3px 0 #2a2820; }
+  .cbtn.on { background: var(--rosa); color: var(--anth); box-shadow: 0 3px 0 var(--crimson); }
+  .card.shake { animation: shake 0.3s; }
+  @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  /* First-run tips */
+  #tip { position: fixed; left: 50%; transform: translateX(-50%); z-index: 15; pointer-events: none;
+    top: calc(env(safe-area-inset-top) + 118px); max-width: 92vw; text-align: center;
+    background: rgba(13, 14, 16, 0.88); border: 2px solid #7dffb0; color: #e8fff1;
+    font-size: clamp(13px, 3vmin, 16px); font-weight: bold; letter-spacing: 1px; padding: 8px 14px;
+    transition: opacity 0.3s; }
+  #tip.off { opacity: 0; }
 
   /* ---------- touch controls ---------- */
   #touch { display: none; }
@@ -147,6 +177,12 @@
   #actions .s { right: 100px; bottom: 0; width: 64px; height: 64px; font-size: 22px; }
   #actions .bt { right: 12px; bottom: 100px; width: 60px; height: 60px; font-size: 18px; border-color: rgba(125, 255, 176, 0.5); background: rgba(125, 255, 176, 0.08); }
   #actions .bt small { color: #9dffc4; font-size: 8px; }
+  body.lefty #dpad { left: auto; right: calc(env(safe-area-inset-right) + 14px); transform-origin: right bottom; }
+  body.lefty #actions { right: auto; left: calc(env(safe-area-inset-left) + 14px); transform-origin: left bottom; }
+  body.lefty #actions .a { right: auto; left: 0; }
+  body.lefty #actions .s { right: auto; left: 100px; }
+  body.lefty #actions .bt { right: auto; left: 12px; }
+  body.lefty:not(.portrait) #btnPauseT { left: auto; right: calc(env(safe-area-inset-right) + 8px); }
   #actions .bt.ready { background: rgba(125, 255, 176, 0.45); border-color: #7dffb0; animation: blink 0.5s steps(2) infinite; }
 </style>
 </head>
@@ -159,6 +195,7 @@
 <div id="menu" class="overlay menu">
   <canvas id="logo" width="536" height="72"></canvas>
   <button id="btnStart" class="big" data-t="play"></button>
+  <button id="btnShop" class="mid gold"><span data-t="shop"></span> <span id="menuCoins"></span></button>
   <div class="row">
     <button id="btnScores" class="mid alt" data-t="scores"></button>
     <button id="btnSettings" class="mid alt" data-t="settings"></button>
@@ -188,8 +225,10 @@
     <span data-t="stRank"></span><span id="stRank">-</span>
   </div>
   <p id="newRecord" class="hidden" data-t="newRecord"></p>
+  <p id="runCoins" class="coins"></p>
   <button id="btnRetry" class="big" data-t="again"></button>
   <div class="row">
+    <button id="btnOverShop" class="mid gold" data-t="shop"></button>
     <button id="btnOverScores" class="mid alt" data-t="scores"></button>
     <button id="btnOverMenu" class="mid alt" data-t="mainMenu"></button>
   </div>
@@ -201,11 +240,24 @@
   <button id="btnScoresBack" class="mid" data-t="back"></button>
 </div>
 
+<div id="shop" class="overlay dim hidden">
+  <h2 data-t="shop"></h2>
+  <p id="shopCoins" class="coins"></p>
+  <div id="shopGrid"></div>
+  <p class="hint" data-t="shopHint"></p>
+  <button id="btnShopBack" class="mid" data-t="back"></button>
+</div>
 <div id="settings" class="overlay dim hidden">
   <h2 data-t="settings"></h2>
   <div class="opts">
     <span data-t="optLang"></span>
     <div class="seg" data-opt="lang"><button data-v="tr">TR</button><button data-v="en">EN</button></div>
+    <span data-t="optDiff"></span>
+    <div class="seg" data-opt="diff"><button data-v="easy" data-t="dEasy"></button><button data-v="normal" data-t="dNormal"></button><button data-v="hard" data-t="dHard"></button></div>
+    <span data-t="optAim"></span>
+    <div class="seg" data-opt="aim"><button data-v="1" data-t="on"></button><button data-v="0" data-t="off"></button></div>
+    <span data-t="optHints"></span>
+    <div class="seg" data-opt="hints"><button data-v="1" data-t="on"></button><button data-v="0" data-t="off"></button></div>
     <span data-t="optSfx"></span>
     <div class="seg" data-opt="sfx"><button data-v="1" data-t="on"></button><button data-v="0" data-t="off"></button></div>
     <span data-t="optMusic"></span>
@@ -214,10 +266,15 @@
     <div class="seg" data-opt="quality"><button data-v="auto" data-t="qAuto"></button><button data-v="high" data-t="qHigh"></button><button data-v="low" data-t="qLow"></button></div>
     <span class="touchonly" data-t="optControls"></span>
     <div class="seg touchonly" data-opt="controls"><button data-v="s" data-t="sizeS"></button><button data-v="m" data-t="sizeM"></button><button data-v="l" data-t="sizeL"></button></div>
+    <span class="touchonly" data-t="optHand"></span>
+    <div class="seg touchonly" data-opt="hand"><button data-v="r" data-t="handR"></button><button data-v="l" data-t="handL"></button></div>
+    <span class="touchonly" data-t="optHaptic"></span>
+    <div class="seg touchonly" data-opt="haptic"><button data-v="1" data-t="on"></button><button data-v="0" data-t="off"></button></div>
   </div>
   <button id="btnSettingsBack" class="mid" data-t="back"></button>
 </div>
 
+<div id="tip" class="off"></div>
 <div id="touch">
   <button id="btnPauseT" class="tbtn" tabindex="-1">II</button>
   <div id="dpad" class="pad">
@@ -301,6 +358,26 @@ const HEART = [
   '..XXX..',
   '...X...',
 ];
+
+// Difficulty: damage Neox takes, starting lives, credit multiplier
+const DIFFICULTY = {
+  easy: { dmg: 0.6, lives: 4, coins: 0.75 },
+  normal: { dmg: 1, lives: 3, coins: 1 },
+  hard: { dmg: 1.4, lives: 2, coins: 1.5 },
+};
+const difficulty = () => DIFFICULTY[SETTINGS.diff] || DIFFICULTY.normal;
+
+// Agent variants. hp is a multiplier of the level's base HP, spd scales walking,
+// power scales the damage they deal, delay scales how long they hesitate.
+const VARIANTS = {
+  agent: { hp: 1, spd: 1, power: 1, delay: 1, coins: 1, score: 0 },
+  runner: { hp: 0.6, spd: 1.35, power: 0.8, delay: 0.35, coins: 2, score: 20 },
+  gunner: { hp: 0.9, spd: 0.9, power: 1, delay: 0.8, coins: 2, score: 30 },
+  brute: { hp: 3, spd: 0.72, power: 2, delay: 1.1, coins: 4, score: 60, heavy: true, scale: 1.22 },
+  boss: { hp: 0, spd: 0.95, power: 1.6, delay: 0.45, coins: 30, score: 500, heavy: true, scale: 1.3 },
+};
+const BOSS_EVERY = 5;           // a Commander drops in on every fifth level
+const COMBO_STEP = 10;          // combo milestone interval
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -417,6 +494,19 @@ const STRINGS = {
     btReady: '▶ YAVAŞLAT', btActive: '◉ BULLET-TIME ◉', survive: 'HAYATTA KAL', levelUp: 'SEVİYE',
     scanHeal: 'CAN+15', scanAgent: 'AJAN!', lobby: 'LOBİ', floor: 'KAT', sign: 'MATRİSK A.Ş.',
     qMedium: '> ORTA KALİTE <', qLowMsg: '> DÜŞÜK KALİTE <',
+    shop: 'MAĞAZA', shopHint: 'Krediler Ajanları indirerek, seviye atlayarak ve kombo yaparak kazanılır.',
+    wear: 'GİY', worn: 'GİYİLİ ✓', runCoins: 'KAZANILAN KREDİ', credits: 'KREDİ',
+    optDiff: 'Zorluk', dEasy: 'KOLAY', dNormal: 'NORMAL', dHard: 'ZOR',
+    optAim: 'Otomatik dön', optHints: 'İpuçları', optHand: 'Kontrol yönü', handR: 'SAĞ', handL: 'SOL', optHaptic: 'Titreşim',
+    comboX: 'KOMBO', comboFocus: 'ODAK+', comboHeal: 'CAN+10', comboMax: 'ODAK DOLU',
+    bossIn: 'KOMUTAN GELDİ!', bossName: 'KOMUTAN', bossDown: 'KOMUTAN DÜŞTÜ!',
+    tipMoveT: 'Yön pediyle yürü · ▲ zıpla · ▼ alt kata in', tipMoveK: '← → yürü · ↑ zıpla · ↓ alt kata in',
+    tipHitT: 'A ile vur · basılı tut: kombo', tipHitK: 'A ile vur · basılı tut: kombo',
+    tipGrabT: 'Silahın / eşyanın üstündeyken S ile al', tipGrabK: 'Silahın / eşyanın üstündeyken S ile al',
+    tipThrowT: 'Elindekini A ile fırlat', tipThrowK: 'Elindekini A ile fırlat',
+    tipBtT: 'Odak doldu! BT tuşu zamanı yavaşlatır', tipBtK: 'Odak doldu! SPACE zamanı yavaşlatır',
+    tipRunT: 'Pedi kenara kadar it: koş', tipRunK: 'Aynı yöne iki kez bas ya da SHIFT: koş',
+    tipHealT: 'Yeşil çantalar can verir: üstüne gelip S', tipHealK: 'Yeşil çantalar can verir: üstüne gelip S',
   },
   en: {
     play: 'PLAY', scores: 'SCORES', settings: 'SETTINGS', back: 'BACK',
@@ -434,6 +524,19 @@ const STRINGS = {
     btReady: '▶ SLOW-MO', btActive: '◉ BULLET-TIME ◉', survive: 'SURVIVE', levelUp: 'LEVEL',
     scanHeal: 'HP+15', scanAgent: 'AGENT!', lobby: 'LOBBY', floor: 'FLOOR', sign: 'MATRISK INC.',
     qMedium: '> MEDIUM QUALITY <', qLowMsg: '> LOW QUALITY <',
+    shop: 'SHOP', shopHint: 'Earn credits by taking down Agents, levelling up and chaining combos.',
+    wear: 'WEAR', worn: 'WORN ✓', runCoins: 'CREDITS EARNED', credits: 'CREDITS',
+    optDiff: 'Difficulty', dEasy: 'EASY', dNormal: 'NORMAL', dHard: 'HARD',
+    optAim: 'Auto-face', optHints: 'Tips', optHand: 'Layout', handR: 'RIGHT', handL: 'LEFT', optHaptic: 'Vibration',
+    comboX: 'COMBO', comboFocus: 'FOCUS+', comboHeal: 'HP+10', comboMax: 'FOCUS FULL',
+    bossIn: 'COMMANDER INCOMING!', bossName: 'COMMANDER', bossDown: 'COMMANDER DOWN!',
+    tipMoveT: 'Walk with the pad · ▲ jump · ▼ drop a floor', tipMoveK: '← → walk · ↑ jump · ↓ drop a floor',
+    tipHitT: 'A to hit · hold for combos', tipHitK: 'A to hit · hold for combos',
+    tipGrabT: 'Stand on a weapon / object and press S', tipGrabK: 'Stand on a weapon / object and press S',
+    tipThrowT: 'Press A to throw what you hold', tipThrowK: 'Press A to throw what you hold',
+    tipBtT: 'Focus full! BT slows down time', tipBtK: 'Focus full! SPACE slows down time',
+    tipRunT: 'Push the pad to its edge to run', tipRunK: 'Double-tap a direction or hold SHIFT to run',
+    tipHealT: 'Green kits heal: stand on one and press S', tipHealK: 'Green kits heal: stand on one and press S',
   },
 };
 const ITEM_NAMES_EN = {
@@ -447,6 +550,7 @@ const SETTINGS = (() => {
   const def = {
     lang: (navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en',
     sfx: '1', music: '1', quality: 'auto', controls: 'm',
+    diff: 'normal', aim: '1', hints: '1', hand: 'r', haptic: '1',
   };
   try { return Object.assign(def, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { return def; }
 })();
@@ -463,6 +567,162 @@ function applyLanguage() {
 }
 
 // =====================================================================
+// Wallet and outfit shop: credits earned in runs buy new looks for Neox
+// =====================================================================
+const WALLET_KEY = 'rosabullets_wallet';
+const COIN = '◆';
+
+// Each outfit overrides parts of Neox's base palette (see NEOX_PAL)
+const OUTFITS = [
+  { id: 'classic', tr: 'KLASİK', en: 'CLASSIC', price: 0, pal: {} },
+  { id: 'navy', tr: 'GECE MAVİSİ', en: 'MIDNIGHT', price: 150, pal: {
+    coat: '#16233f', coatHi: '#2e4a7d', coatDark: '#0a1222', arm: '#16233f', armBack: '#0d1628', inner: '#8fa6c9' } },
+  { id: 'rosa', tr: 'ROSA', en: 'ROSA', price: 250, pal: {
+    coat: '#b3164f', coatHi: '#ff4f8b', coatDark: '#6b0b2e', arm: '#b3164f', armBack: '#7d0f37',
+    pants: '#1a1014', pantsDark: '#110a0d', inner: '#ffd3e2', glint: '#ffffff' } },
+  { id: 'crimson', tr: 'KIZIL HATA', en: 'RED ERROR', price: 400, pal: {
+    coat: '#6e0c20', coatHi: '#d3123f', coatDark: '#33050e', arm: '#6e0c20', armBack: '#4a0815',
+    glasses: '#d3123f', glint: '#ffb3c4', inner: '#1a0a0e' } },
+  { id: 'terminal', tr: 'TERMİNAL', en: 'TERMINAL', price: 600, pal: {
+    coat: '#0c2617', coatHi: '#2f9e62', coatDark: '#04110a', arm: '#0c2617', armBack: '#07180e',
+    pants: '#08140d', pantsDark: '#050c08', glasses: '#0b3d22', glint: '#7dffb0', inner: '#7dffb0' } },
+  { id: 'snow', tr: 'KAR BEYAZ', en: 'SNOW', price: 800, pal: {
+    coat: '#d6dcdf', coatHi: '#ffffff', coatDark: '#949da1', arm: '#d6dcdf', armBack: '#aab2b6',
+    pants: '#c4cbce', pantsDark: '#9aa2a6', shoe: '#e9ecee', hair: '#ecebe6', inner: '#2a2d33' } },
+  { id: 'ghost', tr: 'HAYALET', en: 'GHOST', price: 1200, pal: {
+    coat: '#3a3f4c', coatHi: '#a3a9bf', coatDark: '#1d2028', arm: '#3a3f4c', armBack: '#262a33',
+    skin: '#d9d2e3', skinShade: '#a79fb6', hair: '#c9cfe6', glasses: '#9dffc4', glint: '#ffffff', inner: '#9dffc4' } },
+  { id: 'gold', tr: 'ALTIN', en: 'GOLD', price: 2000, pal: {
+    coat: '#7a5a12', coatHi: '#e3b341', coatDark: '#3d2c06', arm: '#7a5a12', armBack: '#5a420c',
+    pants: '#2a2006', pantsDark: '#1b1504', glasses: '#1b1504', glint: '#fff4c2', inner: '#fff4c2' } },
+  { id: 'glitch', tr: 'GLİTCH', en: 'GLITCH', price: 3500, glitch: true, pal: {
+    glasses: '#050505', glint: '#ffffff', inner: '#ffffff' } },
+];
+
+const WALLET = (() => {
+  const def = { coins: 0, owned: ['classic'], outfit: 'classic', hints: {} };
+  try {
+    const w = Object.assign(def, JSON.parse(localStorage.getItem(WALLET_KEY) || '{}'));
+    if (!Array.isArray(w.owned)) w.owned = ['classic'];
+    if (!w.owned.includes('classic')) w.owned.push('classic');
+    if (!OUTFITS.some(o => o.id === w.outfit)) w.outfit = 'classic';
+    if (typeof w.coins !== 'number' || !isFinite(w.coins)) w.coins = 0;
+    if (!w.hints || typeof w.hints !== 'object') w.hints = {};
+    return w;
+  } catch (e) { return def; }
+})();
+function saveWallet() {
+  try { localStorage.setItem(WALLET_KEY, JSON.stringify(WALLET)); } catch (e) { /* storage unavailable */ }
+}
+const outfitById = id => OUTFITS.find(o => o.id === id) || OUTFITS[0];
+const outfitName = o => (SETTINGS.lang === 'en' ? o.en : o.tr);
+
+// Full palette for an outfit; the glitch suit cycles its colours over time
+function outfitPalette(o, time = 0) {
+  const pal = { ...NEOX_PAL, inner: '#1c1d22', ...o.pal };
+  if (o.glitch) {
+    const h = Math.floor((time * 90) % 360);
+    const jump = Math.floor(time * 7) % 9 === 0 ? 140 : 0;   // occasional colour "glitch" jump
+    const hue = (h + jump) % 360;
+    pal.coat = `hsl(${hue},70%,32%)`; pal.coatHi = `hsl(${(hue + 40) % 360},90%,62%)`;
+    pal.coatDark = `hsl(${hue},70%,16%)`; pal.arm = pal.coat; pal.armBack = pal.coatDark;
+    pal.glint = `hsl(${(hue + 180) % 360},100%,70%)`;
+  }
+  return pal;
+}
+
+// Shop screen: one card per outfit with a live preview, price and action button
+class Shop {
+  constructor(game) {
+    this.game = game;
+    this.grid = document.getElementById('shopGrid');
+    this.coinsEl = document.getElementById('shopCoins');
+    this.cards = [];
+    for (const o of OUTFITS) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const cv = document.createElement('canvas');
+      cv.width = 72; cv.height = 96;
+      const name = document.createElement('div');
+      name.className = 'cname';
+      const btn = document.createElement('button');
+      btn.className = 'cbtn';
+      btn.addEventListener('click', e => { e.currentTarget.blur(); this.act(o); });
+      card.append(cv, name, btn);
+      this.grid.appendChild(card);
+      this.cards.push({ o, card, cv, name, btn });
+    }
+    this.raf = 0;
+  }
+
+  open() {
+    this.refresh();
+    const loop = () => {
+      this.drawPreviews();
+      this.raf = requestAnimationFrame(loop);
+    };
+    cancelAnimationFrame(this.raf);
+    loop();
+  }
+  close() { cancelAnimationFrame(this.raf); this.raf = 0; }
+
+  refresh() {
+    this.coinsEl.textContent = `${COIN} ${WALLET.coins}`;
+    for (const c of this.cards) {
+      const owned = WALLET.owned.includes(c.o.id), worn = WALLET.outfit === c.o.id;
+      c.name.textContent = outfitName(c.o);
+      c.card.classList.toggle('worn', worn);
+      c.btn.className = 'cbtn';
+      if (worn) { c.btn.textContent = tx('worn'); c.btn.classList.add('on'); }
+      else if (owned) { c.btn.textContent = tx('wear'); }
+      else {
+        c.btn.textContent = `${COIN} ${c.o.price}`;
+        c.btn.classList.add('price');
+        if (WALLET.coins < c.o.price) c.btn.classList.add('poor');
+      }
+    }
+  }
+
+  act(o) {
+    const game = this.game;
+    game.audio.init();
+    if (WALLET.owned.includes(o.id)) {
+      WALLET.outfit = o.id;
+      game.audio.pickup();
+    } else if (WALLET.coins >= o.price) {
+      WALLET.coins -= o.price;
+      WALLET.owned.push(o.id);
+      WALLET.outfit = o.id;
+      game.audio.buy();
+      game.haptic('success');
+    } else {
+      game.audio.error();
+      const c = this.cards.find(k => k.o === o);
+      c.card.classList.remove('shake'); void c.card.offsetWidth; c.card.classList.add('shake');
+      return;
+    }
+    saveWallet();
+    game.updateMenuBest();
+    this.refresh();
+  }
+
+  drawPreviews() {
+    const r = this.game.renderer, t = performance.now() / 1000;
+    for (const c of this.cards) {
+      const g = c.cv.getContext('2d');
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, c.cv.width, c.cv.height);
+      g.translate(c.cv.width / 2 - 2, c.cv.height - 8);
+      g.scale(3.6, 3.6);
+      const bob = Math.sin(t * 2 + c.cv.width) * 0.2;
+      const pose = { lean: 0, legB: -0.05, legF: 0.08, armB: 0.2, armF: -0.1, bob, hem: 0.6 + Math.sin(t * 3) * 0.3,
+        lying: 0, rot: 0, item: null, overhead: null, slash: null };
+      r.drawFigure(g, pose, outfitPalette(c.o, t), true);
+    }
+  }
+}
+
+// =====================================================================
 // AudioEngine - every sound is synthesised with Web Audio (no audio files)
 // =====================================================================
 class AudioEngine {
@@ -473,6 +733,8 @@ class AudioEngine {
     this.sfxOn = SETTINGS.sfx === '1';
     this.musicOn = SETTINGS.music === '1';
     this.inMusic = false;   // set while the music loop schedules notes
+    this.track = 'menu';
+    this.slow = false;      // bullet-time: music slows down and drops in pitch
     this.last = {};
     this.volume = 0.55;
   }
@@ -547,6 +809,7 @@ class AudioEngine {
   noiseBurst({ dur = 0.2, type = 'lowpass', freq = 1000, freqEnd = null, q = 1, gain = 0.5, attack = 0.002, start = 0 }) {
     if (this.silent()) return;
     const c = this.ctx, t = c.currentTime + start;
+    if (!this.inMusic) { const k = 1 + (Math.random() - 0.5) * 0.16; freq *= k; if (freqEnd) freqEnd *= k; }
     const src = c.createBufferSource();
     src.buffer = this.noise;
     const f = c.createBiquadFilter();
@@ -566,6 +829,7 @@ class AudioEngine {
   tone({ type = 'sine', freq = 440, freqEnd = null, dur = 0.2, gain = 0.3, attack = 0.004, start = 0, lowpass = null }) {
     if (this.silent()) return;
     const c = this.ctx, t = c.currentTime + start;
+    if (!this.inMusic) { const k = 1 + (Math.random() - 0.5) * 0.09; freq *= k; if (freqEnd) freqEnd *= k; }
     const o = c.createOscillator();
     o.type = type;
     o.frequency.setValueAtTime(freq, t);
@@ -742,29 +1006,147 @@ class AudioEngine {
     if (typeof fn === 'function') fn.call(this);
   }
 
-  // ----- tiny procedural music loop: bass pulse + minor arpeggio -----
+  // ----- extra event sounds -----
+  coin() {
+    if (!this.ok('coin', 0.06)) return;
+    this.tone({ type: 'square', freq: 1319, dur: 0.06, gain: 0.09, lowpass: 4000 });
+    this.tone({ type: 'square', freq: 1976, dur: 0.12, gain: 0.08, start: 0.06, lowpass: 4000 });
+  }
+  buy() {
+    if (!this.ok('buy', 0.2)) return;
+    [784, 988, 1175, 1568].forEach((f, i) => this.tone({ type: 'square', freq: f, dur: 0.12, gain: 0.1, start: i * 0.06, lowpass: 3500 }));
+    this.tone({ freq: 2093, dur: 0.5, gain: 0.12, start: 0.26 });
+  }
+  comboUp(step) {
+    if (!this.ok('combo', 0.2)) return;
+    const base = 523 * Math.pow(2, Math.min(step - 1, 6) / 12);
+    [1, 1.26, 1.5, 2].forEach((k, i) => this.tone({ type: 'square', freq: base * k, dur: 0.1, gain: 0.1, start: i * 0.05, lowpass: 3800 }));
+  }
+  respawn() {
+    if (!this.ok('respawn', 0.5)) return;
+    this.tone({ type: 'sawtooth', freq: 80, freqEnd: 640, dur: 0.6, gain: 0.22, lowpass: 2400 });
+    this.noiseBurst({ dur: 0.5, type: 'bandpass', freq: 300, freqEnd: 3000, q: 3, gain: 0.3, attack: 0.2 });
+    this.tone({ freq: 1047, dur: 0.4, gain: 0.12, start: 0.5 });
+  }
+  bossIntro() {
+    if (!this.ok('bossin', 1)) return;
+    for (let i = 0; i < 3; i++) this.tone({ type: 'sawtooth', freq: 55, freqEnd: 52, dur: 0.5, gain: 0.35, start: i * 0.55, lowpass: 600 });
+    this.tone({ type: 'square', freq: 440, freqEnd: 220, dur: 1.4, gain: 0.08, lowpass: 1800 });
+  }
+  bossDown() {
+    if (!this.ok('bossdown', 1)) return;
+    [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone({ type: 'square', freq: f, dur: 0.18, gain: 0.12, start: i * 0.09, lowpass: 3000 }));
+    this.noiseBurst({ dur: 0.9, freq: 1200, freqEnd: 80, gain: 0.5 });
+  }
+
+  // ----- music: small step sequencer with several tracks -----
+  // Notes are MIDI numbers; patterns are 16 steps per bar. 'x' plays the bar's
+  // root, 'o' the octave above. Lead/arp arrays loop over their own length.
   startMusic() {
     if (!this.ctx || this.musicTimer) return;
-    const bass = [55, 55, 65.4, 49];           // A1 A1 C2 G1
-    const arp = [440, 523, 659, 523, 494, 587, 698, 587];
-    let step = 0;
-    const tick = () => {
-      if (!this.ctx || !this.musicOn || this.musicOff) { step++; return; }
-      this.inMusic = true;
-      const bar = Math.floor(step / 8) % 4, s = step % 8;
-      if (s % 2 === 0) this.tone({ type: 'sawtooth', freq: bass[bar], dur: 0.2, gain: 0.09, lowpass: 420 });
-      if (s === 4) this.noiseBurst({ dur: 0.05, type: 'highpass', freq: 6000, gain: 0.05 });
-      if (step % 16 >= 8) this.tone({ type: 'square', freq: arp[s] * (bar === 2 ? 1.19 : 1), dur: 0.09, gain: 0.025, lowpass: 2200 });
-      this.inMusic = false;
-      step++;
-    };
-    this.musicTimer = setInterval(tick, 150);
+    if (!this.track) this.track = 'menu';
+    this.step = 0;
+    this.nextTime = this.ctx.currentTime + 0.05;
+    this.musicTimer = setInterval(() => this.schedule(), 25);
   }
   stopMusic() {
     if (this.musicTimer) clearInterval(this.musicTimer);
     this.musicTimer = null;
   }
+  // Switch right away (new screen) or at the next bar line (during play)
+  switchNow(name) {
+    if (!MUSIC[name]) return;
+    this.track = name; this.pendingTrack = null; this.step = 0;
+  }
+  setTrack(name) {
+    if (!MUSIC[name] || this.track === name) return;
+    this.pendingTrack = name;
+  }
+  schedule() {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    if (this.nextTime < now - 0.5) this.nextTime = now + 0.02;   // tab was asleep
+    while (this.nextTime < now + 0.12) {
+      if (this.step % 16 === 0 && this.pendingTrack) { this.track = this.pendingTrack; this.pendingTrack = null; this.step = 0; }
+      const tr = MUSIC[this.track] || MUSIC.menu;
+      const dur = tr.step * (this.slow ? 1.9 : 1);
+      if (this.musicOn && !this.musicOff) {
+        this.inMusic = true;
+        this.playStep(tr, this.step, this.nextTime - now, dur);
+        this.inMusic = false;
+      }
+      this.nextTime += dur;
+      this.step++;
+    }
+  }
+  playStep(tr, step, at, dur) {
+    const s = step % 16, bar = Math.floor(step / 16) % tr.roots.length;
+    const pitch = this.slow ? 0.75 : 1;
+    const hz = m => 440 * Math.pow(2, (m - 69) / 12) * pitch;
+    const root = tr.roots[bar];
+    const v = tr.vol || 1;
+    const b = tr.bass[s];
+    if (b === 'x' || b === 'o') {
+      this.tone({ type: tr.bassWave || 'sawtooth', freq: hz(root + (b === 'o' ? 12 : 0)), dur: dur * (tr.bassLen || 1.6),
+        gain: 0.1 * v, lowpass: tr.bassCut || 420, start: at });
+    }
+    if (tr.kick && tr.kick[s] === 'x') this.tone({ freq: 150 * pitch, freqEnd: 42, dur: 0.16, gain: 0.32 * v, start: at });
+    if (tr.snare && tr.snare[s] === 'x') {
+      this.noiseBurst({ dur: 0.12, type: 'bandpass', freq: 1800, q: 0.7, gain: 0.16 * v, start: at });
+      this.tone({ type: 'triangle', freq: 190 * pitch, freqEnd: 120, dur: 0.08, gain: 0.08 * v, start: at });
+    }
+    if (tr.hat && tr.hat[s] === 'x') this.noiseBurst({ dur: 0.03, type: 'highpass', freq: 7000, gain: 0.045 * v, start: at });
+    if (tr.lead) {
+      const n = tr.lead[step % tr.lead.length];
+      const on = !tr.leadBars || tr.leadBars.includes(bar);
+      if (n && on) this.tone({ type: tr.leadWave || 'square', freq: hz(n + (tr.leadShift ? tr.leadShift[bar] || 0 : 0)),
+        dur: dur * (tr.leadLen || 0.9), gain: (tr.leadGain || 0.03) * v, lowpass: tr.leadCut || 2200, start: at });
+    }
+    if (tr.pad && s === 0) {
+      for (const k of tr.pad) this.tone({ type: 'triangle', freq: hz(root + 24 + k), dur: dur * 15, gain: 0.018 * v, attack: 0.4, start: at, lowpass: 1600 });
+    }
+  }
 }
+
+const MUSIC = {
+  // Slow, moody menu loop: pad chords over a long bass note
+  menu: {
+    step: 0.22, roots: [33, 29, 36, 31], vol: 0.9,
+    bass: 'x...............', bassLen: 14, bassWave: 'triangle', bassCut: 300,
+    hat: '........x.......', pad: [0, 3, 7],
+    lead: [57, 60, 64, 69, 64, 60, 0, 0, 59, 62, 65, 69, 65, 62, 0, 0], leadWave: 'triangle', leadGain: 0.035, leadLen: 1.4,
+  },
+  // Lobby: the original pulse, A minor
+  lobby: {
+    step: 0.15, roots: [33, 33, 36, 31],
+    bass: 'x.x.x.x.x.x.x.x.', bassLen: 1.3,
+    kick: 'x.......x.......', snare: '....x.......x...', hat: '..x...x...x...x.',
+    lead: [69, 72, 76, 72, 71, 74, 77, 74], leadBars: [1, 3], leadShift: [0, 0, 0, 3],
+  },
+  // Offices: driving four-on-the-floor in D minor with a melody
+  office: {
+    step: 0.13, roots: [38, 38, 34, 36],
+    bass: 'x.xox.x.x.xox.x.', bassLen: 0.9, bassCut: 520,
+    kick: 'x...x...x...x...', snare: '....x.......x...', hat: 'xxxxxxxxxxxxxxxx',
+    lead: [74, 0, 77, 0, 81, 0, 79, 77, 76, 0, 74, 0, 72, 0, 74, 0, 74, 0, 77, 0, 81, 0, 84, 81, 79, 0, 77, 0, 76, 0, 0, 0],
+    leadGain: 0.028,
+  },
+  // Rooftop: fast phrygian riff in E
+  roof: {
+    step: 0.12, roots: [40, 40, 41, 38],
+    bass: 'x.x.ox.x.x.xo.x.', bassLen: 0.8, bassCut: 600,
+    kick: 'x..x..x...x..x..', snare: '....x..x....x...', hat: 'x.x.x.x.x.x.x.x.',
+    lead: [76, 0, 77, 76, 0, 74, 76, 0, 79, 0, 77, 76, 74, 0, 72, 74], leadWave: 'sawtooth', leadGain: 0.022, leadCut: 1800,
+    leadBars: [0, 1, 3],
+  },
+  // Commander fight: heavy half-time in C minor
+  boss: {
+    step: 0.14, roots: [36, 36, 37, 35], vol: 1.1,
+    bass: 'x..x..x.x..x..x.', bassLen: 1.1, bassCut: 380,
+    kick: 'x.....x.x.......', snare: '....x.......x..x', hat: '..x...x...x...x.',
+    lead: [72, 0, 0, 75, 0, 0, 74, 0, 72, 0, 0, 79, 0, 78, 0, 0], leadWave: 'sawtooth', leadGain: 0.03, leadCut: 1400,
+  },
+};
 
 // =====================================================================
 // InputHandler - held keys + edge-triggered presses
@@ -1095,13 +1477,13 @@ const CHAR_STATES = {
   },
   walk: {
     len: 24,
-    enter(a) { a.friction = 1; a.xs = 5 * a.face; },
+    enter(a) { a.friction = 1; a.xs = 5 * a.face * (a.spd || 1); },
     // One full walk cycle breaks into a run
     ev: { 23: a => { a.loop++; if (a.loop === 1) { a.goto = 'run'; a.loop = 0; } else { a.goto = 'walk'; } } },
   },
   run: {
     len: 12,
-    enter(a) { a.loop = 0; a.xs = 8 * a.face; a.friction = 1; a.sound('foot'); },
+    enter(a) { a.loop = 0; a.xs = 8 * a.face * (a.spd || 1); a.friction = 1; a.sound('foot'); },
     ev: { 11: a => { a.goto = 'run'; } },
   },
   jump: {
@@ -1666,9 +2048,26 @@ function controlCombo(a) {
   a.goto = d.combo || d.use;
 }
 
+// Assist: if no Agent is in front but one is close behind, turn around before attacking
+function autoFace(a) {
+  const game = a.game;
+  if (a !== game.player || SETTINGS.aim !== '1') return;
+  let back = false;
+  for (const t of game.actors) {
+    if (t.kind !== 'agent' || t.hp <= 0 || t.removed || t.team === a.team) continue;
+    if (Math.abs(t.yp - a.yp) > 24) continue;
+    const dx = t.xp - a.xp;
+    if (Math.abs(dx) > 80) continue;
+    if (dx * a.face >= 0) return;
+    back = true;
+  }
+  if (back) a.face = -a.face;
+}
+
 function controlStand(a) {
   const game = a.game;
   if (a.key_attack) {
+    autoFace(a);
     const r = attackPressed(a);
     if (r === 'ground') a.goto = ITEM_DEFS[a.weapon.type].use;
     return;
@@ -1764,7 +2163,7 @@ function aiComputer(a) {
   const game = a.game, player = game.player;
   if (player.hp <= 0) return;
   if (a.ai_mode === AI_DELAY) {
-    a.ai_delay = randInt(AI_MIN_DELAY, game.levelDelay);
+    a.ai_delay = Math.round(randInt(AI_MIN_DELAY, game.levelDelay) * (a.aiDelayK || 1));
     a.ai_mode = AI_DELAY_WAIT;
   } else if (a.ai_mode === AI_DELAY_WAIT) {
     if (a.ai_delay-- <= 0) a.ai_mode = AI_TARGET;
@@ -1987,6 +2386,17 @@ function agentPalette() {
   };
 }
 
+// Recolour an Agent palette for a variant: suit colours, tie, glasses glint
+function variantPalette(v) {
+  const p = agentPalette();
+  const suit = (s, hi, dark) => { p.suit = s; p.suitHi = hi; p.suitDark = dark; p.arm = s; p.armBack = dark; p.pants = dark; };
+  if (v === 'runner') { suit('#5d646b', '#7c848b', '#3e4449'); p.tie = CRIMSON; }
+  else if (v === 'gunner') { suit('#2b2230', '#433849', '#19131c'); p.tie = ROSA; p.glint = ROSA; }
+  else if (v === 'brute') { suit('#2e3238', '#454a52', '#1b1e22'); p.tie = '#ffd34d'; p.hair = p.skinShade; }
+  else if (v === 'boss') { suit('#d9dcd6', '#ffffff', '#9ea39c'); p.tie = CRIMSON; p.shirt = '#1b1d1f'; p.glint = ROSA; p.pantsDark = '#7f847e'; }
+  return p;
+}
+
 const intersectRect = (a, b) => {
   const x = Math.max(a.x, b.x), y = Math.max(a.y, b.y);
   const x2 = Math.min(a.x + a.w, b.x + b.w), y2 = Math.min(a.y + a.h, b.y + b.h);
@@ -2007,7 +2417,9 @@ class Game {
     this.ui = {
       menu: $('menu'), pause: $('pause'), over: $('over'), scores: $('scores'), settings: $('settings'),
       menuBest: $('menuBest'), newRecord: $('newRecord'), scoreTable: $('scoreTable'), logo: $('logo'),
+      shop: $('shop'), menuCoins: $('menuCoins'), runCoins: $('runCoins'), tip: $('tip'),
     };
+    this.shopUI = new Shop(this);
     this.screen = 'menu';      // which overlay is open
     this.screenBack = 'menu';  // where "back" returns from scores / settings
     this.lastRank = -1;        // row to highlight in the score table
@@ -2037,7 +2449,9 @@ class Game {
   // Show exactly one overlay (or none while playing)
   showScreen(name) {
     this.screen = name;
-    for (const k of ['menu', 'pause', 'over', 'scores', 'settings']) this.show(this.ui[k], k === name);
+    for (const k of ['menu', 'pause', 'over', 'scores', 'settings', 'shop']) this.show(this.ui[k], k === name);
+    if (name === 'shop') this.shopUI.open(); else this.shopUI.close();
+    if (name) this.hideTip();
   }
 
   // Full screen where the browser allows it (Android Chrome); the app is already full screen
@@ -2079,6 +2493,7 @@ class Game {
   }
   updateMenuBest() {
     this.ui.menuBest.textContent = this.highScore > 0 ? `${tx('best')}: ${this.highScore}` : '';
+    this.ui.menuCoins.textContent = `${COIN} ${WALLET.coins}`;
   }
 
   renderScores() {
@@ -2111,6 +2526,7 @@ class Game {
     this.particles.max = r.quality === 'low' ? 250 : 700;
     this.audio.sfxOn = SETTINGS.sfx === '1';
     this.audio.musicOn = SETTINGS.music === '1';
+    document.body.classList.toggle('lefty', SETTINGS.hand === 'l');
     document.documentElement.style.setProperty('--cs', { s: '0.82', m: '1', l: '1.22' }[SETTINGS.controls] || '1');
     document.querySelectorAll('.seg').forEach(seg => {
       const v = SETTINGS[seg.dataset.opt];
@@ -2127,6 +2543,8 @@ class Game {
       this.updateMenuBest();
     }
     if (opt === 'quality') this.ramp = { frame: 0, total: 0 };
+    if (opt === 'hints' && v === '1') { WALLET.hints = {}; saveWallet(); }
+    if (opt === 'haptic' && v === '1') this.haptic('medium');
     this.applySettings();
     if (opt === 'sfx' && v === '1') { this.audio.init(); this.audio.pickup(); }
     if (opt === 'music' && v === '1') { this.audio.init(); this.audio.startMusic(); }
@@ -2144,6 +2562,7 @@ class Game {
     const click = (id, fn) => document.getElementById(id).addEventListener('click', e => {
       e.currentTarget.blur();
       this.audio.init();
+      this.audio.startMusic();
       fn();
     });
     click('btnStart', () => this.start());
@@ -2157,6 +2576,9 @@ class Game {
     click('btnSettings', () => this.openSub('settings'));
     click('btnPauseSettings', () => this.openSub('settings'));
     click('btnScoresBack', () => this.closeSub());
+    click('btnShop', () => this.openSub('shop'));
+    click('btnOverShop', () => this.openSub('shop'));
+    click('btnShopBack', () => { this.closeSub(); this.updateMenuBest(); });
     click('btnSettingsBack', () => this.closeSub());
     document.querySelectorAll('.seg').forEach(seg => {
       seg.querySelectorAll('button').forEach(b => b.addEventListener('click', e => {
@@ -2175,6 +2597,7 @@ class Game {
     this.audio.musicOff = false;
     this.enterFullscreen();
     this.reset();
+    this.audio.switchNow(this.runTrack());
     this.setUIState('playing');
     this.showScreen(null);
     this.setBanner(tx('survive'), null, 2.2);
@@ -2193,7 +2616,8 @@ class Game {
     this.input.clearPressed();
   }
   toMenu() {
-    this.audio.musicOff = true;
+    this.audio.musicOff = false;
+    this.audio.switchNow('menu');
     this.reset();
     this.setUIState('menu');
     this.showScreen('menu');
@@ -2212,6 +2636,8 @@ class Game {
     document.getElementById('stCombo').textContent = this.bestCombo;
     document.getElementById('stRank').textContent = this.lastRank >= 0 ? `${this.lastRank + 1} / 10` : '-';
     this.show(this.ui.newRecord, isRecord);
+    this.ui.runCoins.textContent = `${tx('runCoins')}: +${this.runCoins} ${COIN}   (${WALLET.coins})`;
+    saveWallet();
     this.showScreen('over');
     this.updateMenuBest();
   }
@@ -2244,7 +2670,9 @@ class Game {
     this.combo = 0; this.bestCombo = 0; this.comboTimer = 0;
     this.runQueue = [-1, -1, -1, -1]; this.runZero = 0;
     this.ended = false; this.overTimer = 0;
-    this.lives = PLAYER_LIVES; this.respawnTimer = 0; this.lifeLostAt = -1;
+    this.lives = difficulty().lives; this.respawnTimer = 0; this.lifeLostAt = -1;
+    this.runCoins = 0; this.coinFlash = 0; this.boss = null; this.runTime = 0;
+    this.tipTimer = 0; this.tipGap = 1.2; this.hideTip();
     this.ramp = { frame: 0, total: 0 };
     this.populate();
     this.flushAdds();
@@ -2354,12 +2782,33 @@ class Game {
   }
 
   // Agent dropping out of the sky onto the roof or the street
-  spawnSkyAgent(armed) {
+  spawnSkyAgent(armed, variant) {
     const a = this.spawnChar('agent', rand(16, MAP_W - 16), -randInt(0, 50) - 25, Math.random() < 0.5 ? -1 : 1);
     if (armed) a.pendingWeapon = WEAPONS[randInt(1, Math.max(1, Math.min(this.level, WEAPONS.length - 1)))];
     a.hp = a.maxHp = MIN_ENEMY_HP + this.level;
     a.materialize = 1;
+    this.applyVariant(a, variant || this.pickVariant());
     return a;
+  }
+
+  // Tougher kinds of Agent join as the levels go up
+  pickVariant() {
+    const L = this.level, r = Math.random();
+    if (L >= 3 && r < 0.16) return 'brute';
+    if (L >= 2 && r < 0.36) return 'gunner';
+    if (L >= 1 && r < 0.58) return 'runner';
+    return 'agent';
+  }
+  applyVariant(a, v) {
+    const d = VARIANTS[v] || VARIANTS.agent;
+    a.variant = v;
+    if (v === 'agent') return;
+    a.pal = variantPalette(v);
+    a.spd = d.spd; a.power = d.power; a.aiDelayK = d.delay;
+    a.hp = a.maxHp = v === 'boss' ? 60 + this.level * 8 : Math.max(4, Math.round(a.maxHp * d.hp));
+    if (d.heavy) { a.heavyBody = true; a.type_name = 'heavy'; a.drawScale = d.scale; }
+    if (v === 'gunner') a.pendingWeapon = this.level >= 6 ? 'phazer' : 'pistol';
+    if (v === 'boss') { a.pendingWeapon = 'sword'; this.boss = a; }
   }
 
   // Item fades in at a random spot of a random floor
@@ -2474,7 +2923,7 @@ class Game {
       a.check_dam_actor.add(t);
       const dir = a.xs >= 4 ? 1 : a.xs <= -4 ? -1 : (a.xp <= t.xp ? 1 : -1);
       const hp0 = t.hp;
-      t.hp -= a.dam_hp;
+      t.hp -= this.damageFor(a, t, a.dam_hp);
       t.hitEffect(dir);
       t.was_hit = true;
       if (t.type_name !== 'fixed') {
@@ -2486,10 +2935,11 @@ class Game {
           if (Math.abs(t.xs) >= BODY_HIT_XS / 2) { t.hp -= Math.floor(Math.abs(t.xs / 2)); t.ys--; }
         }
       }
-      if (a.dam_ys < 0) t.on_ground = false;
+      if (t.heavyBody) { t.xs *= 0.45; t.ys *= 0.5; }
+      if (a.dam_ys < 0 && !t.heavyBody) t.on_ground = false;
       this.resolveDamage(t, a, a.dam_hp, dir);
       const owner = a.spawner || a;
-      owner.score += a.dam_hp;
+      owner.score += owner === this.player ? a.dam_hp * this.comboMult() : a.dam_hp;
       if (a.on_contact) {
         if (a.on_contact === '_ammo') {
           if (a.weapon) a.weapon.ammo = Math.max(0, a.weapon.ammo - 1);
@@ -2509,7 +2959,8 @@ class Game {
   // Shared consequences of losing HP: stun, death, kill bookkeeping
   resolveDamage(t, a, stun, dir) {
     if (t.hp > 0 && t.on_hit) {
-      t.loop = stun;
+      if (t.heavyBody && Math.random() < 0.5) return;
+      t.loop = t.heavyBody ? 0 : stun;
       t.goto = t.on_hit;
     } else if (t.hp <= 0 && t.on_death) {
       t.goto = t.on_death;
@@ -2518,6 +2969,54 @@ class Game {
       if (t === this.player) this.gameEnd();
       else if (t.kind === 'agent') this.killEnemy(t);
     }
+  }
+
+  // Damage after the attacker's strength and, against Neox, the difficulty
+  damageFor(a, t, base) {
+    if (base <= 0) return base;
+    const src = a.spawner && a.spawner !== a ? a.spawner : a;
+    let d = base * (src.power || 1);
+    if (t === this.player && src !== t) d *= difficulty().dmg;
+    return Math.max(1, Math.round(d));
+  }
+
+  // Score multiplier from the running combo
+  comboMult() { return this.combo >= 50 ? 4 : this.combo >= 25 ? 3 : this.combo >= COMBO_STEP ? 2 : 1; }
+
+  // Combo milestones: every 10 hits pays credits and alternates focus / health / full focus
+  comboReward() {
+    const c = this.combo;
+    if (c < COMBO_STEP || c % COMBO_STEP !== 0) return;
+    const p = this.player, step = c / COMBO_STEP;
+    let msg;
+    if (step % 3 === 1) { if (!this.bt.active) this.focus = Math.min(100, this.focus + 30); msg = tx('comboFocus'); }
+    else if (step % 3 === 2) { p.hp = Math.min(PLAYER_HP * 2, p.hp + 10); msg = tx('comboHeal'); }
+    else { if (!this.bt.active) this.focus = 100; msg = tx('comboMax'); }
+    const coins = 2 * step;
+    this.earn(coins, p.xp, p.yp - 30);
+    p.actorScan(`${c}! ×${this.comboMult()} ${msg}`);
+    this.particles.ring(p.xp, p.yp - 20, 50, '255,211,77', 0.4);
+    this.audio.comboUp(step);
+    this.haptic('success');
+  }
+
+  // Credits go straight to the wallet so quitting mid-run keeps them
+  earn(n, x, y) {
+    n = Math.max(1, Math.round(n * difficulty().coins));
+    WALLET.coins += n;
+    this.runCoins += n;
+    this.coinFlash = 1;
+    if (x !== undefined) this.particles.glyphs(x, y, Math.min(12, 3 + n), '#ffd34d');
+    this.audio.coin();
+    saveWallet();
+  }
+
+  // Phone vibration: native haptics inside the app, the Vibration API in browsers
+  haptic(kind) {
+    if (!this.isTouch || SETTINGS.haptic !== '1') return;
+    const rn = window.ReactNativeWebView;
+    if (rn && rn.postMessage) { rn.postMessage(JSON.stringify({ type: 'haptic', kind })); return; }
+    if (navigator.vibrate) navigator.vibrate({ light: 15, medium: 30, heavy: 60, success: [20, 40, 20], error: [60, 50, 60] }[kind] || 20);
   }
 
   hitJuice(a, t, x, y, dir, dmg) {
@@ -2531,6 +3030,7 @@ class Game {
         this.combo++;
         this.bestCombo = Math.max(this.bestCombo, this.combo);
         this.comboTimer = 2.2;
+        this.comboReward();
         if (!this.bt.active) this.focus = Math.min(100, this.focus + (a.kind === 'bullet' || a.kind === 'plasma' ? 3 : 6));
         if (heavy) { this.hitStopFor(0.035); this.addShake(3); }
       }
@@ -2538,7 +3038,7 @@ class Game {
         this.combo = 0;
         this.hurt = Math.min(1, this.hurt + 0.35 + dmg * 0.05);
         this.addShake(heavy ? 6 : 3);
-        if (this.isTouch && navigator.vibrate) navigator.vibrate(heavy ? 60 : 30);
+        this.haptic(heavy ? 'heavy' : 'medium');
       }
     } else if (t.type_name !== 'fixed' || t.itemType) {
       this.particles.sparks(x, y, dir, 4, '#e8eee9', 90);
@@ -2611,7 +3111,7 @@ class Game {
           t.ys = -5;
           t.on_ground = false;
           const hp0 = t.hp;
-          t.hp -= Math.floor(a.ys / 2) + a.dam_body;
+          t.hp -= this.damageFor(a, t, Math.floor(a.ys / 2) + a.dam_body);
           t.hitEffect(dir);
           t.was_hit = true;
           this.resolveDamage(t, null, Math.max(1, Math.floor(a.ys)), dir);
@@ -2696,6 +3196,18 @@ class Game {
   killEnemy(enemy) {
     const p = this.player;
     p.kills++;
+    const v = VARIANTS[enemy.variant] || VARIANTS.agent;
+    p.score += v.score;
+    this.earn(v.coins, enemy.xp, enemy.yp - 20);
+    this.haptic('light');
+    if (enemy === this.boss) {
+      this.boss = null;
+      this.setBanner(tx('bossDown'), null, 2.2);
+      this.appearItem('heal');
+      this.addShake(8);
+      this.audio.bossDown();
+      this.audio.setTrack(this.runTrack());
+    }
     let enemies = 0, carries = 0, weapons = 0;
     for (const a of this.actors) {
       if (a === p || a.hp <= 0 || a.removed || a.type_name === 'fixed') continue;
@@ -2711,12 +3223,22 @@ class Game {
       this.level = lvl;
       p.score += lvl * 100;
       this.setBanner(`${tx('levelUp')} ${lvl + 1}`, null, 2.0);
-      if (lvl % LIFE_EVERY_LEVELS === 0 && this.lives < MAX_LIVES) {
+      if (lvl > 0 && lvl % LIFE_EVERY_LEVELS === 0 && this.lives < MAX_LIVES) {
         this.lives++;
         p.actorScan(tx('extraLife'));
       }
       this.audio.levelUp();
       this.appearItem('heal');
+      this.earn(5 + lvl);
+      if ((lvl + 1) % BOSS_EVERY === 0 && !this.boss) {
+        this.spawnSkyAgent(true, 'boss');
+        this.setBanner(tx('bossIn'), null, 2.6);
+        this.audio.bossIntro();
+        this.audio.setTrack('boss');
+        this.haptic('heavy');
+      } else {
+        this.audio.setTrack(this.runTrack());
+      }
       if (carries <= 3) this.appearItem(choose(CARRIES));
       if (weapons <= 5) {
         weapons++;
@@ -2742,6 +3264,7 @@ class Game {
     this.combo = 0;
     this.addShake(10);
     this.hitStopFor(0.12);
+    this.haptic('error');
     if (this.lives > 0) {
       this.respawnTimer = RESPAWN_DELAY;
       p.actorScan(tx('lifeLost'));
@@ -2782,7 +3305,7 @@ class Game {
     this.particles.ring(p.xp, p.yp - 20, 90, '125,255,176', 0.5);
     this.particles.glyphs(p.xp, p.yp, 18, '#7dffb0');
     this.addShake(6);
-    this.audio.bulletTime();
+    this.audio.respawn();
     this.input.clearPressed();
   }
 
@@ -2852,6 +3375,7 @@ class Game {
       if (a.weapon.type === 'none') a.setDam(FIST_DAM);
     }
     if (a.pendingWeapon && a.weapon) { a.setWeapon(a.pendingWeapon); a.weapon.ammo = ITEM_DEFS[a.pendingWeapon].ammo; a.pendingWeapon = null; }
+    if (a.variant === 'gunner' && a.hp > 0 && a.weapon && a.weapon.type !== 'none' && a.weapon.ammo < 2) a.weapon.ammo = 6;
     // Visual state
     a.age++;
     if (a.flash > 0) a.flash--;
@@ -2923,7 +3447,7 @@ class Game {
   update(dt) {
     const input = this.input;
     if (input.consume('Escape') || input.consume('KeyP')) {
-      if (this.screen === 'scores' || this.screen === 'settings') this.closeSub();
+      if (this.screen === 'scores' || this.screen === 'settings' || this.screen === 'shop') this.closeSub();
       else if (this.state === 'playing') this.pause();
       else if (this.state === 'paused') this.resume();
     }
@@ -2934,8 +3458,11 @@ class Game {
     if (!live) { input.clearPressed(); return; }
 
     if (this.state === 'playing' && input.consume('Space')) this.tryBulletTime();
+    if (this.state === 'playing' && !this.ended) { this.runTime += dt; this.updateTips(dt); }
+    if (this.coinFlash > 0) this.coinFlash = Math.max(0, this.coinFlash - dt * 2);
     this.shake = this.shake > 0.1 ? this.shake * Math.pow(0.0008, dt) : 0;
     if (this.banner) { this.banner.life -= dt; if (this.banner.life <= 0) this.banner = null; }
+    this.audio.slow = this.bt.active;
     if (this.bt.active) {
       this.bt.timer -= dt;
       this.focus = Math.max(0, (100 * this.bt.timer) / 3);
@@ -2972,6 +3499,51 @@ class Game {
     }
     input.clearPressed();
   }
+
+  // ---------- first-run tips: each shows once, when it becomes relevant ----------
+  updateTips(dt) {
+    if (SETTINGS.hints !== '1') return;
+    if (this.tipTimer > 0) {
+      this.tipTimer -= dt;
+      if (this.tipTimer <= 0) { this.hideTip(); this.tipGap = 2.5; }
+      return;
+    }
+    if (this.tipGap > 0) { this.tipGap -= dt; return; }
+    const p = this.player, seen = WALLET.hints;
+    if (p.hp <= 0) return;
+    const near = test => this.actors.some(t => !t.removed && t.hp > 0 && t.on_ground && test(t) &&
+      Math.abs(t.xp - p.xp) < 26 && Math.abs(t.yp - p.yp) < 10);
+    const def = ITEM_DEFS[p.weapon.type] || ITEM_DEFS.none;
+    const checks = [
+      ['Move', () => this.runTime > 0.8],
+      ['Hit', () => this.runTime > 5],
+      ['Grab', () => p.weapon.type === 'none' && near(t => t.type_name === 'weapon' || (t.type_name === 'carry' && t.team === TEAM_NONE))],
+      ['Throw', () => def.kind === 'carry'],
+      ['Bt', () => this.focus >= 100 && !this.bt.active],
+      ['Heal', () => p.hp < 70 && this.actors.some(t => t.type_name === 'heal' && !t.removed && t.hp > 0)],
+      ['Run', () => this.runTime > 25],
+    ];
+    for (const [name, ok] of checks) {
+      if (seen[name] || !ok()) continue;
+      seen[name] = 1;
+      saveWallet();
+      this.showTip(tx(`tip${name}${this.isTouch ? 'T' : 'K'}`));
+      return;
+    }
+  }
+  showTip(text) {
+    const el = this.ui.tip;
+    el.textContent = text;
+    el.classList.remove('off');
+    this.tipTimer = 4.5;
+  }
+  hideTip() {
+    if (this.ui && this.ui.tip) this.ui.tip.classList.add('off');
+    this.tipTimer = 0;
+  }
+
+  // Which in-game music fits the current level
+  runTrack() { return ['lobby', 'office', 'roof'][Math.floor(this.level / 2) % 3]; }
 
   // Adaptive quality, like the original: sustained low frame rates drop detail
   sampleFps(dt) {
@@ -3459,7 +4031,7 @@ class Renderer {
     g.fillStyle = pal.coatDark; g.fillRect(1.6, -6.4, 0.5, 5);
     g.fillStyle = pal.coat; g.fillRect(-3, -13.2, 6, 7);
     g.fillStyle = pal.coatHi; g.fillRect(-3, -13.2, 6, 0.8); g.fillRect(0.9, -13, 0.7, 4.2);
-    g.fillStyle = '#1c1d22'; g.fillRect(1.6, -13, 1.2, 2.6);
+    g.fillStyle = pal.inner || '#1c1d22'; g.fillRect(1.6, -13, 1.2, 2.6);
     g.fillStyle = pal.coatDark; g.fillRect(-3, -7, 6, 0.6);
     g.fillStyle = pal.coat; g.fillRect(-1.9, -14.2, 1.5, 1.2);
   }
@@ -3647,13 +4219,14 @@ class Renderer {
   drawChar(g, a, x, y) {
     const cg = this.cctx;
     const isNeox = a.kind === 'neox';
-    const pal = isNeox ? NEOX_PAL : a.pal;
+    const pal = isNeox ? outfitPalette(outfitById(WALLET.outfit), this.time) : a.pal;
+    const k = a.drawScale || 1;
     cg.setTransform(1, 0, 0, 1, 0, 0);
     cg.globalCompositeOperation = 'source-over';
     cg.clearRect(0, 0, CC, CC);
     cg.save();
     cg.translate(CCX + (a.shake_size ? a.shake_size * a.shake_dir * 0.6 : 0), CCY);
-    cg.scale(a.face * UNIT, UNIT);
+    cg.scale(a.face * UNIT * k, UNIT * k);
     this.drawFigure(cg, this.poseFor(a), pal, isNeox);
     cg.restore();
     if (a.flash > 0) {
@@ -3954,7 +4527,7 @@ class Renderer {
           }
           // Agent health: a small bar over the head once it has been hurt
           if (a.kind === 'agent' && a.hp > 0 && a.alpha > 0.5 && a.maxHp && a.hp < a.maxHp) {
-            const bx = Math.round(x) - 8, by = Math.round(y) - 46;
+            const bx = Math.round(x) - 8, by = Math.round(y) - Math.round(46 * (a.drawScale || 1));
             wg.fillStyle = 'rgba(0,0,0,0.7)'; wg.fillRect(bx - 1, by - 1, 18, 4);
             wg.fillStyle = '#3a1219'; wg.fillRect(bx, by, 16, 2);
             wg.fillStyle = a.hp / a.maxHp > 0.4 ? ROSA : CRIMSON;
@@ -4081,7 +4654,7 @@ class Renderer {
   // Remaining lives as small pixel hearts; the one just lost blinks until Neox is back
   drawLives(g, x, y, blink) {
     const game = this.game;
-    const slots = Math.max(PLAYER_LIVES, game.lives);
+    const slots = Math.max(difficulty().lives, game.lives);
     const px = 2, size = 7 * px + 4;
     for (let i = 0; i < slots; i++) {
       let col = i < game.lives ? ROSA : '#3a1f27';
@@ -4209,9 +4782,33 @@ class Renderer {
       g.fillText(`${tx('score')} ${p.score}`, right, rows[0]);
       g.font = F(fs); g.fillStyle = '#d8c9cf';
       g.fillText(`${tx('level')} ${game.level + 1} · ${tx('kills')} ${p.kills}`, right, rows[1]);
-      this.comboOrBest(g, game, right, rows[2], fs);
+      if (game.combo > 1) this.comboOrBest(g, game, right, rows[2], fs);
       g.textAlign = 'left';
       held(left, rows[2], rows[2]);
+    }
+    // Credits counter, flashes when credits come in
+    g.textAlign = 'right';
+    g.font = `bold ${fs + 1}px "Courier New", monospace`;
+    g.fillStyle = game.coinFlash > 0.5 && blink ? '#ffffff' : '#ffd34d';
+    const coinTxt = `${COIN} ${WALLET.coins}`;
+    if (wide) {
+      g.font = F(13);
+      const nx = right - 170 - g.measureText(`${tx('next')}: ${toNext}`).width - 22;
+      g.font = `bold ${fs + 1}px "Courier New", monospace`;
+      g.fillText(coinTxt, nx, rows[1]);
+    } else if (game.combo <= 1) {
+      // Narrow screens: credits take the record's place while no combo runs
+      g.fillText(coinTxt, right, rows[2]);
+    }
+
+    // Commander health across the top of the play field
+    const boss = game.boss;
+    if (boss && boss.hp > 0 && !boss.removed) {
+      const bw = Math.min(cw * 0.6, 420), bxx = (cw - bw) / 2, by = this.hudH + 12;
+      g.textAlign = 'center';
+      g.font = `bold ${fs}px "Courier New", monospace`;
+      g.fillStyle = '#ffffff'; g.fillText(tx('bossName'), cw / 2, by + 3);
+      this.bar(g, bxx, by + 12, bw, 9, boss.hp / boss.maxHp, CRIMSON, ROSA, '#2a1419');
     }
     g.restore();
   }
@@ -4221,7 +4818,8 @@ class Renderer {
     if (game.combo > 1) {
       g.fillStyle = game.combo >= 10 ? ROSA : '#ffd3e2';
       g.font = `bold ${fs + Math.min(game.combo, 8) * 0.5}px "Courier New", monospace`;
-      g.fillText(`${tx('combo')} x${game.combo}`, x, y);
+      const m = game.comboMult();
+      g.fillText(`${tx('combo')} ${game.combo}${m > 1 ? `  ×${m}` : ''}`, x, y);
     } else {
       g.font = `bold ${fs}px "Courier New", monospace`;
       g.fillStyle = '#8f8187'; g.fillText(`${tx('record')} ${game.highScore}`, x, y);

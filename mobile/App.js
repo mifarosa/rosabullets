@@ -1,7 +1,23 @@
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
+import * as Haptics from 'expo-haptics';
 import GAME_HTML from './game-html';
+
+// The game posts {type: 'haptic', kind} messages; map them to native feedback
+const IMPACT = {
+  light: Haptics.ImpactFeedbackStyle.Light,
+  medium: Haptics.ImpactFeedbackStyle.Medium,
+  heavy: Haptics.ImpactFeedbackStyle.Heavy,
+};
+function onGameMessage(event) {
+  let msg;
+  try { msg = JSON.parse(event.nativeEvent.data); } catch (e) { return; }
+  if (!msg || msg.type !== 'haptic') return;
+  if (msg.kind === 'success') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+  else if (msg.kind === 'error') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
+  else Haptics.impactAsync(IMPACT[msg.kind] || IMPACT.light).catch(() => {});
+}
 
 // The whole game is the bundled single-file web build, rendered full screen.
 export default function App() {
@@ -25,6 +41,7 @@ export default function App() {
         allowsBackForwardNavigationGestures={false}
         allowsLinkPreview={false}
         textInteractionEnabled={false}
+        onMessage={onGameMessage}
       />
     </View>
   );
