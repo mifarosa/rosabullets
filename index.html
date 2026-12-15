@@ -16,94 +16,104 @@
     --rosa-soft: #ff9cbf;
     --crimson: #d3123f;
     --text: #f2e6ea;
+    --panel: 0px;   /* height of the portrait control panel, set by layout() */
+    --cs: 1;        /* touch control size, from the settings */
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; height: 100%; overflow: hidden;
-    background: #0d0e0f; color: var(--text);
+    background: #141617; color: var(--text);
     font-family: "Courier New", Consolas, monospace;
   }
-  #wrap {
-    position: absolute; left: 50%; top: 50%;
-    width: 1200px; height: 720px;
-    transform: translate(-50%, -50%) scale(1);
-    box-shadow: 0 0 60px rgba(255, 79, 139, 0.12);
+  html, body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  body { position: fixed; inset: 0; }
+
+  /* The game view fills the screen (minus the control panel in portrait) */
+  #wrap { position: fixed; left: 0; top: 0; width: 100%; height: calc(100% - var(--panel)); }
+  canvas#game {
+    display: block; width: 100%; height: 100%; object-fit: contain;
+    image-rendering: pixelated; background: #0d1011;
   }
-  canvas.grey { filter: grayscale(1) brightness(0.8); }
-  canvas {
-    display: block; width: 1200px; height: 720px;
-    image-rendering: pixelated; background: var(--anth);
-  }
+  canvas#game.grey { filter: grayscale(1) brightness(0.8); }
+  #probe { position: fixed; visibility: hidden; pointer-events: none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+
+  /* ---------- screens ---------- */
   .overlay {
-    position: absolute; inset: 0;
+    position: fixed; inset: 0; z-index: 20; overflow-y: auto;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 16px; text-align: center;
+    gap: clamp(10px, 2.4vmin, 18px); text-align: center;
+    padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px)
+             calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px);
   }
-  .overlay.dim { background: rgba(14, 15, 16, 0.82); }
+  .overlay.dim { background: rgba(14, 15, 16, 0.88); }
+  .menu { background: radial-gradient(ellipse at center, rgba(20,22,23,0.35), rgba(13,14,15,0.8)); }
   .hidden { display: none !important; }
-  .menu { justify-content: flex-start; padding-top: 232px; }
-  .tagline { font-size: 17px; color: var(--rosa-soft); letter-spacing: 1px; }
-  .best { font-size: 14px; color: #c9b9bf; letter-spacing: 2px; }
-  button.big {
-    font-family: inherit; font-size: 24px; font-weight: bold; letter-spacing: 4px;
-    color: var(--anth); background: var(--rosa); border: none; padding: 13px 40px;
-    box-shadow: 0 6px 0 var(--crimson), 0 0 26px rgba(255, 79, 139, 0.45);
-    cursor: pointer; transition: background 0.1s;
+  #logo { width: min(88vw, 620px); image-rendering: pixelated; margin-bottom: clamp(6px, 3vmin, 26px); }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .best { font-size: clamp(13px, 2.6vmin, 16px); color: #c9b9bf; letter-spacing: 2px; min-height: 1em; }
+  .keys { font-size: 13px; color: #8f8187; letter-spacing: 1px; }
+  body.touch .keys, body.touch .keyonly { display: none; }
+  button.big, button.mid {
+    font-family: inherit; font-weight: bold; letter-spacing: 3px;
+    color: var(--anth); background: var(--rosa); border: none; cursor: pointer;
+    box-shadow: 0 5px 0 var(--crimson), 0 0 22px rgba(255, 79, 139, 0.4);
   }
-  button.big:hover { background: var(--rosa-soft); }
-  button.big:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--crimson); }
-  button.big.alt { background: #3a3f42; color: var(--text); box-shadow: 0 6px 0 #1d2022; }
-  button.big.alt:hover { background: #4b5155; }
-  .controls {
-    display: grid; grid-template-columns: auto auto; gap: 7px 20px; align-items: center;
-    text-align: left; font-size: 15px;
-    background: rgba(20, 22, 24, 0.86); border: 2px solid rgba(255, 79, 139, 0.45);
-    padding: 14px 24px;
+  button.big { font-size: clamp(20px, 4.6vmin, 28px); padding: clamp(10px, 2.4vmin, 16px) clamp(30px, 7vmin, 56px); min-width: min(70vw, 300px); }
+  button.mid { font-size: clamp(15px, 3.2vmin, 19px); padding: clamp(8px, 1.8vmin, 12px) clamp(16px, 4vmin, 28px); min-width: min(40vw, 170px); }
+  button.big:active, button.mid:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--crimson); }
+  button.alt { background: #3a3f42; color: var(--text); box-shadow: 0 5px 0 #1d2022; }
+  button.alt:active { box-shadow: 0 1px 0 #1d2022; }
+  @media (hover: hover) {
+    button.big:hover, button.mid:hover { background: var(--rosa-soft); }
+    button.alt:hover { background: #4b5155; }
   }
-  .controls span:nth-child(odd) { text-align: right; }
-  kbd {
-    display: inline-block; min-width: 26px; padding: 2px 7px; margin-left: 4px;
-    font-family: inherit; font-weight: bold; font-size: 13px; color: var(--anth);
-    background: var(--rosa-soft); border-bottom: 3px solid var(--crimson);
-  }
+  h2 { font-size: clamp(28px, 7vmin, 46px); letter-spacing: 5px; color: var(--rosa); text-shadow: 3px 3px 0 var(--crimson); }
   .hint { font-size: 13px; color: #a99aa0; }
-  h2 { font-size: 46px; letter-spacing: 6px; color: var(--rosa); text-shadow: 4px 4px 0 var(--crimson); }
   .stats {
-    display: grid; grid-template-columns: auto auto; gap: 8px 30px; font-size: 20px;
-    background: rgba(20, 22, 24, 0.9); border: 2px solid rgba(255, 79, 139, 0.45); padding: 18px 34px;
+    display: grid; grid-template-columns: auto auto; gap: 6px 26px; font-size: clamp(14px, 3.2vmin, 20px);
+    background: rgba(20, 22, 24, 0.9); border: 2px solid rgba(255, 79, 139, 0.45); padding: clamp(10px, 2.4vmin, 18px) clamp(18px, 4vmin, 34px);
   }
   .stats span:nth-child(odd) { text-align: left; color: #bfaeb5; }
   .stats span:nth-child(even) { text-align: right; color: #fff; font-weight: bold; }
-  #newRecord { font-size: 22px; color: var(--rosa); font-weight: bold; animation: blink 0.6s steps(2) infinite; }
+  #newRecord { font-size: clamp(16px, 3.6vmin, 22px); color: var(--rosa); font-weight: bold; animation: blink 0.6s steps(2) infinite; }
   @keyframes blink { 50% { opacity: 0.2; } }
-  #mute {
-    position: absolute; top: 12px; right: 12px; width: 42px; height: 40px;
-    font-size: 20px; line-height: 1; cursor: pointer;
-    background: rgba(32, 35, 38, 0.95); color: var(--rosa); border: 2px solid var(--rosa);
-    z-index: 5;
-  }
-  #mute:hover { background: #2b1820; }
 
-  /* ---------- Mobile / touch ---------- */
-  html, body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-  body { position: fixed; inset: 0; }
-  .touch-help { display: none; }
-  #touch, #rotate { display: none; }
-  body.touch .controls, body.touch .menu .hint { display: none; }
-  body.touch .touch-help { display: block; font-size: 26px; line-height: 1.5; color: #e8d9df; }
-  body.touch .tagline { font-size: 26px; }
-  body.touch .best { font-size: 24px; }
-  body.touch .menu { padding-top: 250px; gap: 26px; }
-  body.touch button.big { font-size: 40px; padding: 22px 64px; }
-  body.touch .stats { font-size: 30px; }
-  body.touch h2 { font-size: 60px; }
-  body.touch #wrap > #mute { display: none; }
+  /* High scores */
+  #scoreTable { border-collapse: collapse; font-size: clamp(13px, 3vmin, 18px); min-width: min(92vw, 480px);
+    background: rgba(20, 22, 24, 0.9); border: 2px solid rgba(255, 79, 139, 0.45); }
+  #scoreTable th { color: var(--rosa-soft); font-size: 0.8em; letter-spacing: 1px; padding: 8px 10px 4px; text-align: right; }
+  #scoreTable td { padding: 4px 10px; text-align: right; color: #e8dce1; }
+  #scoreTable th:first-child, #scoreTable td:first-child { text-align: left; color: #8f8187; }
+  #scoreTable tr.me td { color: #fff; background: rgba(255, 79, 139, 0.28); font-weight: bold; }
+  #scoreTable td.empty { text-align: center; color: #8f8187; padding: 18px; }
+
+  /* Settings */
+  .opts { display: grid; grid-template-columns: auto auto; gap: clamp(8px, 2vmin, 14px) 18px; align-items: center;
+    background: rgba(20, 22, 24, 0.9); border: 2px solid rgba(255, 79, 139, 0.45); padding: clamp(12px, 2.6vmin, 20px) clamp(14px, 3.6vmin, 28px); }
+  .opts > span { text-align: left; font-size: clamp(14px, 3vmin, 18px); color: #e8dce1; }
+  .seg { display: flex; justify-self: end; }
+  .seg button { font-family: inherit; font-weight: bold; font-size: clamp(13px, 2.8vmin, 16px); letter-spacing: 1px;
+    padding: clamp(7px, 1.6vmin, 10px) clamp(10px, 2.4vmin, 16px); min-width: 54px; cursor: pointer;
+    background: #2b2f32; color: #bfb2b8; border: 2px solid #4a5054; margin-left: -2px; }
+  .seg button.sel { background: var(--rosa); color: var(--anth); border-color: var(--rosa); position: relative; }
+  body:not(.touch) .touchonly { display: none; }
+
+  /* ---------- touch controls ---------- */
+  #touch { display: none; }
   body.touch #touch { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+  body.touch.portrait #touch::before {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--panel);
+    background: linear-gradient(#1a1c1e, #121314); border-top: 2px solid rgba(255, 79, 139, 0.5);
+  }
+  body.touch.portrait:not([data-state="playing"]) #touch::before { display: none; }
+  /* Outside gameplay the portrait panel is hidden, so let the backdrop fill the screen */
+  body.touch.portrait:not([data-state="playing"]) #wrap { height: 100%; }
+  body.touch.portrait:not([data-state="playing"]) canvas#game { object-fit: cover; }
   #touch .pad, #touch .tbtn { pointer-events: auto; touch-action: none; }
   body.touch:not([data-state="playing"]) #dpad,
-  body.touch:not([data-state="playing"]) #actions { display: none; }
-  body.touch[data-state="menu"] #btnPauseT,
-  body.touch[data-state="gameover"] #btnPauseT { display: none; }
+  body.touch:not([data-state="playing"]) #actions,
+  body.touch:not([data-state="playing"]) #btnPauseT { display: none; }
   .tbtn {
     position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center;
     font-family: "Courier New", monospace; font-weight: bold; color: #fff; line-height: 1;
@@ -111,16 +121,17 @@
   }
   .tbtn small { font-size: 10px; letter-spacing: 1px; margin-top: 3px; color: var(--rosa-soft); }
   .tbtn.on { background: rgba(255, 79, 139, 0.6); transform: scale(0.94); }
-  #btnPauseT, #touch #mute {
-    position: fixed; top: calc(env(safe-area-inset-top) + 10px); width: 46px; height: 46px;
-    border-radius: 10px; font-size: 18px; pointer-events: auto;
+  #btnPauseT {
+    position: fixed; top: calc(env(safe-area-inset-top) + 8px); left: calc(env(safe-area-inset-left) + 8px);
+    width: 44px; height: 44px; border-radius: 10px; font-size: 16px; pointer-events: auto;
+    background: rgba(23, 25, 27, 0.8);
   }
-  #btnPauseT { left: calc(env(safe-area-inset-left) + 10px); }
-  #touch #mute { right: calc(env(safe-area-inset-right) + 10px); }
+  body.touch.portrait #btnPauseT { top: auto; left: calc(50% - 22px); bottom: calc(var(--panel) - 54px); }
   #dpad {
     position: fixed; left: calc(env(safe-area-inset-left) + 14px); bottom: calc(env(safe-area-inset-bottom) + 14px);
     width: 150px; height: 150px; border-radius: 50%;
     background: rgba(255, 79, 139, 0.08); border: 2px solid rgba(255, 79, 139, 0.45);
+    transform: scale(var(--cs)); transform-origin: left bottom;
   }
   #dpad .arr { position: absolute; font-size: 26px; color: rgba(255, 156, 191, 0.75); width: 40px; text-align: center; }
   #dpad .arr.on { color: #fff; text-shadow: 0 0 10px var(--rosa); }
@@ -130,64 +141,81 @@
   #dpad .right { right: 4px; top: 56px; }
   #actions {
     position: fixed; right: calc(env(safe-area-inset-right) + 14px); bottom: calc(env(safe-area-inset-bottom) + 14px);
-    width: 200px; height: 170px;
+    width: 200px; height: 170px; transform: scale(var(--cs)); transform-origin: right bottom;
   }
   #actions .a { right: 0; bottom: 0; width: 88px; height: 88px; font-size: 30px; }
   #actions .s { right: 100px; bottom: 0; width: 64px; height: 64px; font-size: 22px; }
   #actions .bt { right: 12px; bottom: 100px; width: 60px; height: 60px; font-size: 18px; border-color: rgba(125, 255, 176, 0.5); background: rgba(125, 255, 176, 0.08); }
+  #actions .bt small { color: #9dffc4; font-size: 8px; }
   #actions .bt.ready { background: rgba(125, 255, 176, 0.45); border-color: #7dffb0; animation: blink 0.5s steps(2) infinite; }
-  @media (orientation: portrait) {
-    body.touch #rotate {
-      display: flex; position: fixed; inset: 0; z-index: 30; flex-direction: column; gap: 18px;
-      align-items: center; justify-content: center; text-align: center; padding: 30px;
-      background: #141617; color: var(--rosa); font-size: 22px; font-weight: bold; letter-spacing: 2px;
-    }
-    body.touch #rotate .ico { font-size: 64px; animation: tilt 1.6s ease-in-out infinite; }
-  }
-  @keyframes tilt { 0%, 30% { transform: rotate(0deg); } 60%, 100% { transform: rotate(90deg); } }
 </style>
 </head>
 <body>
+<div id="probe"></div>
 <div id="wrap">
   <canvas id="game" width="1200" height="720"></canvas>
-  <button id="mute" tabindex="-1" title="Ses Aç/Kapat">🔊</button>
+</div>
 
-  <div id="menu" class="overlay menu">
-    <p class="tagline">Matrisk kulesi Ajanlarla dolu. Camları kır, katları del, hayatta kal.</p>
-    <button id="btnStart" class="big" tabindex="-1">OYUNA BAŞLA</button>
-    <div class="controls">
-      <span><kbd>←</kbd><kbd>→</kbd></span><span>Yürü · iki kez dokun / <kbd>SHIFT</kbd> ile koş</span>
-      <span><kbd>↑</kbd></span><span>Zıpla (üst kata atla)</span>
-      <span><kbd>↓</kbd></span><span>Alt kata in (zeminden aşağı atla)</span>
-      <span><kbd>A</kbd></span><span>Saldırı · ateş · fırlat (basılı tut: kombo)</span>
-      <span><kbd>S</kbd></span><span>Silah / eşya al · Ajanı kaldır · çantayı al</span>
-      <span><kbd>SPACE</kbd></span><span>Bullet-Time (odak barı dolunca)</span>
-      <span><kbd>ESC</kbd><kbd>P</kbd></span><span>Duraklat</span>
-    </div>
-    <p class="hint">İpucu: Camları kır, döşemeyi del; masaları ve Ajanları kaldırıp fırlat.</p>
-    <p class="touch-help">Sol ped: yürü (uca kadar it = koş) · yukarı = zıpla · aşağı = alt kata in<br>A: vur / ateş / fırlat · S: al / kaldır · BT: Bullet-Time</p>
-    <p class="best" id="menuBest"></p>
+<div id="menu" class="overlay menu">
+  <canvas id="logo" width="536" height="72"></canvas>
+  <button id="btnStart" class="big" data-t="play"></button>
+  <div class="row">
+    <button id="btnScores" class="mid alt" data-t="scores"></button>
+    <button id="btnSettings" class="mid alt" data-t="settings"></button>
   </div>
+  <p class="best" id="menuBest"></p>
+  <p class="keys" data-t="keys"></p>
+</div>
 
-  <div id="pause" class="overlay dim hidden">
-    <h2>DURAKLATILDI</h2>
-    <button id="btnResume" class="big" tabindex="-1">DEVAM ET</button>
-    <button id="btnRestart" class="big alt" tabindex="-1">YENİDEN BAŞLA</button>
-    <p class="hint">ESC / P ile devam et</p>
+<div id="pause" class="overlay dim hidden">
+  <h2 data-t="paused"></h2>
+  <button id="btnResume" class="big" data-t="resume"></button>
+  <div class="row">
+    <button id="btnPauseSettings" class="mid alt" data-t="settings"></button>
+    <button id="btnRestart" class="mid alt" data-t="restart"></button>
   </div>
+  <button id="btnQuit" class="mid alt" data-t="mainMenu"></button>
+  <p class="hint keyonly" data-t="pauseHint"></p>
+</div>
 
-  <div id="over" class="overlay dim hidden">
-    <h2>SİSTEM ÇÖKTÜ</h2>
-    <div class="stats">
-      <span>SKOR</span><span id="stScore">0</span>
-      <span>ÖLDÜRÜLEN AJAN</span><span id="stKills">0</span>
-      <span>ULAŞILAN SEVİYE</span><span id="stStage">1</span>
-      <span>EN İYİ KOMBO</span><span id="stCombo">0</span>
-      <span>EN YÜKSEK SKOR</span><span id="stBest">0</span>
-    </div>
-    <p id="newRecord" class="hidden">★ YENİ REKOR ★</p>
-    <button id="btnRetry" class="big" tabindex="-1">TEKRAR OYNA</button>
+<div id="over" class="overlay dim hidden">
+  <h2 data-t="crash"></h2>
+  <div class="stats">
+    <span data-t="stScore"></span><span id="stScore">0</span>
+    <span data-t="stKills"></span><span id="stKills">0</span>
+    <span data-t="stLevel"></span><span id="stStage">1</span>
+    <span data-t="stCombo"></span><span id="stCombo">0</span>
+    <span data-t="stRank"></span><span id="stRank">-</span>
   </div>
+  <p id="newRecord" class="hidden" data-t="newRecord"></p>
+  <button id="btnRetry" class="big" data-t="again"></button>
+  <div class="row">
+    <button id="btnOverScores" class="mid alt" data-t="scores"></button>
+    <button id="btnOverMenu" class="mid alt" data-t="mainMenu"></button>
+  </div>
+</div>
+
+<div id="scores" class="overlay dim hidden">
+  <h2 data-t="scores"></h2>
+  <table id="scoreTable"></table>
+  <button id="btnScoresBack" class="mid" data-t="back"></button>
+</div>
+
+<div id="settings" class="overlay dim hidden">
+  <h2 data-t="settings"></h2>
+  <div class="opts">
+    <span data-t="optLang"></span>
+    <div class="seg" data-opt="lang"><button data-v="tr">TR</button><button data-v="en">EN</button></div>
+    <span data-t="optSfx"></span>
+    <div class="seg" data-opt="sfx"><button data-v="1" data-t="on"></button><button data-v="0" data-t="off"></button></div>
+    <span data-t="optMusic"></span>
+    <div class="seg" data-opt="music"><button data-v="1" data-t="on"></button><button data-v="0" data-t="off"></button></div>
+    <span data-t="optQuality"></span>
+    <div class="seg" data-opt="quality"><button data-v="auto" data-t="qAuto"></button><button data-v="high" data-t="qHigh"></button><button data-v="low" data-t="qLow"></button></div>
+    <span class="touchonly" data-t="optControls"></span>
+    <div class="seg touchonly" data-opt="controls"><button data-v="s" data-t="sizeS"></button><button data-v="m" data-t="sizeM"></button><button data-v="l" data-t="sizeL"></button></div>
+  </div>
+  <button id="btnSettingsBack" class="mid" data-t="back"></button>
 </div>
 
 <div id="touch">
@@ -199,13 +227,11 @@
     <span class="arr right" data-dir="ArrowRight">▶</span>
   </div>
   <div id="actions" class="pad">
-    <div class="tbtn a" data-code="KeyA">A<small>VUR</small></div>
-    <div class="tbtn s" data-code="KeyS">S<small>AL</small></div>
-    <div class="tbtn bt" id="btBtn" data-code="Space">BT</div>
+    <div class="tbtn a" data-code="KeyA">A<small data-t="tHit"></small></div>
+    <div class="tbtn s" data-code="KeyS">S<small data-t="tGrab"></small></div>
+    <div class="tbtn bt" id="btBtn" data-code="Space">BT<small data-t="tSlow"></small></div>
   </div>
 </div>
-<div id="rotate"><div class="ico">📱</div><div>OYNAMAK İÇİN TELEFONU YATAY ÇEVİR</div></div>
-
 <script>
 (() => {
 'use strict';
@@ -213,12 +239,15 @@
 // =====================================================================
 // Constants & world geometry
 // The simulation is frame based: every speed below is in world pixels per tick,
-// and the world runs at a fixed FPS ticks per second. The canvas shows a 400x240
-// world-pixel window scaled up by S, which keeps the pixel art chunky on phones.
+// and the world runs at a fixed FPS ticks per second. The canvas shows a window of the
+// world scaled up by S, which keeps the pixel art chunky on phones.
 // =====================================================================
-const W = 1200, H = 720;              // canvas size in screen pixels
-const S = 3;                          // screen pixels per world pixel
-const VIEW_W = W / S, VIEW_H = H / S; // 400 x 240 world pixels on screen
+// The view adapts to the screen's shape (landscape or portrait): the short side
+// always shows about 240 world px, the long side whatever the aspect ratio allows.
+const S = 3;                          // canvas pixels per world pixel
+let VIEW_W = 400, VIEW_H = 240;       // world pixels on screen, set by layout()
+let W = VIEW_W * S, H = VIEW_H * S;   // canvas size in canvas pixels
+const VIEW_SHORT = 240, VIEW_MAX_W = 600, VIEW_MAX_H = 640;
 const FPS = 41;                       // simulation ticks per second
 const GRID = 8;                       // tile grid cell size (world px)
 const GW = 82, GH = 124;              // map size in cells
@@ -356,6 +385,71 @@ const LOGO_FONT = {
 
 
 // =====================================================================
+// Language (TR / EN) and player settings
+// =====================================================================
+const STRINGS = {
+  tr: {
+    play: 'OYNA', scores: 'SKORLAR', settings: 'AYARLAR', back: 'GERİ',
+    keys: '← → ↑ ↓ hareket · A vur · S al · SPACE yavaşlat · P duraklat',
+    best: 'EN YÜKSEK SKOR', paused: 'DURAKLATILDI', resume: 'DEVAM ET', restart: 'YENİDEN',
+    mainMenu: 'ANA MENÜ', pauseHint: 'ESC / P ile devam et',
+    crash: 'SİSTEM ÇÖKTÜ', stScore: 'SKOR', stKills: 'ÖLDÜRÜLEN AJAN', stLevel: 'SEVİYE', stCombo: 'EN İYİ KOMBO',
+    stRank: 'SIRA', newRecord: '★ YENİ REKOR ★', again: 'TEKRAR OYNA',
+    colRank: '#', colScore: 'SKOR', colKills: 'AJAN', colLevel: 'SVY', colDate: 'TARİH', noScores: 'Henüz skor yok. Hadi oyna!',
+    optLang: 'Dil', optSfx: 'Ses efektleri', optMusic: 'Müzik', optQuality: 'Grafik', optControls: 'Tuş boyutu',
+    on: 'AÇIK', off: 'KAPALI', qAuto: 'OTO', qHigh: 'YÜKSEK', qLow: 'DÜŞÜK', sizeS: 'K', sizeM: 'O', sizeL: 'B',
+    tHit: 'VUR', tGrab: 'AL', tSlow: 'YAVAŞ',
+    hp: 'CAN', focus: 'ODAK', held: 'ELDE', level: 'SEVİYE', kills: 'AJAN', score: 'SKOR', next: 'SONRAKİ',
+    combo: 'KOMBO', record: 'REKOR', ammo: 'MERMİ', dura: 'DAYANIK', throwIt: 'A: FIRLAT', liftedAgent: 'AJAN',
+    btReady: '▶ YAVAŞLAT', btActive: '◉ BULLET-TIME ◉', survive: 'HAYATTA KAL', levelUp: 'SEVİYE',
+    scanHeal: 'CAN+15', scanAgent: 'AJAN!', lobby: 'LOBİ', floor: 'KAT', sign: 'MATRİSK A.Ş.',
+    qMedium: '> ORTA KALİTE <', qLowMsg: '> DÜŞÜK KALİTE <',
+  },
+  en: {
+    play: 'PLAY', scores: 'SCORES', settings: 'SETTINGS', back: 'BACK',
+    keys: '← → ↑ ↓ move · A hit · S grab · SPACE slow-mo · P pause',
+    best: 'BEST SCORE', paused: 'PAUSED', resume: 'RESUME', restart: 'RESTART',
+    mainMenu: 'MAIN MENU', pauseHint: 'ESC / P to resume',
+    crash: 'SYSTEM CRASH', stScore: 'SCORE', stKills: 'AGENTS KILLED', stLevel: 'LEVEL', stCombo: 'BEST COMBO',
+    stRank: 'RANK', newRecord: '★ NEW RECORD ★', again: 'PLAY AGAIN',
+    colRank: '#', colScore: 'SCORE', colKills: 'KILLS', colLevel: 'LVL', colDate: 'DATE', noScores: 'No scores yet. Go play!',
+    optLang: 'Language', optSfx: 'Sound effects', optMusic: 'Music', optQuality: 'Graphics', optControls: 'Button size',
+    on: 'ON', off: 'OFF', qAuto: 'AUTO', qHigh: 'HIGH', qLow: 'LOW', sizeS: 'S', sizeM: 'M', sizeL: 'L',
+    tHit: 'HIT', tGrab: 'GRAB', tSlow: 'SLOW',
+    hp: 'HP', focus: 'FOCUS', held: 'HELD', level: 'LEVEL', kills: 'KILLS', score: 'SCORE', next: 'NEXT',
+    combo: 'COMBO', record: 'BEST', ammo: 'AMMO', dura: 'DURAB', throwIt: 'A: THROW', liftedAgent: 'AGENT',
+    btReady: '▶ SLOW-MO', btActive: '◉ BULLET-TIME ◉', survive: 'SURVIVE', levelUp: 'LEVEL',
+    scanHeal: 'HP+15', scanAgent: 'AGENT!', lobby: 'LOBBY', floor: 'FLOOR', sign: 'MATRISK INC.',
+    qMedium: '> MEDIUM QUALITY <', qLowMsg: '> LOW QUALITY <',
+  },
+};
+const ITEM_NAMES_EN = {
+  none: 'FISTS', staff: 'STAFF', pistol: 'PISTOL', sword: 'KATANA', phazer: 'PHAZER', shotgun: 'SHOTGUN',
+  grenade: 'GRENADE', steel: 'STEEL PIPE', post: 'LAMP POST', desk: 'DESK', chair: 'CHAIR', chair2: 'ARMCHAIR',
+  trash: 'TRASH CAN', plant: 'POT PLANT', agent: 'AGENT', antenna: 'ANTENNA', lamp: 'STREET LAMP', heal: 'FIRST AID',
+};
+
+const SETTINGS_KEY = 'rosabullets_settings', SCORES_KEY = 'rosabullets_scores';
+const SETTINGS = (() => {
+  const def = {
+    lang: (navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en',
+    sfx: '1', music: '1', quality: 'auto', controls: 'm',
+  };
+  try { return Object.assign(def, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { return def; }
+})();
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(SETTINGS)); } catch (e) { /* storage unavailable */ }
+}
+const tx = key => (STRINGS[SETTINGS.lang] || STRINGS.tr)[key] || STRINGS.tr[key] || key;
+const itemName = type => (SETTINGS.lang === 'en' ? ITEM_NAMES_EN[type] : (ITEM_DEFS[type] || ITEM_DEFS.none).name) || type;
+
+// Fill every [data-t] element with the current language
+function applyLanguage() {
+  document.documentElement.lang = SETTINGS.lang;
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = tx(el.dataset.t); });
+}
+
+// =====================================================================
 // AudioEngine - every sound is synthesised with Web Audio (no audio files)
 // =====================================================================
 class AudioEngine {
@@ -363,12 +457,15 @@ class AudioEngine {
     this.ctx = null;
     this.master = null;
     this.noise = null;
-    this.muted = false;
+    this.sfxOn = SETTINGS.sfx === '1';
+    this.musicOn = SETTINGS.music === '1';
+    this.inMusic = false;   // set while the music loop schedules notes
     this.last = {};
     this.volume = 0.55;
   }
 
   init() {
+    this.unlockIOS();
     if (this.ctx) {
       if (this.ctx.state === 'suspended') this.ctx.resume();
       return;
@@ -377,7 +474,7 @@ class AudioEngine {
     if (!AC) return;
     this.ctx = new AC();
     this.master = this.ctx.createGain();
-    this.master.gain.value = this.muted ? 0 : this.volume;
+    this.master.gain.value = this.volume;
     const comp = this.ctx.createDynamicsCompressor();
     comp.threshold.value = -14;
     comp.ratio.value = 6;
@@ -391,21 +488,51 @@ class AudioEngine {
     this.noise = buf;
   }
 
-  setMuted(m) {
-    this.muted = m;
-    if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : this.volume, this.ctx.currentTime, 0.02);
+  // iPhones silence Web Audio when the ring/silent switch is off. A looping silent
+  // <audio> element moves the page to the "playback" audio session, so the game
+  // is heard like any other game.
+  unlockIOS() {
+    const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!ios || (!this.sfxOn && !this.musicOn)) return;
+    if (!this.unlockEl) {
+      const n = 4000, buf = new Uint8Array(44 + n), dv = new DataView(buf.buffer);
+      const str = (o, txt) => { for (let i = 0; i < txt.length; i++) buf[o + i] = txt.charCodeAt(i); };
+      str(0, 'RIFF'); dv.setUint32(4, 36 + n, true); str(8, 'WAVEfmt ');
+      dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
+      str(36, 'data'); dv.setUint32(40, n, true); buf.fill(128, 44);
+      let bin = '';
+      for (let i = 0; i < buf.length; i++) bin += String.fromCharCode(buf[i]);
+      const el = document.createElement('audio');
+      el.setAttribute('playsinline', '');
+      el.setAttribute('x-webkit-airplay', 'deny');
+      el.disableRemotePlayback = true;
+      el.loop = true;
+      el.src = 'data:audio/wav;base64,' + btoa(bin);
+      this.unlockEl = el;
+      document.addEventListener('visibilitychange', () => { if (document.hidden) el.pause(); });
+    }
+    const pr = this.unlockEl.play();
+    if (pr && pr.catch) pr.catch(() => {});
   }
+
+  setSfx(on) { this.sfxOn = on; this.init(); }
+  setMusic(on) { this.musicOn = on; this.init(); }
 
   // Rate limiter so dozens of simultaneous events don't stack into noise
   ok(key, gap = 0.03) {
-    if (!this.ctx || this.muted) return false;
+    if (!this.ctx || !this.sfxOn) return false;
     const t = this.ctx.currentTime;
     if (this.last[key] !== undefined && t - this.last[key] < gap) return false;
     this.last[key] = t;
     return true;
   }
 
+  // Effects and music can be switched off separately
+  silent() { return !this.ctx || (this.inMusic ? !this.musicOn : !this.sfxOn); }
+
   noiseBurst({ dur = 0.2, type = 'lowpass', freq = 1000, freqEnd = null, q = 1, gain = 0.5, attack = 0.002, start = 0 }) {
+    if (this.silent()) return;
     const c = this.ctx, t = c.currentTime + start;
     const src = c.createBufferSource();
     src.buffer = this.noise;
@@ -424,6 +551,7 @@ class AudioEngine {
   }
 
   tone({ type = 'sine', freq = 440, freqEnd = null, dur = 0.2, gain = 0.3, attack = 0.004, start = 0, lowpass = null }) {
+    if (this.silent()) return;
     const c = this.ctx, t = c.currentTime + start;
     const o = c.createOscillator();
     o.type = type;
@@ -608,11 +736,13 @@ class AudioEngine {
     const arp = [440, 523, 659, 523, 494, 587, 698, 587];
     let step = 0;
     const tick = () => {
-      if (!this.ctx || this.muted || this.musicOff) { step++; return; }
+      if (!this.ctx || !this.musicOn || this.musicOff) { step++; return; }
+      this.inMusic = true;
       const bar = Math.floor(step / 8) % 4, s = step % 8;
       if (s % 2 === 0) this.tone({ type: 'sawtooth', freq: bass[bar], dur: 0.2, gain: 0.09, lowpass: 420 });
       if (s === 4) this.noiseBurst({ dur: 0.05, type: 'highpass', freq: 6000, gain: 0.05 });
       if (step % 16 >= 8) this.tone({ type: 'square', freq: arp[s] * (bar === 2 ? 1.19 : 1), dur: 0.09, gain: 0.025, lowpass: 2200 });
+      this.inMusic = false;
       step++;
     };
     this.musicTimer = setInterval(tick, 150);
@@ -1536,7 +1666,7 @@ function controlStand(a) {
       if (!rectsOverlap(t.calc_body, a.calc_body)) continue;
       if (t.type_name === 'weapon' && a.on_pickup) {
         a.weaponSwitch(t);
-        if (a === game.player) a.actorScan(`${t.def.name}:${a.weapon.ammo}`);
+        if (a === game.player) a.actorScan(`${itemName(t.itemType)}:${a.weapon.ammo}`);
         a.goto = a.on_pickup;
         game.removeActor(t);
         a.game.audio.pickup();
@@ -1546,14 +1676,14 @@ function controlStand(a) {
         a.goto = a.on_pickup;
         a.score += 15;
         a.hp += 15;
-        if (a === game.player) { a.actorScan('CAN+15'); game.particles.glyphs(a.xp, a.yp, 10, '#5cff9d'); }
+        if (a === game.player) { a.actorScan(tx('scanHeal')); game.particles.glyphs(a.xp, a.yp, 10, '#5cff9d'); }
         t.goto = 'heal_die';
         t.hp = 0;
         return;
       }
       if (t.type_name === 'carry' && a.team !== t.team && a.on_carry) {
         a.weaponSwitch(t);
-        if (a === game.player) a.actorScan(t.kind === 'agent' ? 'AJAN!' : t.def.name);
+        if (a === game.player) a.actorScan(t.kind === 'agent' ? tx('scanAgent') : itemName(t.itemType));
         a.goto = a.on_carry;
         game.removeActor(t);
         a.game.audio.pickup();
@@ -1858,22 +1988,25 @@ class Game {
     this.particles = new ParticleSystem(this);
     this.map = new TileMap(this);
     this.renderer = new Renderer(canvas, this);
-    this.highScore = this.loadHighScore();
+    this.scores = this.loadScores();
+    this.highScore = this.scores.length ? this.scores[0].s : this.loadHighScore();
+    const $ = id => document.getElementById(id);
     this.ui = {
-      menu: document.getElementById('menu'),
-      pause: document.getElementById('pause'),
-      over: document.getElementById('over'),
-      mute: document.getElementById('mute'),
-      menuBest: document.getElementById('menuBest'),
-      newRecord: document.getElementById('newRecord'),
+      menu: $('menu'), pause: $('pause'), over: $('over'), scores: $('scores'), settings: $('settings'),
+      menuBest: $('menuBest'), newRecord: $('newRecord'), scoreTable: $('scoreTable'), logo: $('logo'),
     };
+    this.screen = 'menu';      // which overlay is open
+    this.screenBack = 'menu';  // where "back" returns from scores / settings
+    this.lastRank = -1;        // row to highlight in the score table
+    this.hurt = 0;             // red screen-edge flash when Neox takes damage
     this.isTouch = window.matchMedia('(pointer: coarse)').matches;
     if (this.isTouch) {
       document.body.classList.add('touch');
-      document.getElementById('touch').appendChild(this.ui.mute); // keep mute in the screen corner on phones
       this.touch = new TouchControls(this);
       document.addEventListener('contextmenu', e => e.preventDefault());
     }
+    applyLanguage();
+    this.applySettings();
     this.setUIState('menu');
     this.bindUI();
     this.reset();
@@ -1888,9 +2021,13 @@ class Game {
     this.canvas.classList.toggle('grey', state === 'paused' || state === 'gameover' || (state === 'playing' && this.ended));
   }
 
-  get portraitPhone() { return this.isTouch && window.innerHeight > window.innerWidth; }
+  // Show exactly one overlay (or none while playing)
+  showScreen(name) {
+    this.screen = name;
+    for (const k of ['menu', 'pause', 'over', 'scores', 'settings']) this.show(this.ui[k], k === name);
+  }
 
-  // Full screen + landscape lock where the browser allows it (Android Chrome); ignored elsewhere
+  // Full screen where the browser allows it (Android Chrome); the app is already full screen
   enterFullscreen() {
     if (!this.isTouch) return;
     const el = document.documentElement;
@@ -1898,11 +2035,7 @@ class Game {
     if (!req || document.fullscreenElement || document.webkitFullscreenElement) return;
     try {
       const pr = req.call(el, { navigationUI: 'hide' });
-      if (pr && pr.then) {
-        pr.then(() => {
-          if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
-        }).catch(() => {});
-      }
+      if (pr && pr.catch) pr.catch(() => {});
     } catch (e) { /* fullscreen not allowed */ }
   }
 
@@ -1910,29 +2043,113 @@ class Game {
   loadHighScore() {
     try { return parseInt(localStorage.getItem(HS_KEY), 10) || 0; } catch (e) { return 0; }
   }
-  saveHighScore() {
-    try { localStorage.setItem(HS_KEY, String(this.highScore)); } catch (e) { /* storage unavailable */ }
+  loadScores() {
+    try {
+      const list = JSON.parse(localStorage.getItem(SCORES_KEY) || '[]');
+      return Array.isArray(list) ? list.filter(e => e && typeof e.s === 'number').slice(0, 10) : [];
+    } catch (e) { return []; }
+  }
+  // Insert a finished run into the top 10; returns its rank (0-based) or -1
+  recordScore(entry) {
+    if (entry.s <= 0) return -1;
+    const list = this.scores;
+    let i = list.findIndex(e => entry.s > e.s);
+    if (i < 0) i = list.length;
+    if (i >= 10) return -1;
+    list.splice(i, 0, entry);
+    list.length = Math.min(list.length, 10);
+    try {
+      localStorage.setItem(SCORES_KEY, JSON.stringify(list));
+      localStorage.setItem(HS_KEY, String(list[0].s));
+    } catch (e) { /* storage unavailable */ }
+    return i;
   }
   updateMenuBest() {
-    this.ui.menuBest.textContent = this.highScore > 0 ? `EN YÜKSEK SKOR: ${this.highScore}` : '';
+    this.ui.menuBest.textContent = this.highScore > 0 ? `${tx('best')}: ${this.highScore}` : '';
   }
+
+  renderScores() {
+    const tb = this.ui.scoreTable;
+    tb.textContent = '';
+    if (!this.scores.length) {
+      const tr = tb.insertRow(), td = tr.insertCell();
+      td.colSpan = 5; td.className = 'empty'; td.textContent = tx('noScores');
+      return;
+    }
+    const head = tb.insertRow();
+    for (const k of ['colRank', 'colScore', 'colKills', 'colLevel', 'colDate']) {
+      const th = document.createElement('th');
+      th.textContent = tx(k);
+      head.appendChild(th);
+    }
+    this.scores.forEach((e, i) => {
+      const tr = tb.insertRow();
+      if (i === this.lastRank) tr.className = 'me';
+      const d = new Date(e.d || 0);
+      const date = e.d ? `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getFullYear()).slice(2)}` : '-';
+      for (const v of [i + 1, e.s, e.k, e.l, date]) tr.insertCell().textContent = v;
+    });
+  }
+
+  // ---------- settings ----------
+  applySettings() {
+    const r = this.renderer;
+    r.quality = SETTINGS.quality === 'low' ? 'low' : 'high';
+    this.particles.max = r.quality === 'low' ? 250 : 700;
+    this.audio.sfxOn = SETTINGS.sfx === '1';
+    this.audio.musicOn = SETTINGS.music === '1';
+    document.documentElement.style.setProperty('--cs', { s: '0.82', m: '1', l: '1.22' }[SETTINGS.controls] || '1');
+    document.querySelectorAll('.seg').forEach(seg => {
+      const v = SETTINGS[seg.dataset.opt];
+      seg.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.v === v));
+    });
+  }
+
+  setOption(opt, v) {
+    SETTINGS[opt] = v;
+    saveSettings();
+    if (opt === 'lang') {
+      applyLanguage();
+      this.renderer.rebuildBuilding();
+      this.updateMenuBest();
+    }
+    if (opt === 'quality') this.ramp = { frame: 0, total: 0 };
+    this.applySettings();
+    if (opt === 'sfx' && v === '1') { this.audio.init(); this.audio.pickup(); }
+    if (opt === 'music' && v === '1') { this.audio.init(); this.audio.startMusic(); }
+  }
+
+  openSub(name) {
+    this.screenBack = this.screen;
+    if (name === 'scores') this.renderScores();
+    this.showScreen(name);
+  }
+  closeSub() { this.showScreen(this.screenBack); }
 
   // ---------- UI wiring ----------
   bindUI() {
     const click = (id, fn) => document.getElementById(id).addEventListener('click', e => {
       e.currentTarget.blur();
+      this.audio.init();
       fn();
     });
     click('btnStart', () => this.start());
     click('btnRetry', () => this.start());
     click('btnResume', () => this.resume());
     click('btnRestart', () => this.start());
-    this.ui.mute.addEventListener('click', e => {
-      e.stopPropagation();
-      e.currentTarget.blur();
-      this.audio.init();
-      this.audio.setMuted(!this.audio.muted);
-      this.ui.mute.textContent = this.audio.muted ? '🔇' : '🔊';
+    click('btnQuit', () => this.toMenu());
+    click('btnOverMenu', () => this.toMenu());
+    click('btnScores', () => { this.lastRank = -1; this.openSub('scores'); });
+    click('btnOverScores', () => this.openSub('scores'));
+    click('btnSettings', () => this.openSub('settings'));
+    click('btnPauseSettings', () => this.openSub('settings'));
+    click('btnScoresBack', () => this.closeSub());
+    click('btnSettingsBack', () => this.closeSub());
+    document.querySelectorAll('.seg').forEach(seg => {
+      seg.querySelectorAll('button').forEach(b => b.addEventListener('click', e => {
+        e.currentTarget.blur();
+        this.setOption(seg.dataset.opt, b.dataset.v);
+      }));
     });
     window.addEventListener('blur', () => { if (this.state === 'playing') this.pause(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'playing') this.pause(); });
@@ -1946,38 +2163,55 @@ class Game {
     this.enterFullscreen();
     this.reset();
     this.setUIState('playing');
-    this.show(this.ui.menu, false);
-    this.show(this.ui.pause, false);
-    this.show(this.ui.over, false);
-    this.setBanner('HAYATTA KAL', 'Ajanlar binayı sardı. İçeri gir!', 2.4);
+    this.showScreen(null);
+    this.setBanner(tx('survive'), null, 2.2);
   }
   pause() {
+    if (this.state !== 'playing') return;
     this.setUIState('paused');
     this.audio.musicOff = true;
-    this.show(this.ui.pause, true);
+    this.showScreen('pause');
   }
   resume() {
-    if (this.portraitPhone) return;
     this.audio.init();
     this.audio.musicOff = this.ended;
     this.setUIState('playing');
-    this.show(this.ui.pause, false);
+    this.showScreen(null);
     this.input.clearPressed();
+  }
+  toMenu() {
+    this.audio.musicOff = true;
+    this.reset();
+    this.setUIState('menu');
+    this.showScreen('menu');
+    this.updateMenuBest();
   }
 
   gameOver() {
     this.setUIState('gameover');
     const p = this.player;
     const isRecord = p.score > this.highScore;
-    if (isRecord) { this.highScore = p.score; this.saveHighScore(); }
+    this.lastRank = this.recordScore({ s: p.score, k: p.kills, l: this.level + 1, c: this.bestCombo, d: Date.now() });
+    if (isRecord) this.highScore = p.score;
     document.getElementById('stScore').textContent = p.score;
     document.getElementById('stKills').textContent = p.kills;
     document.getElementById('stStage').textContent = this.level + 1;
     document.getElementById('stCombo').textContent = this.bestCombo;
-    document.getElementById('stBest').textContent = this.highScore;
+    document.getElementById('stRank').textContent = this.lastRank >= 0 ? `${this.lastRank + 1} / 10` : '-';
     this.show(this.ui.newRecord, isRecord);
-    this.show(this.ui.over, true);
+    this.showScreen('over');
     this.updateMenuBest();
+  }
+
+  // Screen size or orientation changed
+  onResize() {
+    this.renderer.resize();
+    if (this.cam) {
+      this.cam.x = this.cam.px = clamp(this.cam.x, 0, MAP_W - VIEW_W);
+      this.cam.y = this.cam.py = clamp(this.cam.y, 0, MAP_H - VIEW_H);
+      this.updateCamera();
+      this.cam.px = this.cam.x; this.cam.py = this.cam.y;
+    }
   }
 
   // ---------- world setup ----------
@@ -2021,7 +2255,7 @@ class Game {
     a.states = CHAR_STATES;
     a.is_heavy = true;
     a.can_hue = true;
-    a.hp = kind === 'neox' ? PLAYER_HP : MIN_ENEMY_HP;
+    a.hp = a.maxHp = kind === 'neox' ? PLAYER_HP : MIN_ENEMY_HP;
     a.weapon = { type: 'none', ammo: 1, hp: 0, team: TEAM_NONE, pal: null };
     a.setDam(FIST_DAM);
     if (kind === 'neox') {
@@ -2065,6 +2299,7 @@ class Game {
     if (w.type === 'agent') {
       const g = this.spawnChar('agent', x, y, face);
       g.hp = Math.max(1, w.hp);
+      g.maxHp = Math.max(MIN_ENEMY_HP + this.level, g.hp);
       if (w.pal) g.pal = w.pal;
       g.goto = 'thrown';
       g.on_ground = false;
@@ -2108,7 +2343,7 @@ class Game {
   spawnSkyAgent(armed) {
     const a = this.spawnChar('agent', rand(16, MAP_W - 16), -randInt(0, 50) - 25, Math.random() < 0.5 ? -1 : 1);
     if (armed) a.pendingWeapon = WEAPONS[randInt(1, Math.max(1, Math.min(this.level, WEAPONS.length - 1)))];
-    a.hp = MIN_ENEMY_HP + this.level;
+    a.hp = a.maxHp = MIN_ENEMY_HP + this.level;
     a.materialize = 1;
     return a;
   }
@@ -2287,6 +2522,7 @@ class Game {
       }
       if (t === player && dmg > 0) {
         this.combo = 0;
+        this.hurt = Math.min(1, this.hurt + 0.35 + dmg * 0.05);
         this.addShake(heavy ? 6 : 3);
         if (this.isTouch && navigator.vibrate) navigator.vibrate(heavy ? 60 : 30);
       }
@@ -2460,7 +2696,7 @@ class Game {
     if (this.level !== lvl) {
       this.level = lvl;
       p.score += lvl * 100;
-      this.setBanner(`SEVİYE ${lvl + 1}`, 'İLK YARDIM ÇANTASI DÜŞTÜ · Ajanlar hızlanıyor', 2.2);
+      this.setBanner(`${tx('levelUp')} ${lvl + 1}`, null, 2.0);
       this.audio.levelUp();
       this.appearItem('heal');
       if (carries <= 3) this.appearItem(choose(CARRIES));
@@ -2482,7 +2718,7 @@ class Game {
     p.hp = 0;
     p.ai = null;
     p.key_left = p.key_right = p.key_up = p.key_down = p.key_attack = p.key_pickup = false;
-    p.actorScan('SİSTEM ÇÖKTÜ');
+    p.actorScan(tx('crash'));
     this.audio.musicOff = true;
     this.audio.death();
     this.bt.active = false;
@@ -2627,14 +2863,13 @@ class Game {
   update(dt) {
     const input = this.input;
     if (input.consume('Escape') || input.consume('KeyP')) {
-      if (this.state === 'playing') this.pause();
+      if (this.screen === 'scores' || this.screen === 'settings') this.closeSub();
+      else if (this.state === 'playing') this.pause();
       else if (this.state === 'paused') this.resume();
     }
-    if (input.consume('Enter') && (this.state === 'menu' || this.state === 'gameover')) this.start();
-    if (this.touch) {
-      this.touch.update();
-      if (this.state === 'playing' && this.portraitPhone) this.pause();
-    }
+    if (input.consume('Enter') && (this.screen === 'menu' || this.screen === 'over')) this.start();
+    if (this.touch) this.touch.update();
+    if (this.hurt > 0) this.hurt = Math.max(0, this.hurt - dt * 1.8);
     const live = this.state === 'playing' || this.state === 'gameover';
     if (!live) { input.clearPressed(); return; }
 
@@ -2676,7 +2911,7 @@ class Game {
 
   // Adaptive quality, like the original: sustained low frame rates drop detail
   sampleFps(dt) {
-    if (this.state !== 'playing' || dt <= 0) return;
+    if (this.state !== 'playing' || dt <= 0 || SETTINGS.quality !== 'auto') return;
     const r = this.ramp;
     if (r.frame >= RAMP_SAMPLE) return;
     r.frame++;
@@ -2687,7 +2922,7 @@ class Game {
     if (avg < RAMP_GOAL - RAMP_DEVIATE && rd.quality !== 'low') {
       rd.quality = rd.quality === 'high' ? 'medium' : 'low';
       this.particles.max = rd.quality === 'low' ? 250 : 450;
-      rd.qualityMsg = { text: rd.quality === 'medium' ? '> ORTA KALİTE <' : '> DÜŞÜK KALİTE <', life: 2.5 };
+      rd.qualityMsg = { text: rd.quality === 'medium' ? tx('qMedium') : tx('qLowMsg'), life: 2.5 };
       if (rd.quality === 'medium') { r.frame = 0; r.total = 0; }
     }
   }
@@ -2723,12 +2958,11 @@ class Renderer {
     this.qualityMsg = null;
     // World buffer: one world pixel per buffer pixel
     this.wb = document.createElement('canvas');
-    this.wb.width = VIEW_W; this.wb.height = VIEW_H;
     this.wg = this.wb.getContext('2d');
-    this.vignette = this.buildVignette();
-    this.scan = this.buildScanlines();
+    this.us = 1;      // canvas pixels per CSS pixel: HUD and text are laid out in CSS pixels
+    this.hudH = 60;   // height of the HUD strip in CSS pixels
     this.buildGlyphAtlas();
-    this.initRain();
+    this.resize();
     this.skyline = this.buildSkyline();
     this.bg = this.buildBuilding();
     this.cc = document.createElement('canvas');
@@ -2741,12 +2975,39 @@ class Renderer {
 
   onReset() { this.qualityMsg = null; }
 
+  // Rebuild every buffer whose size follows the screen
+  resize() {
+    this.wb.width = VIEW_W; this.wb.height = VIEW_H;
+    this.vignette = this.buildVignette();
+    this.scan = this.buildScanlines();
+    this.hurtEdge = this.buildHurtEdge();
+    this.initRain();
+    const lay = this.game.lay;
+    this.us = lay ? Math.max(0.5, W / lay.cssW) : 1;
+  }
+
+  rebuildBuilding() { this.bg = this.buildBuilding(); }
+
+  buildHurtEdge() {
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const r = Math.max(W, H);
+    const grad = g.createRadialGradient(W / 2, H / 2, r * 0.32, W / 2, H / 2, r * 0.72);
+    grad.addColorStop(0, 'rgba(211,18,63,0)');
+    grad.addColorStop(1, 'rgba(211,18,63,0.85)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+    return c;
+  }
+
   // ---------- static layers ----------
   buildVignette() {
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
     const g = c.getContext('2d');
-    const grad = g.createRadialGradient(W / 2, H / 2, 300, W / 2, H / 2, 780);
+    const r = Math.max(W, H);
+    const grad = g.createRadialGradient(W / 2, H / 2, r * 0.25, W / 2, H / 2, r * 0.65);
     grad.addColorStop(0, 'rgba(0,0,0,0)');
     grad.addColorStop(1, 'rgba(0,0,0,0.5)');
     g.fillStyle = grad;
@@ -2896,11 +3157,13 @@ class Renderer {
           g.fillStyle = (px / 24) % 2 ? '#26302d' : '#2a3431';
           g.fillRect(px, top + 8, 23, hh - 8);
         }
-        g.fillStyle = '#1b2220'; g.fillRect(x0 + 200, bottom - 16, 80, 16);
-        g.fillStyle = '#323d39'; g.fillRect(x0 + 198, bottom - 18, 84, 3);
+        g.fillStyle = '#1b2220'; g.fillRect(x0 + 142, bottom - 16, 80, 16);
+        g.fillStyle = '#323d39'; g.fillRect(x0 + 140, bottom - 18, 84, 3);
         g.fillStyle = ROSA; g.font = 'bold 10px monospace'; g.textBaseline = 'top';
-        g.fillText('MATRİSK A.Ş.', x0 + 204, top + 16);
-        g.fillStyle = 'rgba(255,79,139,0.25)'; g.fillRect(x0 + 200, top + 28, 80, 1);
+        g.textAlign = 'center';
+        g.fillText(tx('sign'), x0 + 182, top + 16);
+        g.textAlign = 'left';
+        g.fillStyle = 'rgba(255,79,139,0.25)'; g.fillRect(x0 + 142, top + 28, 80, 1);
       }
       // Columns
       for (let cx = x0 + 118; cx < x1 - 20; cx += 120) {
@@ -2923,7 +3186,9 @@ class Renderer {
       g.fillStyle = 'rgba(255,79,139,0.4)';
       g.font = 'bold 8px monospace';
       g.textBaseline = 'top';
-      g.fillText(lobby ? 'LOBİ' : `KAT ${SLABS - 1 - k}`, x1 - 44, top + 3);
+      g.textAlign = 'right';
+      g.fillText(lobby ? tx('lobby') : `${tx('floor')} ${SLABS - 1 - k}`, x1 - 6, top + 3);
+      g.textAlign = 'left';
       void r;
     }
     // Street: sidewalk, curb and asphalt down to the bottom of the map
@@ -3618,6 +3883,14 @@ class Renderer {
             a.alpha = a0 * 0.25; this.drawChar(wg, a, x - a.xs * 0.6, y - a.ys * 0.6); a.alpha = a0;
           }
           this.drawChar(wg, a, x, y);
+          // Agent health: a small bar over the head once it has been hurt
+          if (a.kind === 'agent' && a.hp > 0 && a.alpha > 0.5 && a.maxHp && a.hp < a.maxHp) {
+            const bx = Math.round(x) - 8, by = Math.round(y) - 46;
+            wg.fillStyle = 'rgba(0,0,0,0.7)'; wg.fillRect(bx - 1, by - 1, 18, 4);
+            wg.fillStyle = '#3a1219'; wg.fillRect(bx, by, 16, 2);
+            wg.fillStyle = a.hp / a.maxHp > 0.4 ? ROSA : CRIMSON;
+            wg.fillRect(bx, by, Math.max(1, Math.round(16 * a.hp / a.maxHp)), 2);
+          }
         } else if (a.kind === 'item') {
           if (a.anim === 'explode') { this.drawExplosion(wg, a, x, y); continue; }
           const sh = a.shake_size ? a.shake_size * a.shake_dir * 0.5 : 0;
@@ -3648,10 +3921,11 @@ class Renderer {
       g.fillRect(0, 0, W, H);
       if (!low) g.drawImage(this.scan, 0, 0);
       if (Math.floor(this.time * 4) % 2 === 0) {
+        const us = this.us;
         g.fillStyle = 'rgba(125,255,176,0.85)';
-        g.font = 'bold 16px "Courier New", monospace';
+        g.font = `bold ${Math.round(14 * us)}px "Courier New", monospace`;
         g.textAlign = 'center';
-        g.fillText('◉ BULLET-TIME ◉', W / 2, 92);
+        g.fillText(tx('btActive'), W / 2, (this.hudH + 20) * us);
         g.textAlign = 'left';
       }
     }
@@ -3661,17 +3935,23 @@ class Renderer {
       g.fillStyle = `rgba(30,255,120,${k * 0.25})`;
       g.fillRect(0, 0, W, H);
     }
+    if (game.hurt > 0.02) {
+      g.globalAlpha = Math.min(1, game.hurt);
+      g.drawImage(this.hurtEdge, 0, 0);
+      g.globalAlpha = 1;
+    }
     if (game.banner) this.drawBanner(g, game.banner);
     if (this.qualityMsg) {
-      g.fillStyle = 'rgba(125,255,176,0.8)'; g.font = 'bold 13px "Courier New", monospace'; g.textAlign = 'center';
-      g.fillText(this.qualityMsg.text, W / 2, H - 20); g.textAlign = 'left';
+      g.fillStyle = 'rgba(125,255,176,0.8)'; g.font = `bold ${Math.round(12 * this.us)}px "Courier New", monospace`; g.textAlign = 'center';
+      g.fillText(this.qualityMsg.text, W / 2, (this.hudH + 40) * this.us); g.textAlign = 'left';
     }
     if (!low) g.drawImage(this.vignette, 0, 0);
   }
 
   // Typewriter data-scan readouts above actors (screen resolution)
   drawScans(g, game) {
-    g.font = 'bold 15px "Courier New", monospace';
+    const us = this.us;
+    g.font = `bold ${Math.round(13 * us)}px "Courier New", monospace`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     for (const a of game.actors) {
@@ -3679,9 +3959,9 @@ class Renderer {
       const [x, y] = this.lerpPos(a, game);
       const sx = (x - this.camX) * S, sy = (y - this.camY - 52) * S;
       const txt = a.scan.txt.slice(0, a.scan.shown) + (a.scan.shown < a.scan.txt.length ? '█' : '');
-      const w = g.measureText(txt).width + 12;
-      g.fillStyle = 'rgba(5,10,8,0.75)'; g.fillRect(sx - w / 2, sy - 11, w, 22);
-      g.fillStyle = 'rgba(125,255,176,0.6)'; g.fillRect(sx - w / 2, sy + 10, w, 1);
+      const w = g.measureText(txt).width + 10 * us, hh = 10 * us;
+      g.fillStyle = 'rgba(5,10,8,0.75)'; g.fillRect(sx - w / 2, sy - hh, w, hh * 2);
+      g.fillStyle = 'rgba(125,255,176,0.6)'; g.fillRect(sx - w / 2, sy + hh - 1, w, Math.max(1, us));
       g.fillStyle = a === game.player ? '#9dffc4' : ROSA_SOFT;
       g.fillText(txt, sx, sy);
     }
@@ -3697,14 +3977,16 @@ class Renderer {
       if (a.kind !== 'agent' || a.hp <= 0 || a.removed || a.alpha < 0.5) continue;
       const sx = (a.xp - this.camX) * S, sy = (a.yp - 20 - this.camY) * S;
       if (sx > 0 && sx < W && sy > 0 && sy < H) continue;
-      const ex = clamp(sx, 26, W - 26), ey = clamp(sy, 70, H - 26);
+      const m = 16 * this.us;
+      const ex = clamp(sx, m, W - m), ey = clamp(sy, (this.hudH + 14) * this.us, H - m);
       const ang = Math.atan2(sy - ey, sx - ex);
       g.save();
       g.translate(ex, ey);
       g.rotate(ang);
       g.globalAlpha = 0.75;
       g.fillStyle = ROSA;
-      g.beginPath(); g.moveTo(12, 0); g.lineTo(-6, -8); g.lineTo(-6, 8); g.closePath(); g.fill();
+      g.scale(this.us, this.us);
+      g.beginPath(); g.moveTo(9, 0); g.lineTo(-5, -6); g.lineTo(-5, 6); g.closePath(); g.fill();
       g.restore();
     }
     g.globalAlpha = 1;
@@ -3728,21 +4010,21 @@ class Renderer {
   }
 
   drawBanner(g, b) {
-    const a = clamp(b.life / b.max * 2, 0, 1);
+    const a = clamp(b.life / b.max * 2, 0, 1), us = this.us;
+    const cw = W / us, ch = H / us;
+    g.save();
+    g.scale(us, us);
     g.globalAlpha = a;
+    const size = Math.min(40, cw / 12);
     g.fillStyle = 'rgba(14,15,16,0.75)';
-    g.fillRect(0, H / 2 - 54, W, 96);
-    g.fillStyle = ROSA; g.fillRect(0, H / 2 - 54, W, 2); g.fillRect(0, H / 2 + 40, W, 2);
+    g.fillRect(0, ch / 2 - size * 1.1, cw, size * 1.9);
+    g.fillStyle = ROSA; g.fillRect(0, ch / 2 - size * 1.1, cw, 2); g.fillRect(0, ch / 2 + size * 0.8 - 2, cw, 2);
     g.textAlign = 'center';
-    g.font = 'bold 40px "Courier New", monospace';
-    g.fillStyle = CRIMSON; g.fillText(b.text, W / 2 + 3, H / 2 - 6);
-    g.fillStyle = '#ffe3ee'; g.fillText(b.text, W / 2, H / 2 - 9);
-    if (b.sub) {
-      g.font = 'bold 16px "Courier New", monospace';
-      g.fillStyle = ROSA_SOFT; g.fillText(b.sub, W / 2, H / 2 + 24);
-    }
-    g.textAlign = 'left';
-    g.globalAlpha = 1;
+    g.textBaseline = 'middle';
+    g.font = `bold ${Math.round(size)}px "Courier New", monospace`;
+    g.fillStyle = CRIMSON; g.fillText(b.text, cw / 2 + 3, ch / 2 - size * 0.12 + 3);
+    g.fillStyle = '#ffe3ee'; g.fillText(b.text, cw / 2, ch / 2 - size * 0.12);
+    g.restore();
   }
 
   bar(g, x, y, w, h, frac, c1, c2, bg) {
@@ -3755,59 +4037,106 @@ class Renderer {
     g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(x, y, fw, Math.max(1, Math.floor(h / 4)));
   }
 
+  // HUD laid out in CSS pixels so it reads the same on a phone and a monitor.
+  // Wide screens get two rows, phones (and portrait) a compact three-row strip.
   drawHUD(game) {
-    const g = this.ctx, p = game.player;
-    g.fillStyle = 'rgba(13,14,16,0.82)'; g.fillRect(0, 0, W, 54);
-    g.fillStyle = 'rgba(255,79,139,0.6)'; g.fillRect(0, 54, W, 2);
-    g.textBaseline = 'middle';
-    g.font = 'bold 13px "Courier New", monospace';
+    const g = this.ctx, p = game.player, us = this.us;
+    const lay = game.lay || { insetL: 0, insetR: 0, insetT: 0 };
+    const cw = W / us;
+    const portrait = document.body.classList.contains('portrait');
+    const left = lay.insetL + (game.isTouch && !portrait ? 60 : 12);
+    const right = cw - lay.insetR - 12;
+    const avail = right - left;
+    const top = lay.insetT;
+    const wide = avail >= 900;
     const blink = Math.floor(this.time * 5) % 2 === 0;
+    const F = (px, bold = true) => `${bold ? 'bold ' : ''}${px}px "Courier New", monospace`;
 
-    // Left: health (can go above 100 with first-aid kits) + focus
-    g.fillStyle = '#ffd3e2'; g.fillText('CAN', 18, 17);
     const hp = Math.max(0, Math.ceil(p.hp));
-    this.bar(g, 62, 10, 230, 14, Math.min(hp, PLAYER_HP) / PLAYER_HP, CRIMSON, ROSA, '#2a1419');
-    if (hp > PLAYER_HP) this.bar(g, 62, 10, Math.round(230 * Math.min(1, (hp - PLAYER_HP) / PLAYER_HP)), 4, 1, '#2f9e62', '#7dffb0', '#12261c');
-    g.fillStyle = hp <= 25 && blink ? ROSA : '#fff'; g.fillText(String(hp), 300, 17);
-    g.fillStyle = '#9dffc4'; g.fillText('ODAK', 18, 41);
-    const full = game.focus >= 100 && !game.bt.active;
-    this.bar(g, 62, 37, 230, 9, game.focus / 100, '#2f9e62', full && blink ? '#ffffff' : '#7dffb0', '#12261c');
-    if (full) { g.fillStyle = blink ? '#7dffb0' : '#2f8a58'; g.fillText(`${game.isTouch ? 'BT' : 'SPACE'} ▶ BULLET-TIME`, 300, 41); }
-
-    // Middle: what Neox holds
     const w = p.weapon || { type: 'none', ammo: 1 };
     const d = ITEM_DEFS[w.type] || ITEM_DEFS.none;
-    let name = d.name, info = 'A: YUMRUK · A A: TEKME';
-    if (d.kind === 'carry') info = 'A: FIRLAT';
-    else if (d.kind === 'weapon') info = `${d.shot || w.type === 'shotgun' ? 'MERMİ' : 'DAYANIK'}: ${w.ammo}`;
-    if (w.type === 'agent') name = 'AJAN (KALDIRILDI)';
-    g.fillStyle = ROSA_SOFT; g.fillText('ELDE', 470, 17);
-    g.fillStyle = '#ffffff'; g.font = 'bold 15px "Courier New", monospace'; g.fillText(name, 518, 17);
-    g.font = 'bold 13px "Courier New", monospace';
-    g.fillStyle = d.kind === 'weapon' && w.ammo <= 3 && blink ? ROSA : '#d8c9cf';
-    g.fillText(info, 518, 41);
-
-    // Right: level, kills, combo, score (leaves room for the mute button)
-    g.textAlign = 'right';
-    const rx = 1128;
-    g.fillStyle = '#d8c9cf';
-    g.fillText(`SEVİYE ${game.level + 1}`, rx - 330, 17);
-    g.fillText(`KILLS ${p.kills}`, rx - 205, 17);
-    g.fillStyle = '#ffffff';
-    g.font = 'bold 15px "Courier New", monospace';
-    g.fillText(`SKOR ${String(p.score).padStart(7, '0')}`, rx, 17);
-    g.font = 'bold 13px "Courier New", monospace';
+    let name = itemName(w.type), info = '';
+    if (w.type === 'agent') name = tx('liftedAgent');
+    if (d.kind === 'carry') info = tx('throwIt');
+    else if (d.kind === 'weapon') info = `${d.shot || w.type === 'shotgun' ? tx('ammo') : tx('dura')}: ${w.ammo}`;
+    const full = game.focus >= 100 && !game.bt.active;
     const toNext = AI_KILLS_PER_LEVEL - (p.kills % AI_KILLS_PER_LEVEL);
-    g.fillStyle = '#8f8187'; g.fillText(`SONRAKİ SEVİYE: ${toNext}`, rx - 205, 41);
+
+    g.save();
+    g.scale(us, us);
+    g.textBaseline = 'middle';
+    const rows = wide ? [top + 16, top + 38] : [top + 14, top + 32, top + 50];
+    this.hudH = (wide ? 52 : 62) + top;
+    g.fillStyle = 'rgba(13,14,16,0.74)'; g.fillRect(0, 0, cw, this.hudH);
+    g.fillStyle = 'rgba(255,79,139,0.55)'; g.fillRect(0, this.hudH, cw, 2);
+
+    // Health: red flash when hit, a green overflow strip above 100 from first-aid kits
+    const fs = wide ? 13 : 12;
+    const barW = wide ? 200 : clamp(avail * 0.34, 90, 170);
+    const bx = left + (wide ? 48 : 46);
+    g.font = F(fs);
+    g.fillStyle = game.hurt > 0.3 && blink ? '#ffffff' : '#ffd3e2'; g.fillText(tx('hp'), left, rows[0]);
+    this.bar(g, bx, rows[0] - 6, barW, 12, Math.min(hp, PLAYER_HP) / PLAYER_HP, CRIMSON, ROSA, '#2a1419');
+    if (hp > PLAYER_HP) {
+      g.fillStyle = '#7dffb0';
+      g.fillRect(bx, rows[0] - 6, Math.round(barW * Math.min(1, (hp - PLAYER_HP) / PLAYER_HP)), 3);
+    }
+    g.font = F(fs + 1);
+    g.fillStyle = hp <= 25 && blink ? ROSA : '#ffffff'; g.fillText(String(hp), bx + barW + 8, rows[0]);
+
+    // Focus (bullet-time) meter
+    g.font = F(fs);
+    g.fillStyle = '#9dffc4'; g.fillText(tx('focus'), left, rows[1]);
+    this.bar(g, bx, rows[1] - 4, barW, 8, game.focus / 100, '#2f9e62', full && blink ? '#ffffff' : '#7dffb0', '#12261c');
+    if (full) { g.fillStyle = blink ? '#7dffb0' : '#2f8a58'; g.fillText(game.isTouch ? 'BT' : 'SPACE', bx + barW + 8, rows[1]); }
+
+    // What Neox holds
+    const held = (x, y1, y2) => {
+      g.font = F(fs);
+      g.fillStyle = ROSA_SOFT; g.fillText(tx('held'), x, y1);
+      const nx = x + g.measureText(tx('held')).width + 8;
+      g.fillStyle = '#ffffff'; g.font = F(fs + 1); g.fillText(name, nx, y1);
+      if (info) {
+        g.font = F(fs);
+        g.fillStyle = d.kind === 'weapon' && w.ammo <= 3 && blink ? ROSA : '#d8c9cf';
+        if (y2 === y1) g.fillText(info, nx + g.measureText(name).width + 12, y1);
+        else g.fillText(info, nx, y2);
+      }
+    };
+
+    g.textAlign = 'right';
+    if (wide) {
+      g.textAlign = 'left';
+      held(left + avail * 0.4, rows[0], rows[1]);
+      g.textAlign = 'right';
+      g.font = F(15); g.fillStyle = '#ffffff';
+      g.fillText(`${tx('score')} ${String(p.score).padStart(7, '0')}`, right, rows[0]);
+      g.font = F(13); g.fillStyle = '#d8c9cf';
+      g.fillText(`${tx('level')} ${game.level + 1}   ${tx('kills')} ${p.kills}`, right - 170, rows[0]);
+      g.fillStyle = '#8f8187'; g.fillText(`${tx('next')}: ${toNext}`, right - 170, rows[1]);
+      this.comboOrBest(g, game, right, rows[1], 13);
+    } else {
+      g.font = F(13); g.fillStyle = '#ffffff';
+      g.fillText(`${tx('score')} ${p.score}`, right, rows[0]);
+      g.font = F(fs); g.fillStyle = '#d8c9cf';
+      g.fillText(`${tx('level')} ${game.level + 1} · ${tx('kills')} ${p.kills}`, right, rows[1]);
+      this.comboOrBest(g, game, right, rows[2], fs);
+      g.textAlign = 'left';
+      held(left, rows[2], rows[2]);
+    }
+    g.restore();
+  }
+
+  comboOrBest(g, game, x, y, fs) {
+    g.textAlign = 'right';
     if (game.combo > 1) {
       g.fillStyle = game.combo >= 10 ? ROSA : '#ffd3e2';
-      g.font = `bold ${15 + Math.min(game.combo, 12)}px "Courier New", monospace`;
-      g.fillText(`KOMBO x${game.combo}`, rx, 41);
+      g.font = `bold ${fs + Math.min(game.combo, 8) * 0.5}px "Courier New", monospace`;
+      g.fillText(`${tx('combo')} x${game.combo}`, x, y);
     } else {
-      g.fillStyle = '#8f8187'; g.fillText(`REKOR ${game.highScore}`, rx, 41);
+      g.font = `bold ${fs}px "Courier New", monospace`;
+      g.fillStyle = '#8f8187'; g.fillText(`${tx('record')} ${game.highScore}`, x, y);
     }
-    g.textAlign = 'left';
-    g.textBaseline = 'alphabetic';
   }
 
   drawLogo(g, cx, y, block) {
@@ -3845,26 +4174,25 @@ class Renderer {
     }
   }
 
+  // Title screen: code rain behind the DOM menu; the logo goes into its own small canvas
   drawMenu() {
     const g = this.ctx;
     g.fillStyle = '#141617';
     g.fillRect(0, 0, W, H);
     g.strokeStyle = 'rgba(255,79,139,0.05)';
     g.lineWidth = 1;
-    for (let x = 0; x < W; x += 40) { g.beginPath(); g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, H); g.stroke(); }
-    for (let y = 0; y < H; y += 40) { g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(W, y + 0.5); g.stroke(); }
+    const step = 40 * this.us;
+    for (let x = 0; x < W; x += step) { g.beginPath(); g.moveTo(Math.round(x) + 0.5, 0); g.lineTo(Math.round(x) + 0.5, H); g.stroke(); }
+    for (let y = 0; y < H; y += step) { g.beginPath(); g.moveTo(0, Math.round(y) + 0.5); g.lineTo(W, Math.round(y) + 0.5); g.stroke(); }
     this.drawRain(g, 0.5, 1);
-    g.fillStyle = 'rgba(20,22,23,0.55)';
-    g.fillRect(0, 50, W, 160);
-    this.drawLogo(g, W / 2, 70, 14);
-    g.fillStyle = ROSA_SOFT;
-    g.font = 'bold 15px "Courier New", monospace';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText("— MATRİSK EVRENİNDE RETRO PİKSEL BEAT 'EM UP —", W / 2, 196);
-    g.textAlign = 'left';
     g.drawImage(this.scan, 0, 0);
     g.drawImage(this.vignette, 0, 0);
+    const logo = this.game.ui && this.game.ui.logo;
+    if (logo && this.game.screen === 'menu') {
+      const lg = logo.getContext('2d');
+      lg.clearRect(0, 0, logo.width, logo.height);
+      this.drawLogo(lg, logo.width / 2, 4, 8);
+    }
   }
 }
 
@@ -3877,12 +4205,35 @@ const game = new Game(canvas);
 window.__rosabullets = game; // handy for debugging in the console
 game.K = { IN_L, IN_R, BL, BR, FLOOR_Y, STREET_Y, GRID, slabRow }; // world geometry for tests
 
-function fit() {
-  const s = Math.min(window.innerWidth / W, window.innerHeight / H);
-  wrap.style.transform = `translate(-50%, -50%) scale(${s})`;
+// Size the canvas to the screen: the short side shows VIEW_SHORT world pixels.
+// Phones held upright get a control panel under the game instead of buttons on top of it.
+const probe = document.getElementById('probe');
+function layout() {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const portrait = game.isTouch && vh > vw;
+  document.body.classList.toggle('portrait', portrait);
+  const ps = getComputedStyle(probe);
+  const inset = side => parseFloat(ps['padding' + side]) || 0;
+  const panel = portrait ? Math.round(clamp(vh * 0.3, 190, 260) + inset('Bottom')) : 0;
+  document.documentElement.style.setProperty('--panel', panel + 'px');
+  const gw = vw, gh = Math.max(120, vh - panel);
+  const k = Math.min(gw, gh) / VIEW_SHORT;   // CSS px per world px
+  VIEW_W = Math.round(clamp(gw / k, 200, VIEW_MAX_W));
+  VIEW_H = Math.round(clamp(gh / k, 200, VIEW_MAX_H));
+  W = VIEW_W * S; H = VIEW_H * S;
+  canvas.width = W; canvas.height = H;
+  game.renderer.ctx.imageSmoothingEnabled = false;
+  // Visible CSS size of the canvas (object-fit: contain) and the notch insets it overlaps
+  const fit = Math.min(gw / W, gh / H);
+  game.lay = {
+    cssW: W * fit, cssH: H * fit,
+    insetL: inset('Left'), insetR: inset('Right'), insetT: inset('Top'),
+  };
+  game.onResize();
 }
-window.addEventListener('resize', fit);
-fit();
+window.addEventListener('resize', layout);
+window.addEventListener('orientationchange', () => setTimeout(layout, 120));
+layout();
 
 let last = performance.now();
 function frame(now) {

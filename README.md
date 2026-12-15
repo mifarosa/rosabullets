@@ -7,7 +7,11 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 ## Oynamak için
 `index.html` dosyasını bir tarayıcıda açın.
 
-**Telefonda:** Sayfayı açıp telefonu yatay çevirin. Ekranda dokunmatik kontroller belirir: solda yön pedi, sağda **A** (vur), **S** (al) ve **BT** (Bullet-Time). Tarayıcı menüsündeki "Ana ekrana ekle" ile uygulama gibi açılabilir.
+**Telefonda:** Oyun hem dik hem yatay oynanır. Dikte kontroller ekranın altındaki panele, yatayda oyunun üstüne yerleşir: solda yön pedi, sağda **A** (vur), **S** (al) ve **BT** (Bullet-Time). Görüntü ekran oranına uyar, siyah boşluk kalmaz. Tarayıcı menüsündeki "Ana ekrana ekle" ile uygulama gibi açılabilir.
+
+**Menü:** Oyna, Skorlar (en iyi 10 skor, sıra, öldürme, seviye, kombo ve tarih) ve Ayarlar.
+
+**Ayarlar:** Dil (Türkçe / English), ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük) ve dokunmatik tuş boyutu (küçük / orta / büyük). Ayarlar ve skorlar cihazda saklanır.
 
 ## Klavye kontrolleri
 
@@ -31,7 +35,8 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 - **Kaldır-fırlat:** Masa, sandalye, koltuk, saksı, çöp kutusu ve sersemlemiş olmayan Ajanlar kaldırılıp fırlatılır. Kaldırılan Ajan silahını düşürür.
 - **Ajanlar:** Bekle → hedef seç → yürü / zıpla / in → saldır döngüsüyle çalışır. Silahsızken yakındaki silah ve eşyalara gider, sokaktaysa lobi kapılarından içeri girer.
 - **Seviye:** Her 10 öldürmede seviye atlarsın: bonus puan, can çantası ve yeni silah düşer, Ajanlar hızlanır, aynı anda daha çok Ajan gökten iner (en çok 10).
-- **Bullet-Time:** Vuruşlar odak barını doldurur. Dolunca dünya yavaşlar, Neox daha az yavaşlar.
+- **Bullet-Time (BT):** Vuruşlar odak barını doldurur. Bar dolunca BT tuşu yanar. Basınca 3 saniye boyunca dünya 0,4 hızda, Neox 0,8 hızda akar: kalabalıktan kaçmak, mermilerden sıyrılmak ve rakipleri tek tek indirmek için kullanılır.
+- **Can:** Üstteki HP barı canını gösterir. Hasar alınca ekran kenarı kırmızı yanar. Hasar almış Ajanların başının üstünde can barı belirir.
 
 Tüm grafikler kodla çizilir, tüm sesler ve müzik Web Audio ile sentezlenir. Hiçbir dış oyundan görsel, ses ya da harita kullanılmamıştır.
 
