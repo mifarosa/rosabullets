@@ -13,13 +13,27 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 
 | Tuş | İşlev |
 |---|---|
-| ← → | Hareket / yön |
-| ↑ | Zıpla · merdivende üst kata çık |
-| ↓ | Merdivende / ızgara zeminde alt kata in |
-| A | Saldırı · ateş · fırlat (silahsız: 3'lü kombo) |
-| S | Silah / eşya al · bırak |
+| ← → | Yürü · aynı yöne iki kez dokun ya da SHIFT ile koş |
+| ↑ | Zıpla (bir üst kata atla) |
+| ↓ | Alt kata in (zeminden aşağı atla) |
+| A | Saldırı · ateş · fırlat (basılı tut: kombo, koşarken: uçan saldırı) |
+| S | Silah / eşya al · masa, sandalye ya da Ajan kaldır · can çantası al |
 | Space | Bullet-Time (odak barı dolunca) |
 | ESC / P | Duraklat |
+
+Telefonda yön pedini kenara kadar itmek koşturur.
+
+## Oyun mekanikleri
+
+- **Kule:** Çatı, 10 ofis katı ve lobi. Her karo 40 can taşır ve 4 hasar aşamasından geçer. Çok hasar gören döşeme delinir, cam kırılır. Kırık camdan sokağa düşebilir, delikten alt kata inebilirsin. Hasarlı karolar zamanla kendini onarır.
+- **Fizik:** Sabit 41 tik/sn simülasyon. Ağır cisimler (masalar, fırlatılan Ajanlar, yüksekten düşen karakterler) çarptıkları kişileri ezer, sert inişler zemini çatlatır.
+- **Silahlar:** Sopa, katana, çelik boru, lamba direği (dayanıklılık), tabanca, fazör, pompalı (mermi) ve el bombası. Antenleri kırınca çelik boru, sokak lambalarını kırınca lamba direği düşer.
+- **Kaldır-fırlat:** Masa, sandalye, koltuk, saksı, çöp kutusu ve sersemlemiş olmayan Ajanlar kaldırılıp fırlatılır. Kaldırılan Ajan silahını düşürür.
+- **Ajanlar:** Bekle → hedef seç → yürü / zıpla / in → saldır döngüsüyle çalışır. Silahsızken yakındaki silah ve eşyalara gider, sokaktaysa lobi kapılarından içeri girer.
+- **Seviye:** Her 10 öldürmede seviye atlarsın: bonus puan, can çantası ve yeni silah düşer, Ajanlar hızlanır, aynı anda daha çok Ajan gökten iner (en çok 10).
+- **Bullet-Time:** Vuruşlar odak barını doldurur. Dolunca dünya yavaşlar, Neox daha az yavaşlar.
+
+Tüm grafikler kodla çizilir, tüm sesler ve müzik Web Audio ile sentezlenir. Hiçbir dış oyundan görsel, ses ya da harita kullanılmamıştır.
 
 ## iOS uygulaması ve TestFlight
 
