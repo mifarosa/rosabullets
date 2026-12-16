@@ -108,7 +108,28 @@
   @media (hover: hover) { button.gold:hover { background: #ffe38a; } }
   #runCoins { font-size: clamp(15px, 3.4vmin, 20px); }
   #shopCoins { font-size: clamp(18px, 4vmin, 24px); }
-  #shopGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; width: min(94vw, 760px); }
+  #shopGrid, #armsGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; width: min(94vw, 760px); }
+  #armsGrid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+  .tabs { display: flex; gap: 0; }
+  .tab { font-family: inherit; font-weight: bold; font-size: 14px; letter-spacing: 2px; padding: 8px 16px; cursor: pointer;
+    background: #2b2f32; color: #bfb2b8; border: 2px solid #4a5054; margin-left: -2px; }
+  .tab.on { background: var(--rosa); color: var(--anth); border-color: var(--rosa); }
+  #patchCards { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; width: min(94vw, 760px); }
+  .pcard { font-family: inherit; color: var(--text); cursor: pointer; width: min(29vw, 210px); min-height: 150px; padding: 14px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px; background: rgba(20, 22, 24, 0.95);
+    border: 2px solid #3a3f42; box-shadow: 0 4px 0 #1d2022; }
+  .pcard .pi { font-size: 30px; color: #7dffb0; line-height: 1; }
+  .pcard .pt { display: flex; flex-direction: column; gap: 6px; align-items: inherit; }
+  .pcard .pn { font-weight: bold; font-size: 14px; letter-spacing: 1px; color: #ffe3ee; }
+  .pcard .pd { font-size: 12px; color: #bfb2b8; line-height: 1.3; }
+  .pcard .ps { font-size: 11px; color: #ffd34d; letter-spacing: 2px; min-height: 1em; }
+  .pcard.sel { border-color: var(--rosa); box-shadow: 0 0 16px rgba(255, 79, 139, 0.45), 0 4px 0 var(--crimson); outline: none; }
+  @media (hover: hover) { .pcard:hover { border-color: var(--rosa); } }
+  @media (max-width: 520px) { .pcard { width: 88vw; min-height: 0; flex-direction: row; text-align: left; padding: 10px 12px; }
+    .pcard .pi { width: 34px; text-align: center; } .pcard .pt { flex: 1; align-items: flex-start; } }
+  .card .stars { font-size: 13px; color: #8f8187; letter-spacing: 1px; }
+  .card .stars.evo { color: #ffd34d; text-shadow: 0 0 6px rgba(255, 211, 77, 0.5); }
+  .card .cinfo { font-size: 10px; color: #a99ca2; text-align: center; min-height: 2.4em; line-height: 1.2em; }
   .card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px;
     background: rgba(20, 22, 24, 0.92); border: 2px solid #3a3f42; }
   .card.worn { border-color: var(--rosa); box-shadow: 0 0 14px rgba(255, 79, 139, 0.35); }
@@ -171,17 +192,25 @@
   #dpad .right { right: 4px; top: 56px; }
   #actions {
     position: fixed; right: calc(env(safe-area-inset-right) + 14px); bottom: calc(env(safe-area-inset-bottom) + 14px);
-    width: 200px; height: 170px; transform: scale(var(--cs)); transform-origin: right bottom;
+    width: 206px; height: 172px; transform: scale(var(--cs)); transform-origin: right bottom;
   }
-  #actions .a { right: 0; bottom: 0; width: 88px; height: 88px; font-size: 30px; }
-  #actions .s { right: 100px; bottom: 0; width: 64px; height: 64px; font-size: 22px; }
-  #actions .bt { right: 12px; bottom: 100px; width: 60px; height: 60px; font-size: 18px; border-color: rgba(125, 255, 176, 0.5); background: rgba(125, 255, 176, 0.08); }
+  #actions .a { right: 0; bottom: 0; width: 84px; height: 84px; font-size: 30px; }
+  #actions .j { right: 92px; bottom: 0; width: 64px; height: 64px; font-size: 22px; }
+  #actions .s { right: 96px; bottom: 74px; width: 54px; height: 54px; font-size: 20px; }
+  #actions .b { right: 158px; bottom: 50px; width: 46px; height: 46px; font-size: 14px;
+    border-color: rgba(255, 211, 77, 0.6); background: rgba(255, 211, 77, 0.1); }
+  #actions .b small { color: #ffd34d; font-size: 10px; margin-top: 2px; }
+  #actions .b.empty { opacity: 0.4; }
+  #actions .b .bomb { display: block; width: 10px; height: 10px; background: #6b8f4e; box-shadow: 0 -3px 0 -1px #9aa39a; }
+  #actions .bt { right: 10px; bottom: 96px; width: 54px; height: 54px; font-size: 17px; border-color: rgba(125, 255, 176, 0.5); background: rgba(125, 255, 176, 0.08); }
   #actions .bt small { color: #9dffc4; font-size: 8px; }
   body.lefty #dpad { left: auto; right: calc(env(safe-area-inset-right) + 14px); transform-origin: right bottom; }
   body.lefty #actions { right: auto; left: calc(env(safe-area-inset-left) + 14px); transform-origin: left bottom; }
   body.lefty #actions .a { right: auto; left: 0; }
-  body.lefty #actions .s { right: auto; left: 100px; }
-  body.lefty #actions .bt { right: auto; left: 12px; }
+  body.lefty #actions .j { right: auto; left: 92px; }
+  body.lefty #actions .s { right: auto; left: 96px; }
+  body.lefty #actions .b { right: auto; left: 158px; }
+  body.lefty #actions .bt { right: auto; left: 10px; }
   body.lefty:not(.portrait) #btnPauseT { left: auto; right: calc(env(safe-area-inset-right) + 8px); }
   #actions .bt.ready { background: rgba(125, 255, 176, 0.45); border-color: #7dffb0; animation: blink 0.5s steps(2) infinite; }
 </style>
@@ -240,11 +269,18 @@
   <button id="btnScoresBack" class="mid" data-t="back"></button>
 </div>
 
+<div id="patch" class="overlay dim hidden">
+  <h2 data-t="patchTitle"></h2>
+  <p class="hint" data-t="patchHint"></p>
+  <div id="patchCards"></div>
+</div>
 <div id="shop" class="overlay dim hidden">
   <h2 data-t="shop"></h2>
   <p id="shopCoins" class="coins"></p>
+  <div class="tabs"><button id="tabOutfits" class="tab on" data-t="tabOutfits"></button><button id="tabArms" class="tab" data-t="tabArms"></button></div>
   <div id="shopGrid"></div>
-  <p class="hint" data-t="shopHint"></p>
+  <div id="armsGrid" class="hidden"></div>
+  <p id="shopHint" class="hint"></p>
   <button id="btnShopBack" class="mid" data-t="back"></button>
 </div>
 <div id="settings" class="overlay dim hidden">
@@ -285,7 +321,9 @@
   </div>
   <div id="actions" class="pad">
     <div class="tbtn a" data-code="KeyA">A<small data-t="tHit"></small></div>
+    <div class="tbtn j" data-code="KeyD">▲<small data-t="tJump"></small></div>
     <div class="tbtn s" data-code="KeyS">S<small data-t="tGrab"></small></div>
+    <div class="tbtn b" id="bombBtn" data-code="KeyF"><i class="bomb"></i><small id="bombCount">×3</small></div>
     <div class="tbtn bt" id="btBtn" data-code="Space">BT<small data-t="tSlow"></small></div>
   </div>
 </div>
@@ -373,9 +411,12 @@ const VARIANTS = {
   agent: { hp: 1, spd: 1, power: 1, delay: 1, coins: 1, score: 0 },
   runner: { hp: 0.6, spd: 1.35, power: 0.8, delay: 0.35, coins: 2, score: 20 },
   gunner: { hp: 0.9, spd: 0.9, power: 1, delay: 0.8, coins: 2, score: 30 },
+  shield: { hp: 1.2, spd: 0.8, power: 1, delay: 0.9, coins: 3, score: 40 },
+  drone: { hp: 0, spd: 1, power: 1, delay: 1, coins: 2, score: 40 },
   brute: { hp: 3, spd: 0.72, power: 2, delay: 1.1, coins: 4, score: 60, heavy: true, scale: 1.22 },
   boss: { hp: 0, spd: 0.95, power: 1.6, delay: 0.45, coins: 30, score: 500, heavy: true, scale: 1.3 },
 };
+const BOMB_START = 3, BOMB_MAX = 9;   // hand grenades on the bomb button
 const BOSS_EVERY = 5;           // a Commander drops in on every fifth level
 const COMBO_STEP = 10;          // combo milestone interval
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -440,17 +481,38 @@ const ITEM_DEFS = {
   antenna: { kind: 'fixed', name: 'ANTEN', hp: 25, box: [10, 46], drop: { type: 'steel', ammo: 15, hp: 25 }, die: 'hitMetal' },
   lamp:    { kind: 'fixed', name: 'SOKAK LAMBASI', hp: 30, box: [8, 58], drop: { type: 'post', ammo: 10, hp: 15 }, die: 'hitMetal' },
   heal:    { kind: 'heal', name: 'İLK YARDIM', hp: 5, box: [14, 11] },
+  // Electromagnetic pulse: no damage, but downs drones, breaks shields and stuns
+  emp:     { kind: 'weapon', name: 'EMP', use: 'toss', ammo: 1, hp: 1, box: [7, 7],
+             dam: { ...NO_DAM, range: 100 } },
+  // Supply crate: bombs and a refill for the held weapon
+  crate:   { kind: 'supply', name: 'CEPHANE', hp: 5, box: [14, 10] },
+  // Tied-up hostage: freed by Neox, hands over a supply and runs off
+  hostage: { kind: 'hostage', name: 'REHİNE', hp: 1, box: [14, 24] },
 };
 // Weapon tiers: level-up drops and armed agents pick from this order
 const WEAPONS = ['none', 'staff', 'pistol', 'sword', 'phazer', 'shotgun', 'grenade', 'steel'];
 const CARRIES = ['desk', 'chair', 'chair2', 'trash', 'plant'];
+
+// Run upgrades offered every few levels: pick one of three
+const PATCHES = [
+  { id: 'restore', max: 99, icon: '+', tr: 'TAM ONARIM', en: 'FULL REPAIR', dtr: 'Can tam dolar, +25 fazlası', den: 'Full health, +25 extra' },
+  { id: 'power', max: 5, icon: '!', tr: 'GÜÇ YAMASI', en: 'POWER PATCH', dtr: '+15% hasar', den: '+15% damage' },
+  { id: 'ammo', max: 4, icon: '≡', tr: 'GENİŞ ŞARJÖR', en: 'BIG MAGS', dtr: '+30% cephane, silahın dolar', den: '+30% ammo, refills your weapon' },
+  { id: 'bombs', max: 3, icon: '●', tr: 'BOMBA ÇANTASI', en: 'BOMB BAG', dtr: '+3 bomba, kapasite +3', den: '+3 bombs, +3 capacity' },
+  { id: 'focus', max: 3, icon: '◎', tr: 'ODAK DÖNGÜSÜ', en: 'FOCUS LOOP', dtr: 'Odak %40 hızlı dolar', den: 'Focus fills 40% faster' },
+  { id: 'greed', max: 3, icon: '◆', tr: 'KREDİ AÇIĞI', en: 'CREDIT EXPLOIT', dtr: '+25% kredi', den: '+25% credits' },
+  { id: 'speed', max: 2, icon: '»', tr: 'HIZ HİLESİ', en: 'SPEED HACK', dtr: '+12% hareket hızı', den: '+12% move speed' },
+  { id: 'regen', max: 3, icon: '♥', tr: 'ONARIM DÖNGÜSÜ', en: 'REPAIR LOOP', dtr: 'Her 3 sn +1 can', den: '+1 health every 3 s' },
+  { id: 'life', max: 2, icon: '♥', tr: 'YEDEK KOPYA', en: 'BACKUP COPY', dtr: '+1 can hakkı', den: '+1 life' },
+];
+const PATCH_EVERY = 3;   // a patch every 3 levels (levels 3, 6, 9 ...)
 
 // Attack hit boxes per animation, in facing-right coordinates relative to the feet:
 // [first tick, last tick, x, y, w, h]
 const ATTACK_BOXES = {
   punch:       [3, 6, 4, -32, 17, 10],
   kick:        [4, 8, 4, -24, 20, 12],
-  punch_air:   [2, 7, 2, -30, 19, 16],
+  punch_air:   [0, 7, 2, -34, 19, 20],   // active from the take-off so a jump can reach drones
   sword:       [2, 7, -4, -46, 32, 42],
   stab:        [4, 9, 6, -30, 28, 8],
   sword_air:   [1, 10, -10, -48, 38, 48],
@@ -480,7 +542,7 @@ const LOGO_FONT = {
 const STRINGS = {
   tr: {
     play: 'OYNA', scores: 'SKORLAR', settings: 'AYARLAR', back: 'GERİ',
-    keys: '← → ↑ ↓ hareket · A vur · S al · SPACE yavaşlat · P duraklat',
+    keys: '← → yürü · ↑/D zıpla · ↓ in · A vur · S al · F bomba · SPACE yavaşlat · P duraklat',
     best: 'EN YÜKSEK SKOR', paused: 'DURAKLATILDI', resume: 'DEVAM ET', restart: 'YENİDEN',
     mainMenu: 'ANA MENÜ', pauseHint: 'ESC / P ile devam et',
     crash: 'SİSTEM ÇÖKTÜ', lifeLost: 'BAĞLANTI KOPTU', livesLeft: 'KALAN CAN', lastLife: 'SON CAN!', extraLife: '+1 CAN', stLives: 'CAN', stScore: 'SKOR', stKills: 'ÖLDÜRÜLEN AJAN', stLevel: 'SEVİYE', stCombo: 'EN İYİ KOMBO',
@@ -488,7 +550,12 @@ const STRINGS = {
     colRank: '#', colScore: 'SKOR', colKills: 'AJAN', colLevel: 'SVY', colDate: 'TARİH', noScores: 'Henüz skor yok. Hadi oyna!',
     optLang: 'Dil', optSfx: 'Ses efektleri', optMusic: 'Müzik', optQuality: 'Grafik', optControls: 'Tuş boyutu',
     on: 'AÇIK', off: 'KAPALI', qAuto: 'OTO', qHigh: 'YÜKSEK', qLow: 'DÜŞÜK', sizeS: 'K', sizeM: 'O', sizeL: 'B',
-    tHit: 'VUR', tGrab: 'AL', tSlow: 'YAVAŞ',
+    tHit: 'VUR', tGrab: 'AL', tSlow: 'YAVAŞ', tJump: 'ZIPLA',
+    scanSupply: '+3 BOMBA', noBombs: 'BOMBA YOK', shieldBroken: 'KALKAN KIRILDI', empHit: 'EMP!', tipBombT: 'Bomba tuşu el bombası atar · sandıklar yeniler', tipBombK: 'F el bombası atar · sandıklar yeniler',
+    tipShieldT: 'Kalkanlı Ajan önden korunur: arkadan vur, eşya fırlat ya da bomba at', tipShieldK: 'Kalkanlı Ajan önden korunur: arkadan vur, eşya fırlat ya da bomba at',
+    tipDroneT: 'Drone yumruğa yetişmez: silah kullan ya da zıplayıp vur', tipDroneK: 'Drone yumruğa yetişmez: silah kullan ya da zıplayıp vur',
+    tipHostageT: 'Bağlı rehine: S ile ya da vurarak çöz, sana malzeme bırakır', tipHostageK: 'Bağlı rehine: S ile ya da vurarak çöz, sana malzeme bırakır',
+    patchTitle: 'KOD YAMASI', patchHint: 'Bu koşu için bir yükseltme seç', hostageFreed: 'REHİNE KURTARILDI', freed: 'KURTARILAN',
     hp: 'CAN', focus: 'ODAK', held: 'ELDE', level: 'SEVİYE', kills: 'AJAN', score: 'SKOR', next: 'SONRAKİ',
     combo: 'KOMBO', record: 'REKOR', ammo: 'MERMİ', dura: 'DAYANIK', throwIt: 'A: FIRLAT', liftedAgent: 'AJAN',
     btReady: '▶ YAVAŞLAT', btActive: '◉ BULLET-TIME ◉', survive: 'HAYATTA KAL', levelUp: 'SEVİYE',
@@ -496,6 +563,9 @@ const STRINGS = {
     qMedium: '> ORTA KALİTE <', qLowMsg: '> DÜŞÜK KALİTE <',
     shop: 'MAĞAZA', shopHint: 'Krediler Ajanları indirerek, seviye atlayarak ve kombo yaparak kazanılır.',
     wear: 'GİY', worn: 'GİYİLİ ✓', runCoins: 'KAZANILAN KREDİ', credits: 'KREDİ',
+    tabOutfits: 'KIYAFET', tabArms: 'CEPHANELİK', equip: 'SEÇ', equipped: 'SEÇİLİ ✓', evolved: 'EVRİM', mastery: 'USTALIK',
+    evoAt: 'Ustalık 3: evrim', masteryMax: 'TAM USTA',
+    armsHint: 'Seçtiğin silahla başlarsın. Bir silahla indirdiğin her Ajan o silahın ustalığını artırır: daha çok hasar, daha çok cephane, 3. seviyede evrim.',
     optDiff: 'Zorluk', dEasy: 'KOLAY', dNormal: 'NORMAL', dHard: 'ZOR',
     optAim: 'Otomatik dön', optHints: 'İpuçları', optHand: 'Kontrol yönü', handR: 'SAĞ', handL: 'SOL', optHaptic: 'Titreşim',
     comboX: 'KOMBO', comboFocus: 'ODAK+', comboHeal: 'CAN+10', comboMax: 'ODAK DOLU',
@@ -510,7 +580,7 @@ const STRINGS = {
   },
   en: {
     play: 'PLAY', scores: 'SCORES', settings: 'SETTINGS', back: 'BACK',
-    keys: '← → ↑ ↓ move · A hit · S grab · SPACE slow-mo · P pause',
+    keys: '← → move · ↑/D jump · ↓ drop · A hit · S grab · F bomb · SPACE slow-mo · P pause',
     best: 'BEST SCORE', paused: 'PAUSED', resume: 'RESUME', restart: 'RESTART',
     mainMenu: 'MAIN MENU', pauseHint: 'ESC / P to resume',
     crash: 'SYSTEM CRASH', lifeLost: 'CONNECTION LOST', livesLeft: 'LIVES LEFT', lastLife: 'LAST LIFE!', extraLife: '+1 LIFE', stLives: 'LIVES', stScore: 'SCORE', stKills: 'AGENTS KILLED', stLevel: 'LEVEL', stCombo: 'BEST COMBO',
@@ -518,7 +588,12 @@ const STRINGS = {
     colRank: '#', colScore: 'SCORE', colKills: 'KILLS', colLevel: 'LVL', colDate: 'DATE', noScores: 'No scores yet. Go play!',
     optLang: 'Language', optSfx: 'Sound effects', optMusic: 'Music', optQuality: 'Graphics', optControls: 'Button size',
     on: 'ON', off: 'OFF', qAuto: 'AUTO', qHigh: 'HIGH', qLow: 'LOW', sizeS: 'S', sizeM: 'M', sizeL: 'L',
-    tHit: 'HIT', tGrab: 'GRAB', tSlow: 'SLOW',
+    tHit: 'HIT', tGrab: 'GRAB', tSlow: 'SLOW', tJump: 'JUMP',
+    scanSupply: '+3 BOMBS', noBombs: 'NO BOMBS', shieldBroken: 'SHIELD BROKEN', empHit: 'EMP!', tipBombT: 'The bomb button throws a grenade · crates refill', tipBombK: 'F throws a grenade · crates refill',
+    tipShieldT: 'Shield Agents block from the front: hit their back, throw things or bomb them', tipShieldK: 'Shield Agents block from the front: hit their back, throw things or bomb them',
+    tipDroneT: 'Fists can\'t reach drones: use a weapon or jump and strike', tipDroneK: 'Fists can\'t reach drones: use a weapon or jump and strike',
+    tipHostageT: 'Tied-up hostage: free them with S or a hit and they drop supplies', tipHostageK: 'Tied-up hostage: free them with S or a hit and they drop supplies',
+    patchTitle: 'CODE PATCH', patchHint: 'Pick one upgrade for this run', hostageFreed: 'HOSTAGE FREED', freed: 'FREED',
     hp: 'HP', focus: 'FOCUS', held: 'HELD', level: 'LEVEL', kills: 'KILLS', score: 'SCORE', next: 'NEXT',
     combo: 'COMBO', record: 'BEST', ammo: 'AMMO', dura: 'DURAB', throwIt: 'A: THROW', liftedAgent: 'AGENT',
     btReady: '▶ SLOW-MO', btActive: '◉ BULLET-TIME ◉', survive: 'SURVIVE', levelUp: 'LEVEL',
@@ -526,6 +601,9 @@ const STRINGS = {
     qMedium: '> MEDIUM QUALITY <', qLowMsg: '> LOW QUALITY <',
     shop: 'SHOP', shopHint: 'Earn credits by taking down Agents, levelling up and chaining combos.',
     wear: 'WEAR', worn: 'WORN ✓', runCoins: 'CREDITS EARNED', credits: 'CREDITS',
+    tabOutfits: 'OUTFITS', tabArms: 'ARMORY', equip: 'EQUIP', equipped: 'EQUIPPED ✓', evolved: 'EVOLVED', mastery: 'MASTERY',
+    evoAt: 'Mastery 3: evolves', masteryMax: 'MASTERED',
+    armsHint: 'You start the run with the weapon you pick. Every Agent you take down with a weapon raises its mastery: more damage, more ammo, and it evolves at level 3.',
     optDiff: 'Difficulty', dEasy: 'EASY', dNormal: 'NORMAL', dHard: 'HARD',
     optAim: 'Auto-face', optHints: 'Tips', optHand: 'Layout', handR: 'RIGHT', handL: 'LEFT', optHaptic: 'Vibration',
     comboX: 'COMBO', comboFocus: 'FOCUS+', comboHeal: 'HP+10', comboMax: 'FOCUS FULL',
@@ -543,6 +621,7 @@ const ITEM_NAMES_EN = {
   none: 'FISTS', staff: 'STAFF', pistol: 'PISTOL', sword: 'KATANA', phazer: 'PHAZER', shotgun: 'SHOTGUN',
   grenade: 'GRENADE', steel: 'STEEL PIPE', post: 'LAMP POST', desk: 'DESK', chair: 'CHAIR', chair2: 'ARMCHAIR',
   trash: 'TRASH CAN', plant: 'POT PLANT', agent: 'AGENT', antenna: 'ANTENNA', lamp: 'STREET LAMP', heal: 'FIRST AID',
+  emp: 'EMP', crate: 'AMMO CRATE', hostage: 'HOSTAGE',
 };
 
 const SETTINGS_KEY = 'rosabullets_settings', SCORES_KEY = 'rosabullets_scores';
@@ -599,8 +678,28 @@ const OUTFITS = [
     glasses: '#050505', glint: '#ffffff', inner: '#ffffff' } },
 ];
 
+// Starting weapons bought in the armory; mastery grows with every kill made with one
+const ARMS = [
+  { id: 'none', price: 0 },
+  { id: 'staff', price: 200 },
+  { id: 'pistol', price: 450 },
+  { id: 'sword', price: 800 },
+  { id: 'shotgun', price: 1200 },
+  { id: 'phazer', price: 1800 },
+];
+const MASTERY_KILLS = [0, 8, 25, 60, 120, 220];   // kills needed for mastery levels 0..5
+const MASTERY_MAX = 5, EVOLVE_AT = 3;
+const EVOLVED = {
+  none:    { tr: 'DEMİR YUMRUK', en: 'IRON FISTS', dtr: 'Ağır yumruklar', den: 'Heavy punches' },
+  staff:   { tr: 'ŞOK SOPASI', en: 'SHOCK STAFF', dtr: 'Uzun sersemletir', den: 'Long stuns' },
+  pistol:  { tr: 'ÇİFT TABANCA', en: 'TWIN PISTOLS', dtr: 'Çift mermi', den: 'Double shot' },
+  sword:   { tr: 'VERİ KATANASI', en: 'DATA KATANA', dtr: 'Kalkan deler', den: 'Cuts through shields' },
+  shotgun: { tr: 'SAÇMA-X', en: 'SCATTER-X', dtr: 'Geniş atış', den: 'Wide blast' },
+  phazer:  { tr: 'FAZÖR-X', en: 'PHAZER-X', dtr: 'Delip geçer', den: 'Pierces through' },
+};
+
 const WALLET = (() => {
-  const def = { coins: 0, owned: ['classic'], outfit: 'classic', hints: {} };
+  const def = { coins: 0, owned: ['classic'], outfit: 'classic', hints: {}, arms: ['none'], loadout: 'none', mastery: {} };
   try {
     const w = Object.assign(def, JSON.parse(localStorage.getItem(WALLET_KEY) || '{}'));
     if (!Array.isArray(w.owned)) w.owned = ['classic'];
@@ -608,6 +707,10 @@ const WALLET = (() => {
     if (!OUTFITS.some(o => o.id === w.outfit)) w.outfit = 'classic';
     if (typeof w.coins !== 'number' || !isFinite(w.coins)) w.coins = 0;
     if (!w.hints || typeof w.hints !== 'object') w.hints = {};
+    if (!Array.isArray(w.arms)) w.arms = ['none'];
+    if (!w.arms.includes('none')) w.arms.push('none');
+    if (!w.arms.includes(w.loadout)) w.loadout = 'none';
+    if (!w.mastery || typeof w.mastery !== 'object') w.mastery = {};
     return w;
   } catch (e) { return def; }
 })();
@@ -616,6 +719,27 @@ function saveWallet() {
 }
 const outfitById = id => OUTFITS.find(o => o.id === id) || OUTFITS[0];
 const outfitName = o => (SETTINGS.lang === 'en' ? o.en : o.tr);
+
+// ---------- weapon mastery ----------
+const isArm = type => ARMS.some(a => a.id === type);
+const masteryKills = type => (WALLET.mastery[type] || 0);
+function masteryLevel(type) {
+  if (!isArm(type)) return 0;
+  const k = masteryKills(type);
+  let L = 0;
+  while (L < MASTERY_MAX && k >= MASTERY_KILLS[L + 1]) L++;
+  return L;
+}
+const isEvolved = type => masteryLevel(type) >= EVOLVE_AT;
+const armName = type => {
+  const e = isEvolved(type) && EVOLVED[type];
+  return e ? (SETTINGS.lang === 'en' ? e.en : e.tr) : itemName(type);
+};
+const evoDesc = type => (EVOLVED[type] ? (SETTINGS.lang === 'en' ? EVOLVED[type].den : EVOLVED[type].dtr) : '');
+// +10% damage and +15% ammo per level, plus a bonus once evolved
+const masteryDamageK = type => { const L = masteryLevel(type); return 1 + 0.1 * L + (L >= EVOLVE_AT ? 0.15 : 0); };
+const masteryAmmoK = type => 1 + 0.15 * masteryLevel(type);
+const stars = L => '★'.repeat(L) + '☆'.repeat(MASTERY_MAX - L);
 
 // Full palette for an outfit; the glitch suit cycles its colours over time
 function outfitPalette(o, time = 0) {
@@ -653,10 +777,49 @@ class Shop {
       this.cards.push({ o, card, cv, name, btn });
     }
     this.raf = 0;
+    // Armory tab: starting weapon + mastery progress
+    this.armsGrid = document.getElementById('armsGrid');
+    this.armCards = [];
+    for (const arm of ARMS) {
+      const card = document.createElement('div');
+      card.className = 'card arm';
+      const cv = document.createElement('canvas');
+      cv.width = 72; cv.height = 96;
+      const name = document.createElement('div');
+      name.className = 'cname';
+      const st = document.createElement('div');
+      st.className = 'stars';
+      const info = document.createElement('div');
+      info.className = 'cinfo';
+      const btn = document.createElement('button');
+      btn.className = 'cbtn';
+      btn.addEventListener('click', e => { e.currentTarget.blur(); this.actArm(arm); });
+      card.append(cv, name, st, info, btn);
+      this.armsGrid.appendChild(card);
+      this.armCards.push({ arm, card, cv, name, st, info, btn });
+    }
+    this.tab = 'outfits';
+    for (const id of ['tabOutfits', 'tabArms']) {
+      document.getElementById(id).addEventListener('click', e => {
+        e.currentTarget.blur();
+        this.game.audio.init(); this.game.audio.pickup();
+        this.setTab(id === 'tabArms' ? 'arms' : 'outfits');
+      });
+    }
+  }
+
+  setTab(tab) {
+    this.tab = tab;
+    document.getElementById('tabOutfits').classList.toggle('on', tab === 'outfits');
+    document.getElementById('tabArms').classList.toggle('on', tab === 'arms');
+    this.grid.classList.toggle('hidden', tab !== 'outfits');
+    this.armsGrid.classList.toggle('hidden', tab !== 'arms');
+    document.getElementById('shopHint').textContent = tx(tab === 'arms' ? 'armsHint' : 'shopHint');
+    this.refresh();
   }
 
   open() {
-    this.refresh();
+    this.setTab(this.tab);
     const loop = () => {
       this.drawPreviews();
       this.raf = requestAnimationFrame(loop);
@@ -681,6 +844,48 @@ class Shop {
         if (WALLET.coins < c.o.price) c.btn.classList.add('poor');
       }
     }
+    for (const c of this.armCards) {
+      const id = c.arm.id, owned = WALLET.arms.includes(id), on = WALLET.loadout === id;
+      const L = masteryLevel(id);
+      c.name.textContent = armName(id);
+      c.st.textContent = stars(L);
+      c.st.classList.toggle('evo', L >= EVOLVE_AT);
+      c.info.textContent = L >= MASTERY_MAX ? tx('masteryMax')
+        : L >= EVOLVE_AT ? evoDesc(id)
+        : `${masteryKills(id)}/${MASTERY_KILLS[L + 1]} · ${tx('evoAt')}`;
+      c.card.classList.toggle('worn', on);
+      c.btn.className = 'cbtn';
+      if (on) { c.btn.textContent = tx('equipped'); c.btn.classList.add('on'); }
+      else if (owned) c.btn.textContent = tx('equip');
+      else {
+        c.btn.textContent = `${COIN} ${c.arm.price}`;
+        c.btn.classList.add('price');
+        if (WALLET.coins < c.arm.price) c.btn.classList.add('poor');
+      }
+    }
+  }
+
+  actArm(arm) {
+    const game = this.game;
+    game.audio.init();
+    if (WALLET.arms.includes(arm.id)) {
+      WALLET.loadout = arm.id;
+      game.audio.reload();
+    } else if (WALLET.coins >= arm.price) {
+      WALLET.coins -= arm.price;
+      WALLET.arms.push(arm.id);
+      WALLET.loadout = arm.id;
+      game.audio.buy();
+      game.haptic('success');
+    } else {
+      game.audio.error();
+      const c = this.armCards.find(k => k.arm === arm);
+      c.card.classList.remove('shake'); void c.card.offsetWidth; c.card.classList.add('shake');
+      return;
+    }
+    saveWallet();
+    game.updateMenuBest();
+    this.refresh();
   }
 
   act(o) {
@@ -718,6 +923,20 @@ class Shop {
       const pose = { lean: 0, legB: -0.05, legF: 0.08, armB: 0.2, armF: -0.1, bob, hem: 0.6 + Math.sin(t * 3) * 0.3,
         lying: 0, rot: 0, item: null, overhead: null, slash: null };
       r.drawFigure(g, pose, outfitPalette(c.o, t), true);
+    }
+    if (this.tab !== 'arms') return;
+    const pal = outfitPalette(outfitById(WALLET.outfit), t);
+    for (const c of this.armCards) {
+      const g = c.cv.getContext('2d');
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, c.cv.width, c.cv.height);
+      g.translate(c.cv.width / 2 - 6, c.cv.height - 8);
+      g.scale(3.6, 3.6);
+      const id = c.arm.id, gun = id === 'pistol' || id === 'phazer' || id === 'shotgun';
+      const pose = { lean: 0, legB: -0.05, legF: 0.08, armB: 0.2, armF: gun ? 1.5 : id === 'none' ? 1.2 : 0.9,
+        bob: Math.sin(t * 2 + c.cv.width) * 0.2, hem: 0.6 + Math.sin(t * 3) * 0.3,
+        lying: 0, rot: 0, item: id === 'none' ? null : id, overhead: null, slash: null };
+      r.drawFigure(g, pose, pal, true);
     }
   }
 }
@@ -1039,6 +1258,18 @@ class AudioEngine {
     this.noiseBurst({ dur: 0.9, freq: 1200, freqEnd: 80, gain: 0.5 });
   }
 
+  emp() {
+    if (!this.ok('emp', 0.2)) return;
+    this.tone({ freq: 1800, freqEnd: 60, dur: 0.7, gain: 0.3 });
+    this.tone({ type: 'square', freq: 120, freqEnd: 40, dur: 0.5, gain: 0.12, lowpass: 900 });
+    for (let i = 0; i < 6; i++) this.noiseBurst({ dur: 0.04, type: 'highpass', freq: 5000, gain: 0.25, start: 0.05 + i * 0.06 });
+  }
+  block() {
+    if (!this.ok('block', 0.05)) return;
+    this.tone({ type: 'square', freq: 980, freqEnd: 900, dur: 0.16, gain: 0.08, lowpass: 4000 });
+    this.noiseBurst({ dur: 0.06, type: 'highpass', freq: 2500, gain: 0.35 });
+  }
+
   // ----- music: small step sequencer with several tracks -----
   // Notes are MIDI numbers; patterns are 16 steps per bar. 'x' plays the bar's
   // root, 'o' the octave above. Lead/arp arrays loop over their own length.
@@ -1155,7 +1386,7 @@ class InputHandler {
   constructor() {
     this.down = new Set();
     this.pressed = new Set();
-    const blocked = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyA', 'KeyS', 'Escape', 'KeyP', 'Enter'];
+    const blocked = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'Escape', 'KeyP', 'Enter'];
     window.addEventListener('keydown', e => {
       if (blocked.includes(e.code)) e.preventDefault();
       if (!this.down.has(e.code)) this.pressed.add(e.code);
@@ -1463,6 +1694,8 @@ function hitLoop(a, name) {
 }
 
 const FIST_DAM = ITEM_DEFS.none.dam;
+// Point-blank strike with the butt of a gun
+const BUTT_DAM = { type: 1, hp: 4, tile: 1, xs: -5, ys: -3, range: 35, contact: null, sound: 'hitKick' };
 const KICK_DAM = { type: 1, hp: 3, tile: 1, xs: -9, ys: -4, range: 35, contact: null, sound: 'hitKick' };
 
 const CHAR_STATES = {
@@ -1472,6 +1705,9 @@ const CHAR_STATES = {
       a.loop = 0; a.body_type = 1; a.gravity = 1.5; a.friction = 0.3; a.friction_air = 0.85;
       setNormalReactions(a);
       a.control = 'stand';
+      // Back to the held weapon's damage after a gun-butt strike
+      const d = a.weapon && ITEM_DEFS[a.weapon.type];
+      if (d && d.dam && d.kind === 'weapon') a.setDam(d.dam);
     },
     ev: { 29: a => { a.goto = 'stand'; } },
   },
@@ -1590,7 +1826,7 @@ const CHAR_STATES = {
   },
   punch: {
     len: 10,
-    enter(a) { a.control = null; a.friction = 0.75; a.contact_fx = true; a.setDam(FIST_DAM); },
+    enter(a) { a.control = null; a.friction = 0.75; a.contact_fx = true; a.setDam(a.butt ? BUTT_DAM : FIST_DAM); a.butt = false; },
     ev: {
       2: a => a.sound('swish'),
       8: a => { a.control = comboControl(a); },
@@ -1739,6 +1975,26 @@ const CHAR_STATES = {
       9: a => { a.goto = 'jump_air'; },
     },
   },
+  // Hand grenade from the bomb stock; the held weapon stays in hand
+  bomb: {
+    len: 10,
+    enter(a) { a.control = null; a.friction = 0.75; },
+    ev: {
+      3: a => a.sound('throwIt'),
+      4: a => a.game.throwBomb(a),
+      6: a => { a.control = 'stand'; },
+      9: a => { a.goto = 'stand'; },
+    },
+  },
+  bomb_air: {
+    len: 10,
+    enter(a) { a.control = null; },
+    ev: {
+      3: a => a.sound('throwIt'),
+      4: a => a.game.throwBomb(a),
+      9: a => { a.goto = 'jump_air'; },
+    },
+  },
   // An Agent that was thrown like furniture: a heavy tumbling projectile
   thrown: {
     len: 5, hold: true,
@@ -1781,14 +2037,24 @@ const ITEM_STATES = {
     len: 1, hold: true,
     enter(a) { a.sound('ding'); a.body_type = 0; a.fade = 0.05; },
   },
+  // Freed hostage: waves thanks, then runs away and fades out
+  freed: {
+    len: 70, hold: true,
+    enter(a) { a.body_type = 0; a.friction = 1; a.xs = 0; },
+    ev: {
+      22: a => { a.xs = a.face * 2.4; },
+      50: a => { a.fade = 0.05; },
+    },
+  },
   // A live grenade: explodes on contact, on landing or when destroyed
   toss: {
     len: 1, hold: true,
     enter(a) {
-      a.gravity = 1.5; a.friction = 0.9; a.friction_air = 0.85; a.on_ground = false; a.is_heavy = false;
-      a.on_fall = null; a.on_contact = a.on_land = a.on_land_hard = a.on_death = 'explode';
+      a.gravity = 1.5; a.friction = 0.9; a.friction_air = a.lob ? 0.96 : 0.85; a.on_ground = false; a.is_heavy = false;
+      const boom = a.itemType === 'emp' ? 'emp' : 'explode';
+      a.on_fall = null; a.on_contact = a.on_land = a.on_land_hard = a.on_death = boom;
       a.body_type = 1;
-      a.setDam({ type: 1, hp: 1, tile: 1, xs: 0, ys: 0, range: 0, contact: 'explode', sound: null });
+      a.setDam({ type: 1, hp: 1, tile: 1, xs: 0, ys: 0, range: 0, contact: boom, sound: null });
       a.live = true;
     },
   },
@@ -1803,6 +2069,17 @@ const ITEM_STATES = {
       a.game.onExplosion(a);
     },
     ev: { 7: a => { a.fade = 0.24; } },
+  },
+  // Electromagnetic pulse: handled by the game, no damage
+  emp: {
+    len: 14, hold: true,
+    enter(a) {
+      a.spawner = a.spawner || null; a.body_type = 0; a.gravity = 0; a.friction = a.friction_air = 1;
+      a.xs = a.ys = 0; a.on_land = a.on_land_hard = a.on_death = a.on_fall = a.on_contact = null;
+      a.on_ground = true; a.live = false; a.dam_type = 0;
+      a.game.empBlast(a);
+    },
+    ev: { 8: a => { a.fade = 0.2; } },
   },
   fly: { len: 1, hold: true },
   pop: {
@@ -1883,6 +2160,9 @@ class Actor {
     if (this.isChar) {
       const b = ATTACK_BOXES[this.anim];
       if (!b || this.f < b[0] || this.f > b[1]) return null;
+      if ((this.anim === 'shotgun' || this.anim === 'shotgun_air') && this === this.game.player && this.game.playerEvo('shotgun')) {
+        return { x: b[2], y: b[3] - 8, w: b[4] + 34, h: b[5] + 16 };   // evolved: a wider blast
+      }
       return { x: b[2], y: b[3], w: b[4], h: b[5] };
     }
     if (this.anim === 'toss') return { x: -4, y: -7, w: 8, h: 8 };
@@ -1943,6 +2223,15 @@ class Actor {
       w.ammo--;
       this.sound(w.type === 'pistol' ? 'pistol' : 'phazer');
       const s = game.spawnProjectile(this, d.shot, 32, -36);
+      s.srcWeapon = w.type;
+      if (this === game.player && game.playerEvo('phazer')) {
+        // Evolved phazer: the bolt goes through bodies and shields, stops at walls
+        s.on_contact = null; s.tile_contact = 'pop'; s.pierce = true;
+      }
+      if (this === game.player && game.playerEvo('pistol')) {
+        const s2 = game.spawnProjectile(this, d.shot, 26, -31);
+        s2.srcWeapon = w.type;
+      }
       game.particles.muzzle(s.xp - this.face * 4, s.yp - 1, this.face, d.shot === 'plasma' ? ROSA : '#ffe2b0');
       if (d.shot === 'bullet') game.particles.casing(this.xp + this.face * 4, this.yp - 30, this.face);
     } else if (w.type === 'shotgun') {
@@ -1969,8 +2258,9 @@ class Actor {
   // Swap the equipped weapon for `pickup` (an actor on the ground) or drop it (pickup = null)
   weaponSwitch(pickup) {
     const w = this.weapon;
+    const mine = this === this.game.player;
     if (pickup && w.type === pickup.itemType) {
-      w.ammo = Math.min(w.ammo + pickup.ammo, ITEM_DEFS[w.type].ammo);
+      w.ammo = Math.min(w.ammo + pickup.ammo, mine ? this.game.maxAmmo(w.type) : ITEM_DEFS[w.type].ammo);
       return;
     }
     const cur = ITEM_DEFS[w.type];
@@ -1987,6 +2277,8 @@ class Actor {
       const type = pickup.kind === 'agent' ? 'agent' : pickup.itemType;
       this.setWeapon(type);
       w.ammo = pickup.ammo;
+      // A full weapon in Neox's hands gets his mastery's extra ammo
+      if (mine && ITEM_DEFS[type] && pickup.ammo >= (ITEM_DEFS[type].ammo || 1)) w.ammo = this.game.maxAmmo(type);
       w.hp = pickup.hp;
       w.team = pickup.team;
       w.pal = pickup.pal || null;
@@ -2064,10 +2356,28 @@ function autoFace(a) {
   if (back) a.face = -a.face;
 }
 
+// Is an opposing character right in front, close enough for a melee strike?
+function enemyInReach(a, reach) {
+  for (const t of a.game.actors) {
+    if (!t.isChar || t.hp <= 0 || t.removed || t.team === a.team || t.team === TEAM_NONE) continue;
+    if (Math.abs(t.yp - a.yp) > 16) continue;
+    const dx = (t.xp - a.xp) * a.face;
+    if (dx >= -2 && dx <= reach) return true;
+  }
+  return false;
+}
+
 function controlStand(a) {
   const game = a.game;
   if (a.key_attack) {
     autoFace(a);
+    // Holding a gun with an enemy in your face: strike with the butt instead of shooting
+    const wd = ITEM_DEFS[a.weapon.type];
+    if ((wd.shot || a.weapon.type === 'shotgun') && a.on_ground && Math.abs(a.xs) < 8 && enemyInReach(a, 24)) {
+      a.butt = true;
+      a.goto = 'punch';
+      return;
+    }
     const r = attackPressed(a);
     if (r === 'ground') a.goto = ITEM_DEFS[a.weapon.type].use;
     return;
@@ -2082,6 +2392,22 @@ function controlStand(a) {
         a.goto = a.on_pickup;
         game.removeActor(t);
         a.game.audio.pickup();
+        return;
+      }
+      if (t.type_name === 'hostage' && !t.freed && a === game.player) {
+        a.goto = a.on_pickup || 'stand';
+        game.freeHostage(t);
+        return;
+      }
+      if (t.type_name === 'supply' && a.on_pickup && a === game.player) {
+        a.goto = a.on_pickup;
+        a.bombs = Math.min(game.bombMax(), a.bombs + 3);
+        const w = a.weapon, wd = ITEM_DEFS[w.type];
+        if (wd.kind === 'weapon' && w.type !== 'grenade' && w.type !== 'emp') w.ammo = game.maxAmmo(w.type);
+        a.actorScan(tx('scanSupply'));
+        game.audio.reload();
+        t.goto = 'heal_die';
+        t.hp = 0;
         return;
       }
       if (t.type_name === 'heal' && a.on_pickup) {
@@ -2136,7 +2462,7 @@ function aiPlayer(a) {
   let dir = 0;
   if (input.isDown('ArrowLeft')) { a.key_left = true; dir = 4; }
   else if (input.isDown('ArrowRight')) { a.key_right = true; dir = 2; }
-  if (input.isDown('ArrowUp')) { a.key_up = true; dir = 1; }
+  if (input.isDown('ArrowUp') || input.isDown('KeyD')) { a.key_up = true; dir = 1; }
   else if (input.isDown('ArrowDown')) { a.key_down = true; dir = 3; }
   a.do_run = false;
   const q = game.runQueue;
@@ -2153,6 +2479,8 @@ function aiPlayer(a) {
   if ((input.isDown('ShiftLeft') || input.isDown('ShiftRight')) && (a.key_left || a.key_right)) a.do_run = true;
   if (input.isDown('KeyA')) a.key_attack = true;
   else if (input.isDown('KeyS')) a.key_pickup = true;
+  // Bomb presses wait a few ticks for Neox to be free to throw
+  if (input.consume('KeyF')) a.key_bomb = 8;
 }
 
 // =====================================================================
@@ -2392,6 +2720,7 @@ function variantPalette(v) {
   const suit = (s, hi, dark) => { p.suit = s; p.suitHi = hi; p.suitDark = dark; p.arm = s; p.armBack = dark; p.pants = dark; };
   if (v === 'runner') { suit('#5d646b', '#7c848b', '#3e4449'); p.tie = CRIMSON; }
   else if (v === 'gunner') { suit('#2b2230', '#433849', '#19131c'); p.tie = ROSA; p.glint = ROSA; }
+  else if (v === 'shield') { suit('#1d2a3a', '#33465e', '#121b26'); p.tie = '#8fb3d9'; }
   else if (v === 'brute') { suit('#2e3238', '#454a52', '#1b1e22'); p.tie = '#ffd34d'; p.hair = p.skinShade; }
   else if (v === 'boss') { suit('#d9dcd6', '#ffffff', '#9ea39c'); p.tie = CRIMSON; p.shirt = '#1b1d1f'; p.glint = ROSA; p.pantsDark = '#7f847e'; }
   return p;
@@ -2418,6 +2747,7 @@ class Game {
       menu: $('menu'), pause: $('pause'), over: $('over'), scores: $('scores'), settings: $('settings'),
       menuBest: $('menuBest'), newRecord: $('newRecord'), scoreTable: $('scoreTable'), logo: $('logo'),
       shop: $('shop'), menuCoins: $('menuCoins'), runCoins: $('runCoins'), tip: $('tip'),
+      bombCount: $('bombCount'), bombBtn: $('bombBtn'), patch: $('patch'), patchCards: $('patchCards'),
     };
     this.shopUI = new Shop(this);
     this.screen = 'menu';      // which overlay is open
@@ -2449,7 +2779,7 @@ class Game {
   // Show exactly one overlay (or none while playing)
   showScreen(name) {
     this.screen = name;
-    for (const k of ['menu', 'pause', 'over', 'scores', 'settings', 'shop']) this.show(this.ui[k], k === name);
+    for (const k of ['menu', 'pause', 'over', 'scores', 'settings', 'shop', 'patch']) this.show(this.ui[k], k === name);
     if (name === 'shop') this.shopUI.open(); else this.shopUI.close();
     if (name) this.hideTip();
   }
@@ -2672,6 +3002,7 @@ class Game {
     this.ended = false; this.overTimer = 0;
     this.lives = difficulty().lives; this.respawnTimer = 0; this.lifeLostAt = -1;
     this.runCoins = 0; this.coinFlash = 0; this.boss = null; this.runTime = 0;
+    this.patches = {}; this.patchDelay = 0; this.patchChoice = null; this.regenT = 0;
     this.tipTimer = 0; this.tipGap = 1.2; this.hideTip();
     this.ramp = { frame: 0, total: 0 };
     this.populate();
@@ -2794,9 +3125,10 @@ class Game {
   // Tougher kinds of Agent join as the levels go up
   pickVariant() {
     const L = this.level, r = Math.random();
-    if (L >= 3 && r < 0.16) return 'brute';
-    if (L >= 2 && r < 0.36) return 'gunner';
-    if (L >= 1 && r < 0.58) return 'runner';
+    if (L >= 3 && r < 0.14) return 'brute';
+    if (L >= 2 && r < 0.30) return 'shield';
+    if (L >= 2 && r < 0.46) return 'gunner';
+    if (L >= 1 && r < 0.64) return 'runner';
     return 'agent';
   }
   applyVariant(a, v) {
@@ -2808,6 +3140,7 @@ class Game {
     a.hp = a.maxHp = v === 'boss' ? 60 + this.level * 8 : Math.max(4, Math.round(a.maxHp * d.hp));
     if (d.heavy) { a.heavyBody = true; a.type_name = 'heavy'; a.drawScale = d.scale; }
     if (v === 'gunner') a.pendingWeapon = this.level >= 6 ? 'phazer' : 'pistol';
+    if (v === 'shield') { a.shieldHp = 24 + this.level * 2; a.type_name = 'heavy'; a.pendingWeapon = 'staff'; }
     if (v === 'boss') { a.pendingWeapon = 'sword'; this.boss = a; }
   }
 
@@ -2824,7 +3157,9 @@ class Game {
 
   populate() {
     const p = this.spawnChar('neox', 24, STREET_Y, 1);
+    p.bombs = BOMB_START;
     this.player = p;
+    if (WALLET.loadout !== 'none') p.pendingWeapon = WALLET.loadout;
     // Three Agents to start with: roof (katana), lower offices, lobby (pistol)
     const a1 = this.spawnChar('agent', IN_L + 330, FLOOR_Y[0], 1); a1.pendingWeapon = 'sword';
     const a2 = this.spawnChar('agent', IN_L + 300, FLOOR_Y[FLOOR_Y.length - 3], -1);
@@ -2899,7 +3234,8 @@ class Game {
           else a.xp = (c + 1) * GRID + (a.face === 1 ? -box.x : box.x + box.w);
           a.xs = 0;
         }
-        if (a.on_contact && a.on_contact !== '_ammo') a.goto = a.on_contact;
+        const oc = a.on_contact || a.tile_contact;
+        if (oc && oc !== '_ammo') a.goto = oc;
         if (solid > 0 && a.contact_fx) {
           this.particles.sparks(right ? c * GRID : (c + 1) * GRID, ry + box.h / 2, right ? -1 : 1, 4, '#e8eee9', 90);
         }
@@ -2921,7 +3257,13 @@ class Game {
       const hit = intersectRect(t.calc_body, rect);
       if (!hit) continue;
       a.check_dam_actor.add(t);
+      if (t.type_name === 'hostage') {
+        // Hostages take no damage: any hit of Neox's cuts the ropes
+        if (a.team === player.team) this.freeHostage(t);
+        continue;
+      }
       const dir = a.xs >= 4 ? 1 : a.xs <= -4 ? -1 : (a.xp <= t.xp ? 1 : -1);
+      if (this.shieldBlocks(a, t, dir)) continue;
       const hp0 = t.hp;
       t.hp -= this.damageFor(a, t, a.dam_hp);
       t.hitEffect(dir);
@@ -2958,8 +3300,12 @@ class Game {
 
   // Shared consequences of losing HP: stun, death, kill bookkeeping
   resolveDamage(t, a, stun, dir) {
+    if (t.kind === 'drone') { if (t.hp <= 0) this.droneDie(t, a); return; }
     if (t.hp > 0 && t.on_hit) {
-      if (t.heavyBody && Math.random() < 0.5) return;
+      if (a === this.player && this.playerEvo('staff')) {
+        stun = stun * 2 + 4;
+        this.particles.sparks(t.xp, t.yp - 24, dir, 8, '#9fe8ff', 130);
+      } else if (t.heavyBody && Math.random() < 0.5) return;
       t.loop = t.heavyBody ? 0 : stun;
       t.goto = t.on_hit;
     } else if (t.hp <= 0 && t.on_death) {
@@ -2967,8 +3313,255 @@ class Game {
       t.hp = 0;
       if (t.type_name !== 'fixed' && a && a.dam_xs !== undefined && t.isChar) t.xs = (a.dam_xs - 2) * dir * -1;
       if (t === this.player) this.gameEnd();
-      else if (t.kind === 'agent') this.killEnemy(t);
+      else if (t.kind === 'agent') this.killEnemy(t, a);
     }
+  }
+
+  // ---------- bombs, supplies, EMP ----------
+  bombMax() { return BOMB_MAX + 3 * this.patchN('bombs'); }
+  maxAmmo(type) { return Math.round(((ITEM_DEFS[type] && ITEM_DEFS[type].ammo) || 1) * (masteryAmmoK(type) + 0.3 * this.patchN('ammo'))); }
+
+  throwBomb(a) {
+    if (a.bombs <= 0) return;
+    a.bombs--;
+    const g = this.spawnItem('grenade', a.xp + a.face * 14, a.yp - BODY_H + 10, a.face);
+    g.xs = a.face * (a.on_ground ? 10 : 9) + a.xs * 0.3;
+    g.ys = a.on_ground ? -4 : -1;    // floors are low: a flat, long throw
+    g.lob = true;
+    g.spawner = a;
+    g.team = a.team;   // your own bombs never hurt you
+    g.on_ground = false;
+    g.goto = 'toss';
+  }
+
+  // Pulse: downs drones, breaks shields and stuns everyone on the other side
+  empBlast(a) {
+    const src = a.spawner && a.spawner !== a ? a.spawner : null;
+    const team = src ? src.team : TEAM_NONE;
+    const x = a.xp, y = a.yp;
+    this.particles.ring(x, y - 16, 120, '125,220,255', 0.6);
+    this.particles.sparks(x, y - 16, 1, 14, '#9fe8ff', 160);
+    this.particles.sparks(x, y - 16, -1, 14, '#9fe8ff', 160);
+    this.audio.emp();
+    this.addShake(5);
+    for (const t of this.actors) {
+      if (t.removed || t.hp <= 0 || (team !== TEAM_NONE && t.team === team)) continue;
+      if (Math.abs(t.xp - x) > 120 || Math.abs(t.yp - y) > 56) continue;
+      if (t.kind === 'drone') { t.hp = 0; this.droneDie(t, a); continue; }
+      if (!t.isChar || t.anim === 'thrown') continue;
+      if (t.shieldHp > 0) this.breakShield(t);
+      if (t.shield > 0) continue;
+      t.loop = t === this.player ? 2 : 6;
+      t.xs = 0;
+      if (t.on_hit) t.goto = t.on_hit;
+      t.hitEffect(t.xp < x ? -1 : 1);
+    }
+  }
+
+  // ---------- shield agents ----------
+  shieldBlocks(a, t, dir) {
+    if (!(t.shieldHp > 0) || t.hp <= 0 || !t.on_ground || !t.control) return false;
+    if (t.face !== -dir || a.exploding || a.pierce) return false;
+    if (a === this.player && this.playerEvo('sword')) return false;
+    let dmg = Math.max(1, a.dam_hp);
+    if (a.is_heavy && !a.isChar) dmg *= 3;          // furniture smashes shields
+    else if (a.is_heavy && a.anim === 'thrown') dmg *= 3;
+    t.shieldHp -= dmg;
+    t.shake_size = 2; t.shake_dir = 1;
+    this.particles.sparks(t.xp + t.face * 8, t.yp - 22, t.face, 6, '#cfe6ff', 120);
+    this.audio.block();
+    if (a.kind === 'bullet' || a.kind === 'plasma') a.goto = 'pop';
+    else if (a.isChar && !a.is_heavy) a.xs = -dir * 5;
+    else if (a.isChar || a.kind === 'item') a.xs = -a.xs * 0.3;
+    if (a.isChar && a.kind === 'neox') a.xs = -dir * 5;
+    if (t.shieldHp <= 0) this.breakShield(t);
+    return true;
+  }
+  breakShield(t) {
+    t.shieldHp = 0;
+    t.type_name = 'carry';   // without the shield he can be lifted like any Agent
+    this.particles.debris(t.xp + t.face * 8, t.yp - 20, 10, ['#2c3a4a', '#8fb3d9', '#5c6f84']);
+    this.audio.crash();
+    if (this.player.hp > 0 && Math.abs(t.xp - this.player.xp) < 160) this.player.actorScan(tx('shieldBroken'));
+  }
+
+  // ---------- code patches (run upgrades) ----------
+  patchN(id) { return (this.patches && this.patches[id]) || 0; }
+  patchOffer() {
+    const pool = PATCHES.filter(pt => this.patchN(pt.id) < pt.max && (pt.id !== 'life' || this.lives < MAX_LIVES));
+    const out = [];
+    while (out.length < 3 && pool.length) out.push(pool.splice(randInt(0, pool.length - 1), 1)[0]);
+    return out;
+  }
+  openPatch() {
+    const offer = this.patchOffer();
+    if (!offer.length) return;
+    this.patchChoice = { offer, sel: 0, at: performance.now() };
+    const box = this.ui.patchCards;
+    box.textContent = '';
+    offer.forEach((pt, i) => {
+      const b = document.createElement('button');
+      b.className = 'pcard' + (i === 0 ? ' sel' : '');
+      const n = this.patchN(pt.id);
+      const lang = SETTINGS.lang === 'en';
+      b.innerHTML = `<span class="pi"></span><span class="pt"><span class="pn"></span><span class="pd"></span><span class="ps"></span></span>`;
+      b.querySelector('.pi').textContent = pt.icon;
+      b.querySelector('.pn').textContent = lang ? pt.en : pt.tr;
+      b.querySelector('.pd').textContent = lang ? pt.den : pt.dtr;
+      b.querySelector('.ps').textContent = n > 0 && pt.max < 99 ? '▮'.repeat(n) + '▯'.repeat(pt.max - n) : '';
+      b.addEventListener('click', e => { e.currentTarget.blur(); this.pickPatch(i); });
+      box.appendChild(b);
+    });
+    this.setUIState('patch');
+    this.showScreen('patch');
+    this.audio.musicOff = false;
+    this.audio.levelUp();
+    this.haptic('medium');
+  }
+  movePatch(d) {
+    const c = this.patchChoice;
+    c.sel = (c.sel + d + c.offer.length) % c.offer.length;
+    [...this.ui.patchCards.children].forEach((el, i) => el.classList.toggle('sel', i === c.sel));
+    this.audio.pickup();
+  }
+  pickPatch(i) {
+    const c = this.patchChoice;
+    if (!c || this.state !== 'patch') return;
+    if (performance.now() - c.at < 600) return;   // a mashed attack key must not pick by accident
+    const pt = c.offer[i], p = this.player;
+    this.patchChoice = null;
+    this.patches[pt.id] = this.patchN(pt.id) + 1;
+    switch (pt.id) {
+      case 'restore': p.hp = Math.max(p.hp, PLAYER_HP + 25); break;
+      case 'ammo': if (ITEM_DEFS[p.weapon.type].shot || p.weapon.type === 'shotgun' || ITEM_DEFS[p.weapon.type].combo === 'stab') p.weapon.ammo = this.maxAmmo(p.weapon.type); break;
+      case 'bombs': p.bombs = Math.min(this.bombMax(), p.bombs + 3); break;
+      case 'speed': p.spd = 1 + 0.12 * this.patchN('speed'); break;
+      case 'life': this.lives = Math.min(MAX_LIVES, this.lives + 1); break;
+    }
+    this.audio.buy();
+    this.haptic('success');
+    this.setUIState('playing');
+    this.showScreen(null);
+    this.input.clearPressed();
+    p.actorScan(SETTINGS.lang === 'en' ? pt.en : pt.tr);
+    this.particles.ring(p.xp, p.yp - 20, 60, '125,255,176', 0.4);
+  }
+
+  // ---------- hostages ----------
+  freeHostage(t) {
+    if (t.freed) return;
+    t.freed = true;
+    const p = this.player, dir = p.xp < t.xp ? -1 : 1;   // gifts fly toward Neox
+    t.face = -dir;
+    t.goto = 'freed';
+    p.freed = (p.freed || 0) + 1;
+    p.score += 150;
+    this.earn(6, t.xp, t.yp - 24);
+    p.actorScan(tx('hostageFreed'));
+    this.particles.glyphs(t.xp, t.yp, 12, '#7dffb0');
+    this.audio.comboUp(2);
+    this.haptic('success');
+    // Supplies, Metal Slug style: what you get depends on what you lack
+    const gifts = [];
+    if (p.bombs < 4) gifts.push('crate');
+    if (p.hp < 70) gifts.push('heal');
+    gifts.push(choose(['crate', 'heal', 'emp', WEAPONS[randInt(2, WEAPONS.length - 1)]]));
+    for (let i = 0; i < Math.min(2, gifts.length); i++) {
+      const it = this.spawnItem(gifts[i], t.xp, t.yp - 16, dir);
+      it.xs = dir * (2 + i * 2); it.ys = -6 - i; it.on_ground = false;
+    }
+  }
+
+  // ---------- drones ----------
+  spawnDrone() {
+    const p = this.player, side = Math.random() < 0.5 ? -1 : 1;
+    const a = new Actor(this, 'drone', clamp(p.xp + side * 150, 10, MAP_W - 10), p.yp - 70, -side);
+    a.type_name = 'drone'; a.variant = 'drone';
+    a.team = TEAM_ENEMY;
+    a.hp = a.maxHp = 6 + this.level;
+    a.gravity = 0; a.friction = a.friction_air = 1;
+    a.bodyBox = { x: -8, y: -46, w: 16, h: 10 };
+    a.fireT = 50 + randInt(0, 40);
+    a.materialize = 1;
+    a.goto = 'idle';
+    return this.addActor(a);
+  }
+  // Hovers at head height beside Neox; can pass through floors (it is only code)
+  droneMove(a) {
+    const p = this.player;
+    a.last_xp = a.xp; a.last_yp = a.yp;
+    if (p.hp > 0) {
+      let side = a.xp >= p.xp ? 1 : -1;
+      if (p.xp + side * 70 < 20 || p.xp + side * 70 > MAP_W - 20) side = -side;  // no room on that side
+      const tx = p.xp + side * 70;
+      if (p.on_ground) a.ty = p.yp;
+      const ty = a.ty !== undefined ? a.ty : p.yp;
+      a.xs = clamp((a.xs + clamp((tx - a.xp) * 0.02, -0.5, 0.5)) * 0.92, -3, 3);
+      a.ys = clamp((a.ys + clamp((ty - a.yp) * 0.02, -0.5, 0.5)) * 0.9, -2.6, 2.6);
+      a.face = p.xp < a.xp ? -1 : 1;
+    } else {
+      a.xs *= 0.9; a.ys = (a.ys - 0.2) * 0.95;
+    }
+    a.xp = clamp(a.xp + a.xs, 8, MAP_W - 8);
+    a.yp += a.ys;
+    a.calcBody();
+  }
+  droneLogic(a) {
+    const p = this.player;
+    if (p.hp <= 0 || a.hp <= 0) return;
+    if (Math.abs(a.yp - p.yp) < 14 && Math.abs(a.xp - p.xp) < 170 && --a.fireT <= 0) {
+      a.fireT = Math.max(38, 80 - this.level * 3) + randInt(0, 30);
+      const s = this.spawnProjectile(a, 'bullet', 10, -36);
+      s.xs = a.face * 9;
+      s.last_xp = a.xp;
+      this.audio.pistol();
+      this.particles.muzzle(s.xp, s.yp - 1, a.face, '#ffe2b0');
+    }
+  }
+  droneDie(t, a) {
+    if (t.dead) return;
+    t.dead = true;
+    t.hp = 0;
+    this.particles.sparks(t.xp, t.yp - 40, 1, 10, '#ffcf6b', 150);
+    this.particles.sparks(t.xp, t.yp - 40, -1, 10, '#ffcf6b', 150);
+    this.particles.debris(t.xp, t.yp - 40, 8, ['#3a3f45', '#565d65', ROSA]);
+    this.particles.smoke(t.xp, t.yp - 40, 3, 4);
+    this.audio.crash();
+    this.audio.thud();
+    this.addShake(3);
+    this.removeActor(t);
+    this.killEnemy(t, a);
+  }
+
+  // Which of Neox's weapons dealt a hit: his hands or a shot he fired (null for anything else)
+  attackWeapon(a) {
+    const p = this.player;
+    if (!a) return null;
+    if (a === p) return p.weapon ? p.weapon.type : 'none';
+    return a.spawner === p && a.srcWeapon ? a.srcWeapon : null;
+  }
+  // Every kill made with a weapon trains it; level 3 evolves it
+  addMastery(a) {
+    const type = this.attackWeapon(a), p = this.player;
+    if (!type || !isArm(type)) return;
+    const before = masteryLevel(type);
+    WALLET.mastery[type] = masteryKills(type) + 1;
+    const L = masteryLevel(type);
+    if (L === before) return;
+    saveWallet();
+    if (L === EVOLVE_AT) {
+      this.setBanner(`${tx('evolved')}: ${armName(type)}`, evoDesc(type), 2.4);
+      this.particles.ring(p.xp, p.yp - 20, 70, '255,211,77', 0.5);
+    } else {
+      p.actorScan(`${tx('mastery')} ${armName(type)} ${stars(L)}`);
+    }
+    this.audio.comboUp(L);
+    this.haptic('success');
+  }
+  // True when Neox's current weapon has evolved
+  playerEvo(type) {
+    const p = this.player;
+    return !!p && p.weapon && p.weapon.type === type && isEvolved(type);
   }
 
   // Damage after the attacker's strength and, against Neox, the difficulty
@@ -2977,6 +3570,7 @@ class Game {
     const src = a.spawner && a.spawner !== a ? a.spawner : a;
     let d = base * (src.power || 1);
     if (t === this.player && src !== t) d *= difficulty().dmg;
+    if (src === this.player && t !== src) d *= masteryDamageK(this.attackWeapon(a)) + 0.15 * this.patchN('power');
     return Math.max(1, Math.round(d));
   }
 
@@ -3002,7 +3596,7 @@ class Game {
 
   // Credits go straight to the wallet so quitting mid-run keeps them
   earn(n, x, y) {
-    n = Math.max(1, Math.round(n * difficulty().coins));
+    n = Math.max(1, Math.round(n * difficulty().coins * (1 + 0.25 * this.patchN('greed'))));
     WALLET.coins += n;
     this.runCoins += n;
     this.coinFlash = 1;
@@ -3193,9 +3787,10 @@ class Game {
   }
 
   // ---------- kills, levels, end ----------
-  killEnemy(enemy) {
+  killEnemy(enemy, by) {
     const p = this.player;
     p.kills++;
+    this.addMastery(by);
     const v = VARIANTS[enemy.variant] || VARIANTS.agent;
     p.score += v.score;
     this.earn(v.coins, enemy.xp, enemy.yp - 20);
@@ -3204,6 +3799,7 @@ class Game {
       this.boss = null;
       this.setBanner(tx('bossDown'), null, 2.2);
       this.appearItem('heal');
+      this.appearItem('crate');
       this.addShake(8);
       this.audio.bossDown();
       this.audio.setTrack(this.runTrack());
@@ -3216,7 +3812,7 @@ class Game {
       else if (a.type_name === 'carry') carries++;
     }
     for (const a of this.toAdd) if (a.kind === 'agent' && a.hp > 0) enemies++;
-    if (!this.bt.active) this.focus = Math.min(100, this.focus + 10);
+    if (!this.bt.active) this.focus = Math.min(100, this.focus + 10 * (1 + 0.4 * this.patchN('focus')));
     this.particles.glyphs(enemy.xp, enemy.yp, 14);
     const lvl = Math.floor(p.kills / AI_KILLS_PER_LEVEL);
     if (this.level !== lvl) {
@@ -3230,6 +3826,13 @@ class Game {
       this.audio.levelUp();
       this.appearItem('heal');
       this.earn(5 + lvl);
+      if (this.player.bombs < 5 || Math.random() < 0.5) this.appearItem('crate');
+      if (lvl >= 2) {
+        const drones = this.actors.filter(a => a.kind === 'drone' && !a.removed).length;
+        const want = Math.min(3, 1 + Math.floor((lvl - 2) / 3));
+        for (let n = drones; n < want; n++) this.spawnDrone();
+        if (Math.random() < 0.5) this.appearItem('emp');
+      }
       if ((lvl + 1) % BOSS_EVERY === 0 && !this.boss) {
         this.spawnSkyAgent(true, 'boss');
         this.setBanner(tx('bossIn'), null, 2.6);
@@ -3240,6 +3843,11 @@ class Game {
         this.audio.setTrack(this.runTrack());
       }
       if (carries <= 3) this.appearItem(choose(CARRIES));
+      // A tied-up hostage now and then (one at a time)
+      if (lvl >= 1 && Math.random() < 0.45 && !this.actors.some(h => h.type_name === 'hostage' && !h.removed && !h.freed)) {
+        this.appearItem('hostage');
+      }
+      if (lvl > 0 && (lvl + 1) % PATCH_EVERY === 0) this.patchDelay = 1.4;
       if (weapons <= 5) {
         weapons++;
         this.appearItem(WEAPONS[Math.min(lvl + 1, WEAPONS.length - 1)]);
@@ -3293,6 +3901,8 @@ class Game {
     setNormalReactions(p);
     p.materialize = 1;
     p.shield = Math.round(SHIELD_TIME * FPS);
+    p.bombs = Math.max(p.bombs, BOMB_START);
+    if (p.weapon.type === 'none' && WALLET.loadout !== 'none') p.pendingWeapon = WALLET.loadout;
     for (const a of this.actors) {
       if (a.kind !== 'agent' || a.hp <= 0 || a.removed || a.anim === 'thrown') continue;
       const dx = a.xp - p.xp, dy = a.yp - p.yp;
@@ -3327,6 +3937,7 @@ class Game {
   // ---------- one simulation tick ----------
   physics(a) {
     if (a.goto !== null) return;
+    if (a.kind === 'drone') { this.droneMove(a); return; }
     a.last_xp = a.xp; a.last_yp = a.yp;
     a.xp += a.xs; a.yp += a.ys;
     a.calcBody();
@@ -3347,6 +3958,17 @@ class Game {
 
   logic(a) {
     if (a.goto === '_die' && a !== this.player) { this.removeActor(a); return; }
+    if (a.kind === 'drone') this.droneLogic(a);
+    if (a.key_bomb > 0) {
+      const carrying = ITEM_DEFS[a.weapon.type].kind === 'carry';
+      if (a.goto === null && a.control && !carrying && a.hp > 0) {
+        if (a.bombs > 0) a.goto = a.on_ground ? 'bomb' : 'bomb_air';
+        else if (a === this.player) { a.sound('error'); a.actorScan(tx('noBombs')); }
+        a.key_bomb = 0;
+      } else {
+        a.key_bomb--;
+      }
+    }
     if (a.goto === null && a.control) {
       if (a.control === 'combo') controlCombo(a); else controlStand(a);
     }
@@ -3374,7 +3996,13 @@ class Game {
       a.team = TEAM_ENEMY;
       if (a.weapon.type === 'none') a.setDam(FIST_DAM);
     }
-    if (a.pendingWeapon && a.weapon) { a.setWeapon(a.pendingWeapon); a.weapon.ammo = ITEM_DEFS[a.pendingWeapon].ammo; a.pendingWeapon = null; }
+    if (a.pendingWeapon && a.weapon) {
+      const t = a.pendingWeapon;
+      a.setWeapon(t);
+      a.weapon.ammo = a === this.player ? this.maxAmmo(t) : ITEM_DEFS[t].ammo;
+      a.weapon.hp = ITEM_DEFS[t].hp || 1;
+      a.pendingWeapon = null;
+    }
     if (a.variant === 'gunner' && a.hp > 0 && a.weapon && a.weapon.type !== 'none' && a.weapon.ammo < 2) a.weapon.ammo = 6;
     // Visual state
     a.age++;
@@ -3451,6 +4079,12 @@ class Game {
       else if (this.state === 'playing') this.pause();
       else if (this.state === 'paused') this.resume();
     }
+    if (this.state === 'patch' && this.patchChoice) {
+      if (input.consume('ArrowLeft') || input.consume('ArrowUp')) this.movePatch(-1);
+      if (input.consume('ArrowRight') || input.consume('ArrowDown')) this.movePatch(1);
+      for (let i = 0; i < 3; i++) if (input.consume(`Digit${i + 1}`)) this.pickPatch(i);
+      if (input.consume('Enter') || input.consume('KeyA') || input.consume('Space') || input.consume('KeyS')) this.pickPatch(this.patchChoice.sel);
+    }
     if (input.consume('Enter') && (this.screen === 'menu' || this.screen === 'over')) this.start();
     if (this.touch) this.touch.update();
     if (this.hurt > 0) this.hurt = Math.max(0, this.hurt - dt * 1.8);
@@ -3459,7 +4093,19 @@ class Game {
 
     if (this.state === 'playing' && input.consume('Space')) this.tryBulletTime();
     if (this.state === 'playing' && !this.ended) { this.runTime += dt; this.updateTips(dt); }
+    if (this.state === 'playing' && !this.ended && this.player.hp > 0) {
+      if (this.patchDelay > 0 && this.hitStop <= 0 && !this.bt.active && (this.patchDelay -= dt) <= 0) { this.openPatch(); return; }
+      if (this.patchN('regen') && (this.regenT += dt) >= 3) {
+        this.regenT = 0;
+        if (this.player.hp < PLAYER_HP) this.player.hp = Math.min(PLAYER_HP, this.player.hp + this.patchN('regen'));
+      }
+    }
     if (this.coinFlash > 0) this.coinFlash = Math.max(0, this.coinFlash - dt * 2);
+    if (this.ui.bombCount && this.player && this.shownBombs !== this.player.bombs) {
+      this.shownBombs = this.player.bombs;
+      this.ui.bombCount.textContent = `×${this.shownBombs}`;
+      this.ui.bombBtn.classList.toggle('empty', this.shownBombs <= 0);
+    }
     this.shake = this.shake > 0.1 ? this.shake * Math.pow(0.0008, dt) : 0;
     if (this.banner) { this.banner.life -= dt; if (this.banner.life <= 0) this.banner = null; }
     this.audio.slow = this.bt.active;
@@ -3473,6 +4119,8 @@ class Game {
       if (this.comboTimer <= 0) this.combo = 0;
     }
 
+    // One-shot presses wait for a player tick: a frame without one must not swallow them
+    let ranP = false;
     if (this.hitStop > 0) {
       this.hitStop -= dt;
     } else {
@@ -3484,7 +4132,7 @@ class Game {
         const doW = this.accW >= 1, doP = this.accP >= 1;
         this.tick(doP, doW);
         if (doW) this.accW -= 1;
-        if (doP) this.accP -= 1;
+        if (doP) { this.accP -= 1; ranP = true; }
       }
       this.particles.update(dt * (this.bt.active ? 0.4 : 1));
     }
@@ -3497,7 +4145,7 @@ class Game {
       this.overTimer -= dt;
       if (this.overTimer <= 0) this.gameOver();
     }
-    input.clearPressed();
+    if (ranP || this.state !== 'playing') input.clearPressed();
   }
 
   // ---------- first-run tips: each shows once, when it becomes relevant ----------
@@ -3521,6 +4169,10 @@ class Game {
       ['Throw', () => def.kind === 'carry'],
       ['Bt', () => this.focus >= 100 && !this.bt.active],
       ['Heal', () => p.hp < 70 && this.actors.some(t => t.type_name === 'heal' && !t.removed && t.hp > 0)],
+      ['Bomb', () => this.runTime > 15],
+      ['Shield', () => this.actors.some(t => t.shieldHp > 0 && t.hp > 0 && Math.abs(t.xp - p.xp) < 140 && Math.abs(t.yp - p.yp) < 20)],
+      ['Drone', () => this.actors.some(t => t.kind === 'drone' && !t.removed && Math.abs(t.xp - p.xp) < 150)],
+      ['Hostage', () => this.actors.some(t => t.type_name === 'hostage' && !t.freed && !t.removed && Math.abs(t.xp - p.xp) < 160 && Math.abs(t.yp - p.yp) < 20)],
       ['Run', () => this.runTime > 25],
     ];
     for (const [name, ok] of checks) {
@@ -3577,6 +4229,11 @@ const NEOX_PAL = {
   pants: '#111114', pantsDark: '#0a0a0c', shoe: '#030303',
   skin: '#e2b896', skinShade: '#b88a6a', hair: '#0b0b0b',
   glasses: '#020202', glint: ROSA, arm: '#101013', armBack: '#08080a',
+};
+const HOSTAGE_PAL = {
+  suit: '#3f6f7a', suitHi: '#5f98a5', suitDark: '#284850', shirt: '#3f6f7a', tie: '#3f6f7a',
+  arm: '#3f6f7a', armBack: '#284850', pants: '#3a4d6b', pantsDark: '#2a3850', shoe: '#1a1a1a',
+  skin: '#d6a985', skinShade: '#a97f60', hair: '#5a3a22', glasses: '#d6a985', glint: '#d6a985', ear: '#d6a985',
 };
 const UNIT = 1.95;   // world px per figure unit (figures are ~20 units tall)
 const TY = -5;       // grid visuals sit 5 px higher, so feet (row*8-5) touch the drawn floor
@@ -4013,6 +4670,10 @@ class Renderer {
         g.fillStyle = '#dfe4ea'; g.fillRect(-0.4, len + 1.3, 0.8, 11);
         g.fillStyle = 'rgba(255,79,139,0.8)'; g.fillRect(0.1, len + 1.3, 0.3, 11);
         break;
+      case 'emp':
+        g.fillStyle = '#2a3b4d'; g.beginPath(); g.arc(0, len + 1, 1.2, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#9fe8ff'; g.fillRect(-0.4, len + 0.6, 0.8, 0.6);
+        break;
       case 'grenade':
         g.fillStyle = '#3d5a2e'; g.beginPath(); g.arc(0, len + 1, 1.2, 0, Math.PI * 2); g.fill();
         g.fillStyle = '#9aa39a'; g.fillRect(-0.3, len - 0.5, 0.6, 0.6);
@@ -4199,7 +4860,7 @@ class Renderer {
         if (f < 10) { p.armF = p.armB = Math.PI * 1.05; p.lean = -0.18; }
         else { p.armF = p.armB = Math.PI * 0.4; p.lean = 0.2; p.legF = 0.4; p.legB = -0.3; }
         break;
-      case 'toss': case 'toss_air':
+      case 'toss': case 'toss_air': case 'bomb': case 'bomb_air':
         if (f < 4) { p.armF = -0.7; p.lean = -0.1; }
         else { p.armF = 1.9; p.lean = 0.15; }
         break;
@@ -4227,7 +4888,9 @@ class Renderer {
     cg.save();
     cg.translate(CCX + (a.shake_size ? a.shake_size * a.shake_dir * 0.6 : 0), CCY);
     cg.scale(a.face * UNIT * k, UNIT * k);
-    this.drawFigure(cg, this.poseFor(a), pal, isNeox);
+    const pose = this.poseFor(a);
+    this.drawFigure(cg, pose, pal, isNeox);
+    if (a.shieldHp > 0 && a.hp > 0 && !pose.lying) this.drawRiotShield(cg);
     cg.restore();
     if (a.flash > 0) {
       cg.globalCompositeOperation = 'source-atop';
@@ -4363,6 +5026,49 @@ class Renderer {
         g.fillStyle = '#5a3b28'; g.fillRect(-10, -4, 5, 3); g.fillRect(1, -3, 4, 2);
         g.fillStyle = '#2b2e31'; g.fillRect(-5, -5, 15, 2);
         break;
+      case 'emp':
+        g.fillStyle = '#2a3b4d'; g.fillRect(-3, -6, 6, 6); g.fillRect(-2, -7, 4, 1);
+        g.fillStyle = blink ? '#9fe8ff' : '#4f8fb0'; g.fillRect(-2, -4, 4, 2);
+        g.fillStyle = '#9aa39a'; g.fillRect(-1, -9, 2, 2);
+        break;
+      case 'hostage': {
+        // A civilian figure drawn with the character rig: kneeling and tied, or waving once freed
+        const pal = HOSTAGE_PAL;
+        const freed = a && a.freed, t = this.time, run = freed && a.xs !== 0;
+        g.save();
+        g.scale(UNIT, UNIT);
+        const pose = freed
+          ? { lean: run ? 0.15 : 0, legB: run ? Math.sin(t * 16) * 0.8 : -0.05, legF: run ? -Math.sin(t * 16) * 0.8 : 0.08,
+              armB: 0.2, armF: run ? 1.2 : 2.6 + Math.sin(t * 14) * 0.35, bob: run ? Math.abs(Math.sin(t * 16)) * -0.5 : 0, hem: 0,
+              lying: 0, rot: 0, item: null, overhead: null, slash: null }
+          : { lean: 0.15, legB: -1.35, legF: -1.25, armB: -0.55, armF: -0.45, bob: 3.6 + Math.sin(t * 3) * 0.15, hem: 0,
+              lying: 0, rot: 0, item: null, overhead: null, slash: null };
+        this.drawFigure(g, pose, pal, false);
+        if (!freed) {
+          // Ropes around the chest and the wrists
+          g.fillStyle = '#c9a36a';
+          g.fillRect(-3.3, -9.4 + pose.bob, 6.6, 0.8); g.fillRect(-3.3, -7.6 + pose.bob, 6.6, 0.8);
+          g.fillStyle = '#8a6c3f'; g.fillRect(-4.2, -6.4 + pose.bob, 1.6, 1.2);
+        }
+        g.restore();
+        if (!freed && Math.floor(t * 3) % 2 === 0) {
+          // Blinking call for help over the head
+          g.fillStyle = '#ffffff'; g.fillRect(-4, -46, 9, 7);
+          g.fillStyle = CRIMSON; g.fillRect(0, -45, 1, 3); g.fillRect(0, -41, 1, 1);
+          g.fillStyle = '#ffffff'; g.fillRect(-1, -39, 2, 2);
+        }
+        break;
+      }
+      case 'crate': {
+        const bob = a ? Math.sin(this.time * 4 + a.uid) * 0.8 : 0;
+        g.translate(0, -bob);
+        g.fillStyle = 'rgba(255,211,77,0.18)'; g.fillRect(-9, -12, 18, 13);
+        g.fillStyle = '#4b5a2f'; g.fillRect(-7, -10, 14, 10);
+        g.fillStyle = '#6b7d44'; g.fillRect(-7, -10, 14, 2);
+        g.fillStyle = '#2f3a1d'; g.fillRect(-7, -5, 14, 1); g.fillRect(-1, -10, 2, 10);
+        g.fillStyle = '#ffd34d'; g.fillRect(-5, -8, 3, 2); g.fillRect(3, -8, 2, 2);
+        break;
+      }
       case 'grenade':
         g.fillStyle = '#3d5a2e'; g.fillRect(-3, -6, 6, 6); g.fillRect(-2, -7, 4, 1);
         g.fillStyle = '#9aa39a'; g.fillRect(-1, -9, 2, 2);
@@ -4374,6 +5080,7 @@ class Renderer {
 
   // Projectiles, live grenades and blasts
   drawSpecial(g, a, x, y) {
+    if (a.kind === 'drone') { this.drawDrone(g, a, x, y); return; }
     if (a.kind === 'bullet') {
       const d = a.xs >= 0 ? 1 : -1;
       g.fillStyle = 'rgba(255,79,139,0.45)'; g.fillRect(Math.round(x) - d * 12, Math.round(y) - 1, d * 12, 1);
@@ -4389,6 +5096,48 @@ class Renderer {
       g.globalAlpha = 1;
       return;
     }
+  }
+
+  drawEmp(g, a, x, y) {
+    const k = Math.min(1, a.f / 10), cy = y - 16;
+    g.globalAlpha = (1 - k) * 0.9;
+    g.strokeStyle = '#9fe8ff'; g.lineWidth = 2;
+    g.beginPath(); g.ellipse(x, cy, 10 + k * 110, 6 + k * 40, 0, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 1;
+    g.beginPath(); g.ellipse(x, cy, 6 + k * 80, 4 + k * 28, 0, 0, Math.PI * 2); g.stroke();
+    g.globalAlpha = 1;
+  }
+
+  // Riot shield held in front of a Shield Agent (figure units, facing right)
+  drawRiotShield(g) {
+    g.fillStyle = '#2c3a4a'; g.fillRect(3.1, -16.2, 2.6, 13.4);
+    g.fillStyle = '#5c6f84'; g.fillRect(5.2, -16.2, 0.5, 13.4);
+    g.fillStyle = '#8fb3d9'; g.fillRect(3.1, -16.2, 2.6, 0.5); g.fillRect(3.1, -3.3, 2.6, 0.5);
+    g.fillStyle = 'rgba(143,179,217,0.45)'; g.fillRect(3.6, -15, 1.6, 2.4);
+    g.fillStyle = '#e9f2ff'; g.fillRect(4.1, -9, 1.2, 0.5);
+  }
+
+  drawDrone(g, a, x, y) {
+    const bob = Math.sin(this.time * 6 + a.uid) * 1.2;
+    const cx = Math.round(x), cy = Math.round(y - 41 + bob);
+    g.globalAlpha = a.alpha * (a.materialize > 0 ? 1 - a.materialize * 0.6 : 1);
+    const spin = 4 + Math.abs(Math.sin(this.time * 47 + a.uid)) * 4;
+    g.fillStyle = 'rgba(210,220,225,0.6)';
+    g.fillRect(cx - 8 - spin / 2, cy - 6, spin, 1); g.fillRect(cx + 8 - spin / 2, cy - 6, spin, 1);
+    g.fillStyle = '#23272b'; g.fillRect(cx - 9, cy - 5, 18, 1); g.fillRect(cx - 9, cy - 6, 1, 2); g.fillRect(cx + 8, cy - 6, 1, 2);
+    g.fillStyle = a.flash > 0 ? '#ffffff' : '#3a3f45'; g.fillRect(cx - 6, cy - 4, 12, 6);
+    g.fillStyle = '#565d65'; g.fillRect(cx - 6, cy - 4, 12, 1);
+    g.fillStyle = '#23272b'; g.fillRect(cx + a.face * 3 - 2, cy + 2, 4, 2);
+    const blink = Math.floor(this.time * 5 + a.uid) % 3 !== 0;
+    g.fillStyle = blink ? ROSA : '#7a1f3f'; g.fillRect(cx + a.face * 4 - 1, cy - 2, 2, 2);
+    // Faint scan beam towards the floor
+    g.fillStyle = 'rgba(255,79,139,0.07)';
+    g.beginPath(); g.moveTo(cx - 2, cy + 3); g.lineTo(cx + 2, cy + 3); g.lineTo(cx + 10, cy + 40); g.lineTo(cx - 10, cy + 40); g.closePath(); g.fill();
+    if (a.hp < a.maxHp) {
+      g.fillStyle = 'rgba(0,0,0,0.7)'; g.fillRect(cx - 7, cy - 10, 14, 3);
+      g.fillStyle = ROSA; g.fillRect(cx - 6, cy - 9, Math.max(1, Math.round(12 * a.hp / a.maxHp)), 1);
+    }
+    g.globalAlpha = 1;
   }
 
   drawExplosion(g, a, x, y) {
@@ -4503,7 +5252,7 @@ class Renderer {
     const layers = [[], [], [], [], []];
     for (const a of game.actors) {
       if (a.removed) continue;
-      if (a.kind === 'bullet' || a.kind === 'plasma') layers[4].push(a);
+      if (a.kind === 'bullet' || a.kind === 'plasma' || a.kind === 'drone') layers[4].push(a);
       else if (a === game.player) layers[3].push(a);
       else if (a.isChar) layers[a.hp > 0 ? 2 : 1].push(a);
       else layers[a.type_name === 'fixed' ? 0 : 1].push(a);
@@ -4535,6 +5284,7 @@ class Renderer {
           }
         } else if (a.kind === 'item') {
           if (a.anim === 'explode') { this.drawExplosion(wg, a, x, y); continue; }
+          if (a.anim === 'emp') { this.drawEmp(wg, a, x, y); continue; }
           const sh = a.shake_size ? a.shake_size * a.shake_dir * 0.5 : 0;
           wg.globalAlpha = a.alpha;
           const rot = a.type_name === 'carry' && !a.on_ground ? a.age * 0.25 * (a.xs >= 0 ? 1 : -1) : (a.anim === 'toss' ? a.age * 0.5 : 0);
@@ -4616,7 +5366,7 @@ class Renderer {
     const p = game.player;
     if (p.hp <= 0) return;
     for (const a of game.actors) {
-      if (a.kind !== 'agent' || a.hp <= 0 || a.removed || a.alpha < 0.5) continue;
+      if ((a.kind !== 'agent' && a.kind !== 'drone') || a.hp <= 0 || a.removed || a.alpha < 0.5) continue;
       const sx = (a.xp - this.camX) * S, sy = (a.yp - 20 - this.camY) * S;
       if (sx > 0 && sx < W && sy > 0 && sy < H) continue;
       const m = 16 * this.us;
@@ -4640,7 +5390,7 @@ class Renderer {
     if (p.hp <= 0 || !p.calc_body || !p.on_ground || p.control !== 'stand') return;
     for (const t of game.actors) {
       if (t === p || t.removed || t.hp <= 0 || t.body_type === 0 || !t.calc_body || !t.on_ground) continue;
-      const grab = t.type_name === 'weapon' || t.type_name === 'heal' || (t.type_name === 'carry' && t.team !== p.team);
+      const grab = t.type_name === 'weapon' || t.type_name === 'heal' || t.type_name === 'supply' || (t.type_name === 'hostage' && !t.freed) || (t.type_name === 'carry' && t.team !== p.team);
       if (!grab || !rectsOverlap(t.calc_body, p.calc_body)) continue;
       const x = Math.round(t.xp), y = Math.round(t.calc_body.y) - 8 - (Math.floor(this.time * 4) % 2);
       g.fillStyle = ROSA; g.fillRect(x - 4, y - 5, 9, 8);
@@ -4685,6 +5435,11 @@ class Renderer {
     g.font = `bold ${Math.round(size)}px "Courier New", monospace`;
     g.fillStyle = CRIMSON; g.fillText(b.text, cw / 2 + 3, ch / 2 - size * 0.12 + 3);
     g.fillStyle = '#ffe3ee'; g.fillText(b.text, cw / 2, ch / 2 - size * 0.12);
+    if (b.sub) {
+      // Optional second line just under the band
+      g.font = `bold ${Math.round(size * 0.42)}px "Courier New", monospace`;
+      g.fillStyle = '#ffd34d'; g.fillText(b.sub, cw / 2, ch / 2 + size * 1.25);
+    }
     g.restore();
   }
 
@@ -4716,10 +5471,12 @@ class Renderer {
     const hp = Math.max(0, Math.ceil(p.hp));
     const w = p.weapon || { type: 'none', ammo: 1 };
     const d = ITEM_DEFS[w.type] || ITEM_DEFS.none;
-    let name = itemName(w.type), info = '';
+    let name = isArm(w.type) && w.type !== 'none' ? armName(w.type) : itemName(w.type), info = '';
+    const mL = w.type !== 'none' ? masteryLevel(w.type) : 0;
     if (w.type === 'agent') name = tx('liftedAgent');
     if (d.kind === 'carry') info = tx('throwIt');
     else if (d.kind === 'weapon') info = `${d.shot || w.type === 'shotgun' ? tx('ammo') : tx('dura')}: ${w.ammo}`;
+    if (mL > 0) info = `${'★'.repeat(mL)} ${info}`;
     const full = game.focus >= 100 && !game.bt.active;
     const toNext = AI_KILLS_PER_LEVEL - (p.kills % AI_KILLS_PER_LEVEL);
 
@@ -4744,7 +5501,16 @@ class Renderer {
     }
     g.font = F(fs + 1);
     g.fillStyle = hp <= 25 && blink ? ROSA : '#ffffff'; g.fillText(String(hp), bx + barW + 8, rows[0]);
-    this.drawLives(g, bx + barW + 8 + g.measureText('000').width + 10, rows[0], blink);
+    const hx = bx + barW + 8 + g.measureText('000').width + 10;
+    this.drawLives(g, hx, rows[0], blink);
+    if (wide) {
+      // Bomb stock (phones show it on the bomb button instead)
+      const bxx = hx + Math.max(difficulty().lives, game.lives) * 18 + 10;
+      g.fillStyle = '#3d5a2e'; g.fillRect(bxx, rows[0] - 4, 8, 8); g.fillRect(bxx + 2, rows[0] - 6, 4, 2);
+      g.fillStyle = '#9aa39a'; g.fillRect(bxx + 3, rows[0] - 8, 2, 2);
+      g.font = F(fs + 1); g.fillStyle = p.bombs > 0 ? '#ffffff' : '#8f8187';
+      g.fillText(`×${p.bombs}`, bxx + 12, rows[0]);
+    }
 
     // Focus (bullet-time) meter
     g.font = F(fs);

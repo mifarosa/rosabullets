@@ -7,21 +7,24 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 ## Oynamak için
 `index.html` dosyasını bir tarayıcıda açın.
 
-**Telefonda:** Oyun hem dik hem yatay oynanır. Dikte kontroller ekranın altındaki panele, yatayda oyunun üstüne yerleşir: solda yön pedi, sağda **A** (vur), **S** (al) ve **BT** (Bullet-Time). Görüntü ekran oranına uyar, siyah boşluk kalmaz. Tarayıcı menüsündeki "Ana ekrana ekle" ile uygulama gibi açılabilir.
+**Telefonda:** Oyun hem dik hem yatay oynanır. Dikte kontroller ekranın altındaki panele, yatayda oyunun üstüne yerleşir: solda yön pedi, sağda **A** (vur), **▲** (zıpla), **S** (al), bomba (üstünde kalan bomba sayısı yazar) ve **BT** (Bullet-Time). Görüntü ekran oranına uyar, siyah boşluk kalmaz. Tarayıcı menüsündeki "Ana ekrana ekle" ile uygulama gibi açılabilir.
 
 **Menü:** Oyna, Skorlar (en iyi 10 skor, sıra, öldürme, seviye, kombo ve tarih) ve Ayarlar.
 
 **Ayarlar:** Dil (Türkçe / English), zorluk (kolay / normal / zor), otomatik dönme, ipuçları, ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük), dokunmatik tuş boyutu, kontrol yönü (sağ / sol el) ve titreşim. Ayarlar, skorlar ve krediler cihazda saklanır.
 
-**Mağaza:** Oyunda kazanılan krediler (◆) Neox'a yeni kıyafet almak için harcanır: Gece Mavisi, Rosa, Kızıl Hata, Terminal, Kar Beyaz, Hayalet, Altın ve renk değiştiren Glitch. Gerçek parayla satın alma yoktur.
+**Mağaza:** Oyunda kazanılan krediler (◆) iki sekmede harcanır. Gerçek parayla satın alma yoktur.
+- **Kıyafet:** Gece Mavisi, Rosa, Kızıl Hata, Terminal, Kar Beyaz, Hayalet, Altın ve renk değiştiren Glitch.
+- **Cephanelik:** Koşuya hangi silahla başlayacağını seçersin: Yumruk (ücretsiz), Sopa 200, Tabanca 450, Katana 800, Pompalı 1200, Fazör 1800. Kartlarda o silahın ustalık yıldızları görünür.
 
 ## Klavye kontrolleri
 
 | Tuş | İşlev |
 |---|---|
 | ← → | Yürü · aynı yöne iki kez dokun ya da SHIFT ile koş |
-| ↑ | Zıpla (bir üst kata atla) |
+| ↑ / D | Zıpla (bir üst kata atla) |
 | ↓ | Alt kata in (zeminden aşağı atla) |
+| F | Bomba at |
 | A | Saldırı · ateş · fırlat (basılı tut: kombo, koşarken: uçan saldırı) |
 | S | Silah / eşya al · masa, sandalye ya da Ajan kaldır · can çantası al |
 | Space | Bullet-Time (odak barı dolunca) |
@@ -36,13 +39,21 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 - **Silahlar:** Sopa, katana, çelik boru, lamba direği (dayanıklılık), tabanca, fazör, pompalı (mermi) ve el bombası. Antenleri kırınca çelik boru, sokak lambalarını kırınca lamba direği düşer.
 - **Kaldır-fırlat:** Masa, sandalye, koltuk, saksı, çöp kutusu ve sersemlemiş olmayan Ajanlar kaldırılıp fırlatılır. Kaldırılan Ajan silahını düşürür.
 - **Ajanlar:** Bekle → hedef seç → yürü / zıpla / in → saldır döngüsüyle çalışır. Silahsızken yakındaki silah ve eşyalara gider, sokaktaysa lobi kapılarından içeri girer.
-- **Ajan türleri:** Normal Ajan, hızlı ve zayıf **Koşucu** (2. seviyeden), sürekli ateş eden **Nişancı** (3. seviyeden), kaldırılamayan, zor sendeleyen ve sert vuran **İri Ajan** (4. seviyeden). Her 5. seviyede beyaz takımlı, katanalı **Komutan** gelir; ekranın üstünde can barı görünür.
+- **Ajan türleri:** Normal Ajan, hızlı ve zayıf **Koşucu** (2. seviyeden), sürekli ateş eden **Nişancı** ve sopalı **Kalkanlı Ajan** (3. seviyeden), kaldırılamayan, zor sendeleyen ve sert vuran **İri Ajan** (4. seviyeden). Her 5. seviyede beyaz takımlı, katanalı **Komutan** gelir; ekranın üstünde can barı görünür.
 - **Kombo ödülleri:** Her 10 vuruşta kredi kazanılır, sırayla odak (+30), can (+10) ve dolu odak verilir. 10 kombodan sonra puanlar ×2, 25'ten sonra ×3, 50'den sonra ×4 olur. Hasar alınca kombo sıfırlanır.
 - **Krediler:** Her Ajan 1-4, Komutan 30, her seviye 5+ kredi verir. Kombo ödülleri de kredi getirir. Zor modda krediler ×1,5, kolayda ×0,75.
 - **Müzik:** Menü, lobi, ofis, çatı ve Komutan için ayrı parçalar vardır. Bullet-Time sırasında müzik yavaşlar ve kalınlaşır.
 - **Seviye:** Her 10 öldürmede seviye atlarsın: bonus puan, can çantası ve yeni silah düşer, Ajanlar hızlanır, aynı anda daha çok Ajan gökten iner (en çok 10).
 - **Bullet-Time (BT):** Vuruşlar odak barını doldurur. Bar dolunca BT tuşu yanar. Basınca 3 saniye boyunca dünya 0,4 hızda, Neox 0,8 hızda akar: kalabalıktan kaçmak, mermilerden sıyrılmak ve rakipleri tek tek indirmek için kullanılır.
 - **3 can:** HP bitince bir can gider. Neox düştüğü yerde yeniden doğar, yakındaki Ajanları iter ve 2,5 saniye hasar almaz. Her 5. seviyede +1 can kazanılır (en çok 5). Canlar HP sayısının yanında kalp olarak görünür.
+- **Bomba:** Koşuya 3 bombayla başlarsın (en çok 9). Bomba düz ve uzun atılır, değdiği yerde patlar ve seni yakmaz. Cephane sandıkları +3 bomba verir ve elindeki silahı doldurur.
+- **EMP:** Yerden alınıp fırlatılır. Hasar vermez ama çevresindeki drone'ları düşürür, kalkanları kırar ve Ajanları sersemletir.
+- **Silahla yakın vuruş:** Elinde tabanca, fazör ya da pompalı varken Ajan dibindeyse A tuşu ateş etmek yerine dipçikle vurur, mermi harcanmaz.
+- **Kalkanlı Ajan (3. seviyeden):** Önden gelen yumruk, mermi ve kılıcı kalkanıyla durdurur. Arkasından vur, bomba ya da EMP kullan, üstüne eşya fırlat. Kalkan kırılınca normal Ajan gibi kaldırılabilir.
+- **Drone (3. seviyeden):** Kafa hizasında uçar, yanından ateş eder ve katlar arasından geçer. Yerden yumruk yetişmez: silah kullan, zıplayıp vur ya da EMP at.
+- **Silah ustalığı:** Bir silahla indirdiğin her Ajan o silahın ustalığını artırır (8 / 25 / 60 / 120 / 220 öldürme, en çok 5 yıldız). Her yıldız +%10 hasar ve +%15 cephane verir. 3. yıldızda silah evrim geçirir: Demir Yumruk (ağır yumruk), Şok Sopası (uzun sersemletme), Çift Tabanca (çift mermi), Veri Katanası (kalkan deler), Saçma-X (geniş atış), Fazör-X (delip geçer). Ustalık cihazda saklanır.
+- **Kod yamaları:** 3., 6., 9. ... seviyelerde oyun durur ve üç yükseltmeden birini seçersin: Tam Onarım, Güç Yaması, Geniş Şarjör, Bomba Çantası, Odak Döngüsü, Kredi Açığı, Hız Hilesi, Onarım Döngüsü, Yedek Kopya (+1 can). Yamalar o koşu boyunca geçerlidir ve üst üste eklenir.
+- **Rehineler:** Ara sıra bağlı bir rehine belirir. S ile ya da vurarak çözersin: puan ve kredi kazanırsın, eksik olana göre cephane sandığı, can çantası, EMP ya da silah bırakır.
 - **HP:** Üstteki HP barı canını gösterir. Hasar alınca ekran kenarı kırmızı yanar. Hasar almış Ajanların başının üstünde can barı belirir.
 
 Tüm grafikler kodla çizilir, tüm sesler ve müzik Web Audio ile sentezlenir. Hiçbir dış oyundan görsel, ses ya da harita kullanılmamıştır.
