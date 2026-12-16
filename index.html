@@ -110,6 +110,33 @@
   #shopCoins { font-size: clamp(18px, 4vmin, 24px); }
   #shopGrid, #armsGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; width: min(94vw, 760px); }
   #armsGrid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+  #shop { overflow: hidden; }
+  #shopGrid, #armsGrid { touch-action: pan-y; }
+  .pager { display: flex; align-items: center; gap: 14px; }
+  .pgb { font-family: inherit; font-size: 18px; width: 52px; height: 40px; cursor: pointer; color: var(--anth);
+    background: var(--rosa); border: none; box-shadow: 0 4px 0 var(--crimson); }
+  .pgb:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--crimson); }
+  .pgb:disabled { background: #3a3f42; color: #6b6f72; box-shadow: 0 4px 0 #1d2022; cursor: default; }
+  #pgInfo { min-width: 56px; font-weight: bold; letter-spacing: 2px; color: #e8dce1; }
+  @media (max-height: 760px) {
+    #shop { gap: 8px; }
+    #shop .card canvas { width: 48px; height: 64px; }
+    #shop .card { padding: 5px 4px; gap: 2px; }
+    #shopHint { font-size: 11px; }
+    .card .cinfo { min-height: 0; }
+  }
+  @media (max-height: 520px) {
+    #shop { gap: 6px; padding-top: calc(env(safe-area-inset-top) + 8px); padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
+    #shopHint { display: none; }
+    #shop h2 { font-size: 22px; letter-spacing: 3px; }
+    #shopCoins { font-size: 15px; }
+    #shop .tab { padding: 5px 12px; font-size: 12px; }
+    #shop .card canvas { width: 40px; height: 54px; }
+    #shop .cbtn { padding: 4px; font-size: 12px; }
+    #shop .card .cinfo { font-size: 9px; }
+    #shop button.mid { padding: 6px 20px; }
+    .pgb { height: 32px; }
+  }
   .tabs { display: flex; gap: 0; }
   .tab { font-family: inherit; font-weight: bold; font-size: 14px; letter-spacing: 2px; padding: 8px 16px; cursor: pointer;
     background: #2b2f32; color: #bfb2b8; border: 2px solid #4a5054; margin-left: -2px; }
@@ -280,6 +307,7 @@
   <div class="tabs"><button id="tabOutfits" class="tab on" data-t="tabOutfits"></button><button id="tabArms" class="tab" data-t="tabArms"></button></div>
   <div id="shopGrid"></div>
   <div id="armsGrid" class="hidden"></div>
+  <div id="shopPager" class="pager"><button id="pgPrev" class="pgb">◀</button><span id="pgInfo"></span><button id="pgNext" class="pgb">▶</button></div>
   <p id="shopHint" class="hint"></p>
   <button id="btnShopBack" class="mid" data-t="back"></button>
 </div>
@@ -290,6 +318,8 @@
     <div class="seg" data-opt="lang"><button data-v="tr">TR</button><button data-v="en">EN</button></div>
     <span data-t="optDiff"></span>
     <div class="seg" data-opt="diff"><button data-v="easy" data-t="dEasy"></button><button data-v="normal" data-t="dNormal"></button><button data-v="hard" data-t="dHard"></button></div>
+    <span data-t="optSpeed"></span>
+    <div class="seg" data-opt="speed"><button data-v="slow" data-t="spSlow"></button><button data-v="mid" data-t="spMid"></button><button data-v="fast" data-t="spFast"></button></div>
     <span data-t="optAim"></span>
     <div class="seg" data-opt="aim"><button data-v="1" data-t="on"></button><button data-v="0" data-t="off"></button></div>
     <span data-t="optHints"></span>
@@ -416,7 +446,9 @@ const VARIANTS = {
   brute: { hp: 3, spd: 0.72, power: 2, delay: 1.1, coins: 4, score: 60, heavy: true, scale: 1.22 },
   boss: { hp: 0, spd: 0.95, power: 1.6, delay: 0.45, coins: 30, score: 500, heavy: true, scale: 1.3 },
 };
-const BOMB_START = 3, BOMB_MAX = 9;   // hand grenades on the bomb button
+const BOMB_START = 3, BOMB_MAX = 9;
+// Neox's walking / running speed by setting (fast = the original feel)
+const SPEED_K = { slow: 0.7, mid: 0.85, fast: 1 };   // hand grenades on the bomb button
 const BOSS_EVERY = 5;           // a Commander drops in on every fifth level
 const COMBO_STEP = 10;          // combo milestone interval
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -567,6 +599,7 @@ const STRINGS = {
     evoAt: 'Ustalık 3: evrim', masteryMax: 'TAM USTA',
     armsHint: 'Seçtiğin silahla başlarsın. Bir silahla indirdiğin her Ajan o silahın ustalığını artırır: daha çok hasar, daha çok cephane, 3. seviyede evrim.',
     optDiff: 'Zorluk', dEasy: 'KOLAY', dNormal: 'NORMAL', dHard: 'ZOR',
+    optSpeed: 'Neox hızı', spSlow: 'YAVAŞ', spMid: 'ORTA', spFast: 'HIZLI',
     optAim: 'Otomatik dön', optHints: 'İpuçları', optHand: 'Kontrol yönü', handR: 'SAĞ', handL: 'SOL', optHaptic: 'Titreşim',
     comboX: 'KOMBO', comboFocus: 'ODAK+', comboHeal: 'CAN+10', comboMax: 'ODAK DOLU',
     bossIn: 'KOMUTAN GELDİ!', bossName: 'KOMUTAN', bossDown: 'KOMUTAN DÜŞTÜ!',
@@ -605,6 +638,7 @@ const STRINGS = {
     evoAt: 'Mastery 3: evolves', masteryMax: 'MASTERED',
     armsHint: 'You start the run with the weapon you pick. Every Agent you take down with a weapon raises its mastery: more damage, more ammo, and it evolves at level 3.',
     optDiff: 'Difficulty', dEasy: 'EASY', dNormal: 'NORMAL', dHard: 'HARD',
+    optSpeed: 'Neox speed', spSlow: 'SLOW', spMid: 'MEDIUM', spFast: 'FAST',
     optAim: 'Auto-face', optHints: 'Tips', optHand: 'Layout', handR: 'RIGHT', handL: 'LEFT', optHaptic: 'Vibration',
     comboX: 'COMBO', comboFocus: 'FOCUS+', comboHeal: 'HP+10', comboMax: 'FOCUS FULL',
     bossIn: 'COMMANDER INCOMING!', bossName: 'COMMANDER', bossDown: 'COMMANDER DOWN!',
@@ -629,7 +663,7 @@ const SETTINGS = (() => {
   const def = {
     lang: (navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en',
     sfx: '1', music: '1', quality: 'auto', controls: 'm',
-    diff: 'normal', aim: '1', hints: '1', hand: 'r', haptic: '1',
+    diff: 'normal', aim: '1', hints: '1', hand: 'r', haptic: '1', speed: 'mid',
   };
   try { return Object.assign(def, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { return def; }
 })();
@@ -771,7 +805,7 @@ class Shop {
       name.className = 'cname';
       const btn = document.createElement('button');
       btn.className = 'cbtn';
-      btn.addEventListener('click', e => { e.currentTarget.blur(); this.act(o); });
+      btn.addEventListener('click', e => { e.currentTarget.blur(); if (performance.now() - this.swipedAt > 350) this.act(o); });
       card.append(cv, name, btn);
       this.grid.appendChild(card);
       this.cards.push({ o, card, cv, name, btn });
@@ -793,12 +827,34 @@ class Shop {
       info.className = 'cinfo';
       const btn = document.createElement('button');
       btn.className = 'cbtn';
-      btn.addEventListener('click', e => { e.currentTarget.blur(); this.actArm(arm); });
+      btn.addEventListener('click', e => { e.currentTarget.blur(); if (performance.now() - this.swipedAt > 350) this.actArm(arm); });
       card.append(cv, name, st, info, btn);
       this.armsGrid.appendChild(card);
       this.armCards.push({ arm, card, cv, name, st, info, btn });
     }
     this.tab = 'outfits';
+    // Paging instead of scrolling: as many cards as fit, ◀ ▶ (or a swipe) for the rest
+    this.page = { outfits: 0, arms: 0 };
+    this.per = 1; this.pages = 1;
+    this.pager = document.getElementById('shopPager');
+    this.pgInfo = document.getElementById('pgInfo');
+    this.pgPrev = document.getElementById('pgPrev');
+    this.pgNext = document.getElementById('pgNext');
+    this.pgPrev.addEventListener('click', e => { e.currentTarget.blur(); this.turn(-1); });
+    this.pgNext.addEventListener('click', e => { e.currentTarget.blur(); this.turn(1); });
+    this.swipedAt = 0;
+    for (const grid of [this.grid, this.armsGrid]) {
+      let sx = null, sy = 0;
+      grid.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+      grid.addEventListener('pointerup', e => {
+        if (sx === null) return;
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        sx = null;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) { this.swipedAt = performance.now(); this.turn(dx < 0 ? 1 : -1); }
+      });
+      grid.addEventListener('pointercancel', () => { sx = null; });
+    }
+    window.addEventListener('resize', () => { if (this.raf) this.layout(); });
     for (const id of ['tabOutfits', 'tabArms']) {
       document.getElementById(id).addEventListener('click', e => {
         e.currentTarget.blur();
@@ -816,6 +872,52 @@ class Shop {
     this.armsGrid.classList.toggle('hidden', tab !== 'arms');
     document.getElementById('shopHint').textContent = tx(tab === 'arms' ? 'armsHint' : 'shopHint');
     this.refresh();
+    this.layout(true);
+  }
+
+  // Cards of the current tab and its grid
+  tabCards() { return this.tab === 'arms' ? this.armCards : this.cards; }
+  tabGrid() { return this.tab === 'arms' ? this.armsGrid : this.grid; }
+
+  // Work out how many cards fit on screen without scrolling
+  layout(jumpToSelected) {
+    const ov = document.getElementById('shop');
+    if (ov.classList.contains('hidden')) return;
+    const cards = this.tabCards(), grid = this.tabGrid();
+    cards.forEach((c, i) => { c.card.style.display = i === 0 ? '' : 'none'; });
+    this.pager.style.display = '';
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
+    const cs = getComputedStyle(ov);
+    const kids = [...ov.children].filter(el => getComputedStyle(el).display !== 'none');
+    let used = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + (parseFloat(cs.rowGap) || 0) * (kids.length - 1);
+    for (const el of kids) used += el.offsetHeight;
+    const cardH = cards[0].card.offsetHeight, gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
+    const rows = Math.max(1, 1 + Math.floor((ov.clientHeight - used) / (cardH + gap)));
+    this.per = Math.max(1, cols * rows);
+    this.pages = Math.ceil(cards.length / this.per);
+    this.per = Math.ceil(cards.length / this.pages);   // spread cards evenly over the pages
+    if (jumpToSelected) {
+      // Open on the page that holds the outfit worn / weapon equipped
+      const idx = this.tab === 'arms' ? ARMS.findIndex(a => a.id === WALLET.loadout) : OUTFITS.findIndex(o => o.id === WALLET.outfit);
+      this.page[this.tab] = Math.max(0, Math.floor(idx / this.per));
+    }
+    this.page[this.tab] = clamp(this.page[this.tab], 0, this.pages - 1);
+    this.showPage();
+  }
+  showPage() {
+    const pg = this.page[this.tab];
+    this.tabCards().forEach((c, i) => { c.card.style.display = Math.floor(i / this.per) === pg ? '' : 'none'; });
+    this.pager.style.display = this.pages > 1 ? '' : 'none';
+    this.pgInfo.textContent = `${pg + 1} / ${this.pages}`;
+    this.pgPrev.disabled = pg === 0;
+    this.pgNext.disabled = pg >= this.pages - 1;
+  }
+  turn(d) {
+    const pg = clamp(this.page[this.tab] + d, 0, this.pages - 1);
+    if (pg === this.page[this.tab]) return;
+    this.page[this.tab] = pg;
+    this.game.audio.init(); this.game.audio.pickup();
+    this.showPage();
   }
 
   open() {
@@ -1889,7 +1991,7 @@ const CHAR_STATES = {
   },
   walk_carry: {
     len: 25,
-    enter(a) { a.friction = 1; a.xs = 4.5 * a.face; },
+    enter(a) { a.friction = 1; a.xs = 4.5 * a.face * (a.spd || 1); },
     ev: { 24: a => { a.goto = 'walk_carry'; } },
   },
   jump_carry: {
@@ -2439,7 +2541,7 @@ function controlStand(a) {
         a.goto = a.do_run ? a.on_run : a.on_walk;
       }
     } else {
-      a.xs = 4 * dir;   // air control
+      a.xs = 4 * dir * (a.spd || 1);   // air control
     }
   } else if (a.on_ground) {
     if (a.last_goto !== a.on_stand && !a.key_down && !a.key_up) a.goto = a.on_stand;
@@ -2873,6 +2975,7 @@ class Game {
       this.updateMenuBest();
     }
     if (opt === 'quality') this.ramp = { frame: 0, total: 0 };
+    if (opt === 'speed') this.applySpeed();
     if (opt === 'hints' && v === '1') { WALLET.hints = {}; saveWallet(); }
     if (opt === 'haptic' && v === '1') this.haptic('medium');
     this.applySettings();
@@ -3160,6 +3263,8 @@ class Game {
     p.bombs = BOMB_START;
     this.player = p;
     if (WALLET.loadout !== 'none') p.pendingWeapon = WALLET.loadout;
+    this.patches = this.patches || {};
+    this.applySpeed();
     // Three Agents to start with: roof (katana), lower offices, lobby (pistol)
     const a1 = this.spawnChar('agent', IN_L + 330, FLOOR_Y[0], 1); a1.pendingWeapon = 'sword';
     const a2 = this.spawnChar('agent', IN_L + 300, FLOOR_Y[FLOOR_Y.length - 3], -1);
@@ -3385,6 +3490,11 @@ class Game {
     if (this.player.hp > 0 && Math.abs(t.xp - this.player.xp) < 160) this.player.actorScan(tx('shieldBroken'));
   }
 
+  // Player speed = the speed setting, raised by Speed Hack patches
+  applySpeed() {
+    if (this.player) this.player.spd = (SPEED_K[SETTINGS.speed] || 1) * (1 + 0.12 * this.patchN('speed'));
+  }
+
   // ---------- code patches (run upgrades) ----------
   patchN(id) { return (this.patches && this.patches[id]) || 0; }
   patchOffer() {
@@ -3435,7 +3545,7 @@ class Game {
       case 'restore': p.hp = Math.max(p.hp, PLAYER_HP + 25); break;
       case 'ammo': if (ITEM_DEFS[p.weapon.type].shot || p.weapon.type === 'shotgun' || ITEM_DEFS[p.weapon.type].combo === 'stab') p.weapon.ammo = this.maxAmmo(p.weapon.type); break;
       case 'bombs': p.bombs = Math.min(this.bombMax(), p.bombs + 3); break;
-      case 'speed': p.spd = 1 + 0.12 * this.patchN('speed'); break;
+      case 'speed': this.applySpeed(); break;
       case 'life': this.lives = Math.min(MAX_LIVES, this.lives + 1); break;
     }
     this.audio.buy();
@@ -4078,6 +4188,10 @@ class Game {
       if (this.screen === 'scores' || this.screen === 'settings' || this.screen === 'shop') this.closeSub();
       else if (this.state === 'playing') this.pause();
       else if (this.state === 'paused') this.resume();
+    }
+    if (this.screen === 'shop') {
+      if (input.consume('ArrowLeft')) this.shopUI.turn(-1);
+      if (input.consume('ArrowRight')) this.shopUI.turn(1);
     }
     if (this.state === 'patch' && this.patchChoice) {
       if (input.consume('ArrowLeft') || input.consume('ArrowUp')) this.movePatch(-1);

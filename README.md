@@ -11,9 +11,9 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 
 **Menü:** Oyna, Skorlar (en iyi 10 skor, sıra, öldürme, seviye, kombo ve tarih) ve Ayarlar.
 
-**Ayarlar:** Dil (Türkçe / English), zorluk (kolay / normal / zor), otomatik dönme, ipuçları, ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük), dokunmatik tuş boyutu, kontrol yönü (sağ / sol el) ve titreşim. Ayarlar, skorlar ve krediler cihazda saklanır.
+**Ayarlar:** Dil (Türkçe / English), zorluk (kolay / normal / zor), Neox hızı (yavaş / orta / hızlı; varsayılan orta), otomatik dönme, ipuçları, ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük), dokunmatik tuş boyutu, kontrol yönü (sağ / sol el) ve titreşim. Ayarlar, skorlar ve krediler cihazda saklanır.
 
-**Mağaza:** Oyunda kazanılan krediler (◆) iki sekmede harcanır. Gerçek parayla satın alma yoktur.
+**Mağaza:** Oyunda kazanılan krediler (◆) iki sekmede harcanır. Ekran kaydırılmaz: ekrana kaç kart sığıyorsa o kadarı gösterilir, kalanlar ◀ ▶ tuşları, ok tuşları ya da kaydırma hareketiyle gelir. Gerçek parayla satın alma yoktur.
 - **Kıyafet:** Gece Mavisi, Rosa, Kızıl Hata, Terminal, Kar Beyaz, Hayalet, Altın ve renk değiştiren Glitch.
 - **Cephanelik:** Koşuya hangi silahla başlayacağını seçersin: Yumruk (ücretsiz), Sopa 200, Tabanca 450, Katana 800, Pompalı 1200, Fazör 1800. Kartlarda o silahın ustalık yıldızları görünür.
 
