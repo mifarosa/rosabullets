@@ -1,8 +1,13 @@
+import { useEffect, useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import * as Haptics from 'expo-haptics';
 import GAME_HTML from './game-html';
+import { createAds } from './ads';
+
+// Only these pages may be opened from the game (privacy policy)
+const OPEN_OK = /^https:\/\/(mifarosa\.github\.io|(www\.)?mifarosa\.com)\//;
 
 // The game posts {type: 'haptic', kind} messages; map them to native feedback
 const IMPACT = {
@@ -10,10 +15,7 @@ const IMPACT = {
   medium: Haptics.ImpactFeedbackStyle.Medium,
   heavy: Haptics.ImpactFeedbackStyle.Heavy,
 };
-function onGameMessage(event) {
-  let msg;
-  try { msg = JSON.parse(event.nativeEvent.data); } catch (e) { return; }
-  if (!msg || msg.type !== 'haptic') return;
+function haptic(msg) {
   if (msg.kind === 'success') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
   else if (msg.kind === 'error') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
   else Haptics.impactAsync(IMPACT[msg.kind] || IMPACT.light).catch(() => {});
@@ -21,10 +23,37 @@ function onGameMessage(event) {
 
 // The whole game is the bundled single-file web build, rendered full screen.
 export default function App() {
+  const web = useRef(null);
+  const ads = useRef(null);
+  if (!ads.current) {
+    // Native -> game: call the page's hook with a JSON message
+    ads.current = createAds(msg => {
+      if (web.current) web.current.injectJavaScript(`window.__rbNative && window.__rbNative(${JSON.stringify(msg)}); true;`);
+    });
+  }
+
+  // Ask for consent and load the first ad shortly after start-up, once the menu is on screen
+  useEffect(() => {
+    const t = setTimeout(() => ads.current.start(), 1500);
+    return () => clearTimeout(t);
+  }, []);
+
+  function onGameMessage(event) {
+    let msg;
+    try { msg = JSON.parse(event.nativeEvent.data); } catch (e) { return; }
+    if (!msg) return;
+    if (msg.type === 'haptic') haptic(msg);
+    else if (msg.type === 'hello') ads.current.hello();
+    else if (msg.type === 'ad') ads.current.show();
+    else if (msg.type === 'adPrivacy') ads.current.privacyForm();
+    else if (msg.type === 'openUrl' && OPEN_OK.test(String(msg.url))) Linking.openURL(msg.url).catch(() => {});
+  }
+
   return (
     <View style={styles.root}>
       <StatusBar hidden />
       <WebView
+        ref={web}
         style={styles.web}
         source={{ html: GAME_HTML, baseUrl: 'https://localhost/' }}
         originWhitelist={['*']}

@@ -76,6 +76,36 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 
 Tüm grafikler kodla çizilir, tüm sesler ve müzik Web Audio ile sentezlenir. Hiçbir dış oyundan görsel, ses ya da harita kullanılmamıştır.
 
+## Reklamlı ödüller
+
+Reklamlar yalnızca iOS ve Android uygulamasında ve yalnızca oyuncu isterse gösterilir (ödüllü reklam, Google AdMob). Tarayıcıda reklam yoktur; test için sayfa `?fakeads` ile açılırsa sahte bir reklam oynar.
+
+- **Son şans:** Son can gidince 8 saniyelik bir ekran çıkar; reklam izlenirse 1 canla kaldığı yerden devam edilir. Her koşuda bir kez.
+- **2 kat kredi:** Oyun sonu ekranında, o koşuda kazanılan krediler bir kez ikiye katlanır.
+- **+2 bomba:** Duraklatma ekranında, her binada bir kez (bombalar doluysa görünmez).
+- **Ücretsiz kredi:** Mağazada reklam başına ◆40, günde en çok 5 kez.
+- **Gizlilik:** Ayarlar'da GİZLİLİK düğmesi politika sayfasını açar. Avrupa'da onay gerekiyorsa REKLAM İZİNLERİ düğmesi de görünür. iPhone'da reklamlardan önce App Tracking Transparency izni sorulur.
+
+Gizlilik politikası `docs/privacy.html` dosyasındadır. Yayın adresi: https://mifarosa.github.io/rosabullets/privacy.html. Bu adres, depoda Settings → Pages → Source: *Deploy from a branch*, Branch: `main`, klasör `/docs` seçilince çalışır.
+
+### AdMob kurulumu (gerçek reklamlar için)
+
+Kimlik girilmeden yapılan derlemeler Google'ın **test reklamlarını** gösterir; bunlar para kazandırmaz ama her şeyin çalıştığını gösterir.
+
+1. https://admob.google.com adresinde hesap aç ve ödeme bilgilerini gir.
+2. **Uygulamalar → Uygulama ekle:** iOS için bir tane (App Store'daki RosaBullets) ve Android için bir tane ekle. Her birinin **Uygulama kimliği** `ca-app-pub-…~…` biçimindedir.
+3. Her uygulamada **Reklam birimleri → Ödüllü** bir birim oluştur. **Reklam birimi kimliği** `ca-app-pub-…/…` biçimindedir. Ödül miktarını 1 bırakabilirsin; ödülü oyun kendisi belirler.
+4. **Gizlilik ve mesajlaşma:** bir *GDPR (Avrupa) mesajı* ve bir *IDFA açıklama mesajı* oluşturup yayınla. Gizlilik politikası adresi olarak yukarıdaki adresi ver.
+5. GitHub'da depo → **Settings → Secrets and variables → Actions → Variables** altına şu dört değişkeni ekle. Bunlar gizli bilgi değildir, uygulamanın içinde zaten görünürler:
+   - `ADMOB_IOS_APP_ID`
+   - `ADMOB_IOS_REWARDED_ID`
+   - `ADMOB_ANDROID_APP_ID`
+   - `ADMOB_ANDROID_REWARDED_ID`
+6. Uygulamanın App Store sayfasındaki geliştirici web sitesinin kök dizinine bir `app-ads.txt` dosyası koy (AdMob bu dosyanın satırını verir). Örnek adres: `https://mifarosa.com/app-ads.txt`.
+7. **App Store Connect → App Privacy:** gizlilik politikası adresini gir. Veri türleri olarak *Identifiers → Device ID*, *Usage Data → Advertising Data* ve *Diagnostics* seç; her biri *Third-Party Advertising* amacıyla ve *Used for tracking* olarak işaretlenir.
+
+Bir sonraki push'ta iş akışları kimlikleri `mobile/scripts/ads-config.js` ile `app.json` dosyasına yazar.
+
 ## iOS uygulaması ve TestFlight
 
 `mobile/` klasörü oyunu bir Expo (React Native) uygulamasına sarar. Oyun uygulamanın içine gömülüdür, internet gerektirmez. iOS derlemesi Expo'nun bulut sunucularında (EAS Build) yapılır, Mac gerekmez.

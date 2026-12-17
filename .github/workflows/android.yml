@@ -48,6 +48,15 @@ jobs:
       - name: Bundle the game
         run: npm run -s sync-game
 
+      # AdMob ids come from repository variables; without them Google's test ads are used
+      - name: Set AdMob ids
+        env:
+          ADMOB_IOS_APP_ID: ${{ vars.ADMOB_IOS_APP_ID }}
+          ADMOB_IOS_REWARDED_ID: ${{ vars.ADMOB_IOS_REWARDED_ID }}
+          ADMOB_ANDROID_APP_ID: ${{ vars.ADMOB_ANDROID_APP_ID }}
+          ADMOB_ANDROID_REWARDED_ID: ${{ vars.ADMOB_ANDROID_REWARDED_ID }}
+        run: node scripts/ads-config.js
+
       - name: Generate the native Android project
         run: npx expo prebuild --platform android --no-install --clean
 

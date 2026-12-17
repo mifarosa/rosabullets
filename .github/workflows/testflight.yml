@@ -6,6 +6,7 @@
 # Needs, under repo Settings -> Secrets and variables -> Actions:
 #   secret   EXPO_TOKEN  (expo.dev -> Account settings -> Access tokens)
 #   ASC_APP_ID, as a variable or a secret (App Store Connect -> the app -> App Information -> Apple ID)
+# Optional variables for real ads: ADMOB_IOS_APP_ID, ADMOB_IOS_REWARDED_ID (see README).
 name: TestFlight
 
 on:
@@ -67,6 +68,15 @@ jobs:
       # The app embeds the game; always ship the index.html of this commit
       - name: Bundle the game
         run: npm run -s sync-game
+
+      # AdMob ids come from repository variables; without them Google's test ads are used
+      - name: Set AdMob ids
+        env:
+          ADMOB_IOS_APP_ID: ${{ vars.ADMOB_IOS_APP_ID }}
+          ADMOB_IOS_REWARDED_ID: ${{ vars.ADMOB_IOS_REWARDED_ID }}
+          ADMOB_ANDROID_APP_ID: ${{ vars.ADMOB_ANDROID_APP_ID }}
+          ADMOB_ANDROID_REWARDED_ID: ${{ vars.ADMOB_ANDROID_REWARDED_ID }}
+        run: node scripts/ads-config.js
 
       # app.json in the repo has no projectId: link to the existing Expo project by slug
       - name: Link Expo project

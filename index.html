@@ -52,6 +52,17 @@
   .menu { background: radial-gradient(ellipse at center, rgba(20,22,23,0.35), rgba(13,14,15,0.8)); }
   .hidden { display: none !important; }
   #logo { width: min(88vw, 620px); image-rendering: pixelated; margin-bottom: clamp(6px, 3vmin, 26px); }
+  /* Rewarded ads */
+  button.adsm { font: inherit; font-weight: bold; font-size: 13px; padding: 7px 12px; border: 0; border-radius: 6px; cursor: pointer; }
+  button.adsm.gold { background: #ffd34d; color: #2a2006; box-shadow: 0 3px 0 #8a6d12; }
+  button.adsm.alt { background: #3a3f42; color: var(--text); box-shadow: 0 3px 0 #1f2224; }
+  .revbar { width: min(70vw, 300px); height: 8px; background: #2c3033; border-radius: 4px; overflow: hidden; }
+  #reviveBar { height: 100%; width: 100%; background: var(--rosa); }
+  #btnReviveYes:disabled { opacity: 0.5; }
+  #adFake { position: fixed; inset: 0; z-index: 300; background: #000; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; letter-spacing: 0.2em; }
+  #adFake.hidden { display: none; }
+  #adToast { position: fixed; left: 50%; bottom: 16%; transform: translateX(-50%); z-index: 250; background: rgba(0,0,0,0.85); color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 14px; transition: opacity 0.3s; pointer-events: none; }
+  #adToast.off { opacity: 0; }
   /* Character screen */
   button.rosa2 { background: #3a1d2a; color: var(--rosa-soft); box-shadow: 0 5px 0 #1f0e16; }
   button.rosa2:active { box-shadow: 0 1px 0 #1f0e16; }
@@ -315,6 +326,7 @@
 <div id="pause" class="overlay dim hidden">
   <h2 data-t="paused"></h2>
   <button id="btnResume" class="big" data-t="resume"></button>
+  <button id="btnAdBombs" class="mid gold hidden" data-t="adBombs"></button>
   <div class="row">
     <button id="btnPauseSettings" class="mid alt" data-t="settings"></button>
     <button id="btnRestart" class="mid alt" data-t="restart"></button>
@@ -334,6 +346,7 @@
   </div>
   <p id="newRecord" class="hidden" data-t="newRecord"></p>
   <p id="runCoins" class="coins"></p>
+  <button id="btnAdDouble" class="mid gold hidden" data-t="adDouble"></button>
   <button id="btnRetry" class="big" data-t="again"></button>
   <div class="row">
     <button id="btnOverShop" class="mid gold" data-t="shop"></button>
@@ -341,6 +354,16 @@
     <button id="btnOverMenu" class="mid alt" data-t="mainMenu"></button>
   </div>
 </div>
+
+<div id="revive" class="overlay dim hidden">
+  <h2 data-t="reviveTitle"></h2>
+  <p class="hint" data-t="reviveSub"></p>
+  <div class="revbar"><div id="reviveBar"></div></div>
+  <button id="btnReviveYes" class="big" data-t="reviveYes"></button>
+  <button id="btnReviveNo" class="mid alt" data-t="reviveNo"></button>
+</div>
+<div id="adFake" class="hidden" data-t="adFake"></div>
+<div id="adToast" class="off"></div>
 
 <div id="look" class="overlay dim hidden">
   <h2 data-t="character"></h2>
@@ -384,6 +407,7 @@
 <div id="shop" class="overlay dim hidden">
   <h2 data-t="shop"></h2>
   <p id="shopCoins" class="coins"></p>
+  <button id="btnAdCoins" class="adsm gold hidden"></button>
   <div class="tabs"><button id="tabOutfits" class="tab on" data-t="tabOutfits"></button><button id="tabArms" class="tab" data-t="tabArms"></button><button id="tabFx" class="tab" data-t="tabFx"></button></div>
   <div id="shopGrid"></div>
   <div id="armsGrid" class="hidden"></div>
@@ -418,7 +442,11 @@
     <span class="touchonly" data-t="optHaptic"></span>
     <div class="seg touchonly" data-opt="haptic"><button data-v="1" data-t="on"></button><button data-v="0" data-t="off"></button></div>
   </div>
-  <button id="btnSettingsBack" class="mid" data-t="back"></button>
+  <div class="row">
+    <button id="btnSettingsBack" class="mid" data-t="back"></button>
+    <button id="btnPrivacy" class="adsm alt" data-t="privacy"></button>
+    <button id="btnAdPrivacy" class="adsm alt hidden" data-t="adPrivacy"></button>
+  </div>
 </div>
 
 <div id="tip" class="off"></div>
@@ -842,6 +870,8 @@ setMapGeometry(MAPS[0]);
 // =====================================================================
 const STRINGS = {
   tr: {
+    reviveTitle: 'SON ŞANS', reviveSub: 'Kısa bir reklam izle, 1 canla kaldığın yerden devam et.', reviveYes: '▶ REKLAM İZLE, DEVAM ET', reviveNo: 'HAYIR, BİTİR', revived: 'TEKRAR BAĞLANDIN',
+    adDouble: '▶ REKLAMLA KREDİLERİ 2 KAT AL', adBombs: '▶ REKLAMLA +2 BOMBA', adBombsGot: '+2 bomba', adNone: 'Şu an reklam yok, biraz sonra dene.', adFake: 'TEST REKLAMI', privacy: 'GİZLİLİK', adPrivacy: 'REKLAM İZİNLERİ',
     character: 'KARAKTER', random: 'RASTGELE', done: 'TAMAM', lookLocked: 'Sarı parçalar kilitli: satın almazsan kaydedilmez.',
     savesTitle: 'KAYITLAR', slotDefault: 'Kayıt', slotEmpty: 'Boş', slotNew: 'YENİ', slotPlay: 'DEVAM',
     slotLast: 'Son', slotNoRun: 'Koşu yok', slotRename: 'Adını değiştir', slotDelete: 'Sil', slotSure: 'SİL?',
@@ -887,6 +917,8 @@ const STRINGS = {
     tipHealT: 'Yeşil çantalar can verir: üstüne gelip S', tipHealK: 'Yeşil çantalar can verir: üstüne gelip S',
   },
   en: {
+    reviveTitle: 'LAST CHANCE', reviveSub: 'Watch a short ad and carry on with 1 life.', reviveYes: '▶ WATCH AD, CONTINUE', reviveNo: 'NO, END RUN', revived: 'RECONNECTED',
+    adDouble: '▶ DOUBLE CREDITS WITH AN AD', adBombs: '▶ +2 BOMBS WITH AN AD', adBombsGot: '+2 bombs', adNone: 'No ad right now, try again soon.', adFake: 'TEST AD', privacy: 'PRIVACY', adPrivacy: 'AD CHOICES',
     character: 'CHARACTER', random: 'RANDOM', done: 'DONE', lookLocked: 'Yellow parts are locked: buy them or they won\'t be kept.',
     savesTitle: 'SAVES', slotDefault: 'Save', slotEmpty: 'Empty', slotNew: 'NEW', slotPlay: 'PLAY',
     slotLast: 'Last', slotNoRun: 'No run', slotRename: 'Rename', slotDelete: 'Delete', slotSure: 'DEL?',
@@ -3577,7 +3609,7 @@ class Game {
       menu: $('menu'), pause: $('pause'), over: $('over'), scores: $('scores'), settings: $('settings'),
       menuBest: $('menuBest'), newRecord: $('newRecord'), scoreTable: $('scoreTable'), logo: $('logo'),
       shop: $('shop'), menuCoins: $('menuCoins'), runCoins: $('runCoins'), tip: $('tip'),
-      bombCount: $('bombCount'), bombBtn: $('bombBtn'), patch: $('patch'), patchCards: $('patchCards'), saves: $('saves'), look: $('look'),
+      bombCount: $('bombCount'), bombBtn: $('bombBtn'), patch: $('patch'), patchCards: $('patchCards'), saves: $('saves'), look: $('look'), revive: $('revive'),
     };
     this.shopUI = new Shop(this);
     this.lookUI = new LookEditor(this);
@@ -3607,13 +3639,14 @@ class Game {
     document.body.dataset.state = state;
     if (this.touch && state !== 'playing') this.touch.releaseAll();
     // Paused or crashed: the whole world turns grey
-    this.canvas.classList.toggle('grey', state === 'paused' || state === 'gameover' || (state === 'playing' && this.ended));
+    this.canvas.classList.toggle('grey', state === 'paused' || state === 'gameover' || state === 'revive' || (state === 'playing' && this.ended));
   }
 
   // Show exactly one overlay (or none while playing)
   showScreen(name) {
     this.screen = name;
-    for (const k of ['menu', 'pause', 'over', 'scores', 'settings', 'shop', 'patch', 'saves', 'look']) this.show(this.ui[k], k === name);
+    for (const k of ['menu', 'pause', 'over', 'scores', 'settings', 'shop', 'patch', 'saves', 'look', 'revive']) this.show(this.ui[k], k === name);
+    if (this.updateAdButtons && this.player) this.updateAdButtons();
     if (name === 'shop') this.shopUI.open(); else this.shopUI.close();
     if (name === 'look') this.lookUI.open(); else this.lookUI.close();
     if (name) this.hideTip();
@@ -3759,6 +3792,7 @@ class Game {
     window.addEventListener('blur', () => { if (this.state === 'playing') this.pause(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'playing') this.pause(); });
     this.bindSaves();
+    this.bindAds();
   }
   show(el, on) { el.classList.toggle('hidden', !on); }
 
@@ -3858,6 +3892,7 @@ class Game {
     this.combo = 0; this.bestCombo = 0; this.comboTimer = 0;
     this.runQueue = [-1, -1, -1, -1]; this.runZero = 0;
     this.ended = false; this.overTimer = 0;
+    this.revived = false; this.doubled = false; this.adBombs = false; this.crushed = false;
     this.mapTimer = 0; this.fade = 0;   // move to the next map after a Commander
     this.integrity = 1; this.integT = 0; this.repairT = 0; this.collapse = null; this.moveKeepBoss = false;
     this.lives = difficulty().lives; this.respawnTimer = 0; this.lifeLostAt = -1;
@@ -4812,6 +4847,7 @@ class Game {
       this.audio.respawn();
     } else {
       this.setBanner(tx('crushed'), null, 2.2);
+      this.crushed = true;
       if (p.hp > 0) this.gameEnd();
     }
     this.addShake(14);
@@ -5060,6 +5096,7 @@ class Game {
     if (input.consume('Escape') || input.consume('KeyP')) {
       if (this.screen === 'saves' && this.editing) this.slotEdit(null);
       else if (this.screen === 'look') this.lookUI.done();
+      else if (this.screen === 'revive') this.declineRevive();
       else if (this.screen === 'scores' || this.screen === 'settings' || this.screen === 'shop' || this.screen === 'saves') this.closeSub();
       else if (this.state === 'playing') this.pause();
       else if (this.state === 'paused') this.resume();
@@ -5146,7 +5183,7 @@ class Game {
     else if (this.fade > 0 && this.mapTimer <= 0) this.fade = Math.max(0, this.fade - dt * 1.5);
     if (this.ended && this.state === 'playing') {
       this.overTimer -= dt;
-      if (this.overTimer <= 0) this.gameOver();
+      if (this.overTimer <= 0) this.endOrRevive();
     }
     if (ranP || this.state !== 'playing') input.clearPressed();
   }
@@ -5271,7 +5308,7 @@ Object.assign(Game.prototype, {
       patches: Object.assign({}, this.patches), runCoins: this.runCoins, bestCombo: this.bestCombo,
       runTime: Math.round(this.runTime), focus: Math.round(this.focus), freed: p.freed || 0,
       boss: !!(this.boss && this.boss.hp > 0), patchPending: this.patchDelay > 0 || this.state === 'patch',
-      map: this.mapDef().id, moving: this.mapTimer > 0 || !!this.collapse,
+      map: this.mapDef().id, moving: this.mapTimer > 0 || !!this.collapse, revived: !!this.revived,
     };
   },
 
@@ -5290,6 +5327,7 @@ Object.assign(Game.prototype, {
     this.patches = Object.assign({}, r.patches || {});
     this.applySpeed();
     p.bombs = clamp(r.bombs | 0, 0, this.bombMax());
+    this.revived = !!r.revived;
     this.runCoins = r.runCoins | 0; this.bestCombo = r.bestCombo | 0;
     this.runTime = r.runTime || 0; this.focus = clamp(r.focus || 0, 0, 100);
     p.freed = r.freed | 0;
@@ -5456,6 +5494,204 @@ Object.assign(Game.prototype, {
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.autosave(); });
     window.addEventListener('pagehide', () => this.autosave());
     this.updateContinue();
+  },
+});
+// =====================================================================
+// Rewarded ads. Only the native app shows ads: it tells the page whether
+// one is ready ({type: 'adState'}) and answers each request with
+// {type: 'adResult', ok}. In a plain browser there are none, unless the
+// page is opened with ?fakeads, which plays a stand-in ad for testing.
+// Rewards: one revive per run, double credits at game over, +2 bombs
+// once per building, and a few free credits a day in the shop.
+// =====================================================================
+const AD_COINS = 40, AD_COINS_DAY = 5, AD_BOMBS = 2, REVIVE_TIME = 8;
+const PRIVACY_URL = 'https://mifarosa.github.io/rosabullets/privacy.html';
+
+const ADS = {
+  native: !!(window.ReactNativeWebView && window.ReactNativeWebView.postMessage),
+  fake: /[?&]fakeads\b/.test(location.search),
+  ready: false,     // an ad is loaded and can be shown now
+  privacy: false,   // the consent rules ask for a way to change ad choices
+  busy: null,       // {done} while an ad is on screen
+  onChange: null,
+  post(msg) { if (this.native) window.ReactNativeWebView.postMessage(JSON.stringify(msg)); },
+};
+ADS.ready = ADS.fake;
+
+// Called by the native app
+window.__rbNative = msg => {
+  if (!msg || typeof msg !== 'object') return;
+  if (msg.type === 'adState') {
+    ADS.ready = !!msg.ready;
+    ADS.privacy = !!msg.privacy;
+    if (ADS.onChange) ADS.onChange();
+  } else if (msg.type === 'adResult' && ADS.busy) {
+    ADS.busy.done(!!msg.ok);
+  }
+};
+
+const todayKey = () => new Date().toISOString().slice(0, 10);
+function adCoinsLeft() {
+  const d = WALLET.adDay;
+  return AD_COINS_DAY - (d && d.d === todayKey() ? d.n | 0 : 0);
+}
+
+Object.assign(Game.prototype, {
+  // Show an ad; resolves true when the player earned the reward
+  watchAd() {
+    if (ADS.busy || !ADS.ready) return Promise.resolve(false);
+    return new Promise(resolve => {
+      const wasMuted = this.audio.ctx && this.audio.ctx.state === 'running';
+      if (wasMuted) this.audio.ctx.suspend().catch(() => {});
+      let timer = 0;
+      ADS.busy = {
+        done: ok => {
+          clearTimeout(timer);
+          ADS.busy = null;
+          if (wasMuted && this.audio.ctx) this.audio.ctx.resume().catch(() => {});
+          this.updateAdButtons();
+          if (!ok) this.adToast(tx('adNone'));
+          resolve(ok);
+        },
+      };
+      // Safety net: an answer that never comes must not lock the buttons
+      timer = setTimeout(() => ADS.busy && ADS.busy.done(false), 120000);
+      this.updateAdButtons();
+      if (ADS.fake) this.fakeAd();
+      else { ADS.ready = false; ADS.post({ type: 'ad' }); }
+    });
+  },
+
+  // Browser test stand-in: a dark screen for a moment, then the reward
+  fakeAd() {
+    const el = document.getElementById('adFake');
+    el.classList.remove('hidden');
+    setTimeout(() => { el.classList.add('hidden'); if (ADS.busy) ADS.busy.done(true); }, 1200);
+  },
+
+  adToast(text) {
+    const el = document.getElementById('adToast');
+    el.textContent = text;
+    el.classList.remove('off');
+    clearTimeout(this.adToastTimer);
+    this.adToastTimer = setTimeout(() => el.classList.add('off'), 2200);
+  },
+
+  // Every ad button appears only while its reward is on offer
+  updateAdButtons() {
+    const can = ADS.ready && !ADS.busy, p = this.player;
+    const set = (id, on) => this.show(document.getElementById(id), on);
+    set('btnAdDouble', can && !this.doubled && this.runCoins > 0);
+    set('btnAdBombs', can && !this.adBombs && !!p && p.bombs < this.bombMax());
+    const left = adCoinsLeft();
+    set('btnAdCoins', can && left > 0);
+    document.getElementById('btnAdCoins').textContent = `▶ +${AD_COINS} ${COIN}  (${left}/${AD_COINS_DAY})`;
+    set('btnAdPrivacy', ADS.native && ADS.privacy);
+    document.getElementById('btnReviveYes').disabled = !can;
+  },
+
+  // ---------- revive: offered once per run when the last life is gone ----------
+  canRevive() { return ADS.ready && !ADS.busy && !this.revived; },
+  endOrRevive() {
+    if (!this.canRevive()) { this.gameOver(); return; }
+    this.setUIState('revive');
+    this.reviveTimer = REVIVE_TIME;
+    this.showScreen('revive');
+    this.updateAdButtons();
+    this.tickRevive();
+  },
+  tickRevive() {
+    clearInterval(this.reviveTick);
+    const bar = document.getElementById('reviveBar');
+    let last = performance.now();
+    bar.style.width = '100%';
+    this.reviveTick = setInterval(() => {
+      const now = performance.now();
+      if (!ADS.busy) this.reviveTimer -= (now - last) / 1000;
+      last = now;
+      bar.style.width = `${Math.max(0, this.reviveTimer / REVIVE_TIME) * 100}%`;
+      if (this.reviveTimer <= 0 || this.screen !== 'revive') this.declineRevive();
+    }, 100);
+  },
+  declineRevive() {
+    clearInterval(this.reviveTick);
+    if (this.screen === 'revive') this.gameOver();
+  },
+  async acceptRevive() {
+    const ok = await this.watchAd();
+    if (this.screen !== 'revive') return;
+    if (!ok) { this.declineRevive(); return; }
+    clearInterval(this.reviveTick);
+    this.revived = true;
+    this.ended = false;
+    this.overTimer = 0;
+    this.lives = 1;
+    this.audio.init();
+    this.audio.musicOff = false;
+    this.setUIState('playing');
+    this.showScreen(null);
+    this.respawn();
+    this.setBanner(tx('revived'), null, 2);
+    // Crushed by a collapsing building: carry on in the next one
+    if (this.crushed) { this.crushed = false; this.moveKeepBoss = true; this.mapTimer = 1.2; }
+    this.autosave();
+  },
+
+  async adDouble() {
+    if (!(await this.watchAd()) || this.doubled) return;
+    this.doubled = true;
+    WALLET.coins += this.runCoins;
+    this.runCoins *= 2;
+    saveWallet();
+    this.ui.runCoins.textContent = `${tx('runCoins')}: +${this.runCoins} ${COIN}   (${WALLET.coins})`;
+    this.audio.buy();
+    this.haptic('success');
+    this.updateAdButtons();
+    this.updateMenuBest();
+  },
+
+  async adBombsReward() {
+    if (!(await this.watchAd()) || this.adBombs || !this.player) return;
+    this.adBombs = true;
+    this.player.bombs = Math.min(this.bombMax(), this.player.bombs + AD_BOMBS);
+    this.audio.buy();
+    this.haptic('success');
+    this.adToast(tx('adBombsGot'));
+    this.updateAdButtons();
+    this.autosave();
+  },
+
+  async adCoins() {
+    if (adCoinsLeft() <= 0 || !(await this.watchAd())) return;
+    const d = WALLET.adDay && WALLET.adDay.d === todayKey() ? WALLET.adDay : { d: todayKey(), n: 0 };
+    d.n = (d.n | 0) + 1;
+    WALLET.adDay = d;
+    WALLET.coins += AD_COINS;
+    saveWallet();
+    this.audio.buy();
+    this.haptic('success');
+    this.shopUI.refresh();
+    this.updateAdButtons();
+    this.updateMenuBest();
+  },
+
+  openPrivacy() {
+    if (ADS.native) ADS.post({ type: 'openUrl', url: PRIVACY_URL });
+    else window.open(PRIVACY_URL, '_blank', 'noopener');
+  },
+
+  bindAds() {
+    const click = (id, fn) => document.getElementById(id).addEventListener('click', e => { e.currentTarget.blur(); this.audio.init(); fn(); });
+    click('btnReviveYes', () => this.acceptRevive());
+    click('btnReviveNo', () => this.declineRevive());
+    click('btnAdDouble', () => this.adDouble());
+    click('btnAdBombs', () => this.adBombsReward());
+    click('btnAdCoins', () => this.adCoins());
+    click('btnAdPrivacy', () => ADS.post({ type: 'adPrivacy' }));
+    click('btnPrivacy', () => this.openPrivacy());
+    ADS.onChange = () => this.updateAdButtons();
+    this.updateAdButtons();
+    ADS.post({ type: 'hello' });
   },
 });
 
