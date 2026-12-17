@@ -224,7 +224,11 @@
     position: fixed; top: calc(env(safe-area-inset-top) + 8px); left: calc(env(safe-area-inset-left) + 8px);
     width: 44px; height: 44px; border-radius: 10px; font-size: 16px; pointer-events: auto;
     background: rgba(23, 25, 27, 0.8);
+    display: flex; align-items: center; justify-content: center;
   }
+  /* Pause icon: two solid rounded bars instead of the letters "II" */
+  #btnPauseT .pico { display: block; width: 16px; height: 18px; pointer-events: none;
+    background: linear-gradient(90deg, currentColor 0 6px, transparent 6px 10px, currentColor 10px 16px); border-radius: 2px; }
   body.touch.portrait #btnPauseT { top: auto; left: calc(50% - 22px); bottom: calc(var(--panel) - 54px); }
   #dpad {
     position: fixed; left: calc(env(safe-area-inset-left) + 14px); bottom: calc(env(safe-area-inset-bottom) + 14px);
@@ -379,7 +383,7 @@
 
 <div id="tip" class="off"></div>
 <div id="touch">
-  <button id="btnPauseT" class="tbtn" tabindex="-1">II</button>
+  <button id="btnPauseT" class="tbtn" tabindex="-1" aria-label="Pause"><span class="pico"></span></button>
   <div id="dpad" class="pad">
     <span class="arr up" data-dir="ArrowUp">▲</span>
     <span class="arr down" data-dir="ArrowDown">▼</span>
@@ -430,10 +434,27 @@ let ROOF_ROW, SLABS;                  // slab rows: ROOF_ROW + STOREY * k, k = 0
 let STREET_ROW;                       // street / lobby floor row
 let STREET_Y, DOOR_L, DOOR_R;         // street feet y; where street agents head to get inside
 const FLOOR_Y = [];                   // feet y of every floor, street last (refilled in place)
+// A map holds one or more buildings ("blocks") side by side; each block has its
+// own walls and starts at slab k0 (0 = the tallest roof). Bridges join two
+// neighbouring blocks at slab k.
+const BLOCKS = [], BRIDGES = [];
+let MAIN;                             // the tallest block (roof scenery, first Agents)
 const slabRow = k => ROOF_ROW + STOREY * k;
 const feetOn = row => row * GRID - 5; // feet y of an actor standing on a solid row
 function setMapGeometry(m) {
-  BL = m.bl; BR = m.br; SLABS = m.slabs; ROOF_ROW = m.roofRow;
+  const blocks = m.blocks || [{ bl: m.bl, br: m.br, k0: 0 }];
+  BLOCKS.length = 0;
+  for (const b of blocks) {
+    BLOCKS.push({ bl: b.bl, br: b.br, k0: b.k0 || 0, inL: (b.bl + 1) * GRID, inR: b.br * GRID,
+      doorL: (b.bl + 1) * GRID + 6, doorR: b.br * GRID - 6 });
+  }
+  BRIDGES.length = 0;
+  for (const br of m.bridges || []) {
+    const A = BLOCKS[br.a], B = BLOCKS[br.b];
+    BRIDGES.push({ k: br.k, a: br.a, b: br.b, c0: A.br + 1, c1: B.bl - 1, x0: (A.br + 1) * GRID, x1: B.bl * GRID });
+  }
+  MAIN = BLOCKS.reduce((best, b) => (b.k0 < best.k0 || (b.k0 === best.k0 && b.br - b.bl > best.br - best.bl) ? b : best), BLOCKS[0]);
+  BL = BLOCKS[0].bl; BR = BLOCKS[BLOCKS.length - 1].br; SLABS = m.slabs; ROOF_ROW = m.roofRow;
   GW = BR + 1 + BL;                   // the same yard on both sides of the building
   STREET_ROW = ROOF_ROW + STOREY * SLABS;
   GH = STREET_ROW + 3;
@@ -444,6 +465,16 @@ function setMapGeometry(m) {
   FLOOR_Y.length = 0;
   for (let k = 0; k < SLABS; k++) FLOOR_Y.push(feetOn(slabRow(k)));
   FLOOR_Y.push(STREET_Y);
+}
+// The block whose interior holds x, or null (yards, gaps, bridges)
+const blockAt = x => BLOCKS.find(b => x > b.inL && x < b.inR) || null;
+// Slab index of a feet y (k where FLOOR_Y[k] === y), SLABS for the street, -1 in between
+const floorIndex = y => FLOOR_Y.indexOf(y);
+// A random spot to stand on: some block's floor (or its lobby on the street)
+function randomSpot(margin = 30) {
+  const b = choose(BLOCKS);
+  const k = randInt(b.k0, SLABS);
+  return { b, x: b.inL + margin + Math.round(rand(0, 1) * Math.max(0, b.inR - b.inL - 2 * margin)), y: FLOOR_Y[k] };
 }
 
 const TILE_HP = 40;
@@ -676,6 +707,39 @@ const MAPS = [
     },
   },
   {
+    // Three blocks of different heights joined by glass sky bridges
+    id: 'plaza', tr: 'MATRİSK PLAZA', en: 'MATRISK PLAZA',
+    slabs: 12, roofRow: 22,
+    blocks: [{ bl: 8, br: 33, k0: 4 }, { bl: 40, br: 71, k0: 0 }, { bl: 78, br: 97, k0: 7 }],
+    bridges: [{ k: 4, a: 0, b: 1 }, { k: 8, a: 0, b: 1 }, { k: 7, a: 1, b: 2 }, { k: 10, a: 1, b: 2 }],
+    carries: ['desk', 'chair', 'chair2', 'plant', 'trash'],
+    theme: {
+      wall: ['#1b1f27', '#232833'], lobby: ['#1f232b', '#2a2f39'], back: 'windows',
+      slab: '#30343e', slabTop: '#4d5465', roofTop: '#5a6274', slabDark: '#262a32',
+      outer: '#343a46', outerTop: '#535b6d', column: ['#2a2f3a', '#383f4d', '#1d2129'],
+      light: 'rgba(255,190,220,0.11)', lamp: '#ffe0ec', label: 'rgba(255,79,139,0.45)', sky: [20, 20, 26],
+      roof: 'tower', decor: 'screen',
+    },
+    furnish(game) {
+      BLOCKS.forEach((b, bi) => {
+        const w = b.inR - b.inL;
+        for (let k = b.k0 + 1; k < SLABS; k++) {
+          const y = FLOOR_Y[k], left = (k + bi) % 2 === 0;
+          if ((k + bi) % 3 !== 0 && w >= 180) {
+            const dx = left ? b.inL + 50 : b.inR - 70;
+            game.spawnItem('desk', dx, y, left ? 1 : -1);
+            game.spawnItem('chair2', dx + (left ? -30 : 32), y, left ? 1 : -1);
+          } else if ((k + bi) % 2 === 1) {
+            game.spawnItem('chair', b.inL + Math.round(w * 0.4), y, 1);
+          }
+          if ((k + bi) % 4 === 1) game.spawnItem('plant', b.inL + Math.round(w * 0.75), y, -1);
+          if ((k + bi) % 5 === 2) game.spawnItem('trash', b.inL + 24, y, 1);
+        }
+        game.spawnItem('plant', b.inL + 30, STREET_Y, 1);
+      });
+    },
+  },
+  {
     // Wide and low: long floors full of server racks, cold light, no windows
     id: 'datacenter', tr: 'SUNUCU MERKEZİ', en: 'DATA CENTER',
     bl: 8, br: 99, slabs: 6, roofRow: 28,
@@ -759,7 +823,7 @@ const STRINGS = {
     hp: 'CAN', focus: 'ODAK', held: 'ELDE', level: 'SEVİYE', kills: 'AJAN', score: 'SKOR', next: 'SONRAKİ',
     combo: 'KOMBO', record: 'REKOR', ammo: 'MERMİ', dura: 'DAYANIK', throwIt: 'A: FIRLAT', liftedAgent: 'AJAN',
     btReady: '▶ YAVAŞLAT', btActive: '◉ BULLET-TIME ◉', survive: 'HAYATTA KAL', levelUp: 'SEVİYE',
-    scanHeal: 'CAN+15', scanAgent: 'AJAN!', lobby: 'LOBİ', floor: 'KAT', sign: 'MATRİSK A.Ş.', signDc: 'VERİ MERKEZİ', signSite: 'ŞANTİYE',
+    scanHeal: 'CAN+15', scanAgent: 'AJAN!', lobby: 'LOBİ', floor: 'KAT', sign: 'MATRİSK A.Ş.', signDc: 'VERİ MERKEZİ', signSite: 'ŞANTİYE', signPlaza: 'MATRİSK PLAZA',
     qMedium: '> ORTA KALİTE <', qLowMsg: '> DÜŞÜK KALİTE <',
     shop: 'MAĞAZA', shopHint: 'Krediler Ajanları indirerek, seviye atlayarak ve kombo yaparak kazanılır.',
     wear: 'GİY', worn: 'GİYİLİ ✓', runCoins: 'KAZANILAN KREDİ', credits: 'KREDİ',
@@ -803,7 +867,7 @@ const STRINGS = {
     hp: 'HP', focus: 'FOCUS', held: 'HELD', level: 'LEVEL', kills: 'KILLS', score: 'SCORE', next: 'NEXT',
     combo: 'COMBO', record: 'BEST', ammo: 'AMMO', dura: 'DURAB', throwIt: 'A: THROW', liftedAgent: 'AGENT',
     btReady: '▶ SLOW-MO', btActive: '◉ BULLET-TIME ◉', survive: 'SURVIVE', levelUp: 'LEVEL',
-    scanHeal: 'HP+15', scanAgent: 'AGENT!', lobby: 'LOBBY', floor: 'FLOOR', sign: 'MATRISK INC.', signDc: 'DATA CENTER', signSite: 'SITE OFFICE',
+    scanHeal: 'HP+15', scanAgent: 'AGENT!', lobby: 'LOBBY', floor: 'FLOOR', sign: 'MATRISK INC.', signDc: 'DATA CENTER', signSite: 'SITE OFFICE', signPlaza: 'MATRISK PLAZA',
     qMedium: '> MEDIUM QUALITY <', qLowMsg: '> LOW QUALITY <',
     shop: 'SHOP', shopHint: 'Earn credits by taking down Agents, levelling up and chaining combos.',
     wear: 'WEAR', worn: 'WORN ✓', runCoins: 'CREDITS EARNED', credits: 'CREDITS',
@@ -1939,6 +2003,7 @@ const TILE_KINDS = {
   // Interior slab: 6 cells wide, opens a hole at the last damage stage
   slab:  { w: 6, h: 1, layout: s => (s < 3 ? ['111111'] : ['100001']) },
   roof:  { w: 6, h: 1, layout: s => (s < 3 ? ['111111'] : ['100001']) },
+  bridge: { w: 6, h: 1, layout: s => (s < 3 ? ['111111'] : ['100001']) },
   // Exterior wall with a window, one storey tall; shattered glass leaves a walk-through gap
   wall:  { w: 1, h: 9, layout: s => (s < 3 ? ['2', '2', '2', '2', '2', '2', '2', '2', '2'] : ['2', '2', '0', '0', '0', '0', '0', '0', '2']) },
   // Lobby glass doors: swing open when somebody walks into them
@@ -1970,37 +2035,48 @@ class TileMap {
     this.healTime = 0;
     // Street and the ground below it: solid, unbreakable
     for (let r = STREET_ROW; r < GH; r++) for (let c = 0; c < GW; c++) this.solid[c + r * GW] = 1;
-    // Roof corners above the exterior walls
-    this.solid[BL + ROOF_ROW * GW] = 1;
-    this.solid[BR + ROOF_ROW * GW] = 1;
-    // Floor slabs: roof + 10 office floors
-    for (let k = 0; k < SLABS; k++) {
-      const row = slabRow(k);
-      for (let c = BL + 1, i = 0; c < BR; c += 6, i++) {
-        const t = this.addTile(k === 0 ? 'roof' : 'slab', c, row);
-        // Unfinished floors: these holes never heal
-        if (def.gaps && def.gaps(k, i)) { t.hp = 0; t.fixedGap = true; this.applyTile(t); }
-      }
-    }
-    // Exterior walls: one window tile per storey, glass doors in the lobby
-    for (let k = 0; k < SLABS; k++) {
-      const top = slabRow(k) + 1;
-      if (k < SLABS - 1) {
-        if (!(def.noWall && def.noWall(k, -1))) this.addTile('wall', BL, top);
-        if (!(def.noWall && def.noWall(k, 1))) this.addTile('wall', BR, top);
-      } else {
-        this.addTile('door', BL, top);
-        this.addTile('door', BR, top);
-      }
-    }
-    // Decor screens on the back wall of every office floor
     const r = prng(1234);
-    const iw = BR - BL - 1;
-    for (let k = 1; k < SLABS; k++) {
-      const row = slabRow(k) - 6;
-      const c0 = BL + 4 + Math.floor(r() * iw * 0.15), c1 = BL + Math.floor(iw * 0.55) + Math.floor(r() * iw * 0.2);
-      this.addTile('decor', c0, row);
-      this.addTile('decor', c1, row);
+    BLOCKS.forEach((blk, bi) => {
+      const { bl, br, k0 } = blk;
+      // Roof corners above the exterior walls
+      this.solid[bl + slabRow(k0) * GW] = 1;
+      this.solid[br + slabRow(k0) * GW] = 1;
+      // Floor slabs: the block's roof, then its office floors
+      for (let k = k0; k < SLABS; k++) {
+        const row = slabRow(k);
+        for (let c = bl + 1, i = 0; c < br; c += 6, i++) {
+          const t = this.addTile(k === k0 ? 'roof' : 'slab', c, row);
+          // Unfinished floors: these holes never heal
+          if (def.gaps && def.gaps(k, i)) { t.hp = 0; t.fixedGap = true; this.applyTile(t); }
+        }
+      }
+      // Exterior walls: one window tile per storey, glass doors in the lobby and onto bridges
+      for (let k = k0; k < SLABS; k++) {
+        const top = slabRow(k) + 1;
+        for (const side of [-1, 1]) {
+          const col = side < 0 ? bl : br;
+          const bridged = BRIDGES.some(g => g.k === k + 1 && (side < 0 ? g.b === bi : g.a === bi));
+          if (k === SLABS - 1 || bridged) {
+            const d = this.addTile('door', col, top);
+            d.out = side;
+            if (bridged) this.solid[col + slabRow(k + 1) * GW] = 1;   // floor under the bridge door
+          } else if (!(def.noWall && def.noWall(k, side))) {
+            this.addTile('wall', col, top);
+          }
+        }
+      }
+      // Decor screens on the back wall of every office floor
+      const iw = br - bl - 1;
+      for (let k = k0 + 1; k < SLABS; k++) {
+        const row = slabRow(k) - 6;
+        const c0 = bl + 4 + Math.floor(r() * iw * 0.15), c1 = bl + Math.floor(iw * 0.55) + Math.floor(r() * iw * 0.2);
+        this.addTile('decor', c0, row);
+        if (iw >= 24) this.addTile('decor', c1, row);
+      }
+    });
+    // Sky bridges between blocks: walkable, breakable, they never fall down on their own
+    for (const g of BRIDGES) {
+      for (let c = g.c0; c + 5 <= g.c1; c += 6) this.addTile('bridge', c, slabRow(g.k));
     }
   }
 
@@ -2051,7 +2127,7 @@ class TileMap {
       const x = (t.col + t.w / 2) * GRID, y = (t.row + t.h / 2) * GRID;
       if (solid > 0) {
         game.tileSound(t, t.kind === 'wall' || t.kind === 'door' ? 'glass' : 'rocks');
-        game.particles.debris(x, t.kind === 'slab' || t.kind === 'roof' ? t.row * GRID - 3 : y, 8,
+        game.particles.debris(x, t.kind === 'slab' || t.kind === 'roof' || t.kind === 'bridge' ? t.row * GRID - 3 : y, 8,
           t.kind === 'wall' || t.kind === 'door' ? ['#bfe9ff', '#ffd0e0', '#7d8a85'] : ['#2b2f2d', '#3c4541', '#555c58', '#6b6f68']);
       } else {
         game.particles.sparks(x, y, 1, 6, '#bfe9ff', 80);
@@ -2064,7 +2140,7 @@ class TileMap {
   integrity() {
     let hp = 0, n = 0;
     for (const t of this.tiles) {
-      if (t.fixedGap || (t.kind !== 'slab' && t.kind !== 'wall')) continue;
+      if (t.fixedGap || (t.kind !== 'slab' && t.kind !== 'wall' && t.kind !== 'bridge')) continue;
       hp += t.hp; n++;
     }
     return n ? hp / (n * TILE_HP) : 1;
@@ -2971,7 +3047,8 @@ function aiComputer(a) {
     // Stuck too often: wander to a random spot, maybe one floor up or down
     if (a.ai_tries > AI_MAX_TRIES) {
       a.ai_tries = 0;
-      a.ai_target_x = IN_L + 30 + Math.round(rand(0, 1) * (IN_R - IN_L - 60));
+      const wb = blockAt(a.xp) || MAIN;
+      a.ai_target_x = wb.inL + 30 + Math.round(rand(0, 1) * Math.max(0, wb.inR - wb.inL - 60));
       a.ai_dir = a.xp > a.ai_target_x ? -1 : 1;
       if (a.on_ground && Math.random() < 0.5) {
         if (a.yp >= FLOOR_Y[FLOOR_Y.length - 1]) a.ai_target_y = FLOOR_Y[FLOOR_Y.length - 2];
@@ -2983,12 +3060,30 @@ function aiComputer(a) {
       a.ai_mode = AI_TARGET_GO;
       return;
     }
-    // On the street outside while the player is inside: head for the lobby doors
-    const pIn = player.xp > IN_L && player.xp < IN_R;
-    if (a.yp === STREET_Y && (a.xp < IN_L || a.xp > IN_R) && pIn) {
+    // On the street outside while the player is inside: head for the lobby doors of his block
+    const pb = blockAt(player.xp), ab = blockAt(a.xp);
+    if (a.yp === STREET_Y && pb && ab !== pb && player.yp < STREET_Y - 4) {
       a.ai_target_y = a.yp;
-      if (a.xp < IN_L) { a.ai_target_x = DOOR_L; a.ai_dir = 1; }
-      else { a.ai_target_x = DOOR_R; a.ai_dir = -1; }
+      if (a.xp < pb.inL) { a.ai_target_x = pb.doorL; a.ai_dir = 1; }
+      else { a.ai_target_x = pb.doorR; a.ai_dir = -1; }
+      a.ai_mode = AI_TARGET_GO;
+      return;
+    }
+    // In another block than the player: use a sky bridge if one joins them, else go down to the street
+    if (ab && pb && ab !== pb && a.on_ground && BRIDGES.length) {
+      const ia = BLOCKS.indexOf(ab), ip = BLOCKS.indexOf(pb), dir = ip > ia ? 1 : -1;
+      const nb = BLOCKS[ia + dir];
+      const links = BRIDGES.filter(g => (g.a === ia && g.b === ia + dir) || (g.b === ia && g.a === ia + dir));
+      if (links.length) {
+        // Nearest bridge floor; once on it, walk across towards the next block
+        const g = links.reduce((best, l) => (Math.abs(FLOOR_Y[l.k] - a.yp) < Math.abs(FLOOR_Y[best.k] - a.yp) ? l : best), links[0]);
+        a.ai_target_y = FLOOR_Y[g.k];
+        a.ai_target_x = a.yp === FLOOR_Y[g.k] ? (dir > 0 ? nb.inL + 20 : nb.inR - 20) : (dir > 0 ? ab.inR - 20 : ab.inL + 20);
+      } else {
+        a.ai_target_y = Math.min(STREET_Y, a.yp + FLOOR_HEIGHT);
+        a.ai_target_x = a.xp + dir * 20;
+      }
+      a.ai_dir = a.ai_target_x >= a.xp ? 1 : -1;
       a.ai_mode = AI_TARGET_GO;
       return;
     }
@@ -3652,8 +3747,8 @@ class Game {
 
   // Item fades in at a random spot of a random floor
   appearItem(type) {
-    const x = IN_L + 30 + Math.round(rand(0, 1) * (IN_R - IN_L - 60) / 24) * 24;
-    const y = choose(FLOOR_Y) - 3;
+    const spot = randomSpot(30);
+    const x = spot.x, y = spot.y - 3;
     const a = this.spawnItem(type, x, y, Math.random() < 0.5 ? -1 : 1);
     a.on_ground = false;
     a.alpha = 0;
@@ -3669,13 +3764,14 @@ class Game {
     this.patches = this.patches || {};
     this.applySpeed();
     // Three Agents to start with: roof (katana), lower offices, lobby (pistol)
-    const iw = IN_R - IN_L;
-    const a1 = this.spawnChar('agent', IN_L + Math.round(iw * 0.69), FLOOR_Y[0], 1); a1.pendingWeapon = 'sword';
-    this.spawnChar('agent', IN_L + Math.round(iw * 0.62), FLOOR_Y[FLOOR_Y.length - 3], -1);
-    const a3 = this.spawnChar('agent', IN_L + Math.round(iw * 0.25), STREET_Y, -1); a3.pendingWeapon = 'pistol';
+    // First Agents and rooftop antennas go on the tallest block
+    const iw = MAIN.inR - MAIN.inL, roofY = FLOOR_Y[MAIN.k0];
+    const a1 = this.spawnChar('agent', MAIN.inL + Math.round(iw * 0.69), roofY, 1); a1.pendingWeapon = 'sword';
+    this.spawnChar('agent', MAIN.inL + Math.round(iw * 0.62), FLOOR_Y[FLOOR_Y.length - 3], -1);
+    const a3 = this.spawnChar('agent', MAIN.inL + Math.round(iw * 0.25), STREET_Y, -1); a3.pendingWeapon = 'pistol';
     // Rooftop antennas and street lamps hide improvised weapons
-    this.spawnItem('antenna', IN_L + Math.round(iw * 0.3), FLOOR_Y[0], 1);
-    this.spawnItem('antenna', IN_R - Math.round(iw * 0.23), FLOOR_Y[0], -1);
+    this.spawnItem('antenna', MAIN.inL + Math.round(iw * 0.3), roofY, 1);
+    this.spawnItem('antenna', MAIN.inR - Math.round(iw * 0.23), roofY, -1);
     this.spawnItem('lamp', 50, STREET_Y, 1);
     this.spawnItem('lamp', MAP_W - 50, STREET_Y, -1);
     this.mapDef().furnish(this);
@@ -4885,6 +4981,11 @@ function loadSaves() {
   return out;
 }
 const SAVES = loadSaves();
+// Saves store the map's id; the first release stored its index in [tower, datacenter, site]
+function mapIndexOf(v) {
+  const id = typeof v === 'number' ? ['tower', 'datacenter', 'site'][v] : v;
+  return Math.max(0, MAPS.findIndex(m => m.id === id));
+}
 function storeSaves() {
   try { localStorage.setItem(SAVES_KEY, JSON.stringify(SAVES)); } catch (e) { /* storage unavailable */ }
 }
@@ -4910,7 +5011,7 @@ Object.assign(Game.prototype, {
       patches: Object.assign({}, this.patches), runCoins: this.runCoins, bestCombo: this.bestCombo,
       runTime: Math.round(this.runTime), focus: Math.round(this.focus), freed: p.freed || 0,
       boss: !!(this.boss && this.boss.hp > 0), patchPending: this.patchDelay > 0 || this.state === 'patch',
-      map: this.mapIdx, moving: this.mapTimer > 0 || !!this.collapse,
+      map: this.mapDef().id, moving: this.mapTimer > 0 || !!this.collapse,
     };
   },
 
@@ -4978,7 +5079,7 @@ Object.assign(Game.prototype, {
     if (!s || !s.run) return;
     this.slot = i;
     this.loadingRun = true;
-    this.start(clamp(s.run.map | 0, 0, MAPS.length - 1));
+    this.start(mapIndexOf(s.run.map));
     this.applyRun(s.run);
     this.loadingRun = false;
     this.setBanner(s.name, `${mapName(this.mapDef())} · ${tx('levelUp')} ${this.level + 1}`, 2.4);
@@ -5033,7 +5134,7 @@ Object.assign(Game.prototype, {
         nm.textContent = s.name;
         if (s.run) {
           const r = s.run;
-          meta.textContent = `${tx('level')} ${Math.floor(r.kills / AI_KILLS_PER_LEVEL) + 1} · ${r.score} · ${'♥'.repeat(clamp(r.lives, 0, MAX_LIVES))} · ${mapName(MAPS[r.map | 0] || MAPS[0])}`;
+          meta.textContent = `${tx('level')} ${Math.floor(r.kills / AI_KILLS_PER_LEVEL) + 1} · ${r.score} · ${'♥'.repeat(clamp(r.lives, 0, MAX_LIVES))} · ${mapName(MAPS[mapIndexOf(r.map)])}`;
           btns.append(mk('sb go', tx('slotPlay'), () => this.continueSlot(i)));
         } else {
           meta.textContent = s.last ? `${tx('slotLast')}: ${s.last.s} · ${tx('level')} ${s.last.l}` : tx('slotNoRun');
@@ -5290,14 +5391,16 @@ class Renderer {
     c.width = MAP_W; c.height = MAP_H;
     const g = c.getContext('2d');
     const r = prng(4242);
-    const x0 = IN_L, x1 = IN_R, iw = x1 - x0;
     const roofTop = ROOF_ROW * GRID + TY;
-    this.drawRoofScenery(g, th.roof, x0, x1, roofTop);
+    for (const blk of BLOCKS) {
+    const x0 = blk.inL, x1 = blk.inR, iw = x1 - x0, main = blk === MAIN;
+    const bTop = slabRow(blk.k0) * GRID + TY;
+    this.drawRoofScenery(g, main ? th.roof : 'vents', x0, x1, bTop);
     // Roof parapets on top of the outer walls
     g.fillStyle = th.outer;
-    g.fillRect(BL * GRID, roofTop - 6, GRID, 6); g.fillRect(BR * GRID, roofTop - 6, GRID, 6);
+    g.fillRect(blk.bl * GRID, bTop - 6, GRID, 6); g.fillRect(blk.br * GRID, bTop - 6, GRID, 6);
 
-    for (let k = 0; k < SLABS; k++) {
+    for (let k = blk.k0; k < SLABS; k++) {
       const top = (slabRow(k) + 1) * GRID + TY;
       const bottom = (k < SLABS - 1 ? slabRow(k + 1) : STREET_ROW) * GRID + TY;
       const lobby = k === SLABS - 1;
@@ -5308,7 +5411,7 @@ class Renderer {
       grad.addColorStop(1, pal[1]);
       g.fillStyle = grad;
       g.fillRect(x0, top, iw, hh);
-      if (lobby) this.drawLobby(g, def, x0, x1, top, bottom);
+      if (lobby) this.drawLobby(g, main ? def : null, x0, x1, top, bottom);
       else if (th.back === 'windows') {
         // Back windows show the code rain outside: panes are cut out, then tinted glass
         for (let wx = x0 + 22; wx + 44 < x1 - 10; wx += 74) {
@@ -5379,6 +5482,7 @@ class Renderer {
       g.fillText(lobby ? tx('lobby') : `${tx('floor')} ${SLABS - 1 - k}`, x1 - 6, top + 3);
       g.textAlign = 'left';
     }
+    }
     // Open sides of an unfinished building: scaffolding poles and planks against the facade
     if (def.noWall) {
       for (const side of [-1, 1]) {
@@ -5409,16 +5513,19 @@ class Renderer {
 
   // Lobby of each building: tower reception, data-center security gates, site office
   drawLobby(g, def, x0, x1, top, bottom) {
-    const hh = bottom - top, mid = Math.round((x0 + x1) / 2), th = def.theme;
+    const hh = bottom - top, mid = Math.round((x0 + x1) / 2);
     g.textBaseline = 'top'; g.textAlign = 'center'; g.font = 'bold 10px monospace';
-    if (def.id === 'tower') {
+    if (!def) {
+      // Side blocks: plain panelled lobby
+      for (let px = x0; px < x1; px += 24) { g.fillStyle = (px / 24) % 2 ? '#26302d' : '#2a3431'; g.fillRect(px, top + 8, 23, hh - 8); }
+    } else if (def.id === 'tower' || def.id === 'plaza') {
       for (let px = x0; px < x1; px += 24) {
         g.fillStyle = (px / 24) % 2 ? '#26302d' : '#2a3431';
         g.fillRect(px, top + 8, 23, hh - 8);
       }
       g.fillStyle = '#1b2220'; g.fillRect(x0 + 142, bottom - 16, 80, 16);
       g.fillStyle = '#323d39'; g.fillRect(x0 + 140, bottom - 18, 84, 3);
-      g.fillStyle = ROSA; g.fillText(tx('sign'), x0 + 182, top + 16);
+      g.fillStyle = ROSA; g.fillText(def.id === 'plaza' ? tx('signPlaza') : tx('sign'), x0 + 182, top + 16);
       g.fillStyle = 'rgba(255,79,139,0.25)'; g.fillRect(x0 + 142, top + 28, 80, 1);
     } else if (def.id === 'datacenter') {
       for (let px = x0; px < x1; px += 32) { g.fillStyle = (px / 32) % 2 ? '#1a232c' : '#1d2730'; g.fillRect(px, top + 8, 31, hh - 8); }
@@ -5437,12 +5544,17 @@ class Renderer {
       g.fillStyle = '#1c1a16'; g.fillText(tx('signSite'), mid, top + 15);
     }
     g.textAlign = 'left';
-    void th;
   }
 
   // Scenery on the roof: machinery and a water tank, cooling units, or a tower crane
   drawRoofScenery(g, kind, x0, x1, roofTop) {
-    if (kind === 'tower') {
+    if (kind === 'vents') {
+      // Lower blocks: an air-con box and a vent pipe
+      g.fillStyle = '#1d2321'; g.fillRect(x0 + 20, roofTop - 16, 30, 16);
+      g.fillStyle = '#28302d'; g.fillRect(x0 + 20, roofTop - 16, 30, 2);
+      g.fillStyle = '#151a19'; g.beginPath(); g.arc(x0 + 35, roofTop - 8, 5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#2b3330'; g.fillRect(x1 - 30, roofTop - 20, 5, 20); g.fillRect(x1 - 33, roofTop - 22, 11, 3);
+    } else if (kind === 'tower') {
       g.fillStyle = '#1d2321'; g.fillRect(x0 + 40, roofTop - 34, 46, 34);
       g.fillStyle = '#28302d'; g.fillRect(x0 + 40, roofTop - 34, 46, 3);
       for (let k = 0; k < 5; k++) { g.fillStyle = '#151a19'; g.fillRect(x0 + 44 + k * 9, roofTop - 28, 5, 22); }
@@ -5489,6 +5601,7 @@ class Renderer {
       if (x > vx1 || x + w < vx0 || y > vy1 || y + h < vy0) continue;
       const st = tileStage(t.hp);
       if (t.kind === 'slab' || t.kind === 'roof') this.drawSlab(g, t, x, y, w, st);
+      else if (t.kind === 'bridge') this.drawBridge(g, t, x, y, w, st);
       else if (t.kind === 'wall') this.drawWallTile(g, t, x, y, st);
       else if (t.kind === 'door') this.drawDoor(g, t, x, y, st);
       else this.drawDecor(g, t, x, y, st);
@@ -5522,6 +5635,25 @@ class Renderer {
     g.fillStyle = '#8a6d52';
     g.fillRect(x + GRID, y + 4, 5, 1); g.fillRect(x + GRID + 5, y + 5, 1, 3);
     g.fillRect(x + w - GRID - 6, y + 3, 6, 1); g.fillRect(x + w - GRID - 6, y + 4, 1, 3);
+  }
+
+  // Sky bridge: steel deck, glass railing above, truss below; a broken one keeps only its stubs
+  drawBridge(g, t, x, y, w, st) {
+    if (st >= 3) {
+      g.fillStyle = '#3e4447'; g.fillRect(x, y, GRID, 4); g.fillRect(x + w - GRID, y, GRID, 4);
+      g.fillStyle = '#8a6d52'; g.fillRect(x + GRID, y + 2, 4, 1); g.fillRect(x + w - GRID - 4, y + 1, 4, 1);
+      return;
+    }
+    g.fillStyle = 'rgba(120,190,200,0.16)'; g.fillRect(x, y - 14, w, 14);
+    g.fillStyle = '#6d777b'; g.fillRect(x, y - 15, w, 1);
+    for (let px = x; px < x + w; px += 12) g.fillRect(px, y - 14, 1, 14);
+    g.fillStyle = '#3e4447'; g.fillRect(x, y, w, 4);
+    g.fillStyle = '#59636a'; g.fillRect(x, y, w, 1);
+    g.strokeStyle = '#2c3134'; g.lineWidth = 1; g.beginPath();
+    for (let px = x; px < x + w; px += 12) { g.moveTo(px + 0.5, y + 4); g.lineTo(px + 6.5, y + 9); g.lineTo(px + 12.5, y + 4); }
+    g.stroke();
+    g.fillStyle = '#2c3134'; g.fillRect(x, y + 9, w, 1);
+    if (st > 0) { g.fillStyle = 'rgba(255,79,139,0.75)'; for (let k = 0; k < st * 2; k++) g.fillRect(x + 6 + k * 9, y + 1, 1, 3); }
   }
 
   drawWallTile(g, t, x, y, st) {
@@ -5563,14 +5695,14 @@ class Renderer {
     }
     if (t.open) {
       // Swung open towards the street
-      const out = t.col === BL ? -1 : 1;
+      const out = t.out || (t.col === BL ? -1 : 1);
       g.fillStyle = 'rgba(120,190,200,0.35)';
       g.fillRect(out < 0 ? x - 10 : x + GRID, gy + 2, 10, gh - 2);
       g.fillStyle = '#9aa7a1'; g.fillRect(out < 0 ? x - 10 : x + GRID + 9, gy + 2, 1, gh - 2);
       return;
     }
     g.fillStyle = 'rgba(120,190,200,0.33)'; g.fillRect(x + 1, gy, GRID - 2, gh);
-    g.fillStyle = '#c9d4cf'; g.fillRect(t.col === BL ? x + 5 : x + 2, gy + 22, 1, 6);
+    g.fillStyle = '#c9d4cf'; g.fillRect((t.out || (t.col === BL ? -1 : 1)) < 0 ? x + 5 : x + 2, gy + 22, 1, 6);
     g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(x + 2, gy + 4, 1, 14);
     if (st > 0) { g.fillStyle = 'rgba(235,250,255,0.7)'; g.fillRect(x + 3, gy + 10, 1, 6 * st); }
   }
