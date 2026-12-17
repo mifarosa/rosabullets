@@ -11,7 +11,7 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 
 **Menü:** Oyna, Skorlar (en iyi 10 skor, sıra, öldürme, seviye, kombo ve tarih) ve Ayarlar.
 
-**Ayarlar:** Dil (Türkçe / English), zorluk (kolay / normal / zor), Neox hızı (yavaş / orta / hızlı; varsayılan orta), otomatik dönme, ipuçları, ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük), dokunmatik tuş boyutu, kontrol yönü (sağ / sol el) ve titreşim. Ayarlar, skorlar ve krediler cihazda saklanır.
+**Ayarlar:** Dil (Türkçe / English), zorluk (kolay / normal / zor), Neox hızı (yavaş / orta / hızlı; varsayılan orta), otomatik dönme, ipuçları, ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük; düşükte ekran daha az pikselle çizilir, kod yağmuru önbelleğe alınır, zayıf Android telefonlar otomatikte doğrudan düşükte başlar), dokunmatik tuş boyutu, kontrol yönü (sağ / sol el) ve titreşim. Ayarlar, skorlar ve krediler cihazda saklanır.
 
 **Mağaza:** Oyunda kazanılan krediler (◆) iki sekmede harcanır. Ekran kaydırılmaz: ekrana kaç kart sığıyorsa o kadarı gösterilir, kalanlar ◀ ▶ tuşları, ok tuşları ya da kaydırma hareketiyle gelir. Gerçek parayla satın alma yoktur.
 - **Kıyafet:** Gece Mavisi, Rosa, Kızıl Hata, Terminal, Kar Beyaz, Hayalet, Altın ve renk değiştiren Glitch.
@@ -47,11 +47,14 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 - **Bullet-Time (BT):** Vuruşlar odak barını doldurur. Bar dolunca BT tuşu yanar. Basınca 3 saniye boyunca dünya 0,4 hızda, Neox 0,8 hızda akar: kalabalıktan kaçmak, mermilerden sıyrılmak ve rakipleri tek tek indirmek için kullanılır.
 - **3 can:** HP bitince bir can gider. Neox düştüğü yerde yeniden doğar, yakındaki Ajanları iter ve 2,5 saniye hasar almaz. Her 5. seviyede +1 can kazanılır (en çok 5). Canlar HP sayısının yanında kalp olarak görünür.
 - **Bomba:** Koşuya 3 bombayla başlarsın (en çok 9). Bomba düz ve uzun atılır, değdiği yerde patlar ve seni yakmaz. Cephane sandıkları +3 bomba verir ve elindeki silahı doldurur.
+- **Şok bombası (3. seviyeden):** Yerden alınıp fırlatılır. Düştüğü yerde 3 saniye boyunca etrafını elektrikler, menzildeki Ajan ve drone'lara sürekli az hasar verir, seni çarpmaz.
+- **Bomba bitince:** Bomban kalmadıysa ve haritada cephane sandığı yoksa 12 saniye içinde yere bir sandık düşer.
 - **EMP:** Yerden alınıp fırlatılır. Hasar vermez ama çevresindeki drone'ları düşürür, kalkanları kırar ve Ajanları sersemletir.
 - **Silahla yakın vuruş:** Elinde tabanca, fazör ya da pompalı varken Ajan dibindeyse A tuşu ateş etmek yerine dipçikle vurur, mermi harcanmaz.
 - **Kalkanlı Ajan (3. seviyeden):** Önden gelen yumruk, mermi ve kılıcı kalkanıyla durdurur. Arkasından vur, bomba ya da EMP kullan, üstüne eşya fırlat. Kalkan kırılınca normal Ajan gibi kaldırılabilir.
 - **Drone (3. seviyeden):** Kafa hizasında uçar, yanından ateş eder ve katlar arasından geçer. Yerden yumruk yetişmez: silah kullan, zıplayıp vur ya da EMP at.
 - **Silah ustalığı:** Bir silahla indirdiğin her Ajan o silahın ustalığını artırır (8 / 25 / 60 / 120 / 220 öldürme, en çok 5 yıldız). Her yıldız +%10 hasar ve +%15 cephane verir. 3. yıldızda silah evrim geçirir: Demir Yumruk (ağır yumruk), Şok Sopası (uzun sersemletme), Çift Tabanca (çift mermi), Veri Katanası (kalkan deler), Saçma-X (geniş atış), Fazör-X (delip geçer). Ustalık cihazda saklanır.
+- **Renkler (mağazanın 3. sekmesi):** Mermi rengi (pembe ve gül ücretsiz; tozlu gül, altın, kod yeşili, buz, mor, gökkuşağı) ve silah kaplamaları (krom, karbon, rosa, neon, altın) kredilerle alınır. Düşman mermileri sarı kalır, karışmaz.
 - **Kod yamaları:** 3., 6., 9. ... seviyelerde oyun durur ve üç yükseltmeden birini seçersin: Tam Onarım, Güç Yaması, Geniş Şarjör, Bomba Çantası, Odak Döngüsü, Kredi Açığı, Hız Hilesi, Onarım Döngüsü, Yedek Kopya (+1 can). Yamalar o koşu boyunca geçerlidir ve üst üste eklenir.
 - **Rehineler:** Ara sıra bağlı bir rehine belirir. S ile ya da vurarak çözersin: puan ve kredi kazanırsın, eksik olana göre cephane sandığı, can çantası, EMP ya da silah bırakır.
 - **HP:** Üstteki HP barı canını gösterir. Hasar alınca ekran kenarı kırmızı yanar. Hasar almış Ajanların başının üstünde can barı belirir.
@@ -73,6 +76,10 @@ npx eas-cli@latest build --platform ios --profile production --auto-submit
 ```
 
 `build` komutu ilk seferde Apple hesabıyla giriş ister. Sertifika, provisioning profile ve bundle ID'yi kendisi oluşturur. `--auto-submit` derleme bitince uygulamayı App Store Connect'e yükler. Ardından App Store Connect → TestFlight bölümünden test kullanıcılarını ekleyin ve iPhone'a TestFlight uygulamasını kurun.
+
+### Android APK (GitHub'dan)
+
+`.github/workflows/android.yml`, `main` dalına `index.html` ya da `mobile/` değiştiğinde GitHub'ın Linux makinesinde Android APK'sı derler. Expo hesabı ya da Play Console gerekmez. **Actions → Android APK →** son çalışma **→ Artifacts → RosaBullets-android** ile indirilen zip'in içindeki APK telefona kopyalanıp kurulur (telefonda "bilinmeyen kaynaklardan yükleme" izni istenir). APK test anahtarıyla imzalıdır: dağıtmak için değil, denemek içindir. Play Store için ayrı bir yükleme anahtarı ve AAB derlemesi gerekir.
 
 ### GitHub'dan otomatik TestFlight
 

@@ -108,10 +108,12 @@
   @media (hover: hover) { button.gold:hover { background: #ffe38a; } }
   #runCoins { font-size: clamp(15px, 3.4vmin, 20px); }
   #shopCoins { font-size: clamp(18px, 4vmin, 24px); }
-  #shopGrid, #armsGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; width: min(94vw, 760px); }
+  #shopGrid, #armsGrid, #fxGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; width: min(94vw, 760px); }
   #armsGrid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
   #shop { overflow: hidden; }
-  #shopGrid, #armsGrid { touch-action: pan-y; }
+  #shopGrid, #armsGrid, #fxGrid { touch-action: pan-y; }
+  .card .ccap { font-size: 10px; letter-spacing: 2px; color: #8f8187; }
+  @media (max-width: 430px) { .tab { padding: 8px 10px; letter-spacing: 1px; font-size: 13px; } }
   .pager { display: flex; align-items: center; gap: 14px; }
   .pgb { font-family: inherit; font-size: 18px; width: 52px; height: 40px; cursor: pointer; color: var(--anth);
     background: var(--rosa); border: none; box-shadow: 0 4px 0 var(--crimson); }
@@ -304,9 +306,10 @@
 <div id="shop" class="overlay dim hidden">
   <h2 data-t="shop"></h2>
   <p id="shopCoins" class="coins"></p>
-  <div class="tabs"><button id="tabOutfits" class="tab on" data-t="tabOutfits"></button><button id="tabArms" class="tab" data-t="tabArms"></button></div>
+  <div class="tabs"><button id="tabOutfits" class="tab on" data-t="tabOutfits"></button><button id="tabArms" class="tab" data-t="tabArms"></button><button id="tabFx" class="tab" data-t="tabFx"></button></div>
   <div id="shopGrid"></div>
   <div id="armsGrid" class="hidden"></div>
+  <div id="fxGrid" class="hidden"></div>
   <div id="shopPager" class="pager"><button id="pgPrev" class="pgb">◀</button><span id="pgInfo"></span><button id="pgNext" class="pgb">▶</button></div>
   <p id="shopHint" class="hint"></p>
   <button id="btnShopBack" class="mid" data-t="back"></button>
@@ -369,7 +372,13 @@
 // =====================================================================
 // The view adapts to the screen's shape (landscape or portrait): the short side
 // always shows about 240 world px, the long side whatever the aspect ratio allows.
-const S = 3;                          // canvas pixels per world pixel
+let S = 3;                            // canvas pixels per world pixel (2 on low quality)
+// Weak phones (Redmi 9C class: 2-3 GB RAM, Helio G35) start auto quality at low.
+// deviceMemory exists on Android Chrome/WebView only, iOS falls back to the fps ramp.
+const LOW_END = (() => {
+  const mem = navigator.deviceMemory, cores = navigator.hardwareConcurrency || 8;
+  return (mem && mem <= 2) || cores <= 2 ? 'low' : (mem && mem <= 4) || cores <= 4 ? 'medium' : null;
+})();
 let VIEW_W = 400, VIEW_H = 240;       // world pixels on screen, set by layout()
 let W = VIEW_W * S, H = VIEW_H * S;   // canvas size in canvas pixels
 const VIEW_SHORT = 240, VIEW_MAX_W = 600, VIEW_MAX_H = 640;
@@ -443,7 +452,7 @@ const VARIANTS = {
   gunner: { hp: 0.9, spd: 0.9, power: 1, delay: 0.8, coins: 2, score: 30 },
   shield: { hp: 1.2, spd: 0.8, power: 1, delay: 0.9, coins: 3, score: 40 },
   drone: { hp: 0, spd: 1, power: 1, delay: 1, coins: 2, score: 40 },
-  brute: { hp: 3, spd: 0.72, power: 2, delay: 1.1, coins: 4, score: 60, heavy: true, scale: 1.22 },
+  brute: { hp: 3, spd: 0.8, power: 2, delay: 0.8, coins: 4, score: 60, heavy: true, scale: 1.22 },
   boss: { hp: 0, spd: 0.95, power: 1.6, delay: 0.45, coins: 30, score: 500, heavy: true, scale: 1.3 },
 };
 const BOMB_START = 3, BOMB_MAX = 9;
@@ -515,6 +524,9 @@ const ITEM_DEFS = {
   heal:    { kind: 'heal', name: 'İLK YARDIM', hp: 5, box: [14, 11] },
   // Electromagnetic pulse: no damage, but downs drones, breaks shields and stuns
   emp:     { kind: 'weapon', name: 'EMP', use: 'toss', ammo: 1, hp: 1, box: [7, 7],
+             dam: { ...NO_DAM, range: 100 } },
+  // Shock bomb: leaves an electric field that zaps everyone around for a few seconds
+  shock:   { kind: 'weapon', name: 'ŞOK BOMBASI', use: 'toss', ammo: 1, hp: 1, box: [7, 7],
              dam: { ...NO_DAM, range: 100 } },
   // Supply crate: bombs and a refill for the held weapon
   crate:   { kind: 'supply', name: 'CEPHANE', hp: 5, box: [14, 10] },
@@ -595,7 +607,8 @@ const STRINGS = {
     qMedium: '> ORTA KALİTE <', qLowMsg: '> DÜŞÜK KALİTE <',
     shop: 'MAĞAZA', shopHint: 'Krediler Ajanları indirerek, seviye atlayarak ve kombo yaparak kazanılır.',
     wear: 'GİY', worn: 'GİYİLİ ✓', runCoins: 'KAZANILAN KREDİ', credits: 'KREDİ',
-    tabOutfits: 'KIYAFET', tabArms: 'CEPHANELİK', equip: 'SEÇ', equipped: 'SEÇİLİ ✓', evolved: 'EVRİM', mastery: 'USTALIK',
+    tabOutfits: 'KIYAFET', tabArms: 'CEPHANELİK', tabFx: 'RENK', fxBullet: 'MERMİ', fxSkin: 'KAPLAMA',
+    fxHint: 'Mermilerinin ve silahlarının rengini seç. Düşman mermileri sarı kalır, seninkiler hep seçtiğin renkte.', equip: 'SEÇ', equipped: 'SEÇİLİ ✓', evolved: 'EVRİM', mastery: 'USTALIK',
     evoAt: 'Ustalık 3: evrim', masteryMax: 'TAM USTA',
     armsHint: 'Seçtiğin silahla başlarsın. Bir silahla indirdiğin her Ajan o silahın ustalığını artırır: daha çok hasar, daha çok cephane, 3. seviyede evrim.',
     optDiff: 'Zorluk', dEasy: 'KOLAY', dNormal: 'NORMAL', dHard: 'ZOR',
@@ -634,7 +647,8 @@ const STRINGS = {
     qMedium: '> MEDIUM QUALITY <', qLowMsg: '> LOW QUALITY <',
     shop: 'SHOP', shopHint: 'Earn credits by taking down Agents, levelling up and chaining combos.',
     wear: 'WEAR', worn: 'WORN ✓', runCoins: 'CREDITS EARNED', credits: 'CREDITS',
-    tabOutfits: 'OUTFITS', tabArms: 'ARMORY', equip: 'EQUIP', equipped: 'EQUIPPED ✓', evolved: 'EVOLVED', mastery: 'MASTERY',
+    tabOutfits: 'OUTFITS', tabArms: 'ARMORY', tabFx: 'COLOURS', fxBullet: 'BULLETS', fxSkin: 'FINISH',
+    fxHint: 'Pick the colour of your bullets and weapons. Enemy bullets stay yellow; yours always use your colour.', equip: 'EQUIP', equipped: 'EQUIPPED ✓', evolved: 'EVOLVED', mastery: 'MASTERY',
     evoAt: 'Mastery 3: evolves', masteryMax: 'MASTERED',
     armsHint: 'You start the run with the weapon you pick. Every Agent you take down with a weapon raises its mastery: more damage, more ammo, and it evolves at level 3.',
     optDiff: 'Difficulty', dEasy: 'EASY', dNormal: 'NORMAL', dHard: 'HARD',
@@ -655,7 +669,7 @@ const ITEM_NAMES_EN = {
   none: 'FISTS', staff: 'STAFF', pistol: 'PISTOL', sword: 'KATANA', phazer: 'PHAZER', shotgun: 'SHOTGUN',
   grenade: 'GRENADE', steel: 'STEEL PIPE', post: 'LAMP POST', desk: 'DESK', chair: 'CHAIR', chair2: 'ARMCHAIR',
   trash: 'TRASH CAN', plant: 'POT PLANT', agent: 'AGENT', antenna: 'ANTENNA', lamp: 'STREET LAMP', heal: 'FIRST AID',
-  emp: 'EMP', crate: 'AMMO CRATE', hostage: 'HOSTAGE',
+  emp: 'EMP', crate: 'AMMO CRATE', hostage: 'HOSTAGE', shock: 'SHOCK BOMB',
 };
 
 const SETTINGS_KEY = 'rosabullets_settings', SCORES_KEY = 'rosabullets_scores';
@@ -732,8 +746,34 @@ const EVOLVED = {
   phazer:  { tr: 'FAZÖR-X', en: 'PHAZER-X', dtr: 'Delip geçer', den: 'Pierces through' },
 };
 
+// Cosmetic colours: Neox's bullets and his weapons' finish
+const BULLET_COLORS = [
+  { id: 'pink', tr: 'PEMBE', en: 'PINK', price: 0, core: '#ff4f8b', glow: '255,79,139', hi: '#ffe3ee' },
+  { id: 'rose', tr: 'GÜL', en: 'ROSE', price: 0, core: '#ff2a6d', glow: '255,42,109', hi: '#ffc2d4' },
+  { id: 'dusty', tr: 'GÜL KURUSU', en: 'DUSTY ROSE', price: 200, core: '#d4788a', glow: '212,120,138', hi: '#f6d5dc' },
+  { id: 'gold', tr: 'ALTIN', en: 'GOLD', price: 400, core: '#ffd34d', glow: '255,211,77', hi: '#fff4c2' },
+  { id: 'code', tr: 'KOD YEŞİLİ', en: 'CODE GREEN', price: 400, core: '#7dffb0', glow: '125,255,176', hi: '#e6fff0' },
+  { id: 'ice', tr: 'BUZ', en: 'ICE', price: 400, core: '#8fe3ff', glow: '143,227,255', hi: '#e8f9ff' },
+  { id: 'violet', tr: 'MOR', en: 'VIOLET', price: 400, core: '#b27dff', glow: '178,125,255', hi: '#efe3ff' },
+  { id: 'rainbow', tr: 'GÖKKUŞAĞI', en: 'RAINBOW', price: 1500, rainbow: true, core: '#ff4f8b', glow: '255,79,139', hi: '#ffffff' },
+];
+const WEAPON_SKINS = [
+  { id: 'std', tr: 'STANDART', en: 'STANDARD', price: 0 },
+  { id: 'chrome', tr: 'KROM', en: 'CHROME', price: 300, main: '#c9d1d6', dark: '#7d868c', wood: '#9aa3a9', blade: '#ffffff' },
+  { id: 'carbon', tr: 'KARBON', en: 'CARBON', price: 400, main: '#1b1d21', dark: '#08090a', wood: '#2a2d33', blade: '#9aa3a9' },
+  { id: 'rosa', tr: 'ROSA', en: 'ROSA', price: 600, main: '#ff4f8b', dark: '#9e1446', wood: '#d93a72', blade: '#ffd3e2' },
+  { id: 'neon', tr: 'NEON', en: 'NEON', price: 900, main: '#7dffb0', dark: '#1f7a4a', wood: '#3fbf7a', blade: '#e6fff0' },
+  { id: 'gold', tr: 'ALTIN', en: 'GOLD', price: 1200, main: '#e3b341', dark: '#7a5a12', wood: '#b8892a', blade: '#fff4c2' },
+];
+// Cards of the colour tab: bullets first, then weapon finishes
+const FX_ITEMS = [
+  ...BULLET_COLORS.map(c => ({ kind: 'bullet', key: 'b_' + c.id, def: c })),
+  ...WEAPON_SKINS.map(c => ({ kind: 'skin', key: 's_' + c.id, def: c })),
+];
+
 const WALLET = (() => {
-  const def = { coins: 0, owned: ['classic'], outfit: 'classic', hints: {}, arms: ['none'], loadout: 'none', mastery: {} };
+  const def = { coins: 0, owned: ['classic'], outfit: 'classic', hints: {}, arms: ['none'], loadout: 'none', mastery: {},
+    fx: ['b_pink', 'b_rose', 's_std'], bullet: 'pink', skin: 'std' };
   try {
     const w = Object.assign(def, JSON.parse(localStorage.getItem(WALLET_KEY) || '{}'));
     if (!Array.isArray(w.owned)) w.owned = ['classic'];
@@ -745,6 +785,10 @@ const WALLET = (() => {
     if (!w.arms.includes('none')) w.arms.push('none');
     if (!w.arms.includes(w.loadout)) w.loadout = 'none';
     if (!w.mastery || typeof w.mastery !== 'object') w.mastery = {};
+    if (!Array.isArray(w.fx)) w.fx = [];
+    for (const k of ['b_pink', 'b_rose', 's_std']) if (!w.fx.includes(k)) w.fx.push(k);
+    if (!BULLET_COLORS.some(c => c.id === w.bullet) || !w.fx.includes('b_' + w.bullet)) w.bullet = 'pink';
+    if (!WEAPON_SKINS.some(c => c.id === w.skin) || !w.fx.includes('s_' + w.skin)) w.skin = 'std';
     return w;
   } catch (e) { return def; }
 })();
@@ -753,6 +797,21 @@ function saveWallet() {
 }
 const outfitById = id => OUTFITS.find(o => o.id === id) || OUTFITS[0];
 const outfitName = o => (SETTINGS.lang === 'en' ? o.en : o.tr);
+
+// Neox's current bullet colours (the rainbow one cycles) and weapon finish
+function bulletColor(time = performance.now() / 1000) {
+  const c = BULLET_COLORS.find(b => b.id === WALLET.bullet) || BULLET_COLORS[0];
+  if (!c.rainbow) return c;
+  const h = Math.floor((time * 160) % 360);
+  return { core: `hsl(${h},100%,62%)`, glow: hslToRgbStr(h), hi: '#ffffff' };
+}
+function hslToRgbStr(h) {
+  // Fully saturated hue at 62% lightness, as "r,g,b" for rgba() strings
+  const l = 0.62, a = 1 - Math.abs(2 * l - 1), f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a / 2 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+  return `${f(0)},${f(8)},${f(4)}`;
+}
+const weaponSkin = () => WEAPON_SKINS.find(s => s.id === WALLET.skin) || WEAPON_SKINS[0];
+const fxName = it => (SETTINGS.lang === 'en' ? it.def.en : it.def.tr);
 
 // ---------- weapon mastery ----------
 const isArm = type => ARMS.some(a => a.id === type);
@@ -832,9 +891,28 @@ class Shop {
       this.armsGrid.appendChild(card);
       this.armCards.push({ arm, card, cv, name, st, info, btn });
     }
+    // Colour tab: bullet colours and weapon finishes
+    this.fxGrid = document.getElementById('fxGrid');
+    this.fxCards = [];
+    for (const it of FX_ITEMS) {
+      const card = document.createElement('div');
+      card.className = 'card fx';
+      const cv = document.createElement('canvas');
+      cv.width = 72; cv.height = 96;
+      const cap = document.createElement('div');
+      cap.className = 'ccap';
+      const name = document.createElement('div');
+      name.className = 'cname';
+      const btn = document.createElement('button');
+      btn.className = 'cbtn';
+      btn.addEventListener('click', e => { e.currentTarget.blur(); if (performance.now() - this.swipedAt > 350) this.actFx(it); });
+      card.append(cv, cap, name, btn);
+      this.fxGrid.appendChild(card);
+      this.fxCards.push({ it, card, cv, cap, name, btn });
+    }
     this.tab = 'outfits';
     // Paging instead of scrolling: as many cards as fit, ◀ ▶ (or a swipe) for the rest
-    this.page = { outfits: 0, arms: 0 };
+    this.page = { outfits: 0, arms: 0, colors: 0 };
     this.per = 1; this.pages = 1;
     this.pager = document.getElementById('shopPager');
     this.pgInfo = document.getElementById('pgInfo');
@@ -843,7 +921,7 @@ class Shop {
     this.pgPrev.addEventListener('click', e => { e.currentTarget.blur(); this.turn(-1); });
     this.pgNext.addEventListener('click', e => { e.currentTarget.blur(); this.turn(1); });
     this.swipedAt = 0;
-    for (const grid of [this.grid, this.armsGrid]) {
+    for (const grid of [this.grid, this.armsGrid, this.fxGrid]) {
       let sx = null, sy = 0;
       grid.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
       grid.addEventListener('pointerup', e => {
@@ -855,11 +933,12 @@ class Shop {
       grid.addEventListener('pointercancel', () => { sx = null; });
     }
     window.addEventListener('resize', () => { if (this.raf) this.layout(); });
-    for (const id of ['tabOutfits', 'tabArms']) {
+    const TABS = { tabOutfits: 'outfits', tabArms: 'arms', tabFx: 'colors' };
+    for (const id in TABS) {
       document.getElementById(id).addEventListener('click', e => {
         e.currentTarget.blur();
         this.game.audio.init(); this.game.audio.pickup();
-        this.setTab(id === 'tabArms' ? 'arms' : 'outfits');
+        this.setTab(TABS[id]);
       });
     }
   }
@@ -868,16 +947,18 @@ class Shop {
     this.tab = tab;
     document.getElementById('tabOutfits').classList.toggle('on', tab === 'outfits');
     document.getElementById('tabArms').classList.toggle('on', tab === 'arms');
+    document.getElementById('tabFx').classList.toggle('on', tab === 'colors');
     this.grid.classList.toggle('hidden', tab !== 'outfits');
     this.armsGrid.classList.toggle('hidden', tab !== 'arms');
-    document.getElementById('shopHint').textContent = tx(tab === 'arms' ? 'armsHint' : 'shopHint');
+    this.fxGrid.classList.toggle('hidden', tab !== 'colors');
+    document.getElementById('shopHint').textContent = tx(tab === 'arms' ? 'armsHint' : tab === 'colors' ? 'fxHint' : 'shopHint');
     this.refresh();
     this.layout(true);
   }
 
   // Cards of the current tab and its grid
-  tabCards() { return this.tab === 'arms' ? this.armCards : this.cards; }
-  tabGrid() { return this.tab === 'arms' ? this.armsGrid : this.grid; }
+  tabCards() { return this.tab === 'arms' ? this.armCards : this.tab === 'colors' ? this.fxCards : this.cards; }
+  tabGrid() { return this.tab === 'arms' ? this.armsGrid : this.tab === 'colors' ? this.fxGrid : this.grid; }
 
   // Work out how many cards fit on screen without scrolling
   layout(jumpToSelected) {
@@ -898,7 +979,9 @@ class Shop {
     this.per = Math.ceil(cards.length / this.pages);   // spread cards evenly over the pages
     if (jumpToSelected) {
       // Open on the page that holds the outfit worn / weapon equipped
-      const idx = this.tab === 'arms' ? ARMS.findIndex(a => a.id === WALLET.loadout) : OUTFITS.findIndex(o => o.id === WALLET.outfit);
+      const idx = this.tab === 'arms' ? ARMS.findIndex(a => a.id === WALLET.loadout)
+        : this.tab === 'colors' ? FX_ITEMS.findIndex(it => it.key === 'b_' + WALLET.bullet)
+        : OUTFITS.findIndex(o => o.id === WALLET.outfit);
       this.page[this.tab] = Math.max(0, Math.floor(idx / this.per));
     }
     this.page[this.tab] = clamp(this.page[this.tab], 0, this.pages - 1);
@@ -946,6 +1029,20 @@ class Shop {
         if (WALLET.coins < c.o.price) c.btn.classList.add('poor');
       }
     }
+    for (const c of this.fxCards) {
+      const owned = WALLET.fx.includes(c.it.key), on = this.fxOn(c.it);
+      c.cap.textContent = tx(c.it.kind === 'bullet' ? 'fxBullet' : 'fxSkin');
+      c.name.textContent = fxName(c.it);
+      c.card.classList.toggle('worn', on);
+      c.btn.className = 'cbtn';
+      if (on) { c.btn.textContent = tx('equipped'); c.btn.classList.add('on'); }
+      else if (owned) c.btn.textContent = tx('equip');
+      else {
+        c.btn.textContent = `${COIN} ${c.it.def.price}`;
+        c.btn.classList.add('price');
+        if (WALLET.coins < c.it.def.price) c.btn.classList.add('poor');
+      }
+    }
     for (const c of this.armCards) {
       const id = c.arm.id, owned = WALLET.arms.includes(id), on = WALLET.loadout === id;
       const L = masteryLevel(id);
@@ -965,6 +1062,30 @@ class Shop {
         if (WALLET.coins < c.arm.price) c.btn.classList.add('poor');
       }
     }
+  }
+
+  fxOn(it) { return it.kind === 'bullet' ? WALLET.bullet === it.def.id : WALLET.skin === it.def.id; }
+  actFx(it) {
+    const game = this.game;
+    game.audio.init();
+    if (!WALLET.fx.includes(it.key)) {
+      if (WALLET.coins < it.def.price) {
+        game.audio.error();
+        const c = this.fxCards.find(k => k.it === it);
+        c.card.classList.remove('shake'); void c.card.offsetWidth; c.card.classList.add('shake');
+        return;
+      }
+      WALLET.coins -= it.def.price;
+      WALLET.fx.push(it.key);
+      game.audio.buy();
+      game.haptic('success');
+    } else {
+      game.audio.pickup();
+    }
+    if (it.kind === 'bullet') WALLET.bullet = it.def.id; else WALLET.skin = it.def.id;
+    saveWallet();
+    game.updateMenuBest();
+    this.refresh();
   }
 
   actArm(arm) {
@@ -1026,6 +1147,7 @@ class Shop {
         lying: 0, rot: 0, item: null, overhead: null, slash: null };
       r.drawFigure(g, pose, outfitPalette(c.o, t), true);
     }
+    if (this.tab === 'colors') { this.drawFxPreviews(t); return; }
     if (this.tab !== 'arms') return;
     const pal = outfitPalette(outfitById(WALLET.outfit), t);
     for (const c of this.armCards) {
@@ -1038,7 +1160,37 @@ class Shop {
       const pose = { lean: 0, legB: -0.05, legF: 0.08, armB: 0.2, armF: gun ? 1.5 : id === 'none' ? 1.2 : 0.9,
         bob: Math.sin(t * 2 + c.cv.width) * 0.2, hem: 0.6 + Math.sin(t * 3) * 0.3,
         lying: 0, rot: 0, item: id === 'none' ? null : id, overhead: null, slash: null };
+      r.skin = weaponSkin();
       r.drawFigure(g, pose, pal, true);
+      r.skin = null;
+    }
+  }
+
+  // Colour previews: a tracer streaking across for bullets, Neox posing with a weapon for finishes
+  drawFxPreviews(t) {
+    const r = this.game.renderer, pal = outfitPalette(outfitById(WALLET.outfit), t);
+    for (const c of this.fxCards) {
+      const g = c.cv.getContext('2d');
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, c.cv.width, c.cv.height);
+      if (c.it.kind === 'bullet') {
+        const col = c.it.def.rainbow ? bulletColor(t) : c.it.def;
+        for (let k = 0; k < 3; k++) {
+          const x = ((t * 90 + k * 30 + c.cv.width) % 110) - 20, y = 30 + k * 18;
+          g.fillStyle = `rgba(${col.glow},0.45)`; g.fillRect(x - 26, y - 2, 26, 4);
+          g.fillStyle = col.core; g.fillRect(x - 10, y - 2, 10, 4);
+          g.fillStyle = col.hi; g.fillRect(x - 4, y - 1, 4, 2);
+        }
+      } else {
+        g.translate(c.cv.width / 2 - 8, c.cv.height - 8);
+        g.scale(3.6, 3.6);
+        const item = ['pistol', 'sword', 'shotgun', 'phazer'][Math.floor(t / 1.5) % 4];
+        const pose = { lean: 0, legB: -0.05, legF: 0.08, armB: 0.2, armF: item === 'sword' ? 0.9 : 1.5, bob: 0, hem: 0.5,
+          lying: 0, rot: 0, item, overhead: null, slash: null };
+        r.skin = c.it.def;
+        r.drawFigure(g, pose, pal, true);
+        r.skin = null;
+      }
     }
   }
 }
@@ -2153,7 +2305,7 @@ const ITEM_STATES = {
     len: 1, hold: true,
     enter(a) {
       a.gravity = 1.5; a.friction = 0.9; a.friction_air = a.lob ? 0.96 : 0.85; a.on_ground = false; a.is_heavy = false;
-      const boom = a.itemType === 'emp' ? 'emp' : 'explode';
+      const boom = a.itemType === 'emp' ? 'emp' : a.itemType === 'shock' ? 'shock' : 'explode';
       a.on_fall = null; a.on_contact = a.on_land = a.on_land_hard = a.on_death = boom;
       a.body_type = 1;
       a.setDam({ type: 1, hp: 1, tile: 1, xs: 0, ys: 0, range: 0, contact: boom, sound: null });
@@ -2182,6 +2334,22 @@ const ITEM_STATES = {
       a.game.empBlast(a);
     },
     ev: { 8: a => { a.fade = 0.2; } },
+  },
+  // Electric field of a shock bomb: zaps every 8 ticks for about three seconds
+  shock: {
+    len: 130, hold: true,
+    enter(a) {
+      a.body_type = 0; a.gravity = 0; a.friction = a.friction_air = 1;
+      a.xs = a.ys = 0; a.on_land = a.on_land_hard = a.on_death = a.on_fall = a.on_contact = null;
+      a.on_ground = true; a.live = false; a.dam_type = 0;
+      a.game.audio.emp();
+    },
+    ev: (() => {
+      const ev = {};
+      for (let f = 4; f <= 116; f += 10) ev[f] = a => a.game.shockZap(a);
+      ev[118] = a => { a.fade = 0.08; };
+      return ev;
+    })(),
   },
   fly: { len: 1, hold: true },
   pop: {
@@ -2334,7 +2502,7 @@ class Actor {
         const s2 = game.spawnProjectile(this, d.shot, 26, -31);
         s2.srcWeapon = w.type;
       }
-      game.particles.muzzle(s.xp - this.face * 4, s.yp - 1, this.face, d.shot === 'plasma' ? ROSA : '#ffe2b0');
+      game.particles.muzzle(s.xp - this.face * 4, s.yp - 1, this.face, this === game.player ? bulletColor().core : d.shot === 'plasma' ? ROSA : '#ffe2b0');
       if (d.shot === 'bullet') game.particles.casing(this.xp + this.face * 4, this.yp - 30, this.face);
     } else if (w.type === 'shotgun') {
       w.ammo--;
@@ -2505,7 +2673,7 @@ function controlStand(a) {
         a.goto = a.on_pickup;
         a.bombs = Math.min(game.bombMax(), a.bombs + 3);
         const w = a.weapon, wd = ITEM_DEFS[w.type];
-        if (wd.kind === 'weapon' && w.type !== 'grenade' && w.type !== 'emp') w.ammo = game.maxAmmo(w.type);
+        if (wd.kind === 'weapon' && w.type !== 'grenade' && w.type !== 'emp' && w.type !== 'shock') w.ammo = game.maxAmmo(w.type);
         a.actorScan(tx('scanSupply'));
         game.audio.reload();
         t.goto = 'heal_die';
@@ -2622,7 +2790,8 @@ function aiComputer(a) {
       a.ai_mode = AI_TARGET_GO;
       return;
     }
-    if (a.weapon.type === 'none') {
+    // Heavy Agents fight with their fists: hauling furniture around made them stall
+    if (a.weapon.type === 'none' && !a.heavyBody) {
       let best = null, bd = AI_MIN_DIST_PICKUP;
       for (const t of game.actors) {
         if (t.team !== TEAM_NONE || t.type_name === 'fixed' || t.type_name === 'heal' || !t.type_name) continue;
@@ -2673,6 +2842,12 @@ function aiComputer(a) {
     if (a.ai_tries > AI_MAX_TRIES) { a.ai_mode = AI_TARGET; return; }
     if (a.ai_dir === -1 && a.xp > a.ai_target_x) a.key_left = true;
     else if (a.ai_dir === 1 && a.xp < a.ai_target_x) a.key_right = true;
+    // Watchdog: pushing a direction without getting anywhere for ~1 s means stuck; hop, then wander off
+    if ((a.key_left || a.key_right) && a.on_ground && Math.abs(a.xp - (a.ai_lastX ?? -1)) < 0.3) a.ai_still = (a.ai_still || 0) + 1;
+    else a.ai_still = 0;
+    a.ai_lastX = a.xp;
+    if (a.ai_still === 25) a.key_up = true;
+    if (a.ai_still > 45) { a.ai_still = 0; a.ai_tries = AI_MAX_TRIES + 1; a.ai_mode = AI_TARGET; return; }
     const dy = a.ai_target_y - a.yp;
     if (dy < 0 && -dy >= FLOOR_HEIGHT) { a.key_up = true; if (!pick) a.ai_mode = AI_TARGET; }
     else if (dy > 0 && dy >= FLOOR_HEIGHT) { a.key_down = true; if (!pick) a.ai_mode = AI_TARGET; }
@@ -2954,8 +3129,10 @@ class Game {
   // ---------- settings ----------
   applySettings() {
     const r = this.renderer;
-    r.quality = SETTINGS.quality === 'low' ? 'low' : 'high';
-    this.particles.max = r.quality === 'low' ? 250 : 700;
+    const q = SETTINGS.quality === 'auto' ? (LOW_END || 'high') : SETTINGS.quality;
+    if (SETTINGS.quality !== 'auto' || this.lastQSetting !== 'auto') r.quality = q;
+    this.lastQSetting = SETTINGS.quality;
+    this.setQuality(r.quality);
     this.audio.sfxOn = SETTINGS.sfx === '1';
     this.audio.musicOn = SETTINGS.music === '1';
     document.body.classList.toggle('lefty', SETTINGS.hand === 'l');
@@ -3073,6 +3250,14 @@ class Game {
     saveWallet();
     this.showScreen('over');
     this.updateMenuBest();
+  }
+
+  // Particle budget and canvas scale follow the quality tier
+  setQuality(q) {
+    const r = this.renderer;
+    r.quality = q;
+    this.particles.max = { low: 180, medium: 450, high: 700 }[q];
+    if ((q === 'low' ? 2 : 3) !== S && this.relayout) this.relayout();
   }
 
   // Screen size or orientation changed
@@ -3463,6 +3648,32 @@ class Game {
     }
   }
 
+  // Shock field: small damage and a stun to everyone on the other side within reach
+  shockZap(a) {
+    const src = a.spawner && a.spawner !== a ? a.spawner : null;
+    const team = src ? src.team : a.team;
+    const x = a.xp, y = a.yp;
+    a.zaps = [];
+    let hit = false;
+    for (const t of this.actors) {
+      if (t.removed || t.hp <= 0 || t === a || (team !== TEAM_NONE && t.team === team)) continue;
+      if (t.kind !== 'drone' && (!t.isChar || t.anim === 'thrown')) continue;
+      const ty = t.kind === 'drone' ? t.yp - 40 : t.yp - 20;
+      if (Math.abs(t.xp - x) > 64 || Math.abs(ty - (y - 12)) > 44) continue;
+      if (t.shield > 0) continue;
+      hit = true;
+      a.zaps.push([t.xp, ty]);
+      const dir = t.xp < x ? -1 : 1;
+      t.hp -= this.damageFor(a, t, 2);
+      t.hitEffect(dir);
+      this.particles.sparks(t.xp, ty, dir, 4, '#bfefff', 120);
+      if (t.kind === 'drone') { if (t.hp <= 0) this.droneDie(t, a); continue; }
+      t.xs = 0;
+      this.resolveDamage(t, a, 3, dir);
+    }
+    if (hit) this.audio.block();
+  }
+
   // ---------- shield agents ----------
   shieldBlocks(a, t, dir) {
     if (!(t.shieldHp > 0) || t.hp <= 0 || !t.on_ground || !t.control) return false;
@@ -3575,7 +3786,7 @@ class Game {
     const gifts = [];
     if (p.bombs < 4) gifts.push('crate');
     if (p.hp < 70) gifts.push('heal');
-    gifts.push(choose(['crate', 'heal', 'emp', WEAPONS[randInt(2, WEAPONS.length - 1)]]));
+    gifts.push(choose(['crate', 'heal', 'emp', 'shock', WEAPONS[randInt(2, WEAPONS.length - 1)]]));
     for (let i = 0; i < Math.min(2, gifts.length); i++) {
       const it = this.spawnItem(gifts[i], t.xp, t.yp - 16, dir);
       it.xs = dir * (2 + i * 2); it.ys = -6 - i; it.on_ground = false;
@@ -3774,7 +3985,7 @@ class Game {
             if (id >= 0) map.tileBreak(id, 1, Math.floor(a.ys / 3));
             this.particles.dust(a.xp, fr * GRID - 5, 6);
             if (a.on_land_hard) {
-              a.loop_land = Math.max(0, Math.floor(a.ys / 2));
+              a.loop_land = clamp(Math.floor(a.ys / 2), 0, a.heavyBody ? 3 : 8);   // long falls stun, but never for ages
               a.goto = a.on_land_hard;
               a.ai_tries++;
               a.sound('land');
@@ -3942,6 +4153,7 @@ class Game {
         const want = Math.min(3, 1 + Math.floor((lvl - 2) / 3));
         for (let n = drones; n < want; n++) this.spawnDrone();
         if (Math.random() < 0.5) this.appearItem('emp');
+        if (lvl >= 3 && Math.random() < 0.35) this.appearItem('shock');
       }
       if ((lvl + 1) % BOSS_EVERY === 0 && !this.boss) {
         this.spawnSkyAgent(true, 'boss');
@@ -4209,6 +4421,11 @@ class Game {
     if (this.state === 'playing' && !this.ended) { this.runTime += dt; this.updateTips(dt); }
     if (this.state === 'playing' && !this.ended && this.player.hp > 0) {
       if (this.patchDelay > 0 && this.hitStop <= 0 && !this.bt.active && (this.patchDelay -= dt) <= 0) { this.openPatch(); return; }
+      if (this.player.bombs <= 0 && !this.actors.some(t => t.type_name === 'supply' && !t.removed && t.hp > 0)) {
+        if ((this.noBombT = (this.noBombT || 0) + dt) >= 12) { this.noBombT = 0; this.appearItem('crate'); }
+      } else {
+        this.noBombT = 0;
+      }
       if (this.patchN('regen') && (this.regenT += dt) >= 3) {
         this.regenT = 0;
         if (this.player.hp < PLAYER_HP) this.player.hp = Math.min(PLAYER_HP, this.player.hp + this.patchN('regen'));
@@ -4322,8 +4539,7 @@ class Game {
     const avg = r.total / RAMP_SAMPLE;
     const rd = this.renderer;
     if (avg < RAMP_GOAL - RAMP_DEVIATE && rd.quality !== 'low') {
-      rd.quality = rd.quality === 'high' ? 'medium' : 'low';
-      this.particles.max = rd.quality === 'low' ? 250 : 450;
+      this.setQuality(rd.quality === 'high' ? 'medium' : 'low');
       rd.qualityMsg = { text: rd.quality === 'medium' ? tx('qMedium') : tx('qLowMsg'), life: 2.5 };
       if (rd.quality === 'medium') { r.frame = 0; r.total = 0; }
     }
@@ -4349,6 +4565,7 @@ const HOSTAGE_PAL = {
   arm: '#3f6f7a', armBack: '#284850', pants: '#3a4d6b', pantsDark: '#2a3850', shoe: '#1a1a1a',
   skin: '#d6a985', skinShade: '#a97f60', hair: '#5a3a22', glasses: '#d6a985', glint: '#d6a985', ear: '#d6a985',
 };
+const ENEMY_SHOT = { core: '#ffd27a', glow: '255,170,60', hi: '#fff6e0' };
 const UNIT = 1.95;   // world px per figure unit (figures are ~20 units tall)
 const TY = -5;       // grid visuals sit 5 px higher, so feet (row*8-5) touch the drawn floor
 const LYING_POSE = { lean: 0, legB: -0.1, legF: 0.15, armB: 2.9, armF: 2.6, bob: 0, hem: 0, lying: 1, rot: 0, item: null, overhead: null, slash: null };
@@ -4751,24 +4968,27 @@ class Renderer {
 
   // Weapon drawn in the hand's local frame: +y runs along the arm
   heldItem(g, type, len) {
+    // Neox's weapons wear the finish picked in the shop
+    const sk = this.skin && this.skin.main ? this.skin : null;
+    const M = c => (sk ? sk.main : c), D = c => (sk ? sk.dark : c), Wd = c => (sk ? sk.wood : c);
     switch (type) {
       case 'pistol':
-        g.fillStyle = '#2b2e31'; g.fillRect(-0.7, len + 0.1, 1.4, 3.4);
-        g.fillStyle = '#1a1c1e'; g.fillRect(-1.9, len + 0.2, 1.2, 1.3);
+        g.fillStyle = M('#2b2e31'); g.fillRect(-0.7, len + 0.1, 1.4, 3.4);
+        g.fillStyle = D('#1a1c1e'); g.fillRect(-1.9, len + 0.2, 1.2, 1.3);
         break;
       case 'shotgun':
-        g.fillStyle = '#5a3b28'; g.fillRect(-1.0, len - 3, 1.7, 2.6);
-        g.fillStyle = '#2b2e31'; g.fillRect(-0.6, len - 1, 1.2, 8);
-        g.fillStyle = '#5a3b28'; g.fillRect(-0.9, len + 2, 1.8, 1.7);
+        g.fillStyle = Wd('#5a3b28'); g.fillRect(-1.0, len - 3, 1.7, 2.6);
+        g.fillStyle = M('#2b2e31'); g.fillRect(-0.6, len - 1, 1.2, 8);
+        g.fillStyle = Wd('#5a3b28'); g.fillRect(-0.9, len + 2, 1.8, 1.7);
         break;
       case 'phazer':
-        g.fillStyle = '#3a3f46'; g.fillRect(-0.9, len - 0.5, 1.8, 4.6);
+        g.fillStyle = M('#3a3f46'); g.fillRect(-0.9, len - 0.5, 1.8, 4.6);
         g.fillStyle = ROSA; g.fillRect(-0.5, len + 4, 1, 1);
         g.fillRect(-0.95, len + 0.6, 1.9, 0.4); g.fillRect(-0.95, len + 1.8, 1.9, 0.4);
         break;
       case 'staff':
-        g.fillStyle = '#6b4b2e'; g.fillRect(-0.45, len - 6, 0.9, 15);
-        g.fillStyle = '#8c6a45'; g.fillRect(-0.45, len - 6, 0.3, 15);
+        g.fillStyle = Wd('#6b4b2e'); g.fillRect(-0.45, len - 6, 0.9, 15);
+        g.fillStyle = M('#8c6a45'); g.fillRect(-0.45, len - 6, 0.3, 15);
         break;
       case 'steel':
         g.fillStyle = '#8d969c'; g.fillRect(-0.5, len - 2.5, 1, 11);
@@ -4779,10 +4999,14 @@ class Renderer {
         g.fillStyle = '#e9f5c0'; g.fillRect(-1.3, len + 9.5, 2.6, 1.5);
         break;
       case 'sword':
-        g.fillStyle = '#1a1214'; g.fillRect(-0.5, len - 1.6, 1, 2.6);
-        g.fillStyle = '#b49a4a'; g.fillRect(-1, len + 0.8, 2, 0.5);
-        g.fillStyle = '#dfe4ea'; g.fillRect(-0.4, len + 1.3, 0.8, 11);
+        g.fillStyle = D('#1a1214'); g.fillRect(-0.5, len - 1.6, 1, 2.6);
+        g.fillStyle = M('#b49a4a'); g.fillRect(-1, len + 0.8, 2, 0.5);
+        g.fillStyle = sk ? sk.blade : '#dfe4ea'; g.fillRect(-0.4, len + 1.3, 0.8, 11);
         g.fillStyle = 'rgba(255,79,139,0.8)'; g.fillRect(0.1, len + 1.3, 0.3, 11);
+        break;
+      case 'shock':
+        g.fillStyle = '#1f2f3f'; g.beginPath(); g.arc(0, len + 1, 1.2, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#7fd8ff'; g.fillRect(-0.4, len + 0.6, 0.8, 0.6);
         break;
       case 'emp':
         g.fillStyle = '#2a3b4d'; g.beginPath(); g.arc(0, len + 1, 1.2, 0, Math.PI * 2); g.fill();
@@ -5003,7 +5227,9 @@ class Renderer {
     cg.translate(CCX + (a.shake_size ? a.shake_size * a.shake_dir * 0.6 : 0), CCY);
     cg.scale(a.face * UNIT * k, UNIT * k);
     const pose = this.poseFor(a);
+    this.skin = isNeox ? weaponSkin() : null;
     this.drawFigure(cg, pose, pal, isNeox);
+    this.skin = null;
     if (a.shieldHp > 0 && a.hp > 0 && !pose.lying) this.drawRiotShield(cg);
     cg.restore();
     if (a.flash > 0) {
@@ -5140,6 +5366,11 @@ class Renderer {
         g.fillStyle = '#5a3b28'; g.fillRect(-10, -4, 5, 3); g.fillRect(1, -3, 4, 2);
         g.fillStyle = '#2b2e31'; g.fillRect(-5, -5, 15, 2);
         break;
+      case 'shock':
+        g.fillStyle = '#1f2f3f'; g.fillRect(-3, -6, 6, 6); g.fillRect(-2, -7, 4, 1);
+        g.fillStyle = blink ? '#ffffff' : '#7fd8ff'; g.fillRect(-1, -5, 2, 1); g.fillRect(-2, -4, 2, 1); g.fillRect(0, -3, 2, 1);
+        g.fillStyle = '#9aa39a'; g.fillRect(-1, -9, 2, 2);
+        break;
       case 'emp':
         g.fillStyle = '#2a3b4d'; g.fillRect(-3, -6, 6, 6); g.fillRect(-2, -7, 4, 1);
         g.fillStyle = blink ? '#9fe8ff' : '#4f8fb0'; g.fillRect(-2, -4, 4, 2);
@@ -5195,18 +5426,21 @@ class Renderer {
   // Projectiles, live grenades and blasts
   drawSpecial(g, a, x, y) {
     if (a.kind === 'drone') { this.drawDrone(g, a, x, y); return; }
+    // Neox's shots use his bullet colour; everyone else's stay a warm yellow so they read as danger
+    const col = a.spawner === this.game.player ? bulletColor(this.time) : ENEMY_SHOT;
     if (a.kind === 'bullet') {
-      const d = a.xs >= 0 ? 1 : -1;
-      g.fillStyle = 'rgba(255,79,139,0.45)'; g.fillRect(Math.round(x) - d * 12, Math.round(y) - 1, d * 12, 1);
-      g.fillStyle = '#fff3f7'; g.fillRect(Math.round(x) - (d > 0 ? 3 : 0), Math.round(y) - 1, 3, 1);
+      const d = a.xs >= 0 ? 1 : -1, bx = Math.round(x), by = Math.round(y);
+      g.fillStyle = `rgba(${col.glow},0.5)`; g.fillRect(bx - d * 14, by - 2, d * 14, 2);
+      g.fillStyle = col.core; g.fillRect(bx - d * 6, by - 2, d * 6, 2);
+      g.fillStyle = col.hi; g.fillRect(bx - (d > 0 ? 2 : 0), by - 2, 2, 2);
       return;
     }
     if (a.kind === 'plasma') {
       const d = a.xs >= 0 ? 1 : -1;
       g.globalAlpha = a.alpha;
-      g.fillStyle = 'rgba(255,79,139,0.3)'; g.fillRect(Math.round(x) - d * 16, Math.round(y) - 3, d * 16, 3);
-      g.fillStyle = ROSA; g.beginPath(); g.arc(x, y - 1.5, 3.2, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#fff0f5'; g.fillRect(Math.round(x) - 1, Math.round(y) - 3, 2, 2);
+      g.fillStyle = `rgba(${col.glow},0.3)`; g.fillRect(Math.round(x) - d * 16, Math.round(y) - 3, d * 16, 3);
+      g.fillStyle = col.core; g.beginPath(); g.arc(x, y - 1.5, 3.2, 0, Math.PI * 2); g.fill();
+      g.fillStyle = col.hi; g.fillRect(Math.round(x) - 1, Math.round(y) - 3, 2, 2);
       g.globalAlpha = 1;
       return;
     }
@@ -5219,6 +5453,31 @@ class Renderer {
     g.beginPath(); g.ellipse(x, cy, 10 + k * 110, 6 + k * 40, 0, 0, Math.PI * 2); g.stroke();
     g.strokeStyle = '#ffffff'; g.lineWidth = 1;
     g.beginPath(); g.ellipse(x, cy, 6 + k * 80, 4 + k * 28, 0, 0, Math.PI * 2); g.stroke();
+    g.globalAlpha = 1;
+  }
+
+  // Shock field: a flickering dome with lightning to whoever it is zapping
+  drawShock(g, a, x, y) {
+    const t = this.time, cy = y - 12;
+    g.globalAlpha = a.alpha * (0.5 + 0.2 * Math.sin(t * 40));
+    g.strokeStyle = '#7fd8ff'; g.lineWidth = 1;
+    g.beginPath(); g.ellipse(x, cy, 62, 34, 0, Math.PI, 0); g.stroke();
+    g.fillStyle = 'rgba(127,216,255,0.08)'; g.fill();
+    // Crackling arcs: random jagged lines from the core
+    const bolt = (tx, ty) => {
+      g.beginPath(); g.moveTo(x, cy);
+      for (let i = 1; i <= 5; i++) {
+        const k = i / 5;
+        g.lineTo(x + (tx - x) * k + (i < 5 ? (Math.random() - 0.5) * 10 : 0), cy + (ty - cy) * k + (i < 5 ? (Math.random() - 0.5) * 10 : 0));
+      }
+      g.stroke();
+    };
+    g.globalAlpha = a.alpha;
+    g.strokeStyle = '#e6f9ff'; g.lineWidth = 1;
+    for (let i = 0; i < 3; i++) { const ang = Math.random() * Math.PI, r = 20 + Math.random() * 40; bolt(x + Math.cos(ang) * r, cy - Math.sin(ang) * r * 0.55); }
+    if (a.zaps && a.f % 8 < 4) { g.strokeStyle = '#ffffff'; for (const [zx, zy] of a.zaps) bolt(zx, zy); }
+    g.fillStyle = '#2a3b4d'; g.fillRect(Math.round(x) - 3, Math.round(y) - 6, 6, 6);
+    g.fillStyle = Math.floor(t * 12) % 2 ? '#ffffff' : '#7fd8ff'; g.fillRect(Math.round(x) - 2, Math.round(y) - 5, 4, 2);
     g.globalAlpha = 1;
   }
 
@@ -5348,7 +5607,22 @@ class Renderer {
     // Screen-space backdrop: dark sky, code rain, distant city
     g.fillStyle = '#0d1011';
     g.fillRect(0, 0, W, H);
-    this.drawRain(g, game.bt.active ? 0.7 : 0.5, low ? 2 : 1);
+    if (this.quality === 'high') this.drawRain(g, game.bt.active ? 0.7 : 0.5, 1);
+    else {
+      // Hundreds of small alpha blits are the costliest part of a frame on weak phones:
+      // redraw the rain into a cache every few frames and blit it once
+      const every = low ? 4 : 2;
+      if (!this.rc || this.rc.width !== W || this.rc.height !== H) {
+        this.rc = document.createElement('canvas'); this.rc.width = W; this.rc.height = H; this.rcAge = 99;
+      }
+      if (++this.rcAge >= every) {
+        const rg = this.rc.getContext('2d');
+        rg.clearRect(0, 0, W, H);
+        this.drawRain(rg, game.bt.active ? 0.7 : 0.5, low ? 2 : 1);
+        this.rcAge = 0;
+      }
+      g.drawImage(this.rc, 0, 0);
+    }
     g.imageSmoothingEnabled = false;
     const sx = -((cx * 0.35) % 300) - 150, sy = H - 260 * S + (MAP_H - VIEW_H - cy) * 0.35 * S + 120;
     g.drawImage(this.skyline, 0, 0, 900, 260, sx, sy, 900 * S, 260 * S);
@@ -5399,6 +5673,7 @@ class Renderer {
         } else if (a.kind === 'item') {
           if (a.anim === 'explode') { this.drawExplosion(wg, a, x, y); continue; }
           if (a.anim === 'emp') { this.drawEmp(wg, a, x, y); continue; }
+          if (a.anim === 'shock') { this.drawShock(wg, a, x, y); continue; }
           const sh = a.shake_size ? a.shake_size * a.shake_dir * 0.5 : 0;
           wg.globalAlpha = a.alpha;
           const rot = a.type_name === 'carry' && !a.on_ground ? a.age * 0.25 * (a.xs >= 0 ? 1 : -1) : (a.anim === 'toss' ? a.age * 0.5 : 0);
@@ -5787,6 +6062,7 @@ function layout() {
   const k = Math.min(gw, gh) / VIEW_SHORT;   // CSS px per world px
   VIEW_W = Math.round(clamp(gw / k, 200, VIEW_MAX_W));
   VIEW_H = Math.round(clamp(gh / k, 200, VIEW_MAX_H));
+  S = game.renderer.quality === 'low' ? 2 : 3;  // fewer canvas pixels to fill on weak phones
   W = VIEW_W * S; H = VIEW_H * S;
   canvas.width = W; canvas.height = H;
   game.renderer.ctx.imageSmoothingEnabled = false;
@@ -5798,6 +6074,7 @@ function layout() {
   };
   game.onResize();
 }
+game.relayout = layout;
 window.addEventListener('resize', layout);
 window.addEventListener('orientationchange', () => setTimeout(layout, 120));
 layout();
