@@ -15,6 +15,17 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 
 **Ayarlar:** Dil (Türkçe / English), zorluk (kolay / normal / zor), Neox hızı (yavaş / orta / hızlı; varsayılan orta), otomatik dönme, ipuçları, ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük; düşükte ekran daha az pikselle çizilir, kod yağmuru önbelleğe alınır, zayıf Android telefonlar otomatikte doğrudan düşükte başlar), dokunmatik tuş boyutu, kontrol yönü (sağ / sol el) ve titreşim. Ayarlar, skorlar ve krediler cihazda saklanır.
 
+**Karakter:** Ana menüdeki KARAKTER tuşu Neox'un görünüşünü değiştirir. Her satırda ◀ ▶ ile seçilir, önizleme döner ve yürür. Kıyafetin renklerini mağazadaki kıyafet belirler, kesimini bu ekran.
+- **Gövde:** Erkek, Kadın, Amca (göbekli), Dede ve Nine (hafif kambur). Gövde değişince uygun bir saç da gelir (kadına uzun saç, nineye topuz, yaşlılara gri saç).
+- **Ten:** beş ton.
+- **Saç:** kısa, uzun, topuz, kıvırcık, kel; mohikan ◆200.
+- **Saç rengi:** siyah, kahve, sarı, kızıl, gri, beyaz; pembe ◆150.
+- **Sakal:** yok, kirli sakal, bıyık, keçi sakalı, sakal.
+- **Gözlük:** klasik, yuvarlak, yok; vizör ◆300.
+- **Üst:** palto; ceket ◆250, kapüşonlu ◆300, tişört ◆150, yelek ◆200.
+- **Alt:** pantolon; kot ◆100, kargo ◆150, şort ◆150, etek ◆150.
+- Kilitli (sarı) parçalar denenebilir, ama satın alınmadan TAMAM'a basılırsa kaydedilmez. RASTGELE yalnızca sahip olunan parçalardan seçer.
+
 **Mağaza:** Oyunda kazanılan krediler (◆) iki sekmede harcanır. Ekran kaydırılmaz: ekrana kaç kart sığıyorsa o kadarı gösterilir, kalanlar ◀ ▶ tuşları, ok tuşları ya da kaydırma hareketiyle gelir. Gerçek parayla satın alma yoktur.
 - **Kıyafet:** Gece Mavisi, Rosa, Kızıl Hata, Terminal, Kar Beyaz, Hayalet, Altın ve renk değiştiren Glitch.
 - **Cephanelik:** Koşuya hangi silahla başlayacağını seçersin: Yumruk (ücretsiz), Sopa 200, Tabanca 450, Katana 800, Pompalı 1200, Fazör 1800. Kartlarda o silahın ustalık yıldızları görünür.

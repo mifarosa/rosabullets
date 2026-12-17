@@ -52,6 +52,29 @@
   .menu { background: radial-gradient(ellipse at center, rgba(20,22,23,0.35), rgba(13,14,15,0.8)); }
   .hidden { display: none !important; }
   #logo { width: min(88vw, 620px); image-rendering: pixelated; margin-bottom: clamp(6px, 3vmin, 26px); }
+  /* Character screen */
+  button.rosa2 { background: #3a1d2a; color: var(--rosa-soft); box-shadow: 0 5px 0 #1f0e16; }
+  button.rosa2:active { box-shadow: 0 1px 0 #1f0e16; }
+  #lookBox { display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(94vw, 460px); }
+  #lookPreview { width: 120px; height: 136px; image-rendering: pixelated; background: radial-gradient(#2a2f31, #17191b 70%); border-radius: 8px; flex-shrink: 0; }
+  #lookRows { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+  .lrow { display: grid; grid-template-columns: minmax(0, 7em) 32px minmax(0, 1fr) 32px 4.4em; align-items: center; gap: 4px; }
+  .lrow .lk { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lrow .lk { font-size: 12px; color: var(--rosa-soft); text-align: left; letter-spacing: 0.04em; }
+  .lrow .lv { text-align: center; font-weight: bold; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lrow.locked .lv { color: #ffd34d; }
+  .lrow .lb, .lrow .lbuy { font: inherit; font-weight: bold; height: 30px; border: 0; border-radius: 4px; background: #3a3f42; color: var(--text); cursor: pointer; padding: 0; }
+  .lrow .lbuy { background: #ffd34d; color: #2a2006; font-size: 12px; }
+  .lrow .lbuy.poor { background: #5a5030; color: #a99d78; }
+  .lrow .lbuy.hidden { visibility: hidden; display: block; }
+  .lcoins { align-self: center; color: #ffd34d; font-weight: bold; }
+  /* Landscape: preview on the left, choices on the right */
+  @media (orientation: landscape) and (max-height: 600px) {
+    #lookBox { flex-direction: row; width: min(96vw, 640px); }
+    #lookPreview { width: 110px; height: 125px; }
+    .lrow .lb, .lrow .lbuy { height: 24px; }
+    #look h2 { margin: 0; }
+  }
   /* Save slots */
   #btnContinue { display: flex; flex-direction: column; align-items: center; gap: 2px; }
   #btnContinue.hidden { display: none; }
@@ -277,7 +300,10 @@
   <canvas id="logo" width="536" height="72"></canvas>
   <button id="btnContinue" class="big hidden"><span data-t="resume"></span><span class="cname"></span></button>
   <button id="btnStart" class="big" data-t="play"></button>
-  <button id="btnShop" class="mid gold"><span data-t="shop"></span> <span id="menuCoins"></span></button>
+  <div class="row">
+    <button id="btnShop" class="mid gold"><span data-t="shop"></span> <span id="menuCoins"></span></button>
+    <button id="btnLook" class="mid rosa2" data-t="character"></button>
+  </div>
   <div class="row">
     <button id="btnScores" class="mid alt" data-t="scores"></button>
     <button id="btnSettings" class="mid alt" data-t="settings"></button>
@@ -313,6 +339,20 @@
     <button id="btnOverShop" class="mid gold" data-t="shop"></button>
     <button id="btnOverScores" class="mid alt" data-t="scores"></button>
     <button id="btnOverMenu" class="mid alt" data-t="mainMenu"></button>
+  </div>
+</div>
+
+<div id="look" class="overlay dim hidden">
+  <h2 data-t="character"></h2>
+  <div id="lookBox">
+    <canvas id="lookPreview" width="150" height="170"></canvas>
+    <div id="lookRows"></div>
+  </div>
+  <p id="lookNote" class="hint"></p>
+  <div class="row">
+    <button id="btnLookRandom" class="mid alt" data-t="random"></button>
+    <button id="btnLookDone" class="mid" data-t="done"></button>
+    <span id="lookCoins" class="lcoins"></span>
   </div>
 </div>
 
@@ -802,6 +842,7 @@ setMapGeometry(MAPS[0]);
 // =====================================================================
 const STRINGS = {
   tr: {
+    character: 'KARAKTER', random: 'RASTGELE', done: 'TAMAM', lookLocked: 'Sarı parçalar kilitli: satın almazsan kaydedilmez.',
     savesTitle: 'KAYITLAR', slotDefault: 'Kayıt', slotEmpty: 'Boş', slotNew: 'YENİ', slotPlay: 'DEVAM',
     slotLast: 'Son', slotNoRun: 'Koşu yok', slotRename: 'Adını değiştir', slotDelete: 'Sil', slotSure: 'SİL?',
     slotNameHint: 'Kayda bir isim ver', slotStart: 'BAŞLA', slotSave: 'KAYDET', cancel: 'VAZGEÇ',
@@ -846,6 +887,7 @@ const STRINGS = {
     tipHealT: 'Yeşil çantalar can verir: üstüne gelip S', tipHealK: 'Yeşil çantalar can verir: üstüne gelip S',
   },
   en: {
+    character: 'CHARACTER', random: 'RANDOM', done: 'DONE', lookLocked: 'Yellow parts are locked: buy them or they won\'t be kept.',
     savesTitle: 'SAVES', slotDefault: 'Save', slotEmpty: 'Empty', slotNew: 'NEW', slotPlay: 'PLAY',
     slotLast: 'Last', slotNoRun: 'No run', slotRename: 'Rename', slotDelete: 'Delete', slotSure: 'DEL?',
     slotNameHint: 'Name this save', slotStart: 'START', slotSave: 'SAVE', cancel: 'CANCEL',
@@ -1060,8 +1102,10 @@ const masteryAmmoK = type => 1 + 0.15 * masteryLevel(type);
 const stars = L => '★'.repeat(L) + '☆'.repeat(MASTERY_MAX - L);
 
 // Full palette for an outfit; the glitch suit cycles its colours over time
-function outfitPalette(o, time = 0) {
+function outfitPalette(o, time = 0, look) {
   const pal = { ...NEOX_PAL, inner: '#1c1d22', ...o.pal };
+  // An outfit that recolours skin or hair (ghost, snow) wins over the look's colours
+  pal.skinFixed = o.pal.skin || null; pal.hairFixed = !!o.pal.hair;
   if (o.glitch) {
     const h = Math.floor((time * 90) % 360);
     const jump = Math.floor(time * 7) % 9 === 0 ? 140 : 0;   // occasional colour "glitch" jump
@@ -1070,7 +1114,7 @@ function outfitPalette(o, time = 0) {
     pal.coatDark = `hsl(${hue},70%,16%)`; pal.arm = pal.coat; pal.armBack = pal.coatDark;
     pal.glint = `hsl(${(hue + 180) % 360},100%,70%)`;
   }
-  return pal;
+  return applyLook(pal, look);
 }
 
 // Shop screen: one card per outfit with a live preview, price and action button
@@ -1417,6 +1461,218 @@ class Shop {
         r.skin = null;
       }
     }
+  }
+}
+
+// =====================================================================
+// Character look: body type, skin, hair, facial hair, glasses, top and bottom.
+// The outfit (shop) still sets the colours of the top; the look sets its shape.
+// =====================================================================
+const LOOK_PARTS = [
+  { key: 'body', tr: 'BEDEN', en: 'BODY', items: [
+    { id: 'man', tr: 'ERKEK', en: 'MAN' },
+    { id: 'woman', fem: true, tr: 'KADIN', en: 'WOMAN', slim: 0.9, k: 0.96 },
+    { id: 'uncle', tr: 'AMCA', en: 'UNCLE', belly: true, wide: 1.08, k: 0.97 },
+    { id: 'grandpa', tr: 'DEDE', en: 'GRANDPA', stoop: 0.12, k: 0.94 },
+    { id: 'grandma', fem: true, tr: 'NİNE', en: 'GRANDMA', slim: 0.9, stoop: 0.1, k: 0.92 },
+  ] },
+  { key: 'skin', tr: 'TEN', en: 'SKIN', items: [
+    { id: 's1', tr: 'AÇIK', en: 'LIGHT', skin: '#e2b896', shade: '#b88a6a' },
+    { id: 's2', tr: 'PEMBEMSİ', en: 'FAIR', skin: '#f1cfb6', shade: '#c9a084' },
+    { id: 's3', tr: 'BUĞDAY', en: 'TAN', skin: '#c68e64', shade: '#9a6a48' },
+    { id: 's4', tr: 'ESMER', en: 'BROWN', skin: '#8d5a3b', shade: '#6a412a' },
+    { id: 's5', tr: 'KOYU', en: 'DARK', skin: '#5c3a26', shade: '#42291a' },
+  ] },
+  { key: 'hair', tr: 'SAÇ', en: 'HAIR', items: [
+    { id: 'short', tr: 'KISA', en: 'SHORT' },
+    { id: 'long', tr: 'UZUN', en: 'LONG' },
+    { id: 'bun', tr: 'TOPUZ', en: 'BUN' },
+    { id: 'curly', tr: 'KIVIRCIK', en: 'CURLY' },
+    { id: 'mohawk', tr: 'MOHİKAN', en: 'MOHAWK', price: 200 },
+    { id: 'bald', tr: 'KEL', en: 'BALD' },
+  ] },
+  { key: 'hairColor', tr: 'SAÇ RENGİ', en: 'HAIR COLOUR', items: [
+    { id: 'black', tr: 'SİYAH', en: 'BLACK', c: '#0b0b0b' },
+    { id: 'brown', tr: 'KAHVE', en: 'BROWN', c: '#4a2c1a' },
+    { id: 'blonde', tr: 'SARI', en: 'BLONDE', c: '#d8b25a' },
+    { id: 'red', tr: 'KIZIL', en: 'RED', c: '#9c3218' },
+    { id: 'grey', tr: 'KIR', en: 'GREY', c: '#8d8f93' },
+    { id: 'white', tr: 'BEYAZ', en: 'WHITE', c: '#e6e4de' },
+    { id: 'pink', tr: 'PEMBE', en: 'PINK', c: '#ff4f8b', price: 150 },
+  ] },
+  { key: 'facial', tr: 'SAKAL', en: 'FACIAL HAIR', items: [
+    { id: 'none', tr: 'YOK', en: 'NONE' },
+    { id: 'stubble', tr: 'KİRLİ', en: 'STUBBLE' },
+    { id: 'mustache', tr: 'BIYIK', en: 'MOUSTACHE' },
+    { id: 'goatee', tr: 'KEÇİ', en: 'GOATEE' },
+    { id: 'beard', tr: 'GÜR', en: 'FULL BEARD' },
+  ] },
+  { key: 'glasses', tr: 'GÖZLÜK', en: 'GLASSES', items: [
+    { id: 'classic', tr: 'KLASİK', en: 'CLASSIC' },
+    { id: 'round', tr: 'YUVARLAK', en: 'ROUND' },
+    { id: 'visor', tr: 'VİZÖR', en: 'VISOR', price: 300 },
+    { id: 'none', tr: 'YOK', en: 'NONE' },
+  ] },
+  { key: 'top', tr: 'ÜST', en: 'TOP', items: [
+    { id: 'coat', tr: 'PALTO', en: 'LONG COAT' },
+    { id: 'jacket', tr: 'DERİ CEKET', en: 'JACKET', price: 250 },
+    { id: 'hoodie', tr: 'KAPÜŞONLU', en: 'HOODIE', price: 300 },
+    { id: 'tee', tr: 'TİŞÖRT', en: 'T-SHIRT', price: 150 },
+    { id: 'vest', tr: 'YELEK', en: 'WAISTCOAT', price: 200 },
+  ] },
+  { key: 'bottom', tr: 'ALT', en: 'BOTTOM', items: [
+    { id: 'pants', tr: 'PANTOLON', en: 'TROUSERS' },
+    { id: 'jeans', tr: 'KOT', en: 'JEANS', price: 100, pants: '#2c4a72', dark: '#1f3555' },
+    { id: 'cargo', tr: 'KARGO', en: 'CARGO', price: 150, pants: '#4a4a32', dark: '#36361f' },
+    { id: 'shorts', tr: 'ŞORT', en: 'SHORTS', price: 150 },
+    { id: 'skirt', tr: 'ETEK', en: 'SKIRT', price: 150, color: '#7a2c4c' },
+  ] },
+];
+const LOOK_DEFAULT = { body: 'man', skin: 's1', hair: 'short', hairColor: 'black', facial: 'none', glasses: 'classic', top: 'coat', bottom: 'pants' };
+const lookPart = key => LOOK_PARTS.find(p => p.key === key);
+const lookItem = (key, id) => { const p = lookPart(key); return p.items.find(i => i.id === id) || p.items[0]; };
+const lookName = it => (SETTINGS.lang === 'en' ? it.en : it.tr);
+const lookOwned = (key, id) => !lookItem(key, id).price || WALLET.lookOwned.includes(`${key}:${id}`);
+
+// A valid look: unknown or unpaid parts fall back to the defaults
+function cleanLook(l) {
+  const out = { ...LOOK_DEFAULT };
+  if (l && typeof l === 'object') {
+    for (const p of LOOK_PARTS) if (p.items.some(i => i.id === l[p.key]) && lookOwned(p.key, l[p.key])) out[p.key] = l[p.key];
+  }
+  return out;
+}
+if (!Array.isArray(WALLET.lookOwned)) WALLET.lookOwned = [];
+WALLET.look = cleanLook(WALLET.look);
+
+// Colours the look adds to an outfit palette; the shapes are read from pal.look by the renderer
+function applyLook(pal, look) {
+  const L = look || WALLET.look;
+  const sk = lookItem('skin', L.skin), hc = lookItem('hairColor', L.hairColor), bt = lookItem('bottom', L.bottom);
+  pal.look = L;
+  pal.body = lookItem('body', L.body);
+  pal.skin = pal.skinFixed || sk.skin; pal.skinShade = pal.skinFixed ? pal.skinShade : sk.shade;
+  if (!pal.hairFixed) pal.hair = hc.c;
+  if (bt.pants) { pal.pants = bt.pants; pal.pantsDark = bt.dark; }
+  if (L.bottom === 'skirt') { pal.skirt = bt.color; pal.pants = '#17141a'; pal.pantsDark = '#100e12'; }
+  if (L.top === 'tee') { pal.arm = pal.skin; pal.armBack = pal.skinShade; }
+  if (L.top === 'vest') { pal.arm = '#d9d4cc'; pal.armBack = '#aaa49b'; }
+  return pal;
+}
+
+// ---------- the character screen ----------
+class LookEditor {
+  constructor(game) {
+    this.game = game;
+    this.draft = { ...WALLET.look };
+    this.rows = document.getElementById('lookRows');
+    this.cv = document.getElementById('lookPreview');
+    this.raf = 0;
+    document.getElementById('btnLookRandom').addEventListener('click', e => { e.currentTarget.blur(); this.randomize(); });
+    document.getElementById('btnLookDone').addEventListener('click', e => { e.currentTarget.blur(); this.done(); });
+  }
+
+  open() {
+    this.draft = { ...WALLET.look };
+    this.build();
+    cancelAnimationFrame(this.raf);
+    const loop = () => { this.drawPreview(); this.raf = requestAnimationFrame(loop); };
+    loop();
+  }
+  close() { cancelAnimationFrame(this.raf); this.raf = 0; }
+
+  build() {
+    this.rows.textContent = '';
+    for (const p of LOOK_PARTS) {
+      const row = document.createElement('div');
+      row.className = 'lrow';
+      row.dataset.key = p.key;
+      row.innerHTML = '<span class="lk"></span><button class="lb">◀</button><span class="lv"></span><button class="lb">▶</button><button class="lbuy hidden"></button>';
+      row.querySelector('.lk').textContent = SETTINGS.lang === 'en' ? p.en : p.tr;
+      const [prev, next] = row.querySelectorAll('.lb');
+      prev.addEventListener('click', e => { e.currentTarget.blur(); this.step(p.key, -1); });
+      next.addEventListener('click', e => { e.currentTarget.blur(); this.step(p.key, 1); });
+      row.querySelector('.lbuy').addEventListener('click', e => { e.currentTarget.blur(); this.buy(p.key); });
+      this.rows.appendChild(row);
+    }
+    this.refresh();
+  }
+
+  step(key, d) {
+    const items = lookPart(key).items;
+    const i = items.findIndex(it => it.id === this.draft[key]);
+    this.draft[key] = items[(i + d + items.length) % items.length].id;
+    if (key === 'body') {
+      const hair = { woman: 'long', grandma: 'bun', grandpa: 'short', uncle: 'short', man: 'short' }[this.draft.body];
+      if (['short', 'long', 'bun'].includes(this.draft.hair)) this.draft.hair = hair;
+      const old = ['grandpa', 'grandma'].includes(this.draft.body);
+      if (old && ['black', 'brown'].includes(this.draft.hairColor)) this.draft.hairColor = 'grey';
+      if (!old && this.draft.hairColor === 'grey' && ['grandpa', 'grandma'].includes(items[(i + items.length) % items.length].id)) this.draft.hairColor = 'black';
+    }
+    this.game.audio.pickup();
+    this.refresh();
+  }
+
+  buy(key) {
+    const it = lookItem(key, this.draft[key]);
+    if (lookOwned(key, it.id)) return;
+    if (WALLET.coins < it.price) { this.game.audio.error(); this.flash = key; this.refresh(); return; }
+    WALLET.coins -= it.price;
+    WALLET.lookOwned.push(`${key}:${it.id}`);
+    saveWallet();
+    this.game.audio.buy();
+    this.game.haptic('success');
+    this.refresh();
+  }
+
+  randomize() {
+    for (const p of LOOK_PARTS) {
+      const free = p.items.filter(it => lookOwned(p.key, it.id));
+      this.draft[p.key] = choose(free).id;
+    }
+    this.game.audio.pickup();
+    this.refresh();
+  }
+
+  // Locked picks are shown and previewed, but only owned parts are kept
+  done() {
+    WALLET.look = cleanLook(this.draft);
+    saveWallet();
+    this.game.closeSub();
+    this.game.updateMenuBest();
+  }
+
+  refresh() {
+    document.getElementById('lookCoins').textContent = `${COIN} ${WALLET.coins}`;
+    let locked = 0;
+    for (const row of this.rows.children) {
+      const key = row.dataset.key, it = lookItem(key, this.draft[key]);
+      const own = lookOwned(key, it.id);
+      row.querySelector('.lv').textContent = lookName(it);
+      const b = row.querySelector('.lbuy');
+      b.classList.toggle('hidden', own);
+      b.classList.toggle('poor', !own && WALLET.coins < it.price);
+      if (!own) { b.textContent = `${COIN} ${it.price}`; locked++; }
+      row.classList.toggle('locked', !own);
+    }
+    this.flash = null;
+    document.getElementById('lookNote').textContent = locked ? tx('lookLocked') : '';
+  }
+
+  drawPreview() {
+    const cv = this.cv, g = cv.getContext('2d'), r = this.game.renderer, t = performance.now() / 1000;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.imageSmoothingEnabled = false;
+    g.translate(cv.width / 2 - 4, cv.height - 10);
+    g.scale(5.2, 5.2);
+    // Turns round every few seconds and walks a little in between
+    const walk = Math.floor(t / 2.5) % 2 === 1, s = Math.sin(t * 9);
+    if (Math.floor(t / 5) % 2 === 1) g.scale(-1, 1);
+    const pose = { lean: 0, legB: walk ? -0.5 * s : -0.05, legF: walk ? 0.5 * s : 0.08, armB: walk ? 0.3 * s : 0.2, armF: walk ? -0.3 * s : -0.1,
+      bob: walk ? Math.abs(s) * -0.3 : Math.sin(t * 2) * 0.2, hem: walk ? 1.2 : 0.6 + Math.sin(t * 3) * 0.3,
+      lying: 0, rot: 0, item: null, overhead: null, slash: null };
+    r.drawFigure(g, pose, outfitPalette(outfitById(WALLET.outfit), t, this.draft), true);
   }
 }
 
@@ -3321,9 +3577,10 @@ class Game {
       menu: $('menu'), pause: $('pause'), over: $('over'), scores: $('scores'), settings: $('settings'),
       menuBest: $('menuBest'), newRecord: $('newRecord'), scoreTable: $('scoreTable'), logo: $('logo'),
       shop: $('shop'), menuCoins: $('menuCoins'), runCoins: $('runCoins'), tip: $('tip'),
-      bombCount: $('bombCount'), bombBtn: $('bombBtn'), patch: $('patch'), patchCards: $('patchCards'), saves: $('saves'),
+      bombCount: $('bombCount'), bombBtn: $('bombBtn'), patch: $('patch'), patchCards: $('patchCards'), saves: $('saves'), look: $('look'),
     };
     this.shopUI = new Shop(this);
+    this.lookUI = new LookEditor(this);
     this.screen = 'menu';      // which overlay is open
     this.screenBack = 'menu';  // where "back" returns from scores / settings
     this.lastRank = -1;        // row to highlight in the score table
@@ -3356,8 +3613,9 @@ class Game {
   // Show exactly one overlay (or none while playing)
   showScreen(name) {
     this.screen = name;
-    for (const k of ['menu', 'pause', 'over', 'scores', 'settings', 'shop', 'patch', 'saves']) this.show(this.ui[k], k === name);
+    for (const k of ['menu', 'pause', 'over', 'scores', 'settings', 'shop', 'patch', 'saves', 'look']) this.show(this.ui[k], k === name);
     if (name === 'shop') this.shopUI.open(); else this.shopUI.close();
+    if (name === 'look') this.lookUI.open(); else this.lookUI.close();
     if (name) this.hideTip();
   }
 
@@ -3488,6 +3746,7 @@ class Game {
     click('btnPauseSettings', () => this.openSub('settings'));
     click('btnScoresBack', () => this.closeSub());
     click('btnShop', () => this.openSub('shop'));
+    click('btnLook', () => this.openSub('look'));
     click('btnOverShop', () => this.openSub('shop'));
     click('btnShopBack', () => { this.closeSub(); this.updateMenuBest(); });
     click('btnSettingsBack', () => this.closeSub());
@@ -4800,6 +5059,7 @@ class Game {
     const input = this.input;
     if (input.consume('Escape') || input.consume('KeyP')) {
       if (this.screen === 'saves' && this.editing) this.slotEdit(null);
+      else if (this.screen === 'look') this.lookUI.done();
       else if (this.screen === 'scores' || this.screen === 'settings' || this.screen === 'shop' || this.screen === 'saves') this.closeSub();
       else if (this.state === 'playing') this.pause();
       else if (this.state === 'paused') this.resume();
@@ -5828,7 +6088,48 @@ class Renderer {
     }
   }
 
+  // Neox's upper body: the look picks the cut (coat, jacket, hoodie, tee, waistcoat), the outfit its colours
   neoxTorso(g, pal, pose) {
+    const L = pal.look, B = pal.body || {}, top = L ? L.top : 'coat';
+    const sx = B.slim || B.wide || 1;
+    g.save();
+    g.scale(sx, 1);
+    if (top === 'coat') this.coatTorso(g, pal, pose);
+    else if (top === 'jacket') {
+      g.fillStyle = pal.coat; g.fillRect(-3, -13.2, 6, 7.4);
+      g.fillStyle = pal.coatDark; g.fillRect(-3.1, -6.4, 6.2, 0.8);
+      g.fillStyle = pal.coatHi; g.fillRect(-3, -13.2, 6, 0.7); g.fillRect(1.9, -12.8, 0.35, 6.2);
+      g.fillStyle = pal.inner; g.fillRect(1.5, -13.2, 1.4, 1.6);
+      g.fillStyle = pal.coatHi; g.fillRect(-1.9, -14.2, 1.6, 1.2);
+    } else if (top === 'hoodie') {
+      g.fillStyle = pal.coatDark; g.fillRect(-3.3, -15.8, 2.3, 3.2);   // hood down behind the neck
+      g.fillStyle = pal.coat; g.fillRect(-3, -13.2, 6, 7.6);
+      g.fillStyle = pal.coatDark; g.fillRect(-1.2, -9.6, 3.6, 2.2); g.fillRect(-3.1, -6.2, 6.2, 0.6);
+      g.fillStyle = pal.coatHi; g.fillRect(-3, -13.2, 6, 0.6);
+      g.fillStyle = pal.inner; g.fillRect(1.6, -12.6, 0.3, 2.2); g.fillRect(2.3, -12.6, 0.3, 1.8);
+    } else if (top === 'tee') {
+      g.fillStyle = pal.coat; g.fillRect(-3, -13.2, 6, 7.4);
+      g.fillStyle = pal.coatHi; g.fillRect(-3, -13.2, 6, 0.6);
+      g.fillStyle = pal.coatDark; g.fillRect(-3, -6.4, 6, 0.6);
+      g.fillStyle = pal.glint; g.fillRect(0.6, -11.4, 1.6, 1.2);       // chest print
+      g.fillStyle = pal.coat; g.fillRect(-0.8, -13.2, 2.8, 2);           // sleeve
+    } else {
+      g.fillStyle = '#d9d4cc'; g.fillRect(-3, -13.2, 6, 7.4);            // shirt
+      g.fillStyle = pal.coat; g.fillRect(-3, -12.6, 3.7, 6.4); g.fillRect(2.5, -12.6, 0.5, 6.4);
+      g.fillStyle = pal.coatHi; g.fillRect(0.4, -11.4, 0.3, 0.3); g.fillRect(0.4, -9.6, 0.3, 0.3); g.fillRect(0.4, -7.8, 0.3, 0.3);
+      g.fillStyle = pal.glint; g.fillRect(1.3, -12.9, 0.7, 3.8);         // tie
+      g.fillStyle = pal.pantsDark; g.fillRect(-3, -6.4, 6, 0.6);
+    }
+    g.restore();
+    if (B.belly) {
+      // Round belly pushing the front out, with a lit edge so it reads on dark cloth
+      g.fillStyle = pal.coat;
+      g.fillRect(2.8, -11.2, 1.3, 4.8); g.fillRect(3.9, -10.4, 0.6, 3.2);
+      g.fillStyle = pal.coatHi; g.fillRect(4.3, -10.2, 0.35, 2.8); g.fillRect(3.8, -11, 0.5, 0.4);
+    }
+  }
+
+  coatTorso(g, pal, pose) {
     const trail = Math.max(0, pose.hem);
     // Long trench coat; the hem trails behind and ripples with speed
     for (let r = 0; r < 5; r++) {
@@ -5853,7 +6154,74 @@ class Renderer {
     g.fillStyle = '#0b0b0b'; g.fillRect(1.9, -8.2, 0.45, 0.45); g.fillRect(1.9, -7, 0.45, 0.45);
   }
 
+  // Neox's head from the look: hair style, facial hair, glasses
+  neoxHead(g, pal) {
+    const L = pal.look, hair = L.hair;
+    g.fillStyle = pal.skinShade; g.fillRect(-0.7, -14.2, 1.8, 1.2);
+    // Hair that falls behind the head
+    g.fillStyle = pal.hair;
+    if (hair === 'long') g.fillRect(-2.7, -19, 1.9, 6.6);
+    else if (hair === 'curly') g.fillRect(-2.9, -19.2, 2.2, 4.2);
+    else if (hair === 'bun') g.fillRect(-3.5, -20.6, 2, 2);
+    g.fillStyle = pal.skin; g.fillRect(-2, -18.6, 4.3, 4.6);
+    g.fillStyle = pal.skinShade; g.fillRect(-2, -14.4, 4.3, 0.4); g.fillRect(1.3, -15, 1, 0.3);
+    if (pal.body && pal.body.fem) {
+      g.fillStyle = '#c4566f'; g.fillRect(1.2, -15.1, 1.1, 0.45);        // lips
+      g.fillStyle = pal.glint; g.fillRect(-1.1, -15.4, 0.5, 0.8);        // earring
+    }
+    g.fillStyle = pal.hair;
+    switch (hair) {
+      case 'short': g.fillRect(-2.4, -19.6, 4.9, 1.7); g.fillRect(-2.4, -19, 1.6, 3.6); g.fillRect(1.8, -19.2, 0.7, 0.8); break;
+      case 'long': g.fillRect(-2.4, -19.6, 4.9, 1.6); g.fillRect(-2.4, -19, 1.4, 3.2); g.fillRect(1.6, -19.2, 1, 1); break;
+      case 'bun': g.fillRect(-2.3, -19.4, 4.7, 1.2); g.fillRect(-2.3, -19, 1, 2.2); break;
+      case 'curly':
+        g.fillRect(-2.7, -20.2, 5.3, 2.2); g.fillRect(-2.7, -19, 1.5, 3);
+        g.fillRect(-2.2, -20.7, 1, 0.6); g.fillRect(-0.2, -20.8, 1, 0.7); g.fillRect(1.6, -20.5, 1, 0.5);
+        break;
+      case 'mohawk':
+        g.fillRect(-2.2, -20.4, 4, 1.1);
+        g.fillRect(-1.8, -21.2, 0.8, 0.9); g.fillRect(-0.4, -21.5, 0.8, 1.2); g.fillRect(1, -21.1, 0.8, 0.8);
+        g.fillStyle = pal.skinShade; g.fillRect(-2, -18.6, 1.4, 1.6);
+        break;
+      case 'bald': g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(0, -18.5, 1.2, 0.4); break;
+    }
+    g.fillStyle = pal.skinShade; g.fillRect(-0.7, -16.6, 0.8, 1.3);
+    if (pal.body && pal.body.stoop) { g.fillRect(1.6, -16.1, 0.6, 0.2); g.fillRect(-1.6, -17.8, 0.8, 0.2); }   // wrinkles
+    // Facial hair
+    g.fillStyle = pal.hair;
+    switch (L.facial) {
+      case 'stubble': g.fillStyle = 'rgba(20,14,10,0.35)'; g.fillRect(-0.4, -15.8, 2.7, 1.6); break;
+      case 'mustache': g.fillRect(0.9, -15.5, 1.5, 0.5); break;
+      case 'goatee': g.fillRect(1.2, -14.9, 1, 1.1); g.fillRect(0.9, -15.5, 1.4, 0.4); break;
+      case 'beard':
+        g.fillRect(-0.6, -15.8, 2.9, 2.2); g.fillRect(-0.9, -17, 0.6, 1.6);
+        g.fillStyle = pal.skinShade; g.fillRect(1.4, -15.1, 0.9, 0.3);
+        break;
+    }
+    // Glasses
+    switch (L.glasses) {
+      case 'classic':
+        g.fillStyle = pal.glasses; g.fillRect(0.1, -17.4, 2.4, 1.05); g.fillRect(-0.7, -17.2, 0.9, 0.35);
+        g.fillStyle = pal.glint; g.fillRect(1.7, -17.3, 0.5, 0.35);
+        break;
+      case 'round':
+        g.fillStyle = pal.glasses; g.fillRect(0.9, -17.7, 1.6, 1.5); g.fillRect(-0.7, -17.2, 1.7, 0.3);
+        g.fillStyle = 'rgba(255,255,255,0.3)'; g.fillRect(1.2, -17.4, 1, 0.9);
+        g.fillStyle = pal.glint; g.fillRect(1.9, -17.3, 0.35, 0.35);
+        break;
+      case 'visor':
+        g.fillStyle = '#1a1a1d'; g.fillRect(-2.2, -17.5, 2, 0.5);
+        g.fillStyle = pal.glint; g.fillRect(-0.3, -17.7, 2.9, 1);
+        g.fillStyle = 'rgba(255,255,255,0.7)'; g.fillRect(1.6, -17.6, 0.7, 0.3);
+        break;
+      default:
+        g.fillStyle = pal.hair; g.fillRect(1.1, -17.9, 1.2, 0.3);
+        g.fillStyle = '#1a1214'; g.fillRect(1.5, -17.2, 0.5, 0.6);
+    }
+  }
+
   head(g, pal, isNeox) {
+    if (isNeox && pal.look) { this.neoxHead(g, pal); return; }
     g.fillStyle = pal.skinShade; g.fillRect(-0.7, -14.2, 1.8, 1.2);
     g.fillStyle = pal.skin; g.fillRect(-2, -18.6, 4.3, 4.6);
     g.fillStyle = pal.skinShade; g.fillRect(-2, -14.4, 4.3, 0.4); g.fillRect(1.3, -15, 1, 0.3);
@@ -5874,11 +6242,26 @@ class Renderer {
     g.save();
     if (pose.rot) { g.translate(0, -10); g.rotate(pose.rot); g.translate(0, 10); }
     if (pose.lying) { g.translate(0, -2.5); g.rotate(-Math.PI / 2); }
+    const L = isNeox ? pal.look : null, B = L ? pal.body : null;
+    if (B && B.k && !pose.lying) g.scale(1, B.k);   // shorter bodies keep their feet on the ground
     g.translate(0, pose.bob);
-    this.limb(g, -0.9, -6, pose.legB, 6, 2.1, pal.pantsDark, pal.shoe, true);
-    this.limb(g, 0.6, -6, pose.legF, 6, 2.1, pal.pants, pal.shoe, true);
-    // Upper body leans around the hip
-    g.translate(0, -6); g.rotate(pose.lean); g.translate(0, 6);
+    if (L && L.bottom === 'shorts') {
+      for (const [x, a, back] of [[-0.9, pose.legB, true], [0.6, pose.legF, false]]) {
+        this.limb(g, x, -6, a, 6, 2.1, back ? pal.skinShade : pal.skin, pal.shoe, true);
+        this.limb(g, x, -6, a, 2.8, 2.3, back ? pal.pantsDark : pal.pants, back ? pal.pantsDark : pal.pants, false);
+      }
+    } else {
+      this.limb(g, -0.9, -6, pose.legB, 6, 2.1, pal.pantsDark, pal.shoe, true);
+      this.limb(g, 0.6, -6, pose.legF, 6, 2.1, pal.pants, pal.shoe, true);
+    }
+    if (L && L.bottom === 'skirt') {
+      g.fillStyle = pal.skirt;
+      g.beginPath(); g.moveTo(-3, -6.8); g.lineTo(3.1, -6.8); g.lineTo(3.9, -2.4); g.lineTo(-3.8, -2.4); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(-1.6, -6.4, 0.35, 4); g.fillRect(1.2, -6.4, 0.35, 4);   // pleats
+      g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(-3.8, -2.9, 7.7, 0.5);
+    }
+    // Upper body leans around the hip (elders stoop a little)
+    g.translate(0, -6); g.rotate(pose.lean + (B && B.stoop && !pose.lying ? B.stoop : 0)); g.translate(0, 6);
     this.limb(g, -0.6, -12.4, pose.armB, 5.6, 1.9, pal.armBack, pal.skinShade, false, pose.twoHand ? null : null);
     if (isNeox) this.neoxTorso(g, pal, pose); else this.agentTorso(g, pal);
     this.head(g, pal, isNeox);
@@ -6902,6 +7285,8 @@ const canvas = document.getElementById('game');
 const wrap = document.getElementById('wrap');
 const game = new Game(canvas);
 window.__rosabullets = game; // handy for debugging in the console
+// Wallet and look data for tests
+game.dev = { WALLET, LOOK_PARTS, LOOK_DEFAULT, outfitPalette, outfitById };
 // World geometry for tests: getters, since it changes with the map
 game.K = { FLOOR_Y, GRID, slabRow,
   get IN_L() { return IN_L; }, get IN_R() { return IN_R; }, get BL() { return BL; }, get BR() { return BR; },
