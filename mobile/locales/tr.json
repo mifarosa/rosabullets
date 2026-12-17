@@ -1,3 +1,5 @@
 {
-  "NSUserTrackingUsageDescription": "Bu izinle sana daha uygun reklamlar gösterebiliriz. İzin vermesen de ödüllü reklamlar çalışır."
+  "ios": {
+    "NSUserTrackingUsageDescription": "Bu izinle sana daha uygun reklamlar gösterebiliriz. İzin vermesen de ödüllü reklamlar çalışır."
+  }
 }
