@@ -52,6 +52,25 @@
   .menu { background: radial-gradient(ellipse at center, rgba(20,22,23,0.35), rgba(13,14,15,0.8)); }
   .hidden { display: none !important; }
   #logo { width: min(88vw, 620px); image-rendering: pixelated; margin-bottom: clamp(6px, 3vmin, 26px); }
+  /* Save slots */
+  #btnContinue { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  #btnContinue.hidden { display: none; }
+  #btnContinue .cname { font-size: 0.55em; opacity: 0.85; letter-spacing: 0; max-width: 70vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #slotList { display: flex; flex-direction: column; gap: 8px; width: min(92vw, 460px); }
+  .slot { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #24282a; border: 2px solid #3a3f42; border-radius: 6px; }
+  .slot.live { border-color: var(--rosa); }
+  .slot.empty { opacity: 0.75; border-style: dashed; }
+  .sinfo { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; }
+  .sname { font-weight: bold; font-size: clamp(14px, 3.4vmin, 17px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .smeta { font-size: clamp(11px, 2.6vmin, 13px); opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slot .smeta { color: var(--text); }
+  .sbtns { display: flex; gap: 6px; flex-shrink: 0; }
+  button.sb { font: inherit; font-weight: bold; font-size: 13px; min-width: 38px; height: 36px; padding: 0 10px; border: 0; border-radius: 4px; background: #3a3f42; color: var(--text); cursor: pointer; }
+  button.sb.go { background: var(--rosa); color: #1a0d12; }
+  button.sb.del.armed { background: var(--crimson); color: #fff; }
+  #slotEdit { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #slotEdit.hidden { display: none; }
+  #slotName { font: inherit; font-size: 20px; text-align: center; width: min(80vw, 320px); padding: 10px; background: #111415; color: var(--text); border: 2px solid var(--rosa); border-radius: 6px; outline: none; }
   .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
   .best { font-size: clamp(13px, 2.6vmin, 16px); color: #c9b9bf; letter-spacing: 2px; min-height: 1em; }
   .keys { font-size: 13px; color: #8f8187; letter-spacing: 1px; }
@@ -252,6 +271,7 @@
 
 <div id="menu" class="overlay menu">
   <canvas id="logo" width="536" height="72"></canvas>
+  <button id="btnContinue" class="big hidden"><span data-t="resume"></span><span class="cname"></span></button>
   <button id="btnStart" class="big" data-t="play"></button>
   <button id="btnShop" class="mid gold"><span data-t="shop"></span> <span id="menuCoins"></span></button>
   <div class="row">
@@ -290,6 +310,20 @@
     <button id="btnOverScores" class="mid alt" data-t="scores"></button>
     <button id="btnOverMenu" class="mid alt" data-t="mainMenu"></button>
   </div>
+</div>
+
+<div id="saves" class="overlay dim hidden">
+  <h2 data-t="savesTitle"></h2>
+  <div id="slotList"></div>
+  <div id="slotEdit" class="hidden">
+    <p class="hint" data-t="slotNameHint"></p>
+    <input id="slotName" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+    <div class="row">
+      <button id="btnSlotGo" class="mid"></button>
+      <button id="btnSlotCancel" class="mid alt" data-t="cancel"></button>
+    </div>
+  </div>
+  <button id="btnSavesBack" class="mid alt" data-t="back"></button>
 </div>
 
 <div id="scores" class="overlay dim hidden">
@@ -585,6 +619,9 @@ const LOGO_FONT = {
 // =====================================================================
 const STRINGS = {
   tr: {
+    savesTitle: 'KAYITLAR', slotDefault: 'Kayıt', slotEmpty: 'Boş', slotNew: 'YENİ', slotPlay: 'DEVAM',
+    slotLast: 'Son', slotNoRun: 'Koşu yok', slotRename: 'Adını değiştir', slotDelete: 'Sil', slotSure: 'SİL?',
+    slotNameHint: 'Kayda bir isim ver', slotStart: 'BAŞLA', slotSave: 'KAYDET', cancel: 'VAZGEÇ',
     play: 'OYNA', scores: 'SKORLAR', settings: 'AYARLAR', back: 'GERİ',
     keys: '← → yürü · ↑/D zıpla · ↓ in · A vur · S al · F bomba · SPACE yavaşlat · P duraklat',
     best: 'EN YÜKSEK SKOR', paused: 'DURAKLATILDI', resume: 'DEVAM ET', restart: 'YENİDEN',
@@ -625,6 +662,9 @@ const STRINGS = {
     tipHealT: 'Yeşil çantalar can verir: üstüne gelip S', tipHealK: 'Yeşil çantalar can verir: üstüne gelip S',
   },
   en: {
+    savesTitle: 'SAVES', slotDefault: 'Save', slotEmpty: 'Empty', slotNew: 'NEW', slotPlay: 'PLAY',
+    slotLast: 'Last', slotNoRun: 'No run', slotRename: 'Rename', slotDelete: 'Delete', slotSure: 'DEL?',
+    slotNameHint: 'Name this save', slotStart: 'START', slotSave: 'SAVE', cancel: 'CANCEL',
     play: 'PLAY', scores: 'SCORES', settings: 'SETTINGS', back: 'BACK',
     keys: '← → move · ↑/D jump · ↓ drop · A hit · S grab · F bomb · SPACE slow-mo · P pause',
     best: 'BEST SCORE', paused: 'PAUSED', resume: 'RESUME', restart: 'RESTART',
@@ -1642,6 +1682,7 @@ class InputHandler {
     this.pressed = new Set();
     const blocked = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'Escape', 'KeyP', 'Enter'];
     window.addEventListener('keydown', e => {
+      if (e.target && e.target.tagName === 'INPUT') return;   // typing a save name
       if (blocked.includes(e.code)) e.preventDefault();
       if (!this.down.has(e.code)) this.pressed.add(e.code);
       this.down.add(e.code);
@@ -3024,12 +3065,14 @@ class Game {
       menu: $('menu'), pause: $('pause'), over: $('over'), scores: $('scores'), settings: $('settings'),
       menuBest: $('menuBest'), newRecord: $('newRecord'), scoreTable: $('scoreTable'), logo: $('logo'),
       shop: $('shop'), menuCoins: $('menuCoins'), runCoins: $('runCoins'), tip: $('tip'),
-      bombCount: $('bombCount'), bombBtn: $('bombBtn'), patch: $('patch'), patchCards: $('patchCards'),
+      bombCount: $('bombCount'), bombBtn: $('bombBtn'), patch: $('patch'), patchCards: $('patchCards'), saves: $('saves'),
     };
     this.shopUI = new Shop(this);
     this.screen = 'menu';      // which overlay is open
     this.screenBack = 'menu';  // where "back" returns from scores / settings
     this.lastRank = -1;        // row to highlight in the score table
+    this.slot = null;          // save slot of the current run
+    this.saveT = 0;            // seconds since the last autosave
     this.hurt = 0;             // red screen-edge flash when Neox takes damage
     this.isTouch = window.matchMedia('(pointer: coarse)').matches;
     if (this.isTouch) {
@@ -3056,7 +3099,7 @@ class Game {
   // Show exactly one overlay (or none while playing)
   showScreen(name) {
     this.screen = name;
-    for (const k of ['menu', 'pause', 'over', 'scores', 'settings', 'shop', 'patch']) this.show(this.ui[k], k === name);
+    for (const k of ['menu', 'pause', 'over', 'scores', 'settings', 'shop', 'patch', 'saves']) this.show(this.ui[k], k === name);
     if (name === 'shop') this.shopUI.open(); else this.shopUI.close();
     if (name) this.hideTip();
   }
@@ -3163,6 +3206,7 @@ class Game {
   openSub(name) {
     this.screenBack = this.screen;
     if (name === 'scores') this.renderScores();
+    if (name === 'saves') this.renderSlots();
     this.showScreen(name);
   }
   closeSub() { this.showScreen(this.screenBack); }
@@ -3175,10 +3219,10 @@ class Game {
       this.audio.startMusic();
       fn();
     });
-    click('btnStart', () => this.start());
-    click('btnRetry', () => this.start());
+    click('btnStart', () => this.openSub('saves'));
+    click('btnRetry', () => this.restartRun());
     click('btnResume', () => this.resume());
-    click('btnRestart', () => this.start());
+    click('btnRestart', () => this.restartRun());
     click('btnQuit', () => this.toMenu());
     click('btnOverMenu', () => this.toMenu());
     click('btnScores', () => { this.lastRank = -1; this.openSub('scores'); });
@@ -3198,6 +3242,7 @@ class Game {
     });
     window.addEventListener('blur', () => { if (this.state === 'playing') this.pause(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'playing') this.pause(); });
+    this.bindSaves();
   }
   show(el, on) { el.classList.toggle('hidden', !on); }
 
@@ -3217,6 +3262,7 @@ class Game {
     this.setUIState('paused');
     this.audio.musicOff = true;
     this.showScreen('pause');
+    this.autosave();
   }
   resume() {
     this.audio.init();
@@ -3226,12 +3272,14 @@ class Game {
     this.input.clearPressed();
   }
   toMenu() {
+    this.autosave();
     this.audio.musicOff = false;
     this.audio.switchNow('menu');
     this.reset();
     this.setUIState('menu');
     this.showScreen('menu');
     this.updateMenuBest();
+    this.updateContinue();
   }
 
   gameOver() {
@@ -3766,6 +3814,7 @@ class Game {
     this.input.clearPressed();
     p.actorScan(SETTINGS.lang === 'en' ? pt.en : pt.tr);
     this.particles.ring(p.xp, p.yp - 20, 60, '125,255,176', 0.4);
+    this.autosave();
   }
 
   // ---------- hostages ----------
@@ -4140,6 +4189,7 @@ class Game {
       this.level = lvl;
       p.score += lvl * 100;
       this.setBanner(`${tx('levelUp')} ${lvl + 1}`, null, 2.0);
+      this.saveT = 15;   // checkpoint on the next frame, once the level's spawns are in
       if (lvl > 0 && lvl % LIFE_EVERY_LEVELS === 0 && this.lives < MAX_LIVES) {
         this.lives++;
         p.actorScan(tx('extraLife'));
@@ -4203,6 +4253,7 @@ class Game {
     }
     this.ended = true;
     this.overTimer = 3.4;
+    this.finishSlot();
     p.actorScan(tx('crash'));
     this.audio.musicOff = true;
     this.canvas.classList.add('grey');
@@ -4324,6 +4375,12 @@ class Game {
       a.weapon.ammo = a === this.player ? this.maxAmmo(t) : ITEM_DEFS[t].ammo;
       a.weapon.hp = ITEM_DEFS[t].hp || 1;
       a.pendingWeapon = null;
+      if (a.restoreWeapon) {   // continued run: the saved ammo and wear, not a fresh weapon
+        const rw = a.restoreWeapon;
+        if (rw.ammo > 0) a.weapon.ammo = Math.min(rw.ammo, this.maxAmmo(t));
+        if (rw.hp > 0) a.weapon.hp = rw.hp;
+        a.restoreWeapon = null;
+      }
     }
     if (a.variant === 'gunner' && a.hp > 0 && a.weapon && a.weapon.type !== 'none' && a.weapon.ammo < 2) a.weapon.ammo = 6;
     // Visual state
@@ -4397,7 +4454,8 @@ class Game {
   update(dt) {
     const input = this.input;
     if (input.consume('Escape') || input.consume('KeyP')) {
-      if (this.screen === 'scores' || this.screen === 'settings' || this.screen === 'shop') this.closeSub();
+      if (this.screen === 'saves' && this.editing) this.slotEdit(null);
+      else if (this.screen === 'scores' || this.screen === 'settings' || this.screen === 'shop' || this.screen === 'saves') this.closeSub();
       else if (this.state === 'playing') this.pause();
       else if (this.state === 'paused') this.resume();
     }
@@ -4411,14 +4469,20 @@ class Game {
       for (let i = 0; i < 3; i++) if (input.consume(`Digit${i + 1}`)) this.pickPatch(i);
       if (input.consume('Enter') || input.consume('KeyA') || input.consume('Space') || input.consume('KeyS')) this.pickPatch(this.patchChoice.sel);
     }
-    if (input.consume('Enter') && (this.screen === 'menu' || this.screen === 'over')) this.start();
+    if (input.consume('Enter')) {
+      if (this.screen === 'over') this.restartRun();
+      else if (this.screen === 'menu') { const i = latestSlot(); if (i >= 0) this.continueSlot(i); else this.openSub('saves'); }
+    }
     if (this.touch) this.touch.update();
     if (this.hurt > 0) this.hurt = Math.max(0, this.hurt - dt * 1.8);
     const live = this.state === 'playing' || this.state === 'gameover';
     if (!live) { input.clearPressed(); return; }
 
     if (this.state === 'playing' && input.consume('Space')) this.tryBulletTime();
-    if (this.state === 'playing' && !this.ended) { this.runTime += dt; this.updateTips(dt); }
+    if (this.state === 'playing' && !this.ended) {
+      this.runTime += dt; this.updateTips(dt);
+      if ((this.saveT += dt) >= 15) { this.saveT = 0; this.autosave(); }
+    }
     if (this.state === 'playing' && !this.ended && this.player.hp > 0) {
       if (this.patchDelay > 0 && this.hitStop <= 0 && !this.bt.active && (this.patchDelay -= dt) <= 0) { this.openPatch(); return; }
       if (this.player.bombs <= 0 && !this.actors.some(t => t.type_name === 'supply' && !t.removed && t.hp > 0)) {
@@ -4546,6 +4610,242 @@ class Game {
   }
 }
 
+
+// =====================================================================
+// Save slots: four named runs that can be continued later.
+// A run is saved as its numbers (level, score, lives, weapon, patches...),
+// not as the whole world: continuing rebuilds the tower at that level.
+// =====================================================================
+const SAVES_KEY = 'rosabullets_saves', SAVE_SLOTS = 4, SAVE_NAME_MAX = 14;
+
+function loadSaves() {
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(SAVES_KEY) || '[]'); } catch (e) { /* corrupt: start empty */ }
+  if (!Array.isArray(list)) list = [];
+  const out = [];
+  for (let i = 0; i < SAVE_SLOTS; i++) {
+    const s = list[i];
+    const ok = s && typeof s === 'object' && typeof s.name === 'string';
+    if (ok && s.run && (typeof s.run !== 'object' || typeof s.run.kills !== 'number')) s.run = null;
+    out.push(ok ? s : null);
+  }
+  return out;
+}
+const SAVES = loadSaves();
+function storeSaves() {
+  try { localStorage.setItem(SAVES_KEY, JSON.stringify(SAVES)); } catch (e) { /* storage unavailable */ }
+}
+// The slot with the most recently played unfinished run, or -1
+function latestSlot() {
+  let best = -1;
+  SAVES.forEach((s, i) => { if (s && s.run && (best < 0 || s.t > SAVES[best].t)) best = i; });
+  return best;
+}
+function cleanSaveName(v, i) {
+  const s = String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, SAVE_NAME_MAX);
+  return s || `${tx('slotDefault')} ${i + 1}`;
+}
+function fmtDate(t) {
+  const d = new Date(t || 0);
+  return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getFullYear()).slice(2)}`;
+}
+
+Object.assign(Game.prototype, {
+  // ---------- snapshot / restore ----------
+  snapshotRun() {
+    const p = this.player, w = p.weapon || { type: 'none' };
+    return {
+      kills: p.kills, score: p.score, lives: this.lives,
+      hp: p.hp > 0 ? Math.round(p.hp) : PLAYER_HP, bombs: p.bombs,
+      weapon: { type: p.pendingWeapon || w.type, ammo: w.ammo, hp: w.hp, fresh: !!p.pendingWeapon },
+      patches: Object.assign({}, this.patches), runCoins: this.runCoins, bestCombo: this.bestCombo,
+      runTime: Math.round(this.runTime), focus: Math.round(this.focus), freed: p.freed || 0,
+      boss: !!(this.boss && this.boss.hp > 0), patchPending: this.patchDelay > 0 || this.state === 'patch',
+    };
+  },
+
+  applyRun(r) {
+    const p = this.player;
+    p.kills = r.kills | 0; p.score = r.score | 0;
+    this.lives = clamp(r.lives | 0, 1, MAX_LIVES);
+    p.hp = clamp(r.hp || PLAYER_HP, 1, PLAYER_HP + 50);
+    const w = r.weapon || {};
+    if (w.type && ITEM_DEFS[w.type] && w.type !== 'none') {
+      p.pendingWeapon = w.type;        // equipped on the first tick, then topped back to the saved ammo
+      if (!w.fresh) p.restoreWeapon = { ammo: w.ammo, hp: w.hp };
+    } else {
+      p.pendingWeapon = null;
+    }
+    this.patches = Object.assign({}, r.patches || {});
+    this.applySpeed();
+    p.bombs = clamp(r.bombs | 0, 0, this.bombMax());
+    this.runCoins = r.runCoins | 0; this.bestCombo = r.bestCombo | 0;
+    this.runTime = r.runTime || 0; this.focus = clamp(r.focus || 0, 0, 100);
+    p.freed = r.freed | 0;
+    const lvl = Math.floor(p.kills / AI_KILLS_PER_LEVEL);
+    this.level = lvl;
+    this.levelDelay = clamp(AI_MAX_DELAY - p.kills - AI_MIN_DELAY, AI_MIN_DELAY, AI_MAX_DELAY);
+    // Bring the tower up to the level's threat: Agents, drones and a living Commander
+    const want = clamp(lvl, MIN_ENEMIES, MAX_ENEMIES);
+    const have = this.actors.filter(a => a.kind === 'agent').length;
+    for (let i = have; i < want; i++) this.spawnSkyAgent(i % 2 === 0);
+    if (lvl >= 2) for (let n = 0; n < Math.min(3, 1 + Math.floor((lvl - 2) / 3)); n++) this.spawnDrone();
+    if (r.boss) this.spawnSkyAgent(true, 'boss');
+    if (r.patchPending) this.patchDelay = 1.4;
+    this.flushAdds();
+    this.audio.switchNow(this.boss ? 'boss' : this.runTrack());
+  },
+
+  // ---------- slot actions ----------
+  autosave() {
+    const s = this.slot != null && SAVES[this.slot];
+    if (!s || !this.player || this.ended || this.loadingRun) return;
+    if (!['playing', 'paused', 'patch'].includes(this.state)) return;
+    s.run = this.snapshotRun();
+    s.t = Date.now();
+    storeSaves();
+  },
+  // The run is over: keep the slot's name and its last result, drop the run
+  finishSlot() {
+    const s = this.slot != null && SAVES[this.slot];
+    if (!s || !s.run) return;
+    const p = this.player;
+    s.run = null;
+    s.last = { s: p.score, l: this.level + 1 };
+    s.t = Date.now();
+    storeSaves();
+  },
+  startInSlot(i, name) {
+    const prev = SAVES[i];
+    SAVES[i] = { name: cleanSaveName(name, i), run: null, t: Date.now(), last: prev && prev.last };
+    this.slot = i;
+    this.start();
+    this.autosave();
+  },
+  continueSlot(i) {
+    const s = SAVES[i];
+    if (!s || !s.run) return;
+    this.slot = i;
+    this.loadingRun = true;
+    this.start();
+    this.applyRun(s.run);
+    this.loadingRun = false;
+    this.setBanner(s.name, `${tx('levelUp')} ${this.level + 1}`, 2.4);
+    s.t = Date.now();
+    storeSaves();
+  },
+  // Retry from the game-over or pause screen: a fresh run in the same slot
+  restartRun() {
+    if (this.slot != null && SAVES[this.slot]) this.startInSlot(this.slot, SAVES[this.slot].name);
+    else this.start();
+  },
+
+  // ---------- menu ----------
+  updateContinue() {
+    const btn = document.getElementById('btnContinue');
+    const i = latestSlot();
+    this.show(btn, i >= 0);
+    document.getElementById('btnStart').classList.toggle('alt', i >= 0);  // continuing is the main action then
+    if (i < 0) return;
+    const s = SAVES[i];
+    btn.querySelector('.cname').textContent = `${s.name} · ${tx('level')} ${Math.floor(s.run.kills / AI_KILLS_PER_LEVEL) + 1}`;
+    btn.dataset.slot = i;
+  },
+
+  // ---------- slot screen ----------
+  renderSlots() {
+    const list = document.getElementById('slotList');
+    list.textContent = '';
+    this.slotEdit(null);
+    const mk = (cls, text, fn, title) => {
+      const b = document.createElement('button');
+      b.className = cls; b.textContent = text;
+      if (title) b.title = title;
+      b.addEventListener('click', e => { e.currentTarget.blur(); this.audio.init(); this.audio.startMusic(); fn(e.currentTarget); });
+      return b;
+    };
+    SAVES.forEach((s, i) => {
+      const row = document.createElement('div');
+      row.className = 'slot' + (s ? '' : ' empty') + (s && s.run ? ' live' : '');
+      const info = document.createElement('div');
+      info.className = 'sinfo';
+      const nm = document.createElement('span'); nm.className = 'sname';
+      const meta = document.createElement('span'); meta.className = 'smeta';
+      info.append(nm, meta);
+      const btns = document.createElement('div');
+      btns.className = 'sbtns';
+      if (!s) {
+        nm.textContent = `${tx('slotDefault')} ${i + 1}`;
+        meta.textContent = tx('slotEmpty');
+        btns.append(mk('sb go', tx('slotNew'), () => this.slotEdit(i, 'new')));
+      } else {
+        nm.textContent = s.name;
+        if (s.run) {
+          const r = s.run;
+          meta.textContent = `${tx('level')} ${Math.floor(r.kills / AI_KILLS_PER_LEVEL) + 1} · ${r.score} · ${'♥'.repeat(clamp(r.lives, 0, MAX_LIVES))} · ${fmtDate(s.t)}`;
+          btns.append(mk('sb go', tx('slotPlay'), () => this.continueSlot(i)));
+        } else {
+          meta.textContent = s.last ? `${tx('slotLast')}: ${s.last.s} · ${tx('level')} ${s.last.l}` : tx('slotNoRun');
+          btns.append(mk('sb go', tx('slotNew'), () => this.slotEdit(i, 'new')));
+        }
+        btns.append(mk('sb', '✎', () => this.slotEdit(i, 'rename'), tx('slotRename')));
+        // Deleting asks twice: the first tap arms the button for a moment
+        btns.append(mk('sb del', '✕', b => {
+          if (b.classList.contains('armed')) { SAVES[i] = null; storeSaves(); this.renderSlots(); this.updateContinue(); return; }
+          b.classList.add('armed'); b.textContent = tx('slotSure');
+          setTimeout(() => { if (b.isConnected) { b.classList.remove('armed'); b.textContent = '✕'; } }, 2500);
+        }, tx('slotDelete')));
+      }
+      row.append(info, btns);
+      list.append(row);
+    });
+  },
+
+  // Name editor under the list: for a new run or a rename; null closes it
+  slotEdit(i, mode) {
+    const box = document.getElementById('slotEdit'), input = document.getElementById('slotName');
+    this.editing = i == null ? null : { i, mode };
+    this.show(box, i != null);
+    this.show(document.getElementById('slotList'), i == null);
+    this.show(document.getElementById('btnSavesBack'), i == null);
+    if (i == null) return;
+    const s = SAVES[i];
+    input.value = s ? s.name : '';
+    input.placeholder = `${tx('slotDefault')} ${i + 1}`;
+    document.getElementById('btnSlotGo').textContent = mode === 'new' ? tx('slotStart') : tx('slotSave');
+    // On desktop the field takes the keys at once; phones wait for a tap so the keyboard doesn't jump up
+    if (!this.isTouch) setTimeout(() => input.focus(), 30);
+  },
+  slotEditDone() {
+    const ed = this.editing;
+    if (!ed) return;
+    const input = document.getElementById('slotName');
+    input.blur();
+    if (ed.mode === 'new') { this.startInSlot(ed.i, input.value); return; }
+    SAVES[ed.i].name = cleanSaveName(input.value, ed.i);
+    storeSaves();
+    this.renderSlots();
+    this.updateContinue();
+  },
+
+  bindSaves() {
+    const click = (id, fn) => document.getElementById(id).addEventListener('click', e => {
+      e.currentTarget.blur(); this.audio.init(); this.audio.startMusic(); fn();
+    });
+    click('btnContinue', () => this.continueSlot(+document.getElementById('btnContinue').dataset.slot));
+    click('btnSavesBack', () => this.closeSub());
+    click('btnSlotGo', () => this.slotEditDone());
+    click('btnSlotCancel', () => this.slotEdit(null));
+    document.getElementById('slotName').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); this.slotEditDone(); }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.slotEdit(null); }
+    });
+    // Closing or hiding the app keeps the run
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.autosave(); });
+    window.addEventListener('pagehide', () => this.autosave());
+    this.updateContinue();
+  },
+});
 
 // =====================================================================
 // Renderer - every sprite is drawn procedurally (no image files).
