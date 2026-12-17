@@ -418,20 +418,33 @@ let W = VIEW_W * S, H = VIEW_H * S;   // canvas size in canvas pixels
 const VIEW_SHORT = 240, VIEW_MAX_W = 600, VIEW_MAX_H = 640;
 const FPS = 41;                       // simulation ticks per second
 const GRID = 8;                       // tile grid cell size (world px)
-const GW = 82, GH = 124;              // map size in cells
-const MAP_W = GW * GRID, MAP_H = GH * GRID;
-const BL = 10, BR = 71;               // exterior wall columns of the tower
-const IN_L = (BL + 1) * GRID, IN_R = BR * GRID; // walkable interior x range
-const ROOF_ROW = 22, STOREY = 9, SLABS = 11;    // slab rows: ROOF_ROW + STOREY * k, k = 0 is the roof
-const STREET_ROW = ROOF_ROW + STOREY * SLABS;   // 121: street / lobby floor
+// Map geometry: every map is a building with a roof, office storeys, a lobby and
+// a street. The numbers below follow the current map and are set by setMapGeometry().
+const STOREY = 9;                     // cell rows per storey
 const FLOOR_HEIGHT = STOREY * GRID;   // 72 px between floors
+let GW, GH;                           // map size in cells
+let MAP_W, MAP_H;                     // map size in world px
+let BL, BR;                           // exterior wall columns of the building
+let IN_L, IN_R;                       // walkable interior x range
+let ROOF_ROW, SLABS;                  // slab rows: ROOF_ROW + STOREY * k, k = 0 is the roof
+let STREET_ROW;                       // street / lobby floor row
+let STREET_Y, DOOR_L, DOOR_R;         // street feet y; where street agents head to get inside
+const FLOOR_Y = [];                   // feet y of every floor, street last (refilled in place)
 const slabRow = k => ROOF_ROW + STOREY * k;
 const feetOn = row => row * GRID - 5; // feet y of an actor standing on a solid row
-const FLOOR_Y = [];
-for (let k = 0; k < SLABS; k++) FLOOR_Y.push(feetOn(slabRow(k)));
-FLOOR_Y.push(feetOn(STREET_ROW));
-const STREET_Y = feetOn(STREET_ROW);
-const DOOR_L = IN_L + 6, DOOR_R = IN_R - 6; // where street agents head to get inside
+function setMapGeometry(m) {
+  BL = m.bl; BR = m.br; SLABS = m.slabs; ROOF_ROW = m.roofRow;
+  GW = BR + 1 + BL;                   // the same yard on both sides of the building
+  STREET_ROW = ROOF_ROW + STOREY * SLABS;
+  GH = STREET_ROW + 3;
+  MAP_W = GW * GRID; MAP_H = GH * GRID;
+  IN_L = (BL + 1) * GRID; IN_R = BR * GRID;
+  STREET_Y = feetOn(STREET_ROW);
+  DOOR_L = IN_L + 6; DOOR_R = IN_R - 6;
+  FLOOR_Y.length = 0;
+  for (let k = 0; k < SLABS; k++) FLOOR_Y.push(feetOn(slabRow(k)));
+  FLOOR_Y.push(STREET_Y);
+}
 
 const TILE_HP = 40;
 const TILE_HEAL_DELAY = 100;
@@ -492,6 +505,9 @@ const VARIANTS = {
 const BOMB_START = 3, BOMB_MAX = 9;
 // Neox's walking / running speed by setting (fast = the original feel)
 const SPEED_K = { slow: 0.7, mid: 0.85, fast: 1 };   // hand grenades on the bomb button
+// Building integrity: below COLLAPSE_AT the building comes down and Neox must reach the street
+const COLLAPSE_AT = 0.7, REPAIR_AT = 0.85, COLLAPSE_TIME = 20;
+const MAP_MOVE_TIME = 5;       // seconds from a Commander's fall to the next building
 const BOSS_EVERY = 5;           // a Commander drops in on every fifth level
 const COMBO_STEP = 10;          // combo milestone interval
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -551,6 +567,8 @@ const ITEM_DEFS = {
   chair2:  { kind: 'carry', name: 'KOLTUK', use: 'throw', hp: 15, friction: 0.85, damBody: 2, range: 90, box: [14, 18], die: 'hitWood' },
   trash:   { kind: 'carry', name: 'ÇÖP KUTUSU', use: 'throw', hp: 10, friction: 0.85, damBody: 0, range: 90, box: [11, 13], die: 'hitMetal' },
   plant:   { kind: 'carry', name: 'SAKSI', use: 'throw', hp: 8, friction: 0.85, damBody: 0, range: 90, box: [12, 20], die: 'hitWood' },
+  rack:    { kind: 'carry', name: 'SUNUCU KABİNİ', use: 'throw', hp: 45, friction: 0.8, damBody: 8, range: 95, box: [16, 28], die: 'hitMetal' },
+  barrel:  { kind: 'carry', name: 'VARİL', use: 'throw', hp: 18, friction: 0.9, damBody: 4, range: 90, box: [12, 16], die: 'hitMetal' },
   agent:   { kind: 'carry', name: 'AJAN', use: 'throw', range: 100 },
   // Fixed scenery that drops a weapon when wrecked
   antenna: { kind: 'fixed', name: 'ANTEN', hp: 25, box: [10, 46], drop: { type: 'steel', ammo: 15, hp: 25 }, die: 'hitMetal' },
@@ -564,6 +582,8 @@ const ITEM_DEFS = {
              dam: { ...NO_DAM, range: 100 } },
   // Supply crate: bombs and a refill for the held weapon
   crate:   { kind: 'supply', name: 'CEPHANE', hp: 5, box: [14, 10] },
+  // Repair kit: makes the floors around Neox whole again and can stop a collapse
+  repair:  { kind: 'repair', name: 'TAMİR KİTİ', hp: 5, box: [14, 10] },
   // Tied-up hostage: freed by Neox, hands over a supply and runs off
   hostage: { kind: 'hostage', name: 'REHİNE', hp: 1, box: [14, 24] },
 };
@@ -615,6 +635,105 @@ const LOGO_FONT = {
 
 
 // =====================================================================
+// Maps: each one is a building of its own size, look and furniture.
+// The run moves to the next map after every Commander (see Game.nextMap).
+//   bl / br   exterior wall columns; (br - bl - 1) must be a multiple of 6 (slab width)
+//   slabs     roof + office floors; the lobby sits between the last slab and the street
+//   roofRow   sky rows above the roof (keeps tall phone screens filled)
+//   gaps      slab tiles that start broken: (k, i) => true, k = slab, i = tile index
+//   noWall    storeys left open to the outside: (k, side) => true, side -1 left / 1 right
+// =====================================================================
+const MAPS = [
+  {
+    id: 'tower', tr: 'MATRİSK KULESİ', en: 'MATRISK TOWER',
+    bl: 10, br: 71, slabs: 11, roofRow: 22,
+    carries: ['desk', 'chair', 'chair2', 'trash', 'plant'],
+    theme: {
+      wall: ['#1a2420', '#232f2a'], lobby: ['#1f2624', '#2a3330'], back: 'windows',
+      slab: '#2f3934', slabTop: '#4a5751', roofTop: '#56625c', slabDark: '#252d29',
+      outer: '#323c38', outerTop: '#4b5853', column: ['#29342f', '#35433c', '#1c2521'],
+      light: 'rgba(190,255,220,0.12)', lamp: '#d6f2e1', label: 'rgba(255,79,139,0.4)', sky: [18, 22, 22],
+      roof: 'tower', decor: 'screen',
+    },
+    furnish(game) {
+      for (let k = 1; k < SLABS; k++) {
+        const y = FLOOR_Y[k], left = k % 2 === 0;
+        if (k % 3 !== 0) {
+          const dx = left ? IN_L + 64 : IN_R - 82;
+          game.spawnItem('desk', dx, y, left ? 1 : -1);
+          game.spawnItem('chair2', dx + (left ? -32 : 34), y, left ? 1 : -1);
+          if (k % 4 === 1) game.spawnItem('chair', dx + (left ? 34 : -36), y, left ? -1 : 1);
+        }
+        if (k % 2 === 1) {
+          game.spawnItem('plant', IN_L + 215, y, -1);
+          game.spawnItem('plant', IN_L + 265, y, 1);
+        }
+        if (k % 3 === 1) game.spawnItem('trash', left ? IN_R - 30 : IN_L + 30, y, 1);
+      }
+      game.spawnItem('plant', IN_L + 40, STREET_Y, 1);
+      game.spawnItem('plant', IN_R - 40, STREET_Y, -1);
+      game.spawnItem('trash', IN_L + 200, STREET_Y, 1);
+    },
+  },
+  {
+    // Wide and low: long floors full of server racks, cold light, no windows
+    id: 'datacenter', tr: 'SUNUCU MERKEZİ', en: 'DATA CENTER',
+    bl: 8, br: 99, slabs: 6, roofRow: 28,
+    carries: ['rack', 'chair', 'trash', 'rack'],
+    theme: {
+      wall: ['#121a22', '#18232d'], lobby: ['#161e26', '#1f2a33'], back: 'racks',
+      slab: '#29313a', slabTop: '#4b5a6b', roofTop: '#56677a', slabDark: '#1f262e',
+      outer: '#2b3540', outerTop: '#46566a', column: ['#232d38', '#30404f', '#18202a'],
+      light: 'rgba(120,200,255,0.13)', lamp: '#bfe6ff', label: 'rgba(120,200,255,0.45)', sky: [14, 18, 26],
+      roof: 'cooling', decor: 'panel',
+    },
+    furnish(game) {
+      const w = IN_R - IN_L;
+      for (let k = 1; k < SLABS; k++) {
+        const y = FLOOR_Y[k];
+        // Two rows of racks with an aisle in the middle
+        for (const f of [0.1, 0.2, 0.68, 0.8]) if ((k + Math.round(f * 10)) % 3 !== 0) game.spawnItem('rack', IN_L + Math.round(w * f), y, f < 0.5 ? 1 : -1);
+        if (k % 2 === 0) game.spawnItem('chair', IN_L + Math.round(w * 0.45), y, 1);
+        if (k % 2 === 1) game.spawnItem('trash', IN_L + Math.round(w * 0.55), y, 1);
+      }
+      game.spawnItem('rack', IN_L + 60, STREET_Y, 1);
+      game.spawnItem('trash', IN_R - 70, STREET_Y, 1);
+      game.spawnItem('chair', IN_L + Math.round(w * 0.5), STREET_Y, -1);
+    },
+  },
+  {
+    // Narrow and tall, still being built: open sides, missing slabs, barrels everywhere
+    id: 'site', tr: 'İNŞAAT ALANI', en: 'CONSTRUCTION SITE',
+    bl: 20, br: 63, slabs: 14, roofRow: 22,
+    carries: ['barrel', 'trash', 'barrel', 'chair'],
+    gaps: (k, i) => k >= 2 && k < 13 && k % 2 === 0 && i === (k * 5) % 7,
+    noWall: (k, side) => k < 4 ? side === (k % 2 ? 1 : -1) : k === 7 && side === 1,
+    theme: {
+      wall: ['#26231f', '#2f2b25'], lobby: ['#262420', '#312d27'], back: 'bare',
+      slab: '#3b3833', slabTop: '#5f594d', roofTop: '#6a6356', slabDark: '#2b2925',
+      outer: '#3a3630', outerTop: '#5a5348', column: ['#36322b', '#454037', '#24211d'],
+      light: 'rgba(255,205,120,0.12)', lamp: '#ffe2a8', label: 'rgba(255,190,80,0.55)', sky: [22, 20, 18],
+      roof: 'crane', decor: 'sign',
+    },
+    furnish(game) {
+      const w = IN_R - IN_L;
+      for (let k = 1; k < SLABS; k++) {
+        const y = FLOOR_Y[k];
+        if (k % 3 !== 2) game.spawnItem('barrel', IN_L + Math.round(w * (k % 2 ? 0.2 : 0.75)), y, 1);
+        if (k % 4 === 1) game.spawnItem('barrel', IN_L + Math.round(w * 0.3), y, -1);
+        if (k % 5 === 3) game.spawnItem('trash', IN_L + Math.round(w * 0.55), y, 1);
+        if (k % 6 === 4) game.spawnItem('chair', IN_L + Math.round(w * 0.45), y, 1);
+      }
+      game.spawnItem('barrel', IN_L + 40, STREET_Y, 1);
+      game.spawnItem('barrel', IN_R - 50, STREET_Y, -1);
+      game.spawnItem('trash', 60, STREET_Y, 1);
+    },
+  },
+];
+const mapName = m => (SETTINGS.lang === 'en' ? m.en : m.tr);
+setMapGeometry(MAPS[0]);
+
+// =====================================================================
 // Language (TR / EN) and player settings
 // =====================================================================
 const STRINGS = {
@@ -640,7 +759,7 @@ const STRINGS = {
     hp: 'CAN', focus: 'ODAK', held: 'ELDE', level: 'SEVİYE', kills: 'AJAN', score: 'SKOR', next: 'SONRAKİ',
     combo: 'KOMBO', record: 'REKOR', ammo: 'MERMİ', dura: 'DAYANIK', throwIt: 'A: FIRLAT', liftedAgent: 'AJAN',
     btReady: '▶ YAVAŞLAT', btActive: '◉ BULLET-TIME ◉', survive: 'HAYATTA KAL', levelUp: 'SEVİYE',
-    scanHeal: 'CAN+15', scanAgent: 'AJAN!', lobby: 'LOBİ', floor: 'KAT', sign: 'MATRİSK A.Ş.',
+    scanHeal: 'CAN+15', scanAgent: 'AJAN!', lobby: 'LOBİ', floor: 'KAT', sign: 'MATRİSK A.Ş.', signDc: 'VERİ MERKEZİ', signSite: 'ŞANTİYE',
     qMedium: '> ORTA KALİTE <', qLowMsg: '> DÜŞÜK KALİTE <',
     shop: 'MAĞAZA', shopHint: 'Krediler Ajanları indirerek, seviye atlayarak ve kombo yaparak kazanılır.',
     wear: 'GİY', worn: 'GİYİLİ ✓', runCoins: 'KAZANILAN KREDİ', credits: 'KREDİ',
@@ -652,13 +771,14 @@ const STRINGS = {
     optSpeed: 'Neox hızı', spSlow: 'YAVAŞ', spMid: 'ORTA', spFast: 'HIZLI',
     optAim: 'Otomatik dön', optHints: 'İpuçları', optHand: 'Kontrol yönü', handR: 'SAĞ', handL: 'SOL', optHaptic: 'Titreşim',
     comboX: 'KOMBO', comboFocus: 'ODAK+', comboHeal: 'CAN+10', comboMax: 'ODAK DOLU',
-    bossIn: 'KOMUTAN GELDİ!', bossName: 'KOMUTAN', bossDown: 'KOMUTAN DÜŞTÜ!',
+    bossIn: 'KOMUTAN GELDİ!', bossName: 'KOMUTAN', bossDown: 'KOMUTAN DÜŞTÜ!', zoneClear: 'BÖLGE TEMİZLENDİ', building: 'BİNA', collapse: 'BİNA ÇÖKÜYOR!', collapseSub: 'Sokağa in ya da tamir kiti bul', escaped: 'KURTULDUN!', crushed: 'ENKAZ ALTINDA KALDIN', collapseStop: 'ÇÖKÜŞ DURDU', repaired: 'BİNA ONARILDI', nextZone: 'SIRADAKİ', zoneBonus: 'YENİ BÖLGE · +250',
     tipMoveT: 'Yön pediyle yürü · ▲ zıpla · ▼ alt kata in', tipMoveK: '← → yürü · ↑ zıpla · ↓ alt kata in',
     tipHitT: 'A ile vur · basılı tut: kombo', tipHitK: 'A ile vur · basılı tut: kombo',
     tipGrabT: 'Silahın / eşyanın üstündeyken S ile al', tipGrabK: 'Silahın / eşyanın üstündeyken S ile al',
     tipThrowT: 'Elindekini A ile fırlat', tipThrowK: 'Elindekini A ile fırlat',
     tipBtT: 'Odak doldu! BT tuşu zamanı yavaşlatır', tipBtK: 'Odak doldu! SPACE zamanı yavaşlatır',
     tipRunT: 'Pedi kenara kadar it: koş', tipRunK: 'Aynı yöne iki kez bas ya da SHIFT: koş',
+    tipRepairT: 'Bina yıprandı: sarı tamir kiti katları onarır (S ile al)', tipRepairK: 'Bina yıprandı: sarı tamir kiti katları onarır (S ile al)',
     tipHealT: 'Yeşil çantalar can verir: üstüne gelip S', tipHealK: 'Yeşil çantalar can verir: üstüne gelip S',
   },
   en: {
@@ -683,7 +803,7 @@ const STRINGS = {
     hp: 'HP', focus: 'FOCUS', held: 'HELD', level: 'LEVEL', kills: 'KILLS', score: 'SCORE', next: 'NEXT',
     combo: 'COMBO', record: 'BEST', ammo: 'AMMO', dura: 'DURAB', throwIt: 'A: THROW', liftedAgent: 'AGENT',
     btReady: '▶ SLOW-MO', btActive: '◉ BULLET-TIME ◉', survive: 'SURVIVE', levelUp: 'LEVEL',
-    scanHeal: 'HP+15', scanAgent: 'AGENT!', lobby: 'LOBBY', floor: 'FLOOR', sign: 'MATRISK INC.',
+    scanHeal: 'HP+15', scanAgent: 'AGENT!', lobby: 'LOBBY', floor: 'FLOOR', sign: 'MATRISK INC.', signDc: 'DATA CENTER', signSite: 'SITE OFFICE',
     qMedium: '> MEDIUM QUALITY <', qLowMsg: '> LOW QUALITY <',
     shop: 'SHOP', shopHint: 'Earn credits by taking down Agents, levelling up and chaining combos.',
     wear: 'WEAR', worn: 'WORN ✓', runCoins: 'CREDITS EARNED', credits: 'CREDITS',
@@ -695,13 +815,14 @@ const STRINGS = {
     optSpeed: 'Neox speed', spSlow: 'SLOW', spMid: 'MEDIUM', spFast: 'FAST',
     optAim: 'Auto-face', optHints: 'Tips', optHand: 'Layout', handR: 'RIGHT', handL: 'LEFT', optHaptic: 'Vibration',
     comboX: 'COMBO', comboFocus: 'FOCUS+', comboHeal: 'HP+10', comboMax: 'FOCUS FULL',
-    bossIn: 'COMMANDER INCOMING!', bossName: 'COMMANDER', bossDown: 'COMMANDER DOWN!',
+    bossIn: 'COMMANDER INCOMING!', bossName: 'COMMANDER', bossDown: 'COMMANDER DOWN!', zoneClear: 'ZONE CLEARED', building: 'BUILDING', collapse: 'BUILDING COLLAPSING!', collapseSub: 'Get down to the street or find a repair kit', escaped: 'YOU MADE IT OUT!', crushed: 'CAUGHT IN THE RUBBLE', collapseStop: 'COLLAPSE STOPPED', repaired: 'BUILDING REPAIRED', nextZone: 'NEXT', zoneBonus: 'NEW ZONE · +250',
     tipMoveT: 'Walk with the pad · ▲ jump · ▼ drop a floor', tipMoveK: '← → walk · ↑ jump · ↓ drop a floor',
     tipHitT: 'A to hit · hold for combos', tipHitK: 'A to hit · hold for combos',
     tipGrabT: 'Stand on a weapon / object and press S', tipGrabK: 'Stand on a weapon / object and press S',
     tipThrowT: 'Press A to throw what you hold', tipThrowK: 'Press A to throw what you hold',
     tipBtT: 'Focus full! BT slows down time', tipBtK: 'Focus full! SPACE slows down time',
     tipRunT: 'Push the pad to its edge to run', tipRunK: 'Double-tap a direction or hold SHIFT to run',
+    tipRepairT: 'The building is worn: the yellow repair kit mends floors (S to grab)', tipRepairK: 'The building is worn: the yellow repair kit mends floors (S to grab)',
     tipHealT: 'Green kits heal: stand on one and press S', tipHealK: 'Green kits heal: stand on one and press S',
   },
 };
@@ -709,7 +830,7 @@ const ITEM_NAMES_EN = {
   none: 'FISTS', staff: 'STAFF', pistol: 'PISTOL', sword: 'KATANA', phazer: 'PHAZER', shotgun: 'SHOTGUN',
   grenade: 'GRENADE', steel: 'STEEL PIPE', post: 'LAMP POST', desk: 'DESK', chair: 'CHAIR', chair2: 'ARMCHAIR',
   trash: 'TRASH CAN', plant: 'POT PLANT', agent: 'AGENT', antenna: 'ANTENNA', lamp: 'STREET LAMP', heal: 'FIRST AID',
-  emp: 'EMP', crate: 'AMMO CRATE', hostage: 'HOSTAGE', shock: 'SHOCK BOMB',
+  emp: 'EMP', crate: 'AMMO CRATE', hostage: 'HOSTAGE', shock: 'SHOCK BOMB', rack: 'SERVER RACK', barrel: 'BARREL', repair: 'REPAIR KIT',
 };
 
 const SETTINGS_KEY = 'rosabullets_settings', SCORES_KEY = 'rosabullets_scores';
@@ -1830,14 +1951,18 @@ const tileStage = hp => Math.min(3, Math.floor((TILE_HP - hp) / 10));
 class TileMap {
   constructor(game) {
     this.game = game;
-    this.solid = new Int8Array(GW * GH);
-    this.ref = new Int16Array(GW * GH);
     this.tiles = [];
     this.healQueue = [];
     this.healTime = 0;
   }
 
-  reset() {
+  // Build the current map's building (geometry from setMapGeometry, layout from the map definition)
+  reset(def) {
+    this.def = def;
+    if (!this.solid || this.solid.length !== GW * GH) {
+      this.solid = new Int8Array(GW * GH);
+      this.ref = new Int16Array(GW * GH);
+    }
     this.solid.fill(0);
     this.ref.fill(-1);
     this.tiles = [];
@@ -1851,14 +1976,18 @@ class TileMap {
     // Floor slabs: roof + 10 office floors
     for (let k = 0; k < SLABS; k++) {
       const row = slabRow(k);
-      for (let c = BL + 1; c < BR; c += 6) this.addTile(k === 0 ? 'roof' : 'slab', c, row);
+      for (let c = BL + 1, i = 0; c < BR; c += 6, i++) {
+        const t = this.addTile(k === 0 ? 'roof' : 'slab', c, row);
+        // Unfinished floors: these holes never heal
+        if (def.gaps && def.gaps(k, i)) { t.hp = 0; t.fixedGap = true; this.applyTile(t); }
+      }
     }
     // Exterior walls: one window tile per storey, glass doors in the lobby
     for (let k = 0; k < SLABS; k++) {
       const top = slabRow(k) + 1;
       if (k < SLABS - 1) {
-        this.addTile('wall', BL, top);
-        this.addTile('wall', BR, top);
+        if (!(def.noWall && def.noWall(k, -1))) this.addTile('wall', BL, top);
+        if (!(def.noWall && def.noWall(k, 1))) this.addTile('wall', BR, top);
       } else {
         this.addTile('door', BL, top);
         this.addTile('door', BR, top);
@@ -1866,9 +1995,10 @@ class TileMap {
     }
     // Decor screens on the back wall of every office floor
     const r = prng(1234);
+    const iw = BR - BL - 1;
     for (let k = 1; k < SLABS; k++) {
       const row = slabRow(k) - 6;
-      const c0 = BL + 4 + Math.floor(r() * 10), c1 = BL + 34 + Math.floor(r() * 12);
+      const c0 = BL + 4 + Math.floor(r() * iw * 0.15), c1 = BL + Math.floor(iw * 0.55) + Math.floor(r() * iw * 0.2);
       this.addTile('decor', c0, row);
       this.addTile('decor', c1, row);
     }
@@ -1909,6 +2039,7 @@ class TileMap {
     const t = this.tiles[id];
     if (!t) return;
     if (t.hp === 0 && dam > 0) return;
+    if (t.fixedGap) return;
     if (t.hp === TILE_HP && dam < 0) return;
     const before = tileStage(t.hp);
     t.hp = clamp(t.hp - dam, 0, TILE_HP);
@@ -1927,6 +2058,29 @@ class TileMap {
         game.particles.sparks(x, y, -1, 6, ROSA, 80);
       }
     }
+  }
+
+  // How whole the building still is, 0..1: floors and outer walls (built-in holes don't count)
+  integrity() {
+    let hp = 0, n = 0;
+    for (const t of this.tiles) {
+      if (t.fixedGap || (t.kind !== 'slab' && t.kind !== 'wall')) continue;
+      hp += t.hp; n++;
+    }
+    return n ? hp / (n * TILE_HP) : 1;
+  }
+
+  // Repair kit: every tile within `rows` of a point is made whole at once
+  repairAround(x, y, rows) {
+    const r0 = Math.floor(y / GRID) - rows, r1 = Math.floor(y / GRID) + rows;
+    let n = 0;
+    for (const t of this.tiles) {
+      if (t.fixedGap || t.hp >= TILE_HP || t.row + t.h < r0 || t.row > r1) continue;
+      t.hp = TILE_HP; this.applyTile(t); n++;
+      void x;
+    }
+    this.healQueue = this.healQueue.filter(id => this.tiles[id].hp < TILE_HP);
+    return n;
   }
 
   // One queued tile heals 10 HP per heal tick until it is whole again
@@ -2721,6 +2875,13 @@ function controlStand(a) {
         t.hp = 0;
         return;
       }
+      if (t.type_name === 'repair' && a.on_pickup && a === game.player) {
+        a.goto = a.on_pickup;
+        game.useRepairKit(a);
+        t.goto = 'heal_die';
+        t.hp = 0;
+        return;
+      }
       if (t.type_name === 'heal' && a.on_pickup) {
         a.goto = a.on_pickup;
         a.score += 15;
@@ -2810,7 +2971,7 @@ function aiComputer(a) {
     // Stuck too often: wander to a random spot, maybe one floor up or down
     if (a.ai_tries > AI_MAX_TRIES) {
       a.ai_tries = 0;
-      a.ai_target_x = IN_L + 42 + randInt(0, 8) * 48;
+      a.ai_target_x = IN_L + 30 + Math.round(rand(0, 1) * (IN_R - IN_L - 60));
       a.ai_dir = a.xp > a.ai_target_x ? -1 : 1;
       if (a.on_ground && Math.random() < 0.5) {
         if (a.yp >= FLOOR_Y[FLOOR_Y.length - 1]) a.ai_target_y = FLOOR_Y[FLOOR_Y.length - 2];
@@ -2835,7 +2996,7 @@ function aiComputer(a) {
     if (a.weapon.type === 'none' && !a.heavyBody) {
       let best = null, bd = AI_MIN_DIST_PICKUP;
       for (const t of game.actors) {
-        if (t.team !== TEAM_NONE || t.type_name === 'fixed' || t.type_name === 'heal' || !t.type_name) continue;
+        if (t.team !== TEAM_NONE || t.type_name === 'fixed' || t.type_name === 'heal' || t.type_name === 'repair' || !t.type_name) continue;
         if (t.type_name !== 'weapon' && t.type_name !== 'carry') continue;
         if (t.body_type === 0 || t.hp <= 0 || !t.on_ground || t.removed) continue;
         let d = Math.hypot(a.xp - t.xp, a.yp - t.yp);
@@ -3072,6 +3233,7 @@ class Game {
     this.screenBack = 'menu';  // where "back" returns from scores / settings
     this.lastRank = -1;        // row to highlight in the score table
     this.slot = null;          // save slot of the current run
+    this.mapIdx = 0;           // which building the run is in (MAPS)
     this.saveT = 0;            // seconds since the last autosave
     this.hurt = 0;             // red screen-edge flash when Neox takes damage
     this.isTouch = window.matchMedia('(pointer: coarse)').matches;
@@ -3246,7 +3408,8 @@ class Game {
   }
   show(el, on) { el.classList.toggle('hidden', !on); }
 
-  start() {
+  start(mapIdx = 0) {
+    this.mapIdx = mapIdx;
     this.audio.init();
     this.audio.startMusic();
     this.audio.musicOff = false;
@@ -3320,8 +3483,13 @@ class Game {
   }
 
   // ---------- world setup ----------
+  mapDef() { return MAPS[this.mapIdx] || MAPS[0]; }
+
   reset() {
-    this.map.reset();
+    const def = this.mapDef();
+    setMapGeometry(def);
+    this.map.reset(def);
+    if (this.renderer.bgMap !== def.id) this.renderer.rebuildBuilding();
     this.actors = [];
     this.toAdd = [];
     this.particles.clear();
@@ -3336,6 +3504,8 @@ class Game {
     this.combo = 0; this.bestCombo = 0; this.comboTimer = 0;
     this.runQueue = [-1, -1, -1, -1]; this.runZero = 0;
     this.ended = false; this.overTimer = 0;
+    this.mapTimer = 0; this.fade = 0;   // move to the next map after a Commander
+    this.integrity = 1; this.integT = 0; this.repairT = 0; this.collapse = null; this.moveKeepBoss = false;
     this.lives = difficulty().lives; this.respawnTimer = 0; this.lifeLostAt = -1;
     this.runCoins = 0; this.coinFlash = 0; this.boss = null; this.runTime = 0;
     this.patches = {}; this.patchDelay = 0; this.patchChoice = null; this.regenT = 0;
@@ -3482,7 +3652,7 @@ class Game {
 
   // Item fades in at a random spot of a random floor
   appearItem(type) {
-    const x = IN_L + 42 + randInt(0, 8) * 48;
+    const x = IN_L + 30 + Math.round(rand(0, 1) * (IN_R - IN_L - 60) / 24) * 24;
     const y = choose(FLOOR_Y) - 3;
     const a = this.spawnItem(type, x, y, Math.random() < 0.5 ? -1 : 1);
     a.on_ground = false;
@@ -3499,34 +3669,16 @@ class Game {
     this.patches = this.patches || {};
     this.applySpeed();
     // Three Agents to start with: roof (katana), lower offices, lobby (pistol)
-    const a1 = this.spawnChar('agent', IN_L + 330, FLOOR_Y[0], 1); a1.pendingWeapon = 'sword';
-    const a2 = this.spawnChar('agent', IN_L + 300, FLOOR_Y[FLOOR_Y.length - 3], -1);
-    const a3 = this.spawnChar('agent', IN_L + 120, STREET_Y, -1); a3.pendingWeapon = 'pistol';
-    void a2; void a3;
+    const iw = IN_R - IN_L;
+    const a1 = this.spawnChar('agent', IN_L + Math.round(iw * 0.69), FLOOR_Y[0], 1); a1.pendingWeapon = 'sword';
+    this.spawnChar('agent', IN_L + Math.round(iw * 0.62), FLOOR_Y[FLOOR_Y.length - 3], -1);
+    const a3 = this.spawnChar('agent', IN_L + Math.round(iw * 0.25), STREET_Y, -1); a3.pendingWeapon = 'pistol';
     // Rooftop antennas and street lamps hide improvised weapons
-    this.spawnItem('antenna', IN_L + 140, FLOOR_Y[0], 1);
-    this.spawnItem('antenna', IN_R - 110, FLOOR_Y[0], -1);
+    this.spawnItem('antenna', IN_L + Math.round(iw * 0.3), FLOOR_Y[0], 1);
+    this.spawnItem('antenna', IN_R - Math.round(iw * 0.23), FLOOR_Y[0], -1);
     this.spawnItem('lamp', 50, STREET_Y, 1);
     this.spawnItem('lamp', MAP_W - 50, STREET_Y, -1);
-    // Furnish the offices: desk sets, plants and bins alternate between floors
-    for (let k = 1; k < SLABS; k++) {
-      const y = FLOOR_Y[k];
-      const left = k % 2 === 0;
-      if (k % 3 !== 0) {
-        const dx = left ? IN_L + 64 : IN_R - 82;
-        this.spawnItem('desk', dx, y, left ? 1 : -1);
-        this.spawnItem('chair2', dx + (left ? -32 : 34), y, left ? 1 : -1);
-        if (k % 4 === 1) this.spawnItem('chair', dx + (left ? 34 : -36), y, left ? -1 : 1);
-      }
-      if (k % 2 === 1) {
-        this.spawnItem('plant', IN_L + 215, y, -1);
-        this.spawnItem('plant', IN_L + 265, y, 1);
-      }
-      if (k % 3 === 1) this.spawnItem('trash', left ? IN_R - 30 : IN_L + 30, y, 1);
-    }
-    this.spawnItem('plant', IN_L + 40, STREET_Y, 1);
-    this.spawnItem('plant', IN_R - 40, STREET_Y, -1);
-    this.spawnItem('trash', IN_L + 200, STREET_Y, 1);
+    this.mapDef().furnish(this);
   }
 
   // ---------- sound helpers: only things inside the camera make noise ----------
@@ -4173,6 +4325,7 @@ class Game {
       this.addShake(8);
       this.audio.bossDown();
       this.audio.setTrack(this.runTrack());
+      this.mapTimer = MAP_MOVE_TIME;
     }
     let enemies = 0, carries = 0, weapons = 0;
     for (const a of this.actors) {
@@ -4214,7 +4367,7 @@ class Game {
       } else {
         this.audio.setTrack(this.runTrack());
       }
-      if (carries <= 3) this.appearItem(choose(CARRIES));
+      if (carries <= 3) this.appearItem(choose(this.mapDef().carries));
       // A tied-up hostage now and then (one at a time)
       if (lvl >= 1 && Math.random() < 0.45 && !this.actors.some(h => h.type_name === 'hostage' && !h.removed && !h.freed)) {
         this.appearItem('hostage');
@@ -4228,6 +4381,102 @@ class Game {
     this.levelDelay = clamp(AI_MAX_DELAY - p.kills - AI_MIN_DELAY, AI_MIN_DELAY, AI_MAX_DELAY);
     const want = clamp(lvl, MIN_ENEMIES, MAX_ENEMIES);
     for (let i = enemies; i < want; i++) this.spawnSkyAgent(weapons <= 5);
+  }
+
+  // After a Commander: announce the next building, fade out, rebuild there with the same run
+  updateMapMove(dt) {
+    const before = this.mapTimer;
+    if (this.respawnTimer > 0 || this.patchDelay > 0) return;   // wait for Neox to be back up
+    this.mapTimer -= dt;
+    const next = MAPS[(this.mapIdx + 1) % MAPS.length];
+    if (before > 2.4 && this.mapTimer <= 2.4) this.setBanner(tx('zoneClear'), `${tx('nextZone')}: ${mapName(next)}`, 2.4);
+    if (this.mapTimer < 1) this.fade = Math.min(1, 1 - this.mapTimer);
+    if (this.mapTimer <= 0) this.nextMap();
+  }
+  nextMap() {
+    const run = this.snapshotRun();
+    if (!this.moveKeepBoss) run.boss = false;   // a Commander outlives a collapse, not his own defeat
+    this.moveKeepBoss = false;
+    run.hp = Math.max(run.hp, PLAYER_HP);       // a breather between buildings
+    this.mapIdx = (this.mapIdx + 1) % MAPS.length;
+    this.reset();
+    this.applyRun(run);
+    this.player.score += 250;
+    this.earn(10);
+    this.fade = 1;
+    this.setBanner(mapName(this.mapDef()), tx('zoneBonus'), 2.6);
+    this.saveT = 15;
+  }
+
+  // ---------- building integrity ----------
+  updateBuilding(dt) {
+    if ((this.integT += dt) >= 0.5) { this.integT = 0; this.integrity = this.map.integrity(); }
+    const c = this.collapse;
+    if (!c) {
+      if (this.mapTimer > 0) return;
+      if (this.integrity < COLLAPSE_AT) { this.startCollapse(); return; }
+      // A repair kit shows up now and then while the building is hurting
+      if (this.integrity < REPAIR_AT && !this.actors.some(t => t.type_name === 'repair' && !t.removed && t.hp > 0)) {
+        if ((this.repairT += dt) >= 12) { this.repairT = 0; this.appearItem('repair'); }
+      } else {
+        this.repairT = 0;
+      }
+      return;
+    }
+    c.t -= dt;
+    if ((c.quake -= dt) <= 0) {
+      // Aftershocks: a random floor slab cracks further and dust falls
+      c.quake = rand(0.5, 0.9);
+      const slabs = this.map.tiles.filter(t => t.kind === 'slab' && t.hp > 0 && !t.fixedGap);
+      if (slabs.length) {
+        const t = choose(slabs);
+        this.map.tileBreak(t.id, 1, 14);
+      }
+      this.addShake(3);
+      const p = this.player;
+      this.particles.debris(p.xp + rand(-120, 120), this.cam.y + 10, 4, ['#55584f', '#6b6f68', '#3c4541'], 40);
+    }
+    if (c.t <= 0) this.endCollapse();
+  }
+  startCollapse() {
+    this.collapse = { t: COLLAPSE_TIME, quake: 0.3 };
+    this.setBanner(tx('collapse'), tx('collapseSub'), 3);
+    this.audio.bossIntro();
+    this.haptic('heavy');
+    this.addShake(10);
+    if (!this.actors.some(t => t.type_name === 'repair' && !t.removed && t.hp > 0)) this.appearItem('repair');
+  }
+  endCollapse() {
+    const p = this.player;
+    this.collapse = null;
+    const safe = p.hp > 0 && p.yp >= STREET_Y - 2;
+    if (safe) {
+      this.setBanner(tx('escaped'), '+300', 2.2);
+      p.score += 300;
+      this.earn(8);
+      this.audio.respawn();
+    } else {
+      this.setBanner(tx('crushed'), null, 2.2);
+      if (p.hp > 0) this.gameEnd();
+    }
+    this.addShake(14);
+    this.particles.debris(p.xp, p.yp - 60, 30, ['#55584f', '#6b6f68', '#3c4541', '#2b2f2d'], 160);
+    if (this.ended) return;
+    this.moveKeepBoss = true;
+    this.mapTimer = 1.2;   // straight on to the next building
+  }
+  useRepairKit(a) {
+    const n = this.map.repairAround(a.xp, a.yp, STOREY * 2 + 4);
+    this.integrity = this.map.integrity();
+    a.actorScan(tx('repaired'));
+    this.particles.ring(a.xp, a.yp - 20, 120, '255,205,90', 0.6);
+    this.audio.buy();
+    this.haptic('success');
+    a.score += 20 + n * 2;
+    if (this.collapse) {
+      if (this.integrity >= COLLAPSE_AT + 0.05) { this.collapse = null; this.setBanner(tx('collapseStop'), null, 2); }
+      else this.collapse.t += 8;
+    }
   }
 
   // Neox went down: lose a life, or end the run when none are left
@@ -4429,7 +4678,7 @@ class Game {
     }
     this.flushAdds();
     if (this.actors.some(a => a.removed)) this.actors = this.actors.filter(a => !a.removed);
-    if (doW) {
+    if (doW && !this.collapse) {   // a collapsing building no longer mends itself
       if (this.map.healTime++ > TILE_HEAL_DELAY - this.level) {
         this.map.healTime = 0;
         this.map.runHeal();
@@ -4490,6 +4739,7 @@ class Game {
       } else {
         this.noBombT = 0;
       }
+      this.updateBuilding(dt);
       if (this.patchN('regen') && (this.regenT += dt) >= 3) {
         this.regenT = 0;
         if (this.player.hp < PLAYER_HP) this.player.hp = Math.min(PLAYER_HP, this.player.hp + this.patchN('regen'));
@@ -4536,6 +4786,8 @@ class Game {
       this.respawnTimer -= dt;
       if (this.respawnTimer <= 0) this.respawn();
     }
+    if (this.mapTimer > 0 && this.state === 'playing' && !this.ended) this.updateMapMove(dt);
+    else if (this.fade > 0 && this.mapTimer <= 0) this.fade = Math.max(0, this.fade - dt * 1.5);
     if (this.ended && this.state === 'playing') {
       this.overTimer -= dt;
       if (this.overTimer <= 0) this.gameOver();
@@ -4568,6 +4820,7 @@ class Game {
       ['Shield', () => this.actors.some(t => t.shieldHp > 0 && t.hp > 0 && Math.abs(t.xp - p.xp) < 140 && Math.abs(t.yp - p.yp) < 20)],
       ['Drone', () => this.actors.some(t => t.kind === 'drone' && !t.removed && Math.abs(t.xp - p.xp) < 150)],
       ['Hostage', () => this.actors.some(t => t.type_name === 'hostage' && !t.freed && !t.removed && Math.abs(t.xp - p.xp) < 160 && Math.abs(t.yp - p.yp) < 20)],
+      ['Repair', () => this.integrity < REPAIR_AT && this.actors.some(t => t.type_name === 'repair' && !t.removed && t.hp > 0)],
       ['Run', () => this.runTime > 25],
     ];
     for (const [name, ok] of checks) {
@@ -4645,10 +4898,6 @@ function cleanSaveName(v, i) {
   const s = String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, SAVE_NAME_MAX);
   return s || `${tx('slotDefault')} ${i + 1}`;
 }
-function fmtDate(t) {
-  const d = new Date(t || 0);
-  return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getFullYear()).slice(2)}`;
-}
 
 Object.assign(Game.prototype, {
   // ---------- snapshot / restore ----------
@@ -4661,6 +4910,7 @@ Object.assign(Game.prototype, {
       patches: Object.assign({}, this.patches), runCoins: this.runCoins, bestCombo: this.bestCombo,
       runTime: Math.round(this.runTime), focus: Math.round(this.focus), freed: p.freed || 0,
       boss: !!(this.boss && this.boss.hp > 0), patchPending: this.patchDelay > 0 || this.state === 'patch',
+      map: this.mapIdx, moving: this.mapTimer > 0 || !!this.collapse,
     };
   },
 
@@ -4692,6 +4942,7 @@ Object.assign(Game.prototype, {
     if (lvl >= 2) for (let n = 0; n < Math.min(3, 1 + Math.floor((lvl - 2) / 3)); n++) this.spawnDrone();
     if (r.boss) this.spawnSkyAgent(true, 'boss');
     if (r.patchPending) this.patchDelay = 1.4;
+    if (r.moving) this.mapTimer = 2.5;   // saved right after a Commander: still heading to the next building
     this.flushAdds();
     this.audio.switchNow(this.boss ? 'boss' : this.runTrack());
   },
@@ -4727,10 +4978,10 @@ Object.assign(Game.prototype, {
     if (!s || !s.run) return;
     this.slot = i;
     this.loadingRun = true;
-    this.start();
+    this.start(clamp(s.run.map | 0, 0, MAPS.length - 1));
     this.applyRun(s.run);
     this.loadingRun = false;
-    this.setBanner(s.name, `${tx('levelUp')} ${this.level + 1}`, 2.4);
+    this.setBanner(s.name, `${mapName(this.mapDef())} · ${tx('levelUp')} ${this.level + 1}`, 2.4);
     s.t = Date.now();
     storeSaves();
   },
@@ -4782,7 +5033,7 @@ Object.assign(Game.prototype, {
         nm.textContent = s.name;
         if (s.run) {
           const r = s.run;
-          meta.textContent = `${tx('level')} ${Math.floor(r.kills / AI_KILLS_PER_LEVEL) + 1} · ${r.score} · ${'♥'.repeat(clamp(r.lives, 0, MAX_LIVES))} · ${fmtDate(s.t)}`;
+          meta.textContent = `${tx('level')} ${Math.floor(r.kills / AI_KILLS_PER_LEVEL) + 1} · ${r.score} · ${'♥'.repeat(clamp(r.lives, 0, MAX_LIVES))} · ${mapName(MAPS[r.map | 0] || MAPS[0])}`;
           btns.append(mk('sb go', tx('slotPlay'), () => this.continueSlot(i)));
         } else {
           meta.textContent = s.last ? `${tx('slotLast')}: ${s.last.s} · ${tx('level')} ${s.last.l}` : tx('slotNoRun');
@@ -5007,7 +5258,7 @@ class Renderer {
   }
 
   // Distant towers, drawn behind the building with parallax
-  buildSkyline() {
+  buildSkyline(sky = [18, 22, 22]) {
     const c = document.createElement('canvas');
     c.width = 900; c.height = 260;
     const g = c.getContext('2d');
@@ -5015,7 +5266,8 @@ class Renderer {
     let x = 0;
     while (x < c.width) {
       const w = 30 + Math.floor(r() * 50), h = 70 + Math.floor(r() * 170);
-      g.fillStyle = r() < 0.5 ? 'rgba(18,22,22,0.92)' : 'rgba(24,28,28,0.92)';
+      const lift = r() < 0.5 ? 0 : 6;
+      g.fillStyle = `rgba(${sky[0] + lift},${sky[1] + lift},${sky[2] + lift},0.92)`;
       g.fillRect(x, c.height - h, w, h);
       if (r() < 0.35) { g.fillRect(x + w / 2 - 1, c.height - h - 14, 2, 14); g.fillStyle = 'rgba(255,79,139,0.7)'; g.fillRect(x + w / 2 - 1, c.height - h - 15, 2, 2); }
       for (let wy = c.height - h + 6; wy < c.height - 6; wy += 7) {
@@ -5028,25 +5280,21 @@ class Renderer {
     return c;
   }
 
-  // The whole tower's static backdrop in world pixels (transparent sky)
+  // The whole building's static backdrop in world pixels (transparent sky), styled by the map
   buildBuilding() {
+    const def = this.game.mapDef ? this.game.mapDef() : MAPS[0], th = def.theme;
+    this.bgMap = def.id;
+    this.theme = th;
+    if (this.skyTint !== th.sky.join()) { this.skyTint = th.sky.join(); this.skyline = this.buildSkyline(th.sky); }
     const c = document.createElement('canvas');
     c.width = MAP_W; c.height = MAP_H;
     const g = c.getContext('2d');
     const r = prng(4242);
-    const x0 = IN_L, x1 = IN_R;
+    const x0 = IN_L, x1 = IN_R, iw = x1 - x0;
     const roofTop = ROOF_ROW * GRID + TY;
-    // Rooftop machinery (scenery only)
-    g.fillStyle = '#1d2321'; g.fillRect(x0 + 40, roofTop - 34, 46, 34);
-    g.fillStyle = '#28302d'; g.fillRect(x0 + 40, roofTop - 34, 46, 3);
-    for (let k = 0; k < 5; k++) { g.fillStyle = '#151a19'; g.fillRect(x0 + 44 + k * 9, roofTop - 28, 5, 22); }
-    g.fillStyle = '#232a27'; g.fillRect(x1 - 120, roofTop - 56, 34, 46); // water tank
-    g.fillStyle = '#2d3532'; g.fillRect(x1 - 122, roofTop - 60, 38, 6);
-    g.fillStyle = '#1a1f1e'; g.fillRect(x1 - 118, roofTop - 10, 4, 10); g.fillRect(x1 - 92, roofTop - 10, 4, 10);
-    g.fillStyle = 'rgba(255,79,139,0.55)'; g.font = 'bold 9px monospace'; g.textBaseline = 'top';
-    g.fillText('MATRİSK', x1 - 120, roofTop - 44);
+    this.drawRoofScenery(g, th.roof, x0, x1, roofTop);
     // Roof parapets on top of the outer walls
-    g.fillStyle = '#2b3330';
+    g.fillStyle = th.outer;
     g.fillRect(BL * GRID, roofTop - 6, GRID, 6); g.fillRect(BR * GRID, roofTop - 6, GRID, 6);
 
     for (let k = 0; k < SLABS; k++) {
@@ -5055,11 +5303,13 @@ class Renderer {
       const lobby = k === SLABS - 1;
       const hh = bottom - top;
       const grad = g.createLinearGradient(0, top, 0, bottom);
-      grad.addColorStop(0, lobby ? '#1f2624' : '#1a2420');
-      grad.addColorStop(1, lobby ? '#2a3330' : '#232f2a');
+      const pal = lobby ? th.lobby : th.wall;
+      grad.addColorStop(0, pal[0]);
+      grad.addColorStop(1, pal[1]);
       g.fillStyle = grad;
-      g.fillRect(x0, top, x1 - x0, hh);
-      if (!lobby) {
+      g.fillRect(x0, top, iw, hh);
+      if (lobby) this.drawLobby(g, def, x0, x1, top, bottom);
+      else if (th.back === 'windows') {
         // Back windows show the code rain outside: panes are cut out, then tinted glass
         for (let wx = x0 + 22; wx + 44 < x1 - 10; wx += 74) {
           const wy = top + 10, ww = 44, wh = hh - 30;
@@ -5072,48 +5322,77 @@ class Renderer {
           g.fillStyle = 'rgba(255,255,255,0.05)';
           for (let k2 = 0; k2 < 3; k2++) g.fillRect(wx + 4 + k2 * 6, wy + 2, 2, wh - 4);
         }
-        // Wainscot
-        g.fillStyle = '#18211d'; g.fillRect(x0, bottom - 9, x1 - x0, 9);
-        g.fillStyle = '#2f3d37'; g.fillRect(x0, bottom - 10, x1 - x0, 1);
-      } else {
-        // Lobby: marble panels, reception desk silhouette, company sign
-        for (let px = x0; px < x1; px += 24) {
-          g.fillStyle = (px / 24) % 2 ? '#26302d' : '#2a3431';
-          g.fillRect(px, top + 8, 23, hh - 8);
+        g.fillStyle = '#18211d'; g.fillRect(x0, bottom - 9, iw, 9);
+        g.fillStyle = '#2f3d37'; g.fillRect(x0, bottom - 10, iw, 1);
+      } else if (th.back === 'racks') {
+        // Server aisles along the back wall: tall cabinets with status LEDs, cable trays above
+        g.fillStyle = '#0e141a'; g.fillRect(x0, top + 4, iw, 4);
+        for (let cx = x0 + 6; cx < x1 - 6; cx += 3) { g.fillStyle = (cx / 3) % 2 ? '#1d2833' : '#16202a'; g.fillRect(cx, top + 8, 2, 3); }
+        for (let rx = x0 + 10; rx + 22 < x1 - 6; rx += 26) {
+          const ry = top + 14, rh = hh - 18;
+          g.fillStyle = '#0d1217'; g.fillRect(rx, ry, 22, rh);
+          g.fillStyle = '#1b242d'; g.fillRect(rx, ry, 22, 1); g.fillRect(rx, ry, 1, rh); g.fillRect(rx + 21, ry, 1, rh);
+          for (let u = ry + 4; u < ry + rh - 3; u += 4) {
+            g.fillStyle = '#141c24'; g.fillRect(rx + 2, u, 18, 3);
+            const v = r();
+            g.fillStyle = v < 0.55 ? 'rgba(120,255,170,0.75)' : v < 0.85 ? 'rgba(120,200,255,0.8)' : 'rgba(255,79,139,0.9)';
+            g.fillRect(rx + 3 + Math.floor(r() * 3) * 2, u + 1, 1, 1);
+          }
         }
-        g.fillStyle = '#1b2220'; g.fillRect(x0 + 142, bottom - 16, 80, 16);
-        g.fillStyle = '#323d39'; g.fillRect(x0 + 140, bottom - 18, 84, 3);
-        g.fillStyle = ROSA; g.font = 'bold 10px monospace'; g.textBaseline = 'top';
-        g.textAlign = 'center';
-        g.fillText(tx('sign'), x0 + 182, top + 16);
-        g.textAlign = 'left';
-        g.fillStyle = 'rgba(255,79,139,0.25)'; g.fillRect(x0 + 142, top + 28, 80, 1);
+        // Raised floor grates
+        g.fillStyle = '#121920'; g.fillRect(x0, bottom - 4, iw, 4);
+        g.fillStyle = '#26313c'; for (let gx = x0; gx < x1; gx += 12) g.fillRect(gx, bottom - 4, 1, 4);
+      } else {
+        // Bare concrete: formwork seams, rebar stubs, spray-painted marks, hazard tape
+        g.fillStyle = 'rgba(0,0,0,0.18)';
+        for (let sx = x0 + 30; sx < x1; sx += 48) g.fillRect(sx, top, 1, hh);
+        g.fillRect(x0, top + Math.round(hh / 2), iw, 1);
+        g.fillStyle = 'rgba(255,190,80,0.45)'; g.font = 'bold 7px monospace'; g.textBaseline = 'top';
+        if (k % 3 === 1) g.fillText('+' + (SLABS - 1 - k) * 3 + '.00', x0 + 12 + Math.floor(r() * iw * 0.4), top + 12);
+        for (let hx = x0; hx < x1; hx += 8) { g.fillStyle = (hx / 8) % 2 ? '#d9a531' : '#1c1a16'; g.fillRect(hx, bottom - 6, 8, 2); }
       }
       // Columns
+      const [c0, c1, c2] = th.column;
       for (let cx = x0 + 118; cx < x1 - 20; cx += 120) {
-        g.fillStyle = '#29342f'; g.fillRect(cx, top, 8, hh);
-        g.fillStyle = '#35433c'; g.fillRect(cx, top, 2, hh);
-        g.fillStyle = '#1c2521'; g.fillRect(cx + 6, top, 2, hh);
+        g.fillStyle = c0; g.fillRect(cx, top, 8, hh);
+        g.fillStyle = c1; g.fillRect(cx, top, 2, hh);
+        g.fillStyle = c2; g.fillRect(cx + 6, top, 2, hh);
       }
-      // Fluorescent ceiling lights with a soft cone
+      // Lights with a soft cone: tubes in offices and server rooms, bare bulbs on the site
       for (let lx = x0 + 40; lx < x1 - 30; lx += 96) {
         const cone = g.createLinearGradient(0, top, 0, top + 40);
-        cone.addColorStop(0, 'rgba(190,255,220,0.12)');
-        cone.addColorStop(1, 'rgba(190,255,220,0)');
+        cone.addColorStop(0, th.light);
+        cone.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = cone;
         g.beginPath();
         g.moveTo(lx, top + 2); g.lineTo(lx + 20, top + 2); g.lineTo(lx + 34, top + 40); g.lineTo(lx - 14, top + 40);
         g.closePath(); g.fill();
-        g.fillStyle = '#d6f2e1'; g.fillRect(lx, top, 20, 2);
+        g.fillStyle = th.lamp;
+        if (th.back === 'bare') { g.fillRect(lx + 9, top, 1, 5); g.fillRect(lx + 8, top + 5, 3, 3); }
+        else g.fillRect(lx, top, 20, 2);
       }
       // Floor number
-      g.fillStyle = 'rgba(255,79,139,0.4)';
+      g.fillStyle = th.label;
       g.font = 'bold 8px monospace';
       g.textBaseline = 'top';
       g.textAlign = 'right';
       g.fillText(lobby ? tx('lobby') : `${tx('floor')} ${SLABS - 1 - k}`, x1 - 6, top + 3);
       g.textAlign = 'left';
-      void r;
+    }
+    // Open sides of an unfinished building: scaffolding poles and planks against the facade
+    if (def.noWall) {
+      for (const side of [-1, 1]) {
+        const px = side < 0 ? BL * GRID - 12 : (BR + 1) * GRID + 4;
+        g.fillStyle = '#6b5a3c';
+        g.fillRect(px, roofTop + 4, 2, STREET_ROW * GRID - roofTop);
+        g.fillRect(px + 6, roofTop + 4, 2, STREET_ROW * GRID - roofTop);
+        for (let k = 1; k < SLABS; k++) {
+          const yy = slabRow(k) * GRID + TY;
+          g.fillStyle = '#4a3f2c'; g.fillRect(px - 1, yy, 10, 2);
+          g.fillStyle = 'rgba(107,90,60,0.6)';
+          g.beginPath(); g.moveTo(px + 1, yy); g.lineTo(px + 7, yy - FLOOR_HEIGHT + 4); g.lineTo(px + 8, yy - FLOOR_HEIGHT + 4); g.lineTo(px + 2, yy); g.fill();
+        }
+      }
     }
     // Street: sidewalk, curb and asphalt down to the bottom of the map
     const sy = STREET_ROW * GRID + TY;
@@ -5121,11 +5400,84 @@ class Renderer {
     g.fillStyle = '#46534d'; g.fillRect(0, sy, MAP_W, 2);
     g.fillStyle = '#20272a'; g.fillRect(0, sy + 9, MAP_W, MAP_H - sy - 9);
     g.fillStyle = '#5c6660'; g.fillRect(0, sy + 8, MAP_W, 1);
-    g.fillStyle = '#6f746a';
+    g.fillStyle = th.back === 'bare' ? '#a8823a' : '#6f746a';
     for (let x = 4; x < MAP_W; x += 28) g.fillRect(x, sy + 19, 14, 2);
     g.fillStyle = '#26302c';
     for (let x = 0; x < MAP_W; x += 16) g.fillRect(x, sy + 2, 1, 6);
     return c;
+  }
+
+  // Lobby of each building: tower reception, data-center security gates, site office
+  drawLobby(g, def, x0, x1, top, bottom) {
+    const hh = bottom - top, mid = Math.round((x0 + x1) / 2), th = def.theme;
+    g.textBaseline = 'top'; g.textAlign = 'center'; g.font = 'bold 10px monospace';
+    if (def.id === 'tower') {
+      for (let px = x0; px < x1; px += 24) {
+        g.fillStyle = (px / 24) % 2 ? '#26302d' : '#2a3431';
+        g.fillRect(px, top + 8, 23, hh - 8);
+      }
+      g.fillStyle = '#1b2220'; g.fillRect(x0 + 142, bottom - 16, 80, 16);
+      g.fillStyle = '#323d39'; g.fillRect(x0 + 140, bottom - 18, 84, 3);
+      g.fillStyle = ROSA; g.fillText(tx('sign'), x0 + 182, top + 16);
+      g.fillStyle = 'rgba(255,79,139,0.25)'; g.fillRect(x0 + 142, top + 28, 80, 1);
+    } else if (def.id === 'datacenter') {
+      for (let px = x0; px < x1; px += 32) { g.fillStyle = (px / 32) % 2 ? '#1a232c' : '#1d2730'; g.fillRect(px, top + 8, 31, hh - 8); }
+      for (let k = -2; k <= 2; k++) {   // security turnstiles
+        const gx = mid + k * 26;
+        g.fillStyle = '#2d3946'; g.fillRect(gx - 3, bottom - 20, 6, 20);
+        g.fillStyle = k % 2 ? 'rgba(120,255,170,0.9)' : 'rgba(255,79,139,0.9)'; g.fillRect(gx - 1, bottom - 18, 2, 2);
+      }
+      g.fillStyle = '#bfe6ff'; g.fillText(tx('signDc'), mid, top + 16);
+      g.fillStyle = 'rgba(120,200,255,0.3)'; g.fillRect(mid - 60, top + 28, 120, 1);
+    } else {
+      g.fillStyle = '#3a3428'; g.fillRect(x0 + 18, bottom - 34, 64, 34);   // site office cabin
+      g.fillStyle = '#4c4434'; g.fillRect(x0 + 18, bottom - 34, 64, 3);
+      g.fillStyle = 'rgba(255,220,150,0.35)'; g.fillRect(x0 + 26, bottom - 26, 16, 10); g.fillRect(x0 + 50, bottom - 26, 16, 10);
+      g.fillStyle = '#d9a531'; g.fillRect(mid - 50, top + 12, 100, 16);
+      g.fillStyle = '#1c1a16'; g.fillText(tx('signSite'), mid, top + 15);
+    }
+    g.textAlign = 'left';
+    void th;
+  }
+
+  // Scenery on the roof: machinery and a water tank, cooling units, or a tower crane
+  drawRoofScenery(g, kind, x0, x1, roofTop) {
+    if (kind === 'tower') {
+      g.fillStyle = '#1d2321'; g.fillRect(x0 + 40, roofTop - 34, 46, 34);
+      g.fillStyle = '#28302d'; g.fillRect(x0 + 40, roofTop - 34, 46, 3);
+      for (let k = 0; k < 5; k++) { g.fillStyle = '#151a19'; g.fillRect(x0 + 44 + k * 9, roofTop - 28, 5, 22); }
+      g.fillStyle = '#232a27'; g.fillRect(x1 - 120, roofTop - 56, 34, 46); // water tank
+      g.fillStyle = '#2d3532'; g.fillRect(x1 - 122, roofTop - 60, 38, 6);
+      g.fillStyle = '#1a1f1e'; g.fillRect(x1 - 118, roofTop - 10, 4, 10); g.fillRect(x1 - 92, roofTop - 10, 4, 10);
+      g.fillStyle = 'rgba(255,79,139,0.55)'; g.font = 'bold 9px monospace'; g.textBaseline = 'top';
+      g.fillText('MATRİSK', x1 - 120, roofTop - 44);
+    } else if (kind === 'cooling') {
+      for (let ux = x0 + 30; ux + 60 < x1 - 30; ux += 110) {
+        g.fillStyle = '#1a222b'; g.fillRect(ux, roofTop - 26, 60, 26);
+        g.fillStyle = '#27323e'; g.fillRect(ux, roofTop - 26, 60, 3);
+        for (const fx of [ux + 15, ux + 45]) {
+          g.fillStyle = '#0d1217'; g.beginPath(); g.arc(fx, roofTop - 13, 9, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = '#2f3c4a'; g.lineWidth = 1; g.beginPath(); g.moveTo(fx - 8, roofTop - 13); g.lineTo(fx + 8, roofTop - 13); g.moveTo(fx, roofTop - 21); g.lineTo(fx, roofTop - 5); g.stroke();
+        }
+      }
+      g.fillStyle = 'rgba(120,200,255,0.6)'; g.font = 'bold 9px monospace'; g.textBaseline = 'top';
+      g.fillText('MATRİSK DATA', x1 - 92, roofTop - 40);
+    } else {
+      // Tower crane: mast from the roof, jib out over the street, a hook on a cable
+      const mx = x0 + 60;
+      g.fillStyle = '#c28a22';
+      for (let y = roofTop - 150; y < roofTop; y += 10) { g.fillRect(mx, y, 2, 10); g.fillRect(mx + 10, y, 2, 10); g.fillRect(mx, y, 12, 1); }
+      g.strokeStyle = '#c28a22'; g.lineWidth = 1; g.beginPath();
+      for (let y = roofTop - 150; y < roofTop; y += 10) { g.moveTo(mx + 1, y); g.lineTo(mx + 11, y + 10); }
+      g.stroke();
+      g.fillStyle = '#d9a531'; g.fillRect(mx - 70, roofTop - 156, 260, 5);
+      g.fillStyle = '#2a2620'; g.fillRect(mx - 64, roofTop - 151, 26, 12);   // counterweight
+      g.fillStyle = '#3a3428'; g.fillRect(mx - 4, roofTop - 168, 20, 12);    // cab
+      g.fillStyle = 'rgba(255,220,150,0.5)'; g.fillRect(mx, roofTop - 165, 6, 5);
+      g.fillStyle = '#8a8478'; g.fillRect(mx + 150, roofTop - 151, 1, 70);
+      g.fillStyle = '#5a564c'; g.fillRect(mx + 147, roofTop - 82, 7, 4);
+      g.fillStyle = '#ff4f8b'; g.fillRect(mx + 188, roofTop - 158, 2, 2);
+    }
   }
 
   // ---------- tiles ----------
@@ -5145,10 +5497,11 @@ class Renderer {
 
   drawSlab(g, t, x, y, w, st) {
     const r = prng(t.seed);
+    const th = this.theme;
     if (st < 3) {
-      g.fillStyle = '#2f3934'; g.fillRect(x, y, w, GRID);
-      g.fillStyle = t.kind === 'roof' ? '#56625c' : '#4a5751'; g.fillRect(x, y, w, 2);
-      g.fillStyle = '#252d29'; g.fillRect(x, y + GRID - 2, w, 2); g.fillRect(x, y, 1, GRID);
+      g.fillStyle = th.slab; g.fillRect(x, y, w, GRID);
+      g.fillStyle = t.kind === 'roof' ? th.roofTop : th.slabTop; g.fillRect(x, y, w, 2);
+      g.fillStyle = th.slabDark; g.fillRect(x, y + GRID - 2, w, 2); g.fillRect(x, y, 1, GRID);
       if (st > 0) {
         g.fillStyle = st > 1 ? 'rgba(255,79,139,0.75)' : 'rgba(8,8,8,0.8)';
         for (let k = 0; k < st * 2; k++) {
@@ -5173,8 +5526,9 @@ class Renderer {
 
   drawWallTile(g, t, x, y, st) {
     // rows 0-1 and 8 are concrete, rows 2-7 are the window
-    g.fillStyle = '#323c38'; g.fillRect(x, y, GRID, 16); g.fillRect(x, y + 64, GRID, 8);
-    g.fillStyle = '#4b5853'; g.fillRect(x, y, GRID, 1);
+    const th = this.theme;
+    g.fillStyle = th.outer; g.fillRect(x, y, GRID, 16); g.fillRect(x, y + 64, GRID, 8);
+    g.fillStyle = th.outerTop; g.fillRect(x, y, GRID, 1);
     const gy = y + 16, gh = 48;
     if (st < 3) {
       g.fillStyle = 'rgba(120,190,200,0.28)'; g.fillRect(x, gy, GRID, gh);
@@ -5198,8 +5552,8 @@ class Renderer {
   }
 
   drawDoor(g, t, x, y, st) {
-    g.fillStyle = '#323c38'; g.fillRect(x, y, GRID, 16);
-    g.fillStyle = '#4b5853'; g.fillRect(x, y, GRID, 1);
+    g.fillStyle = this.theme.outer; g.fillRect(x, y, GRID, 16);
+    g.fillStyle = this.theme.outerTop; g.fillRect(x, y, GRID, 1);
     const gy = y + 16, gh = 48;
     g.fillStyle = '#5a6660'; g.fillRect(x, gy, 1, gh); g.fillRect(x + GRID - 1, gy, 1, gh);
     if (st >= 3) {
@@ -5223,6 +5577,29 @@ class Renderer {
 
   // Wall screens: scrolling code, cracked and dead when wrecked
   drawDecor(g, t, x, y, st) {
+    const kind = this.theme.decor;
+    if (kind === 'panel' && st < 3) {
+      // Data-center status panel: rows of blinking LEDs
+      g.fillStyle = '#0b1015'; g.fillRect(x, y, 32, 22);
+      g.fillStyle = '#26313c'; g.fillRect(x, y, 32, 1); g.fillRect(x, y + 21, 32, 1);
+      const tick = Math.floor(this.time * 3);
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 7; i++) {
+        const v = (t.seed + i * 13 + j * 7 + (((i + j + tick) % 5) === 0 ? tick : 0)) % 9;
+        g.fillStyle = v < 5 ? 'rgba(120,255,170,0.8)' : v < 8 ? 'rgba(120,200,255,0.8)' : 'rgba(255,79,139,0.95)';
+        g.fillRect(x + 3 + i * 4, y + 3 + j * 5, 2, 2);
+      }
+      if (st > 0) { g.fillStyle = 'rgba(230,240,235,0.7)'; g.fillRect(x + 6, y + 2, 1, 6 * st); }
+      return;
+    }
+    if (kind === 'sign' && st < 3) {
+      // Site safety board: yellow with a warning triangle
+      g.fillStyle = '#d9a531'; g.fillRect(x + 2, y + 1, 28, 20);
+      g.fillStyle = '#1c1a16'; g.fillRect(x + 2, y + 1, 28, 1); g.fillRect(x + 2, y + 20, 28, 1);
+      g.beginPath(); g.moveTo(x + 16, y + 4); g.lineTo(x + 24, y + 17); g.lineTo(x + 8, y + 17); g.closePath(); g.fill();
+      g.fillStyle = '#d9a531'; g.fillRect(x + 15, y + 8, 2, 5); g.fillRect(x + 15, y + 14, 2, 2);
+      if (st > 0) { g.fillStyle = 'rgba(30,26,20,0.8)'; g.fillRect(x + 4 + st * 5, y + 2, 1, 15); }
+      return;
+    }
     g.fillStyle = '#121615'; g.fillRect(x, y, 32, 22);
     g.fillStyle = '#2e3935'; g.fillRect(x, y, 32, 1); g.fillRect(x, y + 21, 32, 1);
     if (st >= 3) {
@@ -5607,6 +5984,23 @@ class Renderer {
         g.fillStyle = '#e8e4da'; g.fillRect(-3, -14, 3, 2); g.fillRect(1, -13, 2, 1);
         g.fillStyle = '#7d8a85'; g.fillRect(-6, -13, 12, 2);
         break;
+      case 'rack':
+        g.fillStyle = '#0d1217'; g.fillRect(-8, -28, 16, 28);
+        g.fillStyle = '#26313c'; g.fillRect(-8, -28, 16, 1); g.fillRect(-8, -28, 1, 28); g.fillRect(7, -28, 1, 28);
+        for (let u = -25; u < -2; u += 4) {
+          g.fillStyle = '#18212a'; g.fillRect(-6, u, 12, 3);
+          g.fillStyle = (u + Math.floor(this.time * 3)) % 3 ? 'rgba(120,255,170,0.85)' : 'rgba(120,200,255,0.85)'; g.fillRect(-5, u + 1, 1, 1);
+          g.fillStyle = '#323f4c'; g.fillRect(-2, u + 1, 6, 1);
+        }
+        g.fillStyle = '#05080a'; g.fillRect(-7, -1, 3, 1); g.fillRect(4, -1, 3, 1);
+        break;
+      case 'barrel':
+        g.fillStyle = '#9b4a24'; g.fillRect(-6, -16, 12, 16);
+        g.fillStyle = '#b8612f'; g.fillRect(-6, -16, 3, 16);
+        g.fillStyle = '#5d2c16'; g.fillRect(-6, -12, 12, 1); g.fillRect(-6, -5, 12, 1); g.fillRect(-6, -17, 12, 1);
+        g.fillStyle = '#d9a531'; g.fillRect(-3, -10, 6, 3);
+        g.fillStyle = '#1c1a16'; g.fillRect(-1, -10, 2, 1);
+        break;
       case 'plant':
         g.fillStyle = '#6a3d2c'; g.fillRect(-4, -7, 8, 7);
         g.fillStyle = '#82503a'; g.fillRect(-5, -8, 10, 2);
@@ -5637,6 +6031,18 @@ class Renderer {
         g.fillStyle = '#b7c0ba'; g.fillRect(-7, -2, 14, 2);
         g.fillStyle = '#7a8580'; g.fillRect(-3, -12, 6, 2);
         g.fillStyle = '#21c46a'; g.fillRect(-1, -8, 2, 6); g.fillRect(-3, -6, 6, 2);
+        break;
+      }
+      case 'repair': {
+        // Yellow toolbox with a wrench, glowing so it reads from afar
+        const bob = a ? Math.sin(this.time * 4 + a.uid) * 1 : 0;
+        g.translate(0, -bob);
+        g.fillStyle = `rgba(255,205,90,${0.2 + Math.sin(this.time * 6) * 0.08})`;
+        g.fillRect(-9, -14, 18, 15);
+        g.fillStyle = '#d9a531'; g.fillRect(-7, -9, 14, 9);
+        g.fillStyle = '#a8791c'; g.fillRect(-7, -5, 14, 1); g.fillRect(-7, -1, 14, 1);
+        g.fillStyle = '#3a3428'; g.fillRect(-3, -12, 6, 1); g.fillRect(-3, -12, 1, 3); g.fillRect(2, -12, 1, 3);
+        g.fillStyle = '#c9d4cf'; g.fillRect(-5, -8, 6, 1); g.fillRect(-6, -9, 2, 3); g.fillRect(1, -9, 1, 1);
         break;
       }
       // Weapons lying on the ground
@@ -5886,6 +6292,7 @@ class Renderer {
     if (this.qualityMsg) { this.qualityMsg.life -= dt; if (this.qualityMsg.life <= 0) this.qualityMsg = null; }
     if (game.state === 'menu') { this.drawMenu(); return; }
     this.drawWorld(game);
+    if (game.fade > 0) { this.ctx.fillStyle = `rgba(5,6,7,${game.fade})`; this.ctx.fillRect(0, 0, W, H); }
     this.drawHUD(game);
   }
 
@@ -6079,7 +6486,7 @@ class Renderer {
     if (p.hp <= 0 || !p.calc_body || !p.on_ground || p.control !== 'stand') return;
     for (const t of game.actors) {
       if (t === p || t.removed || t.hp <= 0 || t.body_type === 0 || !t.calc_body || !t.on_ground) continue;
-      const grab = t.type_name === 'weapon' || t.type_name === 'heal' || t.type_name === 'supply' || (t.type_name === 'hostage' && !t.freed) || (t.type_name === 'carry' && t.team !== p.team);
+      const grab = t.type_name === 'weapon' || t.type_name === 'heal' || t.type_name === 'supply' || t.type_name === 'repair' || (t.type_name === 'hostage' && !t.freed) || (t.type_name === 'carry' && t.team !== p.team);
       if (!grab || !rectsOverlap(t.calc_body, p.calc_body)) continue;
       const x = Math.round(t.xp), y = Math.round(t.calc_body.y) - 8 - (Math.floor(this.time * 4) % 2);
       g.fillStyle = ROSA; g.fillRect(x - 4, y - 5, 9, 8);
@@ -6265,6 +6672,24 @@ class Renderer {
       g.fillStyle = '#ffffff'; g.fillText(tx('bossName'), cw / 2, by + 3);
       this.bar(g, bxx, by + 12, bw, 9, boss.hp / boss.maxHp, CRIMSON, ROSA, '#2a1419');
     }
+    // Building integrity: shown once the building is hurt; a countdown while it collapses
+    const integ = game.integrity, col = game.collapse;
+    if (col || (integ < 0.9 && game.mapTimer <= 0)) {
+      const by = this.hudH + (boss && boss.hp > 0 && !boss.removed ? 40 : 10);
+      const bw = Math.min(cw * 0.42, 220), bxx = (cw - bw) / 2;
+      const warn = col || integ < COLLAPSE_AT + 0.06;
+      g.textAlign = 'center';
+      g.font = `bold ${fs}px "Courier New", monospace`;
+      if (col) {
+        g.fillStyle = blink ? '#ffffff' : '#ffbf5a';
+        g.fillText(`${tx('collapse')} ${Math.ceil(col.t)}`, cw / 2, by + 3);
+      } else {
+        g.fillStyle = warn && blink ? '#ffbf5a' : '#d8c9cf';
+        g.fillText(`${tx('building')} ${Math.round(integ * 100)}%`, cw / 2, by + 3);
+      }
+      this.bar(g, bxx, by + 11, bw, 6, col ? col.t / COLLAPSE_TIME : integ, '#8a5a12', warn ? '#ffbf5a' : '#d9c79a', '#2a2214');
+      if (!col) { g.fillStyle = 'rgba(255,79,139,0.9)'; g.fillRect(bxx + Math.round(bw * COLLAPSE_AT), by + 9, 1, 10); }
+    }
     g.restore();
   }
 
@@ -6345,7 +6770,10 @@ const canvas = document.getElementById('game');
 const wrap = document.getElementById('wrap');
 const game = new Game(canvas);
 window.__rosabullets = game; // handy for debugging in the console
-game.K = { IN_L, IN_R, BL, BR, FLOOR_Y, STREET_Y, GRID, slabRow }; // world geometry for tests
+// World geometry for tests: getters, since it changes with the map
+game.K = { FLOOR_Y, GRID, slabRow,
+  get IN_L() { return IN_L; }, get IN_R() { return IN_R; }, get BL() { return BL; }, get BR() { return BR; },
+  get STREET_Y() { return STREET_Y; }, get MAP_W() { return MAP_W; }, get MAP_H() { return MAP_H; } };
 
 // Size the canvas to the screen: the short side shows VIEW_SHORT world pixels.
 // Phones held upright get a control panel under the game instead of buttons on top of it.
