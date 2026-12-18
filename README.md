@@ -13,7 +13,13 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 
 **Kayıtlar:** OYNA'ya basınca 4 kayıt slotu açılır. Boş bir slotta YENİ'ye basıp kayda isim verirsin. Koşu her seviye atlayışında, duraklatınca, ana menüye dönünce, uygulama arka plana geçince ve her 15 saniyede bir otomatik kaydedilir. Ana menüdeki **DEVAM ET** en son oynanan kaydı açar. Devam edince kule o seviyede baştan kurulur; skor, öldürmeler, canlar, bomba, elindeki silah ve mermisi, kod yamaları korunur. Canlar bitince koşu kapanır ve slotta son skor ile seviye kalır. ✎ ismi değiştirir, ✕ iki dokunuşla siler.
 
-**Ayarlar:** Dil (Türkçe / English), zorluk (kolay / normal / zor), Neox hızı (yavaş / orta / hızlı; varsayılan orta), otomatik dönme, ipuçları, ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük; düşükte ekran daha az pikselle çizilir, kod yağmuru önbelleğe alınır, zayıf Android telefonlar otomatikte doğrudan düşükte başlar), dokunmatik tuş boyutu, kontrol yönü (sağ / sol el) ve titreşim. Ayarlar, skorlar ve krediler cihazda saklanır.
+**Ayarlar:** Dil (Türkçe / English), Neox hızı (yavaş / orta / hızlı), otomatik dönme, ipuçları, ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük; düşükte ekran daha az pikselle çizilir, kod yağmuru önbelleğe alınır, zayıf Android telefonlar otomatikte doğrudan düşükte başlar), dokunmatik tuş boyutu, kontrol yönü (sağ / sol el) ve titreşim. Ayarlar, skorlar ve krediler cihazda saklanır.
+
+**Zorluk ayarı yoktur:** Oyun herkes için aynı değerlerle başlar (3 can) ve seviyeler ilerledikçe zorlaşır.
+
+**Neox hızı kazanılır:** Neox YAVAŞ başlar. ORTA (◆300) ve HIZLI (◆900) Ayarlar'daki hız satırından bir kez kredilerle açılır: kilitli düğmede fiyat görünür, ilk dokunuşta "AL?" sorulur, ikinci dokunuşta satın alınır. Açılan hızlar arasında istediğin zaman geçiş yapabilirsin. Koşu içinde Hız Hilesi yaması da hızlandırır.
+
+**Kamera:** Neox ekranın hep ortasındadır. Haritaların iki yanında geniş bir bahçe vardır; koşu sol bahçede, binaya bakarak başlar.
 
 **Karakter:** Ana menüdeki KARAKTER tuşu Neox'un görünüşünü değiştirir. Her satırda ◀ ▶ ile seçilir, önizleme döner ve yürür. Kıyafetin renklerini mağazadaki kıyafet belirler, kesimini bu ekran.
 - **Gövde:** Erkek, Kadın, Amca (göbekli), Dede ve Nine (hafif kambur). Gövde değişince uygun bir saç da gelir (kadına uzun saç, nineye topuz, yaşlılara gri saç).
@@ -63,7 +69,7 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 - **Ajanlar:** Bekle → hedef seç → yürü / zıpla / in → saldır döngüsüyle çalışır. Silahsızken yakındaki silah ve eşyalara gider, sokaktaysa lobi kapılarından içeri girer.
 - **Ajan türleri:** Normal Ajan, hızlı ve zayıf **Koşucu** (2. seviyeden), sürekli ateş eden **Nişancı** ve sopalı **Kalkanlı Ajan** (3. seviyeden), kaldırılamayan, zor sendeleyen ve sert vuran **İri Ajan** (4. seviyeden). Her 5. seviyede beyaz takımlı, katanalı **Komutan** gelir; ekranın üstünde can barı görünür.
 - **Kombo ödülleri:** Her 10 vuruşta kredi kazanılır, sırayla odak (+30), can (+10) ve dolu odak verilir. 10 kombodan sonra puanlar ×2, 25'ten sonra ×3, 50'den sonra ×4 olur. Hasar alınca kombo sıfırlanır.
-- **Krediler:** Her Ajan 1-4, Komutan 30, her seviye 5+ kredi verir. Kombo ödülleri de kredi getirir. Zor modda krediler ×1,5, kolayda ×0,75.
+- **Krediler:** Her Ajan 1-4, Komutan 30, her seviye 5+ kredi verir. Kombo ödülleri de kredi getirir.
 - **Müzik:** Menü, lobi, ofis, çatı ve Komutan için ayrı parçalar vardır. Bullet-Time sırasında müzik yavaşlar ve kalınlaşır.
 - **Seviye:** Her 10 öldürmede seviye atlarsın: bonus puan, can çantası ve yeni silah düşer, Ajanlar hızlanır, aynı anda daha çok Ajan gökten iner (en çok 10).
 - **Bullet-Time (BT):** Vuruşlar odak barını doldurur. Bar dolunca BT tuşu yanar. Basınca 3 saniye boyunca dünya 0,4 hızda, Neox 0,8 hızda akar: kalabalıktan kaçmak, mermilerden sıyrılmak ve rakipleri tek tek indirmek için kullanılır.

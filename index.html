@@ -180,6 +180,11 @@
   .seg button.sel { background: var(--rosa); color: var(--anth); border-color: var(--rosa); position: relative; }
   @media (min-width: 700px) and (max-height: 520px) { .opts { grid-template-columns: repeat(4, auto); column-gap: 22px; } }
   body:not(.touch) .touchonly { display: none; }
+  /* Speeds not earned yet: dimmed, with their price; a tap asks, a second tap buys */
+  .seg button.locked { opacity: 0.6; }
+  .seg button.locked::after { content: ' ◆' attr(data-price); font-size: 0.75em; color: #ffd34d; }
+  .seg button[data-note]::after { content: ' ' attr(data-note); font-size: 0.75em; color: #ffd34d; opacity: 1; }
+  .seg button.locked[data-note] { opacity: 1; }
   /* Short screens: tighter rows so every option fits without scrolling */
   @media (max-height: 700px) { .opts { row-gap: 5px; padding-top: 8px; padding-bottom: 8px; } .seg button { padding-top: 5px; padding-bottom: 5px; } }
   /* Credits and shop */
@@ -481,8 +486,6 @@
   <div class="opts">
     <span data-t="optLang"></span>
     <div class="seg" data-opt="lang"><button data-v="tr">TR</button><button data-v="en">EN</button></div>
-    <span data-t="optDiff"></span>
-    <div class="seg" data-opt="diff"><button data-v="easy" data-t="dEasy"></button><button data-v="normal" data-t="dNormal"></button><button data-v="hard" data-t="dHard"></button></div>
     <span data-t="optSpeed"></span>
     <div class="seg" data-opt="speed"><button data-v="slow" data-t="spSlow"></button><button data-v="mid" data-t="spMid"></button><button data-v="fast" data-t="spFast"></button></div>
     <span data-t="optAim"></span>
@@ -575,8 +578,11 @@ const BLOCKS = [], BRIDGES = [];
 let MAIN;                             // the tallest block (roof scenery, first Agents)
 const slabRow = k => ROOF_ROW + STOREY * k;
 const feetOn = row => row * GRID - 5; // feet y of an actor standing on a solid row
+// Extra yard on both sides and extra ground under the street, so the camera can keep
+// Neox in the middle of the screen even at the edges of the map
+const YARD = 40, GROUND_ROWS = 22;
 function setMapGeometry(m) {
-  const blocks = m.blocks || [{ bl: m.bl, br: m.br, k0: 0 }];
+  const blocks = (m.blocks || [{ bl: m.bl, br: m.br, k0: 0 }]).map(b => ({ ...b, bl: b.bl + YARD, br: b.br + YARD }));
   BLOCKS.length = 0;
   for (const b of blocks) {
     BLOCKS.push({ bl: b.bl, br: b.br, k0: b.k0 || 0, inL: (b.bl + 1) * GRID, inR: b.br * GRID,
@@ -591,7 +597,7 @@ function setMapGeometry(m) {
   BL = BLOCKS[0].bl; BR = BLOCKS[BLOCKS.length - 1].br; SLABS = m.slabs; ROOF_ROW = m.roofRow;
   GW = BR + 1 + BL;                   // the same yard on both sides of the building
   STREET_ROW = ROOF_ROW + STOREY * SLABS;
-  GH = STREET_ROW + 3;
+  GH = STREET_ROW + 3 + GROUND_ROWS;
   MAP_W = GW * GRID; MAP_H = GH * GRID;
   IN_L = (BL + 1) * GRID; IN_R = BR * GRID;
   STREET_Y = feetOn(STREET_ROW);
@@ -658,7 +664,8 @@ const DIFFICULTY = {
   normal: { dmg: 1, lives: 3, coins: 1 },
   hard: { dmg: 1.4, lives: 2, coins: 1.5 },
 };
-const difficulty = () => DIFFICULTY[SETTINGS.diff] || DIFFICULTY.normal;
+// No difficulty setting: the game gets harder with the levels; everyone plays the normal values
+const difficulty = () => DIFFICULTY.normal;
 
 // Agent variants. hp is a multiplier of the level's base HP, spd scales walking,
 // power scales the damage they deal, delay scales how long they hesitate.
@@ -1053,7 +1060,7 @@ const STRINGS = {
     evoAt: 'Ustalık 3: evrim', masteryMax: 'TAM USTA',
     armsHint: 'Seçtiğin silahla başlarsın. Bir silahla indirdiğin her Ajan o silahın ustalığını artırır: daha çok hasar, daha çok cephane, 3. seviyede evrim.',
     optDiff: 'Zorluk', dEasy: 'KOLAY', dNormal: 'NORMAL', dHard: 'ZOR',
-    optSpeed: 'Neox hızı', spSlow: 'YAVAŞ', spMid: 'ORTA', spFast: 'HIZLI',
+    speedAsk: 'AL?', speedPoor: 'YETERSİZ', speedGot: 'Yeni hız açıldı!', optSpeed: 'Neox hızı', spSlow: 'YAVAŞ', spMid: 'ORTA', spFast: 'HIZLI',
     optAim: 'Otomatik dön', optHints: 'İpuçları', optHand: 'Kontrol yönü', handR: 'SAĞ', handL: 'SOL', optHaptic: 'Titreşim', optCtrl: 'Hareket', ctrlPad: 'YÖN PEDİ', ctrlStick: 'JOYSTICK', optAuto: 'Oto vuruş',
     comboX: 'KOMBO', comboFocus: 'ODAK+', comboHeal: 'CAN+10', comboMax: 'ODAK DOLU',
     bossIn: 'KOMUTAN GELDİ!', bossName: 'KOMUTAN', bossDown: 'KOMUTAN DÜŞTÜ!', zoneClear: 'BÖLGE TEMİZLENDİ', building: 'BİNA', collapse: 'BİNA ÇÖKÜYOR!', collapseSub: 'Sokağa in ya da tamir kiti bul', escaped: 'KURTULDUN!', crushed: 'ENKAZ ALTINDA KALDIN', collapseStop: 'ÇÖKÜŞ DURDU', repaired: 'BİNA ONARILDI', nextZone: 'SIRADAKİ', zoneBonus: 'YENİ BÖLGE · +250',
@@ -1110,7 +1117,7 @@ const STRINGS = {
     evoAt: 'Mastery 3: evolves', masteryMax: 'MASTERED',
     armsHint: 'You start the run with the weapon you pick. Every Agent you take down with a weapon raises its mastery: more damage, more ammo, and it evolves at level 3.',
     optDiff: 'Difficulty', dEasy: 'EASY', dNormal: 'NORMAL', dHard: 'HARD',
-    optSpeed: 'Neox speed', spSlow: 'SLOW', spMid: 'MEDIUM', spFast: 'FAST',
+    speedAsk: 'BUY?', speedPoor: 'NEED MORE', speedGot: 'New speed unlocked!', optSpeed: 'Neox speed', spSlow: 'SLOW', spMid: 'MEDIUM', spFast: 'FAST',
     optAim: 'Auto-face', optHints: 'Tips', optHand: 'Layout', handR: 'RIGHT', handL: 'LEFT', optHaptic: 'Vibration', optCtrl: 'Movement', ctrlPad: 'D-PAD', ctrlStick: 'JOYSTICK', optAuto: 'Auto-hit',
     comboX: 'COMBO', comboFocus: 'FOCUS+', comboHeal: 'HP+10', comboMax: 'FOCUS FULL',
     bossIn: 'COMMANDER INCOMING!', bossName: 'COMMANDER', bossDown: 'COMMANDER DOWN!', zoneClear: 'ZONE CLEARED', building: 'BUILDING', collapse: 'BUILDING COLLAPSING!', collapseSub: 'Get down to the street or find a repair kit', escaped: 'YOU MADE IT OUT!', crushed: 'CAUGHT IN THE RUBBLE', collapseStop: 'COLLAPSE STOPPED', repaired: 'BUILDING REPAIRED', nextZone: 'NEXT', zoneBonus: 'NEW ZONE · +250',
@@ -1136,7 +1143,7 @@ const SETTINGS = (() => {
   const def = {
     lang: (navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en',
     sfx: '1', music: '1', quality: 'auto', controls: 'm',
-    diff: 'normal', aim: '1', hints: '1', hand: 'r', haptic: '1', speed: 'mid', ctrl: 'pad', autohit: '0',
+    diff: 'normal', aim: '1', hints: '1', hand: 'r', haptic: '1', speed: 'slow', ctrl: 'pad', autohit: '0',
   };
   try { return Object.assign(def, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { return def; }
 })();
@@ -1232,7 +1239,7 @@ const FX_ITEMS = [
 
 const WALLET = (() => {
   const def = { coins: 0, owned: ['classic'], outfit: 'classic', hints: {}, arms: ['none'], loadout: 'none', mastery: {},
-    fx: ['b_pink', 'b_rose', 's_std'], bullet: 'pink', skin: 'std' };
+    fx: ['b_pink', 'b_rose', 's_std'], bullet: 'pink', skin: 'std', speeds: ['slow'] };
   try {
     const w = Object.assign(def, JSON.parse(localStorage.getItem(WALLET_KEY) || '{}'));
     if (!Array.isArray(w.owned)) w.owned = ['classic'];
@@ -1248,9 +1255,14 @@ const WALLET = (() => {
     for (const k of ['b_pink', 'b_rose', 's_std']) if (!w.fx.includes(k)) w.fx.push(k);
     if (!BULLET_COLORS.some(c => c.id === w.bullet) || !w.fx.includes('b_' + w.bullet)) w.bullet = 'pink';
     if (!WEAPON_SKINS.some(c => c.id === w.skin) || !w.fx.includes('s_' + w.skin)) w.skin = 'std';
+    if (!Array.isArray(w.speeds)) w.speeds = ['slow'];
+    if (!w.speeds.includes('slow')) w.speeds.push('slow');
     return w;
   } catch (e) { return def; }
 })();
+// Neox starts slow; faster speeds are earned: bought once with credits, then picked in Settings
+const SPEED_PRICES = { mid: 300, fast: 900 };
+if (!WALLET.speeds.includes(SETTINGS.speed)) SETTINGS.speed = 'slow';
 function saveWallet() {
   try { localStorage.setItem(WALLET_KEY, JSON.stringify(WALLET)); } catch (e) { /* storage unavailable */ }
 }
@@ -3990,6 +4002,36 @@ class Game {
       const v = SETTINGS[seg.dataset.opt];
       seg.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.v === v));
     });
+    document.querySelectorAll('.seg[data-opt="speed"] button').forEach(b => {
+      const locked = !WALLET.speeds.includes(b.dataset.v);
+      b.classList.toggle('locked', locked);
+      if (locked) b.dataset.price = SPEED_PRICES[b.dataset.v]; else delete b.dataset.price;
+    });
+  }
+
+  // Locked speed: first tap asks, second tap buys it with credits
+  buySpeed(b) {
+    const v = b.dataset.v, price = SPEED_PRICES[v];
+    this.audio.init();
+    if (WALLET.coins < price) {
+      this.audio.error();
+      b.dataset.note = tx('speedPoor');
+      clearTimeout(b.noteT); b.noteT = setTimeout(() => { delete b.dataset.note; }, 1500);
+      return;
+    }
+    if (b.dataset.note !== tx('speedAsk')) {
+      b.dataset.note = tx('speedAsk');
+      clearTimeout(b.noteT); b.noteT = setTimeout(() => { delete b.dataset.note; }, 3000);
+      return;
+    }
+    delete b.dataset.note;
+    WALLET.coins -= price;
+    WALLET.speeds.push(v);
+    saveWallet();
+    this.audio.buy();
+    this.haptic('success');
+    this.setOption('speed', v);
+    this.updateMenuBest();
   }
 
   setOption(opt, v) {
@@ -4044,6 +4086,7 @@ class Game {
     document.querySelectorAll('.seg').forEach(seg => {
       seg.querySelectorAll('button').forEach(b => b.addEventListener('click', e => {
         e.currentTarget.blur();
+        if (seg.dataset.opt === 'speed' && !WALLET.speeds.includes(b.dataset.v)) { this.buySpeed(b); return; }
         this.setOption(seg.dataset.opt, b.dataset.v);
       }));
     });
@@ -4174,8 +4217,8 @@ class Game {
     this.flushAdds();
     const p = this.player;
     this.cam = { x: 0, y: 0, px: 0, py: 0 };
-    this.cam.x = this.cam.px = clamp(p.xp - VIEW_W * 0.25, 0, MAP_W - VIEW_W);
-    this.cam.y = this.cam.py = clamp(p.yp - 20 - VIEW_H * 0.6, 0, MAP_H - VIEW_H);
+    this.cam.x = this.cam.px = clamp(p.xp - VIEW_W / 2, 0, MAP_W - VIEW_W);
+    this.cam.y = this.cam.py = clamp(p.yp - 20 - VIEW_H * 0.5, 0, MAP_H - VIEW_H);
     this.renderer.onReset();
   }
 
@@ -4321,7 +4364,7 @@ class Game {
   }
 
   populate() {
-    const p = this.spawnChar('neox', 24, STREET_Y, 1);
+    const p = this.spawnChar('neox', Math.max(VIEW_W / 2 + 4, IN_L - 80), STREET_Y, 1);   // the starting yard, facing the building
     p.bombs = BOMB_START;
     p.bag = { mine: 1 };
     this.player = p;
@@ -4339,8 +4382,8 @@ class Game {
     // Rooftop antennas and street lamps hide improvised weapons
     this.spawnItem('antenna', MAIN.inL + Math.round(iw * 0.3), roofY, 1);
     this.spawnItem('antenna', MAIN.inR - Math.round(iw * 0.23), roofY, -1);
-    this.spawnItem('lamp', 50, STREET_Y, 1);
-    this.spawnItem('lamp', MAP_W - 50, STREET_Y, -1);
+    this.spawnItem('lamp', IN_L - 60, STREET_Y, 1);
+    this.spawnItem('lamp', IN_R + 60, STREET_Y, -1);
     this.mapDef().furnish(this);
   }
 
@@ -5374,9 +5417,10 @@ class Game {
   updateCamera() {
     const c = this.cam, p = this.player;
     c.px = c.x; c.py = c.y;
-    const x1 = VIEW_W * 0.3, x2 = VIEW_W - x1, y1 = VIEW_H * 0.42, y2 = VIEW_H * 0.66;
+    // Neox stays in the middle: exactly centred sideways, a small dead zone up and down
+    const y1 = VIEW_H * 0.46, y2 = VIEW_H * 0.56;
     const py = p.yp - 20;
-    if (p.xp < c.x + x1) c.x = p.xp - x1; else if (p.xp > c.x + x2) c.x = p.xp - x2;
+    c.x = p.xp - VIEW_W / 2;
     if (py < c.y + y1) c.y = py - y1; else if (py > c.y + y2) c.y = py - y2;
     c.x = clamp(c.x, 0, MAP_W - VIEW_W);
     c.y = clamp(c.y, 0, MAP_H - VIEW_H);
@@ -6297,8 +6341,9 @@ Object.assign(Game.prototype, {
   drawMapThumb(cv, m) {
     const keep = MAPS[this.mapIdx] || MAPS[0];
     setMapGeometry(m);
-    const g = cv.getContext('2d'), th = m.theme, k = Math.min(cv.width / MAP_W, cv.height / MAP_H);
-    const ox = (cv.width - MAP_W * k) / 2, oy = cv.height - MAP_H * k;
+    const fx0 = BL * GRID - 40, fw = (BR + 1 - BL) * GRID + 80, fh = STREET_Y + 14;
+    const g = cv.getContext('2d'), th = m.theme, k = Math.min(cv.width / fw, cv.height / fh);
+    const ox = (cv.width - fw * k) / 2 - fx0 * k, oy = cv.height - fh * k;
     g.fillStyle = `rgb(${th.sky.join(',')})`; g.fillRect(0, 0, cv.width, cv.height);
     g.save();
     g.translate(ox, oy);
@@ -7196,6 +7241,11 @@ class Renderer {
     for (let x = 4; x < MAP_W; x += 28) g.fillRect(x, sy + 19, 14, 2);
     g.fillStyle = '#26302c';
     for (let x = 0; x < MAP_W; x += 16) g.fillRect(x, sy + 2, 1, 6);
+    // Far side of the road: kerb, pavement, then dark ground
+    g.fillStyle = '#5c6660'; g.fillRect(0, sy + 30, MAP_W, 1);
+    g.fillStyle = '#2c3531'; g.fillRect(0, sy + 31, MAP_W, 10);
+    g.fillStyle = '#26302c'; for (let x = 8; x < MAP_W; x += 16) g.fillRect(x, sy + 31, 1, 10);
+    g.fillStyle = '#121618'; g.fillRect(0, sy + 41, MAP_W, MAP_H - sy - 41);
     return c;
   }
 
@@ -8434,7 +8484,7 @@ class Renderer {
       g.drawImage(this.rc, 0, 0);
     }
     g.imageSmoothingEnabled = false;
-    const sx = -((cx * 0.35) % 300) - 150, sy = H - 260 * S + (MAP_H - VIEW_H - cy) * 0.35 * S + 120;
+    const sx = -((cx * 0.35) % 300) - 150, sy = H - 260 * S + (MAP_H - GROUND_ROWS * GRID - VIEW_H - cy) * 0.35 * S + 120;
     g.drawImage(this.skyline, 0, 0, 900, 260, sx, sy, 900 * S, 260 * S);
 
     // World buffer
@@ -9116,7 +9166,7 @@ const wrap = document.getElementById('wrap');
 const game = new Game(canvas);
 window.__rosabullets = game; // handy for debugging in the console
 // Wallet and look data for tests
-game.dev = { WALLET, LOOK_PARTS, LOOK_DEFAULT, outfitPalette, outfitById, FLOOR_Y, geo: () => ({ IN_L, IN_R, MAP_W }) };
+game.dev = { WALLET, LOOK_PARTS, LOOK_DEFAULT, outfitPalette, outfitById, FLOOR_Y, geo: () => ({ IN_L, IN_R, MAP_W, VIEW_W, VIEW_H }) };
 // World geometry for tests: getters, since it changes with the map
 game.K = { FLOOR_Y, GRID, slabRow,
   get IN_L() { return IN_L; }, get IN_R() { return IN_R; }, get BL() { return BL; }, get BR() { return BR; },
