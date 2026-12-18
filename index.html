@@ -58,6 +58,24 @@
   .mcard canvas { width: 100%; aspect-ratio: 5 / 3; image-rendering: pixelated; border-radius: 3px; }
   .mcard span { font-size: 11px; text-align: center; line-height: 1.15; font-weight: bold; letter-spacing: 0.05em; }
   .mcard.on { border-color: var(--rosa); box-shadow: 0 0 0 2px rgba(255, 79, 139, 0.35); }
+  .mcard.locked { opacity: 0.35; filter: grayscale(1); }
+  .mcard.locked span::after { content: ' 🔒'; }
+  /* Briefing: the five waves on the left, what else waits in the building on the right */
+  #brief h2 { margin: 0; font-size: clamp(20px, 5vmin, 34px); text-align: center; }
+  #brief .hint { margin: 2px 0; }
+  .bgrid { display: grid; grid-template-columns: 1fr; gap: 8px; width: min(94vw, 760px); }
+  #briefWaves { display: flex; flex-direction: column; gap: 3px; }
+  .bw { text-align: left; display: flex; gap: 10px; align-items: center; background: rgba(20, 22, 24, 0.9); border: 1px solid #3a3f42; padding: 4px 10px; font-size: clamp(12px, 2.8vmin, 15px); }
+  .bw b { color: var(--rosa); min-width: 1.2em; }
+  .bw.now { border-color: var(--rosa); }
+  .bw.done { opacity: 0.45; }
+  .bw.boss span { color: #ffd34d; font-weight: bold; }
+  #briefTags { display: flex; flex-direction: column; gap: 3px; }
+  .bt { text-align: left; font-size: clamp(11px, 2.5vmin, 13px); color: #d8c9cf; background: rgba(20, 22, 24, 0.75); border-left: 3px solid #7dffb0; padding: 3px 8px; }
+  .bt.curse { border-left-color: #8a9bff; color: #c9d0ff; }
+  .bt.mission { border-left-color: #ffd34d; color: #ffe9a8; }
+  .where { margin: 0; color: #ffd3e2; font-weight: bold; letter-spacing: 0.05em; }
+  @media (orientation: landscape) { .bgrid { grid-template-columns: 1.15fr 1fr; } }
   #modeSeg button { min-width: 6.5em; }
   @media (orientation: landscape) and (max-height: 600px) {
     #mapCards { grid-template-columns: repeat(8, minmax(0, 1fr)); width: min(98vw, 1080px); }
@@ -390,18 +408,23 @@
 </div>
 
 <div id="over" class="overlay dim hidden">
-  <h2 data-t="crash"></h2>
+  <h2 id="overTitle" data-t="crash"></h2>
+  <p id="stWhere" class="where"></p>
   <div class="stats">
+    <span data-t="stStageL"></span><span id="stStage">1</span>
+    <span data-t="stBestL"></span><span id="stBest">1</span>
     <span data-t="stScore"></span><span id="stScore">0</span>
     <span data-t="stKills"></span><span id="stKills">0</span>
-    <span data-t="stLevel"></span><span id="stStage">1</span>
     <span data-t="stCombo"></span><span id="stCombo">0</span>
     <span data-t="stRank"></span><span id="stRank">-</span>
   </div>
   <p id="newRecord" class="hidden" data-t="newRecord"></p>
   <p id="runCoins" class="coins"></p>
   <button id="btnAdDouble" class="mid gold hidden" data-t="adDouble"></button>
-  <button id="btnRetry" class="big" data-t="again"></button>
+  <div class="row">
+    <button id="btnRetry" class="big" data-t="again"></button>
+    <button id="btnShare" class="mid gold" data-t="share"></button>
+  </div>
   <div class="row">
     <button id="btnOverShop" class="mid gold" data-t="shop"></button>
     <button id="btnOverScores" class="mid alt" data-t="scores"></button>
@@ -409,10 +432,21 @@
   </div>
 </div>
 
+<div id="brief" class="overlay dim hidden">
+  <h2 id="briefTitle"></h2>
+  <p id="briefSub" class="hint"></p>
+  <div class="bgrid">
+    <div id="briefWaves"></div>
+    <div id="briefTags"></div>
+  </div>
+  <p id="briefResume" class="hint"></p>
+  <button id="btnBriefGo" class="big" data-t="briefGo"></button>
+</div>
+
 <div id="mapsel" class="overlay dim hidden">
   <h2 data-t="mapselTitle"></h2>
   <div id="mapCards"></div>
-  <div id="modeSeg" class="seg"><button data-m="tour" data-t="modeTour"></button><button data-m="random" data-t="modeRandom"></button><button data-m="single" data-t="modeSingle"></button></div>
+  <div id="modeSeg" class="seg hidden"><button data-m="tour" data-t="modeTour"></button><button data-m="random" data-t="modeRandom"></button><button data-m="single" data-t="modeSingle"></button></div>
   <p id="modeNote" class="hint"></p>
   <div class="row">
     <button id="btnMapBack" class="mid alt" data-t="back"></button>
@@ -670,15 +704,16 @@ const difficulty = () => DIFFICULTY.normal;
 // Agent variants. hp is a multiplier of the level's base HP, spd scales walking,
 // power scales the damage they deal, delay scales how long they hesitate.
 const VARIANTS = {
-  agent: { hp: 1, spd: 1, power: 1, delay: 1, coins: 1, score: 0 },
-  runner: { hp: 0.6, spd: 1.35, power: 0.8, delay: 0.35, coins: 2, score: 20 },
-  gunner: { hp: 0.9, spd: 0.9, power: 1, delay: 0.8, coins: 2, score: 30 },
-  shield: { hp: 1.2, spd: 0.8, power: 1, delay: 0.9, coins: 3, score: 40 },
-  drone: { hp: 0, spd: 1, power: 1, delay: 1, coins: 2, score: 40 },
-  brute: { hp: 3, spd: 0.8, power: 2, delay: 0.8, coins: 4, score: 60, heavy: true, scale: 1.22 },
-  boss: { hp: 0, spd: 0.95, power: 1.6, delay: 0.45, coins: 30, score: 500, heavy: true, scale: 1.3 },
+  agent: { hp: 1, spd: 1, power: 1, delay: 1, coins: 0, score: 0 },
+  runner: { hp: 0.6, spd: 1.25, power: 0.8, delay: 0.45, coins: 1, score: 20 },
+  gunner: { hp: 0.9, spd: 0.9, power: 1, delay: 0.8, coins: 1, score: 30 },
+  shield: { hp: 1.2, spd: 0.8, power: 1, delay: 0.9, coins: 1, score: 40 },
+  drone: { hp: 0, spd: 1, power: 1, delay: 1, coins: 1, score: 40 },
+  brute: { hp: 3, spd: 0.8, power: 2, delay: 0.8, coins: 2, score: 60, heavy: true, scale: 1.22 },
+  boss: { hp: 0, spd: 0.95, power: 1.6, delay: 0.45, coins: 15, score: 500, heavy: true, scale: 1.3 },
 };
 const BOMB_START = 3, BOMB_MAX = 9;
+const HIT_GRACE = 0.6, PLAYER_STUN_MAX = 6;   // Neox: brief invulnerability after a hit, short stuns
 // Neox's walking / running speed by setting (fast = the original feel)
 const SPEED_K = { slow: 0.7, mid: 0.85, fast: 1 };   // hand grenades on the bomb button
 // Building integrity: below COLLAPSE_AT the building comes down and Neox must reach the street
@@ -1075,8 +1110,16 @@ setMapGeometry(MAPS[0]);
 // =====================================================================
 const STRINGS = {
   tr: {
+    stage: 'SEVİYE', wave: 'DALGA', building: 'BİNA', briefGo: 'BAŞLA', briefResume: 'Kaldığın yer: Dalga', briefMission: 'Rehine görevi: 3 rehineyi 2 dakikada çatıdaki helipada taşı',
+    hzTrain: 'Trenler: sinyal yanınca raydan çekil', hzCar: 'Sokakta trafik: uyarıda kaldırıma çık', hzBelt: 'Bantlar seni taşır', hzPress: 'Presler: inmeden geç',
+    hzLift: 'Asansörler: inen kabin ezer', hzBridge: 'Köprüler binaları bağlar', hzStation: 'Can istasyonları: +30 can, 3 kullanım',
+    hzRadio: 'Telsizci Ajanlar: çağrı bitmeden indir, yoksa dalga hızlanır', hzLaser: 'Lazer kapıları: kapalıyken geç', hzVault: 'Çelik kasa: anahtar kartı bir Ajan düşürür',
+    hzSniper: 'Nişancı: lazeri görünce duvar arkasına geç',
+    waveClear: 'DALGA TEMİZ', buildingClear: 'BİNA TEMİZ!', winTitle: 'MATRİSK ÇÖKTÜ!', winSub: 'Sekiz binanın hepsi düştü', shareWon: 'Tüm binalar geçildi',
+    stStageL: 'ULAŞILAN SEVİYE', stBestL: 'EN İYİ SEVİYE', share: 'PAYLAŞ', copied: 'KOPYALANDI', sharePts: 'puan',
+    mapLocked: 'Bu binaya ulaşınca açılır', mapPickNote: 'Ulaştığın herhangi bir binadan başlayabilirsin. Binalar sırayla gelir.', alarmNone: 'Gelecek kimse kalmadı',
     newUnlock: 'YENİ TEHLİKELER', news1: 'Lazerler · çelik kasa · keskin nişancı · lanetli binalar', news2: 'Rehine kurtarma görevleri',
-    radioHint: 'Telsizle çağırıyor! Bitmeden indir', alarm: 'ALARM!', alarmSub: 'Takviye geliyor', radioCut: 'TELSİZ KESİLDİ!', sniperHint: 'Keskin nişancı! Görüş hattından çık', missionIn: 'REHİNE GÖREVİ', missionSub: '3 rehineyi çatıdaki helipada taşı · 2:00', missionTag: 'REHİNE', carryHostage: 'Helipada götür!', rescued: 'KURTARILDI', missionDone: 'GÖREV TAMAM!', missionDoneSub: 'Kurtarma helikopteri geliyor', missionFail: 'GÖREV BAŞARISIZ', missionFailSub: 'Sıradaki bina lanetli',
+    radioHint: 'Telsizle çağırıyor! Bitmeden indir', alarm: 'ALARM!', alarmSub: 'Takviye geliyor', radioCut: 'TELSİZ KESİLDİ!', sniperHint: 'Keskin nişancı! Görüş hattından çık', missionIn: 'REHİNE GÖREVİ', missionSub: '3 rehineyi çatıdaki helipada taşı · 2:00', missionTag: 'REHİNE', carryHostage: 'Helipada götür!', rescued: 'KURTARILDI', missionDone: 'GÖREV TAMAM!', missionDoneSub: 'Kurtarma helikopteri geliyor', missionFail: 'GÖREV BAŞARISIZ', missionFailSub: 'Görev ödülü kaçtı',
     setDone: 'SET TAMAM', cursed: 'LANETLİ BİNA', keyDrop: 'ANAHTAR KART düştü!', keyGot: 'ANAHTAR KART', keyWhere: 'Çelik kasa kapısına götür', keyHeld: 'KART', vaultHint: 'Çelik kasa… anahtar kart lazım', vaultOpen: 'KASA AÇILDI!', stationUse: 'CAN İSTASYONU', heliIn: 'Helikopterle geliyor · pisti uzak tut', signHospital: 'MATRİSK HASTANESİ',
     pressHit: 'Prese girdin!', pressKill: 'PRES!', signFactory: 'MATRİSK FABRİKA', beltHint: 'Bantlar taşır · pres inmeden geç',
     carWarn: '⚠ ARABA GELİYOR!', carKill: 'ARABA ÇARPTI!', signGarage: 'OTOPARK', garageExit: 'ÇIKIŞ',
@@ -1097,7 +1140,7 @@ const STRINGS = {
     slotNameHint: 'Kayda bir isim ver', slotStart: 'BAŞLA', slotSave: 'KAYDET', cancel: 'VAZGEÇ',
     play: 'OYNA', scores: 'SKORLAR', settings: 'AYARLAR', back: 'GERİ',
     keys: '← → yürü · ↑/D zıpla · ↓ in · A vur · S al · F bomba · SPACE yavaşlat · P duraklat',
-    best: 'EN YÜKSEK SKOR', paused: 'DURAKLATILDI', resume: 'DEVAM ET', restart: 'YENİDEN',
+    best: 'EN İYİ', paused: 'DURAKLATILDI', resume: 'DEVAM ET', restart: 'YENİDEN',
     mainMenu: 'ANA MENÜ', pauseHint: 'ESC / P ile devam et',
     crash: 'SİSTEM ÇÖKTÜ', lifeLost: 'BAĞLANTI KOPTU', livesLeft: 'KALAN CAN', lastLife: 'SON CAN!', extraLife: '+1 CAN', stLives: 'CAN', stScore: 'SKOR', stKills: 'ÖLDÜRÜLEN AJAN', stLevel: 'SEVİYE', stCombo: 'EN İYİ KOMBO',
     stRank: 'SIRA', newRecord: '★ YENİ REKOR ★', again: 'TEKRAR OYNA',
@@ -1110,7 +1153,7 @@ const STRINGS = {
     tipDroneT: 'Drone yumruğa yetişmez: silah kullan ya da zıplayıp vur', tipDroneK: 'Drone yumruğa yetişmez: silah kullan ya da zıplayıp vur',
     tipHostageT: 'Bağlı rehine: S ile ya da vurarak çöz, sana malzeme bırakır', tipHostageK: 'Bağlı rehine: S ile ya da vurarak çöz, sana malzeme bırakır',
     patchTitle: 'KOD YAMASI', patchHint: 'Bu koşu için bir yükseltme seç', hostageFreed: 'REHİNE KURTARILDI', freed: 'KURTARILAN',
-    hp: 'CAN', focus: 'ODAK', held: 'ELDE', level: 'SEVİYE', kills: 'AJAN', score: 'SKOR', next: 'SONRAKİ',
+    hp: 'CAN', focus: 'ODAK', held: 'ELDE', level: 'SEVİYE', kills: 'AJAN', score: 'SKOR', next: 'KALAN',
     combo: 'KOMBO', record: 'REKOR', ammo: 'MERMİ', dura: 'DAYANIK', throwIt: 'A: FIRLAT', liftedAgent: 'AJAN',
     btReady: '▶ YAVAŞLAT', btActive: '◉ BULLET-TIME ◉', survive: 'HAYATTA KAL', levelUp: 'SEVİYE',
     scanHeal: 'CAN+15', scanAgent: 'AJAN!', lobby: 'LOBİ', floor: 'KAT', sign: 'MATRİSK A.Ş.', signDc: 'VERİ MERKEZİ', signSite: 'ŞANTİYE', signPlaza: 'MATRİSK PLAZA',
@@ -1136,8 +1179,16 @@ const STRINGS = {
     tipHealT: 'Yeşil çantalar can verir: üstünden geç', tipHealK: 'Yeşil çantalar can verir: üstünden geç',
   },
   en: {
+    stage: 'LEVEL', wave: 'WAVE', building: 'BUILDING', briefGo: 'START', briefResume: 'Resuming at wave', briefMission: 'Rescue mission: carry 3 hostages to the roof helipad in 2 minutes',
+    hzTrain: 'Trains: step off the rails when the signal lights', hzCar: 'Street traffic: get on the pavement at the warning', hzBelt: 'Belts carry you', hzPress: 'Presses: cross before they drop',
+    hzLift: 'Lifts: a car coming down crushes', hzBridge: 'Bridges link the blocks', hzStation: 'Heal stations: +30 HP, 3 uses',
+    hzRadio: 'Radio Agents: drop them before the call ends, or the wave speeds up', hzLaser: 'Laser gates: cross while off', hzVault: 'Steel vault: an Agent drops the key card',
+    hzSniper: 'Sniper: when you see the laser, get behind a wall',
+    waveClear: 'WAVE CLEAR', buildingClear: 'BUILDING CLEAR!', winTitle: 'MATRISK IS DOWN!', winSub: 'All eight buildings have fallen', shareWon: 'All buildings cleared',
+    stStageL: 'LEVEL REACHED', stBestL: 'BEST LEVEL', share: 'SHARE', copied: 'COPIED', sharePts: 'points',
+    mapLocked: 'Opens once you reach this building', mapPickNote: 'Start in any building you have reached. Buildings come in order.', alarmNone: 'Nobody left to come',
     newUnlock: 'NEW THREATS', news1: 'Lasers · steel vault · sniper · cursed buildings', news2: 'Hostage rescue missions',
-    radioHint: 'Radioing for help! Drop him first', alarm: 'ALARM!', alarmSub: 'Reinforcements inbound', radioCut: 'RADIO CUT!', sniperHint: 'Sniper! Break his line of sight', missionIn: 'RESCUE MISSION', missionSub: 'Carry 3 hostages to the roof helipad · 2:00', missionTag: 'HOSTAGES', carryHostage: 'Take them to the helipad!', rescued: 'RESCUED', missionDone: 'MISSION COMPLETE!', missionDoneSub: 'Rescue chopper inbound', missionFail: 'MISSION FAILED', missionFailSub: 'The next building is cursed',
+    radioHint: 'Radioing for help! Drop him first', alarm: 'ALARM!', alarmSub: 'Reinforcements inbound', radioCut: 'RADIO CUT!', sniperHint: 'Sniper! Break his line of sight', missionIn: 'RESCUE MISSION', missionSub: 'Carry 3 hostages to the roof helipad · 2:00', missionTag: 'HOSTAGES', carryHostage: 'Take them to the helipad!', rescued: 'RESCUED', missionDone: 'MISSION COMPLETE!', missionDoneSub: 'Rescue chopper inbound', missionFail: 'MISSION FAILED', missionFailSub: 'The reward is lost',
     setDone: 'SET COMPLETE', cursed: 'CURSED BUILDING', keyDrop: 'KEY CARD dropped!', keyGot: 'KEY CARD', keyWhere: 'Take it to the steel vault door', keyHeld: 'CARD', vaultHint: 'Steel vault… needs a key card', vaultOpen: 'VAULT OPEN!', stationUse: 'HEAL STATION', heliIn: 'Flying in · keep off the pad', signHospital: 'MATRISK HOSPITAL',
     pressHit: 'Caught in the press!', pressKill: 'PRESSED!', signFactory: 'MATRISK WORKS', beltHint: 'Belts carry you · cross before the press drops',
     carWarn: '⚠ CAR COMING!', carKill: 'RUN OVER!', signGarage: 'PARKING', garageExit: 'EXIT',
@@ -1158,7 +1209,7 @@ const STRINGS = {
     slotNameHint: 'Name this save', slotStart: 'START', slotSave: 'SAVE', cancel: 'CANCEL',
     play: 'PLAY', scores: 'SCORES', settings: 'SETTINGS', back: 'BACK',
     keys: '← → move · ↑/D jump · ↓ drop · A hit · S grab · F bomb · SPACE slow-mo · P pause',
-    best: 'BEST SCORE', paused: 'PAUSED', resume: 'RESUME', restart: 'RESTART',
+    best: 'BEST', paused: 'PAUSED', resume: 'RESUME', restart: 'RESTART',
     mainMenu: 'MAIN MENU', pauseHint: 'ESC / P to resume',
     crash: 'SYSTEM CRASH', lifeLost: 'CONNECTION LOST', livesLeft: 'LIVES LEFT', lastLife: 'LAST LIFE!', extraLife: '+1 LIFE', stLives: 'LIVES', stScore: 'SCORE', stKills: 'AGENTS KILLED', stLevel: 'LEVEL', stCombo: 'BEST COMBO',
     stRank: 'RANK', newRecord: '★ NEW RECORD ★', again: 'PLAY AGAIN',
@@ -1171,7 +1222,7 @@ const STRINGS = {
     tipDroneT: 'Fists can\'t reach drones: use a weapon or jump and strike', tipDroneK: 'Fists can\'t reach drones: use a weapon or jump and strike',
     tipHostageT: 'Tied-up hostage: free them with S or a hit and they drop supplies', tipHostageK: 'Tied-up hostage: free them with S or a hit and they drop supplies',
     patchTitle: 'CODE PATCH', patchHint: 'Pick one upgrade for this run', hostageFreed: 'HOSTAGE FREED', freed: 'FREED',
-    hp: 'HP', focus: 'FOCUS', held: 'HELD', level: 'LEVEL', kills: 'KILLS', score: 'SCORE', next: 'NEXT',
+    hp: 'HP', focus: 'FOCUS', held: 'HELD', level: 'LEVEL', kills: 'KILLS', score: 'SCORE', next: 'LEFT',
     combo: 'COMBO', record: 'BEST', ammo: 'AMMO', dura: 'DURAB', throwIt: 'A: THROW', liftedAgent: 'AGENT',
     btReady: '▶ SLOW-MO', btActive: '◉ BULLET-TIME ◉', survive: 'SURVIVE', levelUp: 'LEVEL',
     scanHeal: 'HP+15', scanAgent: 'AGENT!', lobby: 'LOBBY', floor: 'FLOOR', sign: 'MATRISK INC.', signDc: 'DATA CENTER', signSite: 'SITE OFFICE', signPlaza: 'MATRISK PLAZA',
@@ -1327,7 +1378,7 @@ const WALLET = (() => {
   } catch (e) { return def; }
 })();
 // Neox starts slow; faster speeds are earned: bought once with credits, then picked in Settings
-const SPEED_PRICES = { mid: 300, fast: 900 };
+const SPEED_PRICES = { mid: 600, fast: 1500 };
 if (!WALLET.speeds.includes(SETTINGS.speed)) SETTINGS.speed = 'slow';
 function saveWallet() {
   try { localStorage.setItem(WALLET_KEY, JSON.stringify(WALLET)); } catch (e) { /* storage unavailable */ }
@@ -3954,7 +4005,7 @@ class Game {
     this.highScore = this.scores.length ? this.scores[0].s : this.loadHighScore();
     const $ = id => document.getElementById(id);
     this.ui = {
-      menu: $('menu'), pause: $('pause'), over: $('over'), scores: $('scores'), settings: $('settings'),
+      menu: $('menu'), pause: $('pause'), over: $('over'), brief: $('brief'), scores: $('scores'), settings: $('settings'),
       menuBest: $('menuBest'), newRecord: $('newRecord'), scoreTable: $('scoreTable'), logo: $('logo'),
       shop: $('shop'), menuCoins: $('menuCoins'), runCoins: $('runCoins'), tip: $('tip'),
       bombCount: $('bombCount'), bombBtn: $('bombBtn'), patch: $('patch'), patchCards: $('patchCards'), saves: $('saves'), look: $('look'), revive: $('revive'), mapsel: $('mapsel'),
@@ -3993,7 +4044,7 @@ class Game {
   // Show exactly one overlay (or none while playing)
   showScreen(name) {
     this.screen = name;
-    for (const k of ['menu', 'pause', 'over', 'scores', 'settings', 'shop', 'patch', 'saves', 'look', 'revive', 'mapsel']) this.show(this.ui[k], k === name);
+    for (const k of ['menu', 'pause', 'over', 'scores', 'settings', 'shop', 'patch', 'saves', 'look', 'revive', 'mapsel', 'brief']) this.show(this.ui[k], k === name);
     if (this.updateAdButtons && this.player) this.updateAdButtons();
     if (name === 'shop') this.shopUI.open(); else this.shopUI.close();
     if (name === 'look') this.lookUI.open(); else this.lookUI.close();
@@ -4038,7 +4089,7 @@ class Game {
     return i;
   }
   updateMenuBest() {
-    this.ui.menuBest.textContent = this.highScore > 0 ? `${tx('best')}: ${this.highScore}` : '';
+    this.ui.menuBest.textContent = this.highScore > 0 ? `${tx('best')}: ${tx('stage')} ${WALLET.bestStage | 0}/${STAGES()} · ${this.highScore}` : '';
     this.ui.menuCoins.textContent = `${COIN} ${WALLET.coins}`;
   }
 
@@ -4152,6 +4203,8 @@ class Game {
     click('btnRestart', () => this.restartRun());
     click('btnQuit', () => this.toMenu());
     click('btnOverMenu', () => this.toMenu());
+    click('btnBriefGo', () => this.briefGo());
+    click('btnShare', () => this.shareRun());
     click('btnScores', () => { this.lastRank = -1; this.openSub('scores'); });
     click('btnOverScores', () => this.openSub('scores'));
     click('btnSettings', () => this.openSub('settings'));
@@ -4190,9 +4243,7 @@ class Game {
     this.enterFullscreen();
     this.reset();
     this.audio.switchNow(this.runTrack());
-    this.setUIState('playing');
-    this.showScreen(null);
-    this.setBanner(tx('survive'), null, 2.2);
+    this.openBrief(0);
   }
   pause() {
     if (this.state !== 'playing') return;
@@ -4223,11 +4274,15 @@ class Game {
     this.setUIState('gameover');
     const p = this.player;
     const isRecord = p.score > this.highScore;
-    this.lastRank = this.recordScore({ s: p.score, k: p.kills, l: this.level + 1, c: this.bestCombo, d: Date.now() });
+    this.noteBestStage(this.stage + 1);
+    this.lastRank = this.recordScore({ s: p.score, k: p.kills, l: this.stage + 1, c: this.bestCombo, d: Date.now() });
     if (isRecord) this.highScore = p.score;
     document.getElementById('stScore').textContent = p.score;
     document.getElementById('stKills').textContent = p.kills;
-    document.getElementById('stStage').textContent = this.level + 1;
+    document.getElementById('stStage').textContent = `${this.stage + 1}/${STAGES()}`;
+    document.getElementById('overTitle').textContent = tx(this.won ? 'winTitle' : 'crash');
+    document.getElementById('stWhere').textContent = this.won ? tx('shareWon') : `${mapName(this.mapDef())} · ${tx('wave')} ${(this.camp ? Math.max(0, this.camp.wave) : 0) + 1}/${WAVES}`;
+    document.getElementById('stBest').textContent = `${WALLET.bestStage | 0}/${STAGES()}`;
     document.getElementById('stCombo').textContent = this.bestCombo;
     document.getElementById('stRank').textContent = this.lastRank >= 0 ? `${this.lastRank + 1} / 10` : '-';
     this.show(this.ui.newRecord, isRecord);
@@ -4297,6 +4352,7 @@ class Game {
     this.patches = {}; this.patchDelay = 0; this.patchChoice = null; this.regenT = 0;
     this.tipTimer = 0; this.tipGap = 1.2; this.hideTip();
     this.ramp = { frame: 0, total: 0 };
+    this.camp = null; this.stage = this.stageOf(this.mapIdx || 0, 0); this.won = false;
     this.populate();
     this.flushAdds();
     this.clearShafts();
@@ -4462,11 +4518,6 @@ class Game {
     // Three Agents to start with: roof (katana), lower offices, lobby (pistol)
     // First Agents and rooftop antennas go on the tallest block
     const iw = MAIN.inR - MAIN.inL, roofY = FLOOR_Y[MAIN.k0];
-    if (!this.calmNext) {   // a building reached after a move starts empty
-      const a1 = this.spawnChar('agent', MAIN.inL + Math.round(iw * 0.69), roofY, 1); a1.pendingWeapon = 'sword';
-      this.spawnChar('agent', MAIN.inL + Math.round(iw * 0.62), FLOOR_Y[FLOOR_Y.length - 3], -1);
-      const a3 = this.spawnChar('agent', MAIN.inL + Math.round(iw * 0.25), STREET_Y, -1); a3.pendingWeapon = 'pistol';
-    }
     // Rooftop antennas and street lamps hide improvised weapons
     this.spawnItem('antenna', MAIN.inL + Math.round(iw * 0.3), roofY, 1);
     this.spawnItem('antenna', MAIN.inR - Math.round(iw * 0.23), roofY, -1);
@@ -4586,6 +4637,10 @@ class Game {
   // Shared consequences of losing HP: stun, death, kill bookkeeping
   resolveDamage(t, a, stun, dir) {
     if (t.kind === 'drone') { if (t.hp <= 0) this.droneDie(t, a); return; }
+    if (t === this.player && t.hp > 0) {
+      stun = Math.min(stun, PLAYER_STUN_MAX);
+      t.shield = Math.max(t.shield, Math.round(HIT_GRACE * FPS));
+    }
     if (t.hp > 0 && t.on_hit) {
       if (a === this.player && this.playerEvo('staff')) {
         stun = stun * 2 + 4;
@@ -4776,7 +4831,7 @@ class Game {
     t.goto = 'freed';
     p.freed = (p.freed || 0) + 1;
     p.score += 150;
-    this.earn(6, t.xp, t.yp - 24);
+    this.earn(3, t.xp, t.yp - 24);
     p.actorScan(tx('hostageFreed'));
     this.particles.glyphs(t.xp, t.yp, 12, '#7dffb0');
     this.audio.comboUp(2);
@@ -4906,7 +4961,7 @@ class Game {
     if (step % 3 === 1) { if (!this.bt.active) this.focus = Math.min(100, this.focus + 30); msg = tx('comboFocus'); }
     else if (step % 3 === 2) { p.hp = Math.min(PLAYER_HP * 2, p.hp + 10); msg = tx('comboHeal'); }
     else { if (!this.bt.active) this.focus = 100; msg = tx('comboMax'); }
-    const coins = 2 * step;
+    const coins = step;
     this.earn(coins, p.xp, p.yp - 30);
     p.actorScan(`${c}! ×${this.comboMult()} ${msg}`);
     this.particles.ring(p.xp, p.yp - 20, 50, '255,211,77', 0.4);
@@ -5119,7 +5174,7 @@ class Game {
     this.addMastery(by);
     const v = VARIANTS[enemy.variant] || VARIANTS.agent;
     p.score += v.score;
-    this.earn(v.coins, enemy.xp, enemy.yp - 20);
+    if (v.coins) this.earn(v.coins, enemy.xp, enemy.yp - 20);
     this.haptic('light');
     this.maybeDropKey(enemy);
     this.radioCut(enemy);
@@ -5131,61 +5186,9 @@ class Game {
       this.addShake(8);
       this.audio.bossDown();
       this.audio.setTrack(this.runTrack());
-      this.mapTimer = MAP_MOVE_TIME;
     }
-    let enemies = 0, carries = 0, weapons = 0;
-    for (const a of this.actors) {
-      if (a === p || a.hp <= 0 || a.removed || a.type_name === 'fixed') continue;
-      if (a.type_name === 'weapon') weapons++;
-      else if (a.kind === 'agent') enemies++;
-      else if (a.type_name === 'carry') carries++;
-    }
-    for (const a of this.toAdd) if (a.kind === 'agent' && a.hp > 0) enemies++;
     if (!this.bt.active) this.focus = Math.min(100, this.focus + 10 * (1 + 0.4 * this.patchN('focus')) * this.focusK());
     this.particles.glyphs(enemy.xp, enemy.yp, 14);
-    const lvl = Math.floor(p.kills / AI_KILLS_PER_LEVEL);
-    if (this.level !== lvl) {
-      this.level = lvl;
-      p.score += lvl * 100;
-      this.setBanner(`${tx('levelUp')} ${lvl + 1}`, null, 2.0);
-      this.saveT = 15;   // checkpoint on the next frame, once the level's spawns are in
-      if (lvl > 0 && lvl % LIFE_EVERY_LEVELS === 0 && this.lives < MAX_LIVES) {
-        this.lives++;
-        p.actorScan(tx('extraLife'));
-      }
-      this.audio.levelUp();
-      this.appearItem('heal');
-      this.earn(5 + lvl);
-      if (lvl > 0) this.grantPower(lvl);
-      if (lvl >= 1 && Math.random() < 0.5) this.appearItem('mines');
-      if (this.player.bombs < 5 || Math.random() < 0.5) this.appearItem('crate');
-      if (lvl >= 2) {
-        const drones = this.actors.filter(a => a.kind === 'drone' && !a.removed).length;
-        const want = Math.min(3, 1 + Math.floor((lvl - 2) / 3));
-        for (let n = drones; n < want; n++) this.spawnDrone();
-        if (Math.random() < 0.5) this.appearItem('emp');
-        if (lvl >= 3 && Math.random() < 0.35) this.appearItem('shock');
-      }
-      if (lvl >= 2 && this.unlocked('sniper') && Math.random() < 0.5 && !this.actors.some(s => s.sniper && s.hp > 0 && !s.removed)) this.spawnSniper();
-      if ((lvl + 1) % BOSS_EVERY === 0 && !this.boss && !this.heli) {
-        this.callHeli();
-      } else {
-        this.audio.setTrack(this.runTrack());
-      }
-      if (carries <= 3) this.appearItem(choose(this.mapDef().carries));
-      // A tied-up hostage now and then (one at a time)
-      if (lvl >= 1 && Math.random() < 0.45 && !this.actors.some(h => h.type_name === 'hostage' && !h.removed && !h.freed)) {
-        this.appearItem('hostage');
-      }
-      if (lvl > 0 && (lvl + 1) % PATCH_EVERY === 0) this.patchDelay = 1.4;
-      if (weapons <= 5) {
-        weapons++;
-        this.appearItem(WEAPONS[Math.min(lvl + 1, WEAPONS.length - 1)]);
-      }
-    }
-    this.levelDelay = clamp(AI_MAX_DELAY - p.kills - AI_MIN_DELAY, AI_MIN_DELAY, AI_MAX_DELAY);
-    const want = clamp(lvl, MIN_ENEMIES, MAX_ENEMIES);
-    for (let i = enemies; i < want; i++) this.spawnSkyAgent(weapons <= 5);
   }
 
   // After a Commander: announce the next building, fade out, rebuild there with the same run
@@ -5200,21 +5203,19 @@ class Game {
   }
   nextMap() {
     const run = this.snapshotRun();
-    for (const k of ['curse', 'mission', 'missionPending', 'hasKey', 'sniper', 'rooms']) delete run[k];   // the next building rolls its own
+    for (const k of ['curse', 'mission', 'missionPending', 'hasKey', 'sniper', 'rooms', 'wave']) delete run[k];   // the next building rolls its own
     this.zones = run.zones = (this.zones || 0) + 1;
-    if (!this.moveKeepBoss) run.boss = false;   // a Commander outlives a collapse, not his own defeat
+    run.boss = false;
     this.moveKeepBoss = false;
     run.hp = Math.max(run.hp, PLAYER_HP);       // a breather between buildings
     this.mapIdx = this.planNextMap();
     this.calmNext = true;
     this.reset();
     this.calmNext = false;
-    this.calmT = BREATHER;
+    this.calmT = 0;
     this.applyRun(run);
-    this.startCalm(run);
-    this.player.score += 250;
-    this.earn(10);
     this.fade = 1;
+    this.openBrief(0);
     this.saveT = 15;
   }
 
@@ -5263,7 +5264,7 @@ class Game {
     if (safe) {
       this.setBanner(tx('escaped'), '+300', 2.2);
       p.score += 300;
-      this.earn(8);
+      this.earn(3);
       this.audio.respawn();
     } else {
       this.setBanner(tx('crushed'), null, 2.2);
@@ -5273,8 +5274,8 @@ class Game {
     this.addShake(14);
     this.particles.debris(p.xp, p.yp - 60, 30, ['#55584f', '#6b6f68', '#3c4541', '#2b2f2d'], 160);
     if (this.ended) return;
-    this.moveKeepBoss = true;
-    this.mapTimer = 1.2;   // straight on to the next building
+    this.restartSame = true;
+    this.mapTimer = 1.2;   // the building is rebuilt and fought again from wave 1
   }
   useRepairKit(a) {
     const n = this.map.repairAround(a.xp, a.yp, STOREY * 2 + 4);
@@ -5573,6 +5574,7 @@ class Game {
       this.updateHeli(dt);
       this.updateRunMods(dt);
       this.updateOps(dt);
+      this.updateCampaign(dt);
       if (this.patchN('regen') && (this.regenT += dt) >= 3) {
         this.regenT = 0;
         if (this.player.hp < PLAYER_HP) this.player.hp = Math.min(PLAYER_HP, this.player.hp + this.patchN('regen'));
@@ -5753,6 +5755,7 @@ Object.assign(Game.prototype, {
       runTime: Math.round(this.runTime), focus: Math.round(this.focus), freed: p.freed || 0,
       boss: !!((this.boss && this.boss.hp > 0) || (this.heli && !this.heli.dropped)), patchPending: this.patchDelay > 0 || this.state === 'patch',
       sets: JSON.parse(JSON.stringify(this.sets || this.freshSets())), curse: this.curse || null,
+      wave: this.camp ? clamp(this.camp.wave < 0 ? this.camp.next : this.camp.wave, 0, WAVES - 1) : 0,
       rooms: this.roomsSnapshot(), zones: this.zones || 0, curseNext: !!this.curseNext, hasKey: !!this.hasKey, missionPending: !!this.missionPending,
       sniper: this.actors.some(a => a.sniper && a.hp > 0 && !a.removed),
       mission: this.mission && !this.mission.over ? { t: Math.round(this.mission.t), saved: this.mission.saved } : null,
@@ -5788,9 +5791,11 @@ Object.assign(Game.prototype, {
     this.runCoins = r.runCoins | 0; this.bestCombo = r.bestCombo | 0;
     this.runTime = r.runTime || 0; this.focus = clamp(r.focus || 0, 0, 100);
     p.freed = r.freed | 0;
-    const lvl = Math.floor(p.kills / AI_KILLS_PER_LEVEL);
-    this.level = lvl;
-    this.levelDelay = clamp(AI_MAX_DELAY - p.kills - AI_MIN_DELAY, AI_MIN_DELAY, AI_MAX_DELAY);
+    // A continued run restarts the wave it was in
+    const wv = clamp(r.wave | 0, 0, WAVES - 1), bi = this.building();
+    this.campResume = wv;
+    this.stage = this.stageOf(bi, wv);
+    this.level = Math.round(bi * 1.3 + wv * 0.3);
     this.mapMode = MAP_MODES.includes(r.mode) ? r.mode : this.mapMode || 'tour';
     if (!(this.calmT > 0)) this.spawnThreat(r);
     if (r.patchPending) this.patchDelay = 1.4;
@@ -5810,16 +5815,8 @@ Object.assign(Game.prototype, {
   },
   // The run is over: keep the slot's name and its last result, drop the run
   // Bring the building up to the level's threat: Agents, drones and a living Commander
-  spawnThreat(r) {
-    const lvl = this.level;
-    const want = clamp(lvl, MIN_ENEMIES, MAX_ENEMIES);
-    const have = this.actors.filter(a => a.kind === 'agent' && a.hp > 0 && !a.removed).length;
-    for (let i = have; i < want; i++) this.spawnSkyAgent(i % 2 === 0);
-    if (lvl >= 2) for (let n = 0; n < Math.min(3, 1 + Math.floor((lvl - 2) / 3)); n++) this.spawnDrone();
-    if (r.boss) this.spawnSkyAgent(true, 'boss');
-    if (r.sniper) this.spawnSniper();
-    this.flushAdds();
-  },
+  // Enemies come from the campaign waves; nothing to bring back here
+  spawnThreat() {},
   finishSlot() {
     const s = this.slot != null && SAVES[this.slot];
     if (!s || !s.run) return;
@@ -5851,7 +5848,7 @@ Object.assign(Game.prototype, {
     this.start(mapIndexOf(s.run.map));
     this.applyRun(s.run);
     this.loadingRun = false;
-    this.setBanner(s.name, `${mapName(this.mapDef())} · ${tx('levelUp')} ${this.level + 1}`, 2.4);
+    this.openBrief(this.campResume | 0);
     s.t = Date.now();
     storeSaves();
   },
@@ -5869,7 +5866,7 @@ Object.assign(Game.prototype, {
     document.getElementById('btnStart').classList.toggle('alt', i >= 0);  // continuing is the main action then
     if (i < 0) return;
     const s = SAVES[i];
-    btn.querySelector('.cname').textContent = `${s.name} · ${tx('level')} ${Math.floor(s.run.kills / AI_KILLS_PER_LEVEL) + 1}`;
+    btn.querySelector('.cname').textContent = `${s.name} · ${tx('stage')} ${runStage(s.run)}/${STAGES()}`;
     btn.dataset.slot = i;
   },
 
@@ -5903,7 +5900,7 @@ Object.assign(Game.prototype, {
         nm.textContent = s.name;
         if (s.run) {
           const r = s.run;
-          meta.textContent = `${tx('level')} ${Math.floor(r.kills / AI_KILLS_PER_LEVEL) + 1} · ${r.score} · ${'♥'.repeat(clamp(r.lives, 0, MAX_LIVES))} · ${mapName(MAPS[mapIndexOf(r.map)])}`;
+          meta.textContent = `${tx('stage')} ${runStage(r)}/${STAGES()} · ${r.score} · ${'♥'.repeat(clamp(r.lives, 0, MAX_LIVES))} · ${mapName(MAPS[mapIndexOf(r.map)])}`;
           btns.append(mk('sb go', tx('slotPlay'), () => this.continueSlot(i)));
         } else {
           meta.textContent = s.last ? `${tx('slotLast')}: ${s.last.s} · ${tx('level')} ${s.last.l}` : tx('slotNoRun');
@@ -5967,6 +5964,9 @@ Object.assign(Game.prototype, {
     this.updateContinue();
   },
 });
+
+// 1-based stage of a saved run
+const runStage = r => mapIndexOf(r.map) * WAVES + clamp(r.wave | 0, 0, WAVES - 1) + 1;
 // =====================================================================
 // Rewarded ads. Only the native app shows ads: it tells the page whether
 // one is ready ({type: 'adState'}) and answers each request with
@@ -6440,20 +6440,27 @@ Object.assign(Game.prototype, {
     this.renderMapSel();
     this.showScreen('mapsel');
   },
+  // Start in any building already reached; the rest are locked
   renderMapSel() {
-    const box = document.getElementById('mapCards');
+    const box = document.getElementById('mapCards'), reach = this.reachedBuilding();
+    if (this.mapDraft.idx > reach) this.mapDraft.idx = reach;
     box.textContent = '';
     MAPS.forEach((m, i) => {
       const c = document.createElement('button');
-      c.className = 'mcard' + (i === this.mapDraft.idx ? ' on' : '');
+      const locked = i > reach;
+      c.className = 'mcard' + (i === this.mapDraft.idx ? ' on' : '') + (locked ? ' locked' : '');
       c.innerHTML = '<canvas width="160" height="96"></canvas><span></span>';
-      c.querySelector('span').textContent = mapName(m);
-      c.addEventListener('click', e => { e.currentTarget.blur(); this.mapDraft.idx = i; this.audio.pickup(); this.renderMapSel(); });
+      c.querySelector('span').textContent = `${i + 1}. ${mapName(m)}`;
+      c.addEventListener('click', e => {
+        e.currentTarget.blur();
+        if (locked) { this.audio.play('error'); document.getElementById('modeNote').textContent = tx('mapLocked'); return; }
+        this.mapDraft.idx = i; this.audio.pickup(); this.renderMapSel();
+      });
       box.appendChild(c);
       this.drawMapThumb(c.querySelector('canvas'), m);
     });
     document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('sel', b.dataset.m === this.mapDraft.mode));
-    document.getElementById('modeNote').textContent = tx('modeNote_' + this.mapDraft.mode);
+    document.getElementById('modeNote').textContent = tx('mapPickNote');
   },
   // Side view of the building: blocks, floors, bridges and the street
   drawMapThumb(cv, m) {
@@ -6489,12 +6496,11 @@ Object.assign(Game.prototype, {
   },
 
   // Where the run goes after a Commander
+  // Campaign order; a collapse sends Neox back into the same building
   planNextMap() {
     if (this.plannedMap != null) return this.plannedMap;
-    const n = MAPS.length;
-    if (this.mapMode === 'single') this.plannedMap = this.mapIdx;
-    else if (this.mapMode === 'random') this.plannedMap = (this.mapIdx + randInt(1, n - 1)) % n;
-    else this.plannedMap = (this.mapIdx + 1) % n;
+    this.plannedMap = this.restartSame ? this.mapIdx : Math.min(this.mapIdx + 1, MAPS.length - 1);
+    this.restartSame = false;
     return this.plannedMap;
   },
 
@@ -6947,7 +6953,7 @@ Object.assign(Game.prototype, {
       this.makeRoom(b, k, side, !this.secrets.length && this.unlocked('vault'));
     }
     // Two to four laser gates, away from secret walls and floor ends
-    const nLasers = this.unlocked('lasers') ? clamp(1 + Math.floor(this.zones / 2) + randInt(0, 1), 2, 4) : 0;
+    const nLasers = this.unlocked('lasers') ? clamp(1 + Math.floor(this.mapIdx / 3) + randInt(0, 1), 2, 3) : 0;
     for (let i = 0, tries = 0; i < nLasers && tries < 30; tries++) {
       const b = choose(BLOCKS.filter(q => q.inR - q.inL >= 140)), ks = b ? this.trapStoreys(b) : [];
       if (!ks.length) continue;
@@ -7040,7 +7046,7 @@ Object.assign(Game.prototype, {
     else { this.particles.debris(x, y, 18, ['#8d8678', '#6e685c', '#4c4840'], 140); this.particles.smoke(x, y, 10, 6); this.tileSound(t, 'rocks'); }
     for (const it of s.loot) it.hidden = false;
     const p = this.player;
-    this.earn(s.vault ? VAULT_PAY : 15, (s.x0 + s.x1) / 2, s.y - 30);
+    this.earn(s.vault ? VAULT_PAY : 8, (s.x0 + s.x1) / 2, s.y - 30);
     p.score += s.vault ? 400 : 150;
     this.setBanner(tx(s.vault ? 'vaultOpen' : 'secretFound'), null, 2);
     this.audio.coin();
@@ -7118,14 +7124,13 @@ const CURSES = [
   { id: 'nomeds', tr: 'İLAÇSIZ', en: 'NO MEDS', dtr: 'İlk yardım çıkmaz · kredi ×1.5', den: 'No first-aid kits · credits ×1.5', col: '#ff5a6e' },
 ];
 const CURSE_CHANCE = 0.35, CURSE_PAY = 1.5, SWIFT_K = 1.25;
-const KEY_CHANCE = 0.25, KEY_SURE = 6, VAULT_PAY = 40;
+const KEY_CHANCE = 0.25, KEY_SURE = 6, VAULT_PAY = 20;
 const REGEN_EVERY = 2, BENDER_STOP = 9;
 const STATION_HEAL = 30, STATION_USES = 3, STATION_COOL = 20;
 // Mechanics open up as the run goes on: buildings cleared (zones) and level
 const UNLOCKS = {
-  radio: g => g.level >= 1,
-  lasers: g => g.zones >= 1, vault: g => g.zones >= 1, sniper: g => g.zones >= 1, curse: g => g.zones >= 1,
-  mission: g => g.zones >= 2,
+  radio: g => g.mapIdx >= 1, lasers: g => g.mapIdx >= 2, vault: g => g.mapIdx >= 3,
+  sniper: g => true, curse: g => true, mission: g => true,   // these three follow the campaign tables
 };
 const UNLOCK_NEWS = { 1: 'news1', 2: 'news2' };
 const modName = o => (SETTINGS.lang === 'en' ? o.en : o.tr);
@@ -7170,10 +7175,8 @@ Object.assign(Game.prototype, {
   // ---------- curses ----------
   unlocked(id) { return !!window.__rbUnlockAll || UNLOCKS[id](this); },   // the flag is a test hook
   rollCurse() {
-    const forced = this.calmNext && this.curseNext;   // a failed rescue curses the next building
-    this.curseNext = false;
-    this.curse = forced || (this.calmNext && this.unlocked('curse') && Math.random() < CURSE_CHANCE) ? choose(CURSES).id : null;
-    this.newsT = this.calmNext && UNLOCK_NEWS[this.zones] ? 5.4 : 0;
+    this.curse = CAMP_CURSE[this.mapIdx] || null;   // fixed per building, shown on the briefing
+    this.newsT = 0;
     this.curseT = this.curse ? 2.8 : 0;
   },
   curseDef() { return this.curse ? CURSES.find(c => c.id === this.curse) : null; },
@@ -7366,9 +7369,9 @@ Object.assign(Game.prototype, {
 //  - Rescue mission: tied-up hostages must be carried to the roof helipad
 //    before the clock runs out; failing it curses the next building
 // =====================================================================
-const RADIO_TIME = 2.2, RADIO_SEE_X = 200, RADIO_SEE_T = 0.6, RADIO_CHANCE = 0.55, ALARM_COOL = 18, ALARM_ADDS = 2;
-const SNIPE_AIM = 1.9, SNIPE_COOL = 2.4, SNIPE_RANGE = 430, SNIPE_DMG = 26, SNIPE_CLOSE = 90;
-const MISSION_TIME = 120, MISSION_N = 3, MISSION_CHANCE = 0.4, MISSION_PAY = 60;
+const RADIO_TIME = 3, RADIO_SEE_X = 200, RADIO_SEE_T = 0.8, RADIO_CHANCE = 0.4, ALARM_COOL = 25;
+const SNIPE_AIM = 2.6, SNIPE_COOL = 3.6, SNIPE_RANGE = 360, SNIPE_DMG = 15, SNIPE_CLOSE = 90;
+const MISSION_TIME = 120, MISSION_N = 3, MISSION_PAY = 25;
 
 VARIANTS.sniper = { hp: 0.7, spd: 0.85, power: 1, delay: 1, coins: 4, score: 60 };
 ITEM_DEFS.rescuee = { kind: 'carry', name: 'REHİNE', use: 'throw', hp: 9999, friction: 0.8, damBody: 0, range: 60, box: [14, 22], die: 'hitWood' };
@@ -7379,7 +7382,7 @@ Object.assign(Game.prototype, {
   resetOps() {
     this.alarmCool = 0; this.alarmFlash = 0;
     this.mission = null; this.evac = null;
-    this.missionPending = this.calmNext && this.unlocked('mission') && Math.random() < MISSION_CHANCE;
+    this.missionPending = false;   // the campaign starts missions on fixed waves
   },
 
   // Per tick for every Agent: spotting Neox, calling it in
@@ -7408,21 +7411,12 @@ Object.assign(Game.prototype, {
     a.radioT = 0;
     this.alarmCool = ALARM_COOL;
     this.alarmFlash = 1.6;
-    this.setBanner(tx('alarm'), tx('alarmSub'), 2.2);
+    this.setBanner(tx('alarm'), this.camp && this.camp.queue.length ? tx('alarmSub') : tx('alarmNone'), 2.2);
     for (let i = 0; i < 4; i++) this.audio.tone({ type: 'sawtooth', freq: 620, freqEnd: 900, dur: 0.22, gain: 0.05, start: i * 0.25, lowpass: 2200 });
     this.haptic('heavy');
-    const live = this.actors.filter(o => o.kind === 'agent' && o.hp > 0 && !o.removed).length;
-    const n = Math.min(ALARM_ADDS + (this.level >= 6 ? 1 : 0), MAX_ENEMIES + 3 - live);
-    const b = blockAt(a.xp) || MAIN;
-    for (let i = 0; i < n; i++) {
-      const side = i % 2 ? 1 : -1;
-      const g = this.spawnChar('agent', side < 0 ? b.inL + 14 : b.inR - 14, a.yp, -side);
-      g.hp = g.maxHp = MIN_ENEMY_HP + this.level;
-      if (Math.random() < 0.5) g.pendingWeapon = WEAPONS[randInt(1, Math.max(1, Math.min(this.level, WEAPONS.length - 1)))];
-      g.materialize = 1;
-      g.radioDone = true;          // reinforcements do not call for more
-      this.applyVariant(g, this.pickVariant());
-    }
+    // Backup comes out of the wave's own queue: earlier, not more
+    const c = this.camp;
+    if (c && c.queue.length) { c.extra = 1; c.spawnT = 0; }
   },
 
   // Killed mid-call: the radio goes quiet
@@ -7431,7 +7425,7 @@ Object.assign(Game.prototype, {
     enemy.radioT = 0; enemy.radioDone = true;
     const p = this.player;
     p.score += 50;
-    this.earn(4, enemy.xp, enemy.yp - 30);
+    this.earn(2, enemy.xp, enemy.yp - 30);
     p.actorScan(tx('radioCut'));
   },
 
@@ -7473,7 +7467,7 @@ Object.assign(Game.prototype, {
       if (a.shotFlash > 0) a.shotFlash = Math.max(0, a.shotFlash - dt);
       if (a.aim < 0) { a.aim = Math.min(0, a.aim + dt); continue; }
       const e = this.sniperEye(a), tx2 = p.xp, ty2 = p.yp - 22;
-      const ok = p.hp > 0 && this.respawnTimer <= 0 && a.materialize <= 0 && a.on_ground && !a.anim.startsWith('hit')
+      const ok = p.hp > 0 && this.respawnTimer <= 0 && a.materialize <= 0 && a.on_ground && !(a.anim || "").startsWith('hit')
         && Math.hypot(tx2 - e.x, ty2 - e.y) < SNIPE_RANGE && this.lineClear(e.x, e.y, tx2, ty2);
       if (!ok) { a.aim = Math.max(0, a.aim - dt * 2); continue; }
       a.face = p.xp < a.xp ? -1 : 1;
@@ -7559,7 +7553,7 @@ Object.assign(Game.prototype, {
       it.boarded = true; it.body_type = 0; it.freed = true;
       m.boarded.push(it);
       m.saved++;
-      this.earn(8, p.xp, p.yp - 30);
+      this.earn(2, p.xp, p.yp - 30);
       p.actorScan(`${tx('rescued')} ${m.saved}/${MISSION_N}`);
       this.audio.coin();
       if (m.saved >= MISSION_N) {
@@ -7578,7 +7572,6 @@ Object.assign(Game.prototype, {
     for (const a of this.actors.concat(this.toAdd)) {
       if ((a.type_name === 'hostage' && a.mission) || (a.itemType === 'rescuee' && !a.boarded)) { a.fade = 0.05; a.body_type = 0; }
     }
-    this.curseNext = true;
     this.setBanner(tx('missionFail'), tx('missionFailSub'), 2.6);
     this.audio.bossDown();
   },
@@ -7623,6 +7616,227 @@ Object.assign(Game.prototype, {
     this.updateMission(dt);
   },
 });
+// =====================================================================
+// Campaign: 8 buildings x 5 waves = 40 stages
+//  Every wave has a fixed list of enemies, shown on the briefing screen
+//  before the building starts. A wave ends when all of its enemies are
+//  down; the fifth wave brings the Commander by helicopter. Clearing the
+//  eighth building wins the run.
+//  stage: 0..39, what the player sees (1..40)
+//  level: a slow difficulty scale 0..10 that the older systems read
+// =====================================================================
+const WAVES = 5;
+const STAGES = () => MAPS.length * WAVES;
+// A = Agent, R = runner, G = gunner, S = shield, B = brute, D = drone, N = sniper, K = Commander
+const ROSTER = [
+  ['A3', 'A4 R1', 'A4 R2', 'A3 R2 G1', 'K A2'],
+  ['A4 G1', 'A3 R2 G1', 'A3 G2 D1', 'A4 R2 G2', 'K R2'],
+  ['A4 S1', 'A3 G2 S1', 'R3 S2 D1', 'A4 G2 S2', 'K S1 G1'],
+  ['A4 B1', 'R3 G2 B1', 'A3 S2 B1 D1', 'A3 G2 B2', 'K B1 A2'],
+  ['A5 N1', 'R3 G2 S1', 'A3 B2 N1', 'A3 G2 S2 D1', 'K G2'],
+  ['A4 R2 G1', 'G3 S2 N1', 'A3 B2 D2', 'R4 G2 S2', 'K B1 S1'],
+  ['A4 G2 B1', 'R3 S2 N1 D1', 'A3 B2 G2', 'A4 S2 G2 N1', 'K B2'],
+  ['A4 G2 S2', 'R3 B2 N1 D1', 'A4 G2 S2 D1', 'B3 G3 S2', 'K G2 B1'],
+];
+const ROSTER_KIND = { A: 'agent', R: 'runner', G: 'gunner', S: 'shield', B: 'brute', D: 'drone', N: 'sniper', K: 'boss' };
+const WAVE_CAP = [2, 3, 3, 3, 4, 4, 4, 4];          // Agents on their feet at once, per building
+const CAMP_CURSE = { 5: 'dark', 7: 'nomeds' };       // fixed, announced on the briefing
+const CAMP_MISSION = { 3: 2, 6: 1, 7: 2 };           // building -> wave the rescue mission starts on
+const WAVE_GAP = 3, SPAWN_GAP = 1.5;
+const ENEMY_NAMES = {
+  agent: ['Ajan', 'Agent'], runner: ['Koşucu', 'Runner'], gunner: ['Silahlı', 'Gunner'], shield: ['Kalkanlı', 'Shield'],
+  brute: ['İri', 'Brute'], drone: ['Drone', 'Drone'], sniper: ['Nişancı', 'Sniper'], boss: ['KOMUTAN', 'COMMANDER'],
+};
+const enemyName = k => ENEMY_NAMES[k][SETTINGS.lang === 'en' ? 1 : 0];
+
+// "A4 R2" -> [['agent', 4], ['runner', 2]]
+const parseWave = s => s.split(' ').map(t => [ROSTER_KIND[t[0]], +t.slice(1)]);
+const waveText = s => parseWave(s).map(([k, n]) => (k === 'boss' ? enemyName(k) : `${n} ${enemyName(k)}`)).join(' · ');
+
+Object.assign(Game.prototype, {
+  building() { return this.mapIdx; },
+  stageOf(b, w) { return b * WAVES + w; },
+
+  // What a building holds besides its Agents: shown on the briefing
+  buildingHazards(b) {
+    const def = MAPS[b], out = [];
+    if ((def.tracks || []).length) out.push('hzTrain');
+    if ((def.drives || []).length) out.push('hzCar');
+    if ((def.belts || []).length) out.push('hzBelt');
+    if ((def.presses || []).length) out.push('hzPress');
+    if ((def.shafts || []).length) out.push('hzLift');
+    if ((def.bridges || []).length) out.push('hzBridge');
+    if (def.stations) out.push('hzStation');
+    if (b >= 1) out.push('hzRadio');
+    if (b >= 2) out.push('hzLaser');
+    if (b >= 3) out.push('hzVault');
+    if (ROSTER[b].some(w => w.includes('N'))) out.push('hzSniper');
+    return out;
+  },
+
+  // ---------- briefing ----------
+  openBrief(resumeWave = 0) {
+    const b = this.building(), def = this.mapDef();
+    this.camp = { wave: -1, next: resumeWave, delay: 1.2, queue: [], spawnT: 0, extra: 0, cleared: false };
+    document.getElementById('briefTitle').textContent = `${tx('building')} ${b + 1}/${MAPS.length} · ${mapName(def)}`;
+    const s0 = this.stageOf(b, 0) + 1;
+    document.getElementById('briefSub').textContent = `${tx('stage')} ${s0}–${s0 + WAVES - 1} / ${STAGES()}`;
+    const box = document.getElementById('briefWaves');
+    box.textContent = '';
+    ROSTER[b].forEach((w, i) => {
+      const row = document.createElement('div');
+      row.className = 'bw' + (i === resumeWave ? ' now' : '') + (i < resumeWave ? ' done' : '') + (i === WAVES - 1 ? ' boss' : '');
+      const n = document.createElement('b'); n.textContent = `${i + 1}`;
+      const t = document.createElement('span');
+      t.textContent = waveText(w) + (CAMP_MISSION[b] === i ? ` · ${tx('missionTag')}` : '');
+      row.append(n, t);
+      box.appendChild(row);
+    });
+    const tags = document.getElementById('briefTags');
+    tags.textContent = '';
+    const add = (txt, cls) => { const d = document.createElement('div'); d.className = 'bt' + (cls ? ' ' + cls : ''); d.textContent = txt; tags.appendChild(d); };
+    if (CAMP_CURSE[b]) { const c = CURSES.find(q => q.id === CAMP_CURSE[b]); add(`☠ ${modName(c)}: ${modDesc(c)}`, 'curse'); }
+    if (CAMP_MISSION[b] !== undefined) add(`⛑ ${tx('briefMission')}`, 'mission');
+    for (const h of this.buildingHazards(b)) add(tx(h));
+    document.getElementById('briefResume').textContent = resumeWave > 0 ? `${tx('briefResume')} ${resumeWave + 1}` : '';
+    this.setUIState('paused');
+    this.showScreen('brief');
+    // Test hook (#quick): skip the briefing and start the wave at once, as older tests expect
+    if (location.hash === '#quick') {
+      this.briefGo(); this.camp.delay = 0; this.startWave(resumeWave);
+      for (let i = 0; i < 3 && this.camp.queue.length; i++) this.spawnWaveEnemy(this.camp.queue.shift());
+    }
+  },
+  briefGo() {
+    this.audio.init();
+    this.resume();
+  },
+
+  // ---------- waves ----------
+  startWave(n) {
+    const b = this.building(), c = this.camp, p = this.player;
+    c.wave = n; c.cleared = false; c.extra = 0; c.spawnT = 0.4;
+    c.queue = [];
+    for (const [k, cnt] of parseWave(ROSTER[b][n])) for (let i = 0; i < cnt; i++) c.queue.push(k);
+    // Commander first; the rest in a light shuffle so a wave is not always the same order
+    const boss = c.queue.filter(k => k === 'boss'), rest = c.queue.filter(k => k !== 'boss');
+    for (let i = rest.length - 1; i > 0; i--) { const j = randInt(0, i); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+    c.queue = boss.concat(rest);
+    c.total = c.queue.length;
+    this.stage = this.stageOf(b, n);
+    this.level = Math.round(b * 1.3 + n * 0.3);
+    this.levelDelay = clamp(84 - b * 6 - n * 2, 30, 84);
+    this.noteBestStage(this.stage + 1);
+    this.setBanner(`${tx('wave')} ${n + 1}/${WAVES}`, waveText(ROSTER[b][n]), 2.4);
+    this.audio.levelUp();
+    // Supplies at the start of each wave, all fixed
+    if (n > 0) {
+      if (p.hp < 80) this.appearItem('heal');
+      if (p.bombs < 4) this.appearItem('crate');
+      if (n === 1 || n === 3) this.appearItem(WEAPONS[Math.min(2 + b, WEAPONS.length - 1)]);
+      if (n === 1 && CAMP_MISSION[b] === undefined) this.appearItem('hostage');
+      if (n === 2) this.patchDelay = 1.4;              // one code patch per building
+      if (n === 2 || n === 4) this.grantPower(n === 2 ? 1 : 2);
+    }
+    if (n === 0 && b > 0) this.appearItem(choose(this.mapDef().carries));
+    if (CAMP_MISSION[b] === n && !this.mission) this.missionPending = true;
+    this.audio.setTrack(this.runTrack());
+    this.saveT = 15;
+  },
+
+  waveAlive() {
+    let n = 0;
+    for (const a of this.actors) if ((a.kind === 'agent' || a.kind === 'drone') && a.hp > 0 && !a.removed) n++;
+    for (const a of this.toAdd) if ((a.kind === 'agent' || a.kind === 'drone') && a.hp > 0) n++;
+    if (this.player && this.player.weapon.type === 'agent') n++;   // the one Neox is holding up
+    if (this.heli && !this.heli.dropped) n++;
+    return n;
+  },
+  // Enemies still to beat in this wave (for the HUD)
+  waveLeft() { return this.camp && this.camp.wave >= 0 ? this.camp.queue.length + this.waveAlive() : 0; },
+
+  spawnWaveEnemy(k) {
+    const b = this.building();
+    if (k === 'boss') { this.callHeli(); return; }
+    if (k === 'drone') { this.spawnDrone(); return; }
+    if (k === 'sniper') { this.spawnSniper(); return; }
+    const armed = k === 'agent' && Math.random() < 0.15 + 0.06 * b;
+    const a = this.spawnSkyAgent(false, k);
+    if (armed) a.pendingWeapon = WEAPONS[randInt(1, clamp(1 + Math.floor(b / 2), 1, 4))];
+  },
+
+  updateCampaign(dt) {
+    const c = this.camp;
+    if (!c || this.ended || this.mapTimer > 0 || this.collapse) return;
+    if (c.delay > 0) {
+      if ((c.delay -= dt) <= 0) { c.delay = 0; this.startWave(c.next); }
+      return;
+    }
+    if (c.wave < 0 || c.cleared) return;
+    const alive = this.waveAlive(), cap = WAVE_CAP[this.building()] + c.extra;
+    if (c.queue.length && alive < cap && (c.spawnT -= dt) <= 0) {
+      this.spawnWaveEnemy(c.queue.shift());
+      c.spawnT = SPAWN_GAP;
+    }
+    // count again: the enemy spawned just now must keep the wave open
+    if (!c.queue.length && this.waveAlive() === 0) this.waveCleared();
+  },
+
+  waveCleared() {
+    const c = this.camp, b = this.building(), p = this.player;
+    c.cleared = true;
+    p.score += 100 * (c.wave + 1);
+    this.earn(2, p.xp, p.yp - 30);
+    if (c.wave < WAVES - 1) {
+      this.setBanner(tx('waveClear'), `${tx('wave')} ${c.wave + 2}/${WAVES}: ${waveText(ROSTER[b][c.wave + 1])}`, WAVE_GAP);
+      c.next = c.wave + 1;
+      c.delay = WAVE_GAP;
+      this.audio.comboUp(2);
+      return;
+    }
+    // Building cleared: a life back, credits, then the next building or the win
+    this.noteBestStage(this.stage + 1);
+    this.lives = Math.min(MAX_LIVES, this.lives + 1);
+    this.earn(10 + 5 * b, p.xp, p.yp - 30);
+    p.score += 1000 + 250 * b;
+    this.audio.bossDown();
+    this.haptic('success');
+    if (b >= MAPS.length - 1) { this.winRun(); return; }
+    this.setBanner(tx('buildingClear'), `+1 ♥ · ${tx('nextZone')}: ${mapName(MAPS[b + 1])}`, MAP_MOVE_TIME);
+    this.mapTimer = MAP_MOVE_TIME;
+  },
+
+  // All eight buildings down
+  winRun() {
+    this.won = true;
+    this.ended = true;
+    this.overTimer = 3;
+    this.setBanner(tx('winTitle'), tx('winSub'), 3);
+    this.audio.levelUp();
+    this.finishSlot();
+  },
+
+  // ---------- best progress and sharing ----------
+  noteBestStage(s) {
+    if (s > (WALLET.bestStage | 0)) { WALLET.bestStage = s; saveWallet(); }
+  },
+  // Buildings a new run may start in: up to the furthest one reached
+  reachedBuilding() { if (location.hash === '#quick') return MAPS.length - 1; return clamp(Math.floor(((WALLET.bestStage | 0) - 1) / WAVES), 0, MAPS.length - 1); },
+
+  shareText() {
+    const p = this.player, s = (this.stage | 0) + 1;
+    const where = this.won ? tx('shareWon') : `${mapName(this.mapDef())} · ${tx('wave')} ${(this.camp ? Math.max(0, this.camp.wave) : 0) + 1}/${WAVES}`;
+    return `RosaBullets · ${tx('stage')} ${s}/${STAGES()} · ${where} · ${p.score} ${tx('sharePts')}`;
+  },
+  shareRun() {
+    const text = this.shareText();
+    if (NATIVE_BRIDGE()) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'share', text })); return; }
+    if (navigator.share) { navigator.share({ text }).catch(() => {}); return; }
+    const done = () => { const b = document.getElementById('btnShare'); b.textContent = tx('copied'); setTimeout(() => { b.textContent = tx('share'); }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done); else done();
+  },
+});
+const NATIVE_BRIDGE = () => !!(window.ReactNativeWebView && window.ReactNativeWebView.postMessage);
 
 // =====================================================================
 // Renderer - every sprite is drawn procedurally (no image files).
@@ -8843,8 +9057,8 @@ class Renderer {
     // Hold poses for the equipped item
     if (carrying) {
       const lifting = a.anim === 'carry' ? f >= 4 : a.anim === 'throw' ? f < 10 : true;
-      if (a.anim !== 'carry' && a.anim !== 'throw' && !a.anim.startsWith('hit') && !a.anim.startsWith('death')) p.armF = p.armB = Math.PI * 0.97;
-      if (lifting && !a.anim.startsWith('hit') && !a.anim.startsWith('death')) p.overhead = { type: w, pal: a.weapon.pal };
+      if (a.anim !== 'carry' && a.anim !== 'throw' && !(a.anim || "").startsWith('hit') && !(a.anim || "").startsWith('death')) p.armF = p.armB = Math.PI * 0.97;
+      if (lifting && !(a.anim || "").startsWith('hit') && !(a.anim || "").startsWith('death')) p.overhead = { type: w, pal: a.weapon.pal };
     } else if (def.kind === 'weapon' && (a.anim === 'stand' || a.anim === 'land' || a.anim === 'walk' || a.anim === 'run')) {
       if (gun) p.armF = a.anim === 'stand' ? 0.9 : Math.max(p.armF, 0.7);
       else if (a.anim === 'stand') p.armF = 0.6;
@@ -9609,7 +9823,8 @@ class Renderer {
     else if (d.kind === 'weapon') info = `${d.shot || w.type === 'shotgun' ? tx('ammo') : tx('dura')}: ${w.ammo}`;
     if (mL > 0) info = `${'★'.repeat(mL)} ${info}`;
     const full = game.focus >= 100 && !game.bt.active;
-    const toNext = AI_KILLS_PER_LEVEL - (p.kills % AI_KILLS_PER_LEVEL);
+    const toNext = game.waveLeft();
+    const waveTxt = game.camp && game.camp.wave >= 0 ? `${tx('wave')} ${game.camp.wave + 1}/${WAVES}` : '';
 
     g.save();
     g.scale(us, us);
@@ -9671,14 +9886,14 @@ class Renderer {
       g.font = F(15); g.fillStyle = '#ffffff';
       g.fillText(`${tx('score')} ${String(p.score).padStart(7, '0')}`, right, rows[0]);
       g.font = F(13); g.fillStyle = '#d8c9cf';
-      g.fillText(`${tx('level')} ${game.level + 1}   ${tx('kills')} ${p.kills}`, right - 170, rows[0]);
+      g.fillText(`${tx('stage')} ${game.stage + 1}/${STAGES()}   ${waveTxt}`, right - 170, rows[0]);
       g.fillStyle = '#8f8187'; g.fillText(`${tx('next')}: ${toNext}`, right - 170, rows[1]);
       this.comboOrBest(g, game, right, rows[1], 13);
     } else {
       g.font = F(13); g.fillStyle = '#ffffff';
       g.fillText(`${tx('score')} ${p.score}`, right, rows[0]);
       g.font = F(fs); g.fillStyle = '#d8c9cf';
-      g.fillText(`${tx('level')} ${game.level + 1} · ${tx('kills')} ${p.kills}`, right, rows[1]);
+      g.fillText(`${tx('stage')} ${game.stage + 1}/${STAGES()} · ${waveTxt} · ${tx('next')} ${toNext}`, right, rows[1]);
       if (game.combo > 1) this.comboOrBest(g, game, right, rows[2], fs);
       g.textAlign = 'left';
       held(left, rows[2], rows[2]);

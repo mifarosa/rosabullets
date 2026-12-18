@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, Share, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import * as Haptics from 'expo-haptics';
 import GAME_HTML from './game-html';
@@ -47,6 +47,8 @@ export default function App() {
     else if (msg.type === 'ad') ads.current.show();
     else if (msg.type === 'adPrivacy') ads.current.privacyForm();
     else if (msg.type === 'openUrl' && OPEN_OK.test(String(msg.url))) Linking.openURL(msg.url).catch(() => {});
+    // Result card from the game: the system share sheet
+    else if (msg.type === 'share') Share.share({ message: String(msg.text || '').slice(0, 300) }).catch(() => {});
   }
 
   return (
