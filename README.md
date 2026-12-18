@@ -37,13 +37,22 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 | ← → | Yürü · aynı yöne iki kez dokun ya da SHIFT ile koş |
 | ↑ / D | Zıpla (bir üst kata atla) |
 | ↓ | Alt kata in (zeminden aşağı atla) |
-| F | Bomba at |
+| F | Seçili bombayı at |
+| 1-6 | Çanta yuvaları: bomba, mayın, EMP, şok, zaman durdur, temizle |
+| M / Tab | Taktik harita (oyun durur, ok tuşları ya da sürükleme ile etrafa bakılır) |
 | A | Saldırı · ateş · fırlat (basılı tut: kombo, koşarken: uçan saldırı) |
-| S | Silah / eşya al · masa, sandalye ya da Ajan kaldır · can çantası al |
+| S | Masa, sandalye ya da Ajan kaldır (silah, bomba ve çantalar üstünden geçince kendiliğinden alınır) |
 | Space | Bullet-Time (odak barı dolunca) |
 | ESC / P | Duraklat |
 
 Telefonda yön pedini kenara kadar itmek koşturur.
+
+### Telefonda tuş düzeni (Ayarlar)
+
+- **Hareket: YÖN PEDİ** klasik düzen. ▲ zıplatır, ▼ alt kata indirir.
+- **Hareket: JOYSTICK** sol tarafın neresine dokunursan çubuk orada belirir. Kenara itmek koşturur, sertçe aşağı itmek alt kata indirir. Yukarı itmek zıplatmaz; zıplama yalnızca ▲ tuşundadır, böylece yürürken yanlışlıkla zıplanmaz.
+- **Oto vuruş:** açıkken aynı kattaki yakın Ajana (silahlıyken menzildekine) kendiliğinden vurulur; A tuşu yine çalışır.
+- **Düzen SAĞ / SOL** ve **tuş boyutu** solaklar ve büyük ekranlar içindir.
 
 ## Oyun mekanikleri
 
@@ -72,6 +81,15 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 - **Rehineler:** Ara sıra bağlı bir rehine belirir. S ile ya da vurarak çözersin: puan ve kredi kazanırsın, eksik olana göre cephane sandığı, can çantası, EMP ya da silah bırakır.
 - **Haritalar:** Koşu Matrisk Kulesi'nde başlar. Her Komutan düştükten sonra "BÖLGE TEMİZLENDİ" yazar, ekran kararır ve koşu aynı can, skor, silah ve yamalarla sıradaki binada sürer (+250 puan, +10 kredi): **Matrisk Kulesi** (10 ofis katı), **Matrisk Plaza** (farklı yükseklikte üç bina, aralarında cam köprüler; köprü katlarında cam kapılar açılır, köprüler de kırılabilir, Ajanlar karşı binaya köprüden ya da sokaktan geçer), **Sunucu Merkezi** (geniş ve alçak, 5 kat, sunucu dolapları fırlatılabilir), **İnşaat Alanı** (dar ve yüksek, 13 kat, bazı katların kenarı açık, bazı döşemeler hiç yok, varil fırlatılır). Sonra başa döner.
 - **Bina sağlamlığı:** Hasar gören döşeme ve dış duvarlar binanın sağlamlığını düşürür; %90'ın altında ekranın üstünde **BİNA %** çubuğu çıkar. Bina yıprandıkça ara sıra sarı **tamir kiti** belirir: S ile alınınca bulunduğun yerin iki kat altı ve üstü anında onarılır. Sağlamlık %70'in altına düşerse **bina çöker**: 20 saniyelik geri sayım başlar, artçı sarsıntılar katları kırar, binalar kendini onaramaz. Süre bitince sokaktaysan +300 puanla kurtulursun, binanın içindeysen bir can gider. Her iki durumda da sıradaki binaya geçilir. Tamir kiti çöküşü durdurabilir ya da süreyi 8 saniye uzatır.
+- **Çanta (alttaki hotbar):** Bomba, mayın, EMP, şok bombası, zaman durdurma ve dalga temizleme yuvaları. Yuvaya dokununca kullanılır. Dolu yuvaya yenisi girmez, yerde kalır.
+- **Otomatik toplama:** Silah, bomba, mayın kutusu, can ve tamir kiti üstünden geçince alınır. Silah ancak elin boşsa, aynı silahın mermisi eksikse, daha güçlüyse ya da elindekinin mermisi bittiyse değiştirilir. Can çantaları yumrukla kırılmaz.
+- **Mayın:** Yerdeyken yere konur, kısa sürede kurulur, üstüne Ajan gelince patlar.
+- **Zaman durdurma:** 6 saniye boyunca düşmanlar, mermileri ve drone'lar donar; sen hareket edebilirsin.
+- **Dalga temizleme:** Ekrandaki Ajanları ve drone'ları indirir, Komutan canının üçte birini kaybeder.
+- **Güç kazanma:** Her seviye atlayışta sırayla zaman durdurma ya da temizleme verilir. Duraklatma ekranındaki reklam da bir **güç paketi** verir (+2 bomba, 1 durdurma, 1 temizleme).
+- **Harita seçimi ve modlar:** Yeni koşuda harita kartlardan seçilir. **TUR** sıradaki binaya geçer, **KARIŞIK** rastgele farklı bir binaya, **TEK HARİTA** hep aynı binada sürer.
+- **Nefes molası:** Bina değişince düşmanlar silinir ve 8 saniye kimse gelmez; geri sayım ekranda görünür.
+- **Taktik harita:** Sağ üstteki harita tuşu (ya da M) oyunu durdurur, tuşlar kapanır. Ekranı sürükleyip etrafa bakabilir, köşedeki mini haritada düşmanları ve eşyaları görebilirsin.
 - **HP:** Üstteki HP barı canını gösterir. Hasar alınca ekran kenarı kırmızı yanar. Hasar almış Ajanların başının üstünde can barı belirir.
 
 Tüm grafikler kodla çizilir, tüm sesler ve müzik Web Audio ile sentezlenir. Hiçbir dış oyundan görsel, ses ya da harita kullanılmamıştır.
@@ -82,7 +100,7 @@ Reklamlar yalnızca iOS ve Android uygulamasında ve yalnızca oyuncu isterse g�
 
 - **Son şans:** Son can gidince 8 saniyelik bir ekran çıkar; reklam izlenirse 1 canla kaldığı yerden devam edilir. Her koşuda bir kez.
 - **2 kat kredi:** Oyun sonu ekranında, o koşuda kazanılan krediler bir kez ikiye katlanır.
-- **+2 bomba:** Duraklatma ekranında, her binada bir kez (bombalar doluysa görünmez).
+- **Güç paketi:** Duraklatma ekranında, her binada bir kez: +2 bomba, 1 zaman durdurma, 1 dalga temizleme.
 - **Ücretsiz kredi:** Mağazada reklam başına ◆40, günde en çok 5 kez.
 - **Gizlilik:** Ayarlar'da GİZLİLİK düğmesi politika sayfasını açar. Avrupa'da onay gerekiyorsa REKLAM İZİNLERİ düğmesi de görünür. iPhone'da reklamlardan önce App Tracking Transparency izni sorulur.
 

@@ -52,6 +52,32 @@
   .menu { background: radial-gradient(ellipse at center, rgba(20,22,23,0.35), rgba(13,14,15,0.8)); }
   .hidden { display: none !important; }
   #logo { width: min(88vw, 620px); image-rendering: pixelated; margin-bottom: clamp(6px, 3vmin, 26px); }
+  /* Map choice */
+  #mapCards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(94vw, 520px); }
+  .mcard { font: inherit; padding: 4px; border: 2px solid #3a3f42; border-radius: 6px; background: #1d2022; color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .mcard canvas { width: 100%; aspect-ratio: 5 / 3; image-rendering: pixelated; border-radius: 3px; }
+  .mcard span { font-size: 12px; font-weight: bold; letter-spacing: 0.05em; }
+  .mcard.on { border-color: var(--rosa); box-shadow: 0 0 0 2px rgba(255, 79, 139, 0.35); }
+  #modeSeg button { min-width: 6.5em; }
+  @media (orientation: landscape) and (max-height: 600px) {
+    #mapCards { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(96vw, 760px); }
+    #mapsel h2 { margin: 0; }
+  }
+  /* Bag slots along the bottom */
+  #hotbar { display: none; position: fixed; z-index: 11; left: 50%; transform: translateX(-50%);
+    bottom: calc(env(safe-area-inset-bottom) + 8px); gap: 3px; padding: 3px; background: rgba(10, 11, 12, 0.72);
+    border: 2px solid rgba(255, 255, 255, 0.12); border-radius: 6px; }
+  body[data-state="playing"] #hotbar { display: flex; }
+  body.touch.portrait #hotbar { bottom: calc(var(--panel) + 6px); }
+  .hslot { position: relative; width: 38px; height: 38px; padding: 0; border: 2px solid rgba(255, 255, 255, 0.18);
+    border-radius: 4px; background: rgba(40, 44, 47, 0.85); cursor: pointer; touch-action: none; }
+  .hslot canvas { width: 30px; height: 30px; image-rendering: pixelated; display: block; margin: 2px auto 0; pointer-events: none; }
+  .hslot b { position: absolute; right: 2px; bottom: 0; font: bold 12px "Courier New", monospace; color: #fff; text-shadow: 1px 1px 0 #000; pointer-events: none; }
+  .hslot i { position: absolute; left: 2px; top: 0; font: 9px "Courier New", monospace; color: rgba(255, 255, 255, 0.45); font-style: normal; pointer-events: none; }
+  body.touch .hslot i { display: none; }
+  .hslot.empty { opacity: 0.35; }
+  .hslot.full { border-color: var(--sc); }
+  .hslot.on { transform: scale(0.9); background: rgba(255, 79, 139, 0.5); }
   /* Rewarded ads */
   button.adsm { font: inherit; font-weight: bold; font-size: 13px; padding: 7px 12px; border: 0; border-radius: 6px; cursor: pointer; }
   button.adsm.gold { background: #ffd34d; color: #2a2006; box-shadow: 0 3px 0 #8a6d12; }
@@ -154,6 +180,8 @@
   .seg button.sel { background: var(--rosa); color: var(--anth); border-color: var(--rosa); position: relative; }
   @media (min-width: 700px) and (max-height: 520px) { .opts { grid-template-columns: repeat(4, auto); column-gap: 22px; } }
   body:not(.touch) .touchonly { display: none; }
+  /* Short screens: tighter rows so every option fits without scrolling */
+  @media (max-height: 700px) { .opts { row-gap: 5px; padding-top: 8px; padding-bottom: 8px; } .seg button { padding-top: 5px; padding-bottom: 5px; } }
   /* Credits and shop */
   .coins { color: #ffd34d; font-weight: bold; letter-spacing: 2px; }
   button.gold { background: #ffd34d; color: #2a2006; box-shadow: 0 5px 0 #b8860b, 0 0 18px rgba(255, 211, 77, 0.35); }
@@ -239,10 +267,10 @@
     content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--panel);
     background: linear-gradient(#1a1c1e, #121314); border-top: 2px solid rgba(255, 79, 139, 0.5);
   }
-  body.touch.portrait:not([data-state="playing"]) #touch::before { display: none; }
+  body.touch.portrait:not([data-state="playing"]):not([data-state="tactic"]) #touch::before { display: none; }
   /* Outside gameplay the portrait panel is hidden, so let the backdrop fill the screen */
-  body.touch.portrait:not([data-state="playing"]) #wrap { height: 100%; }
-  body.touch.portrait:not([data-state="playing"]) canvas#game { object-fit: cover; }
+  body.touch.portrait:not([data-state="playing"]):not([data-state="tactic"]) #wrap { height: 100%; }
+  body.touch.portrait:not([data-state="playing"]):not([data-state="tactic"]) canvas#game { object-fit: cover; }
   #touch .pad, #touch .tbtn { pointer-events: auto; touch-action: none; }
   body.touch:not([data-state="playing"]) #dpad,
   body.touch:not([data-state="playing"]) #actions,
@@ -264,6 +292,16 @@
   #btnPauseT .pico { display: block; width: 16px; height: 18px; pointer-events: none;
     background: linear-gradient(90deg, currentColor 0 6px, transparent 6px 10px, currentColor 10px 16px); border-radius: 2px; }
   body.touch.portrait #btnPauseT { top: auto; left: calc(50% - 22px); bottom: calc(var(--panel) - 54px); }
+  /* Tactical view: next to pause, and the only control left while frozen */
+  #btnTactic { position: fixed; top: calc(env(safe-area-inset-top) + 8px); left: calc(env(safe-area-inset-left) + 58px);
+    width: 44px; height: 44px; border-radius: 10px; pointer-events: auto; background: rgba(23, 25, 27, 0.8);
+    border-color: rgba(125, 255, 176, 0.7); display: flex; align-items: center; justify-content: center; }
+  #btnTactic .tico { display: block; width: 18px; height: 14px; border: 2px solid #9dffc4; border-radius: 2px; pointer-events: none;
+    background: linear-gradient(90deg, transparent 5px, rgba(157,255,196,0.8) 5px 7px, transparent 7px 11px, rgba(157,255,196,0.8) 11px 13px, transparent 13px); }
+  body.touch.portrait #btnTactic { top: auto; left: calc(50% + 30px); bottom: calc(var(--panel) - 54px); }
+  body.lefty:not(.portrait) #btnTactic { left: auto; right: calc(env(safe-area-inset-right) + 58px); }
+  body.touch:not([data-state="playing"]):not([data-state="tactic"]) #btnTactic { display: none; }
+  body[data-state="tactic"] #btnTactic { background: rgba(125, 255, 176, 0.45); animation: blink 0.6s steps(2) infinite; }
   #dpad {
     position: fixed; left: calc(env(safe-area-inset-left) + 14px); bottom: calc(env(safe-area-inset-bottom) + 14px);
     width: 150px; height: 150px; border-radius: 50%;
@@ -290,6 +328,17 @@
   #actions .b .bomb { display: block; width: 10px; height: 10px; background: #6b8f4e; box-shadow: 0 -3px 0 -1px #9aa39a; }
   #actions .bt { right: 10px; bottom: 96px; width: 54px; height: 54px; font-size: 17px; border-color: rgba(125, 255, 176, 0.5); background: rgba(125, 255, 176, 0.08); }
   #actions .bt small { color: #9dffc4; font-size: 8px; }
+  /* Floating joystick: appears where the thumb lands in the left part of the screen */
+  #stick { display: none; position: fixed; left: 0; bottom: 0; width: 45vw; height: 70vh; }
+  body.touch.stick[data-state="playing"] #stick { display: block; }
+  body.stick #dpad { display: none !important; }
+  body.touch.portrait #stick { width: 50vw; height: var(--panel); }
+  body.lefty #stick { left: auto; right: 0; }
+  #stick .sbase { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
+    border: 2px solid rgba(255, 79, 139, 0.45); background: rgba(255, 79, 139, 0.08); opacity: 0.45; pointer-events: none;
+    left: calc(env(safe-area-inset-left) + 90px); top: calc(100% - 90px); transform: scale(var(--cs)); }
+  #stick.on .sbase { opacity: 1; }
+  #stick .sknob { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 79, 139, 0.55); border: 2px solid #ff9cbf; }
   body.lefty #dpad { left: auto; right: calc(env(safe-area-inset-right) + 14px); transform-origin: right bottom; }
   body.lefty #actions { right: auto; left: calc(env(safe-area-inset-left) + 14px); transform-origin: left bottom; }
   body.lefty #actions .a { right: auto; left: 0; }
@@ -352,6 +401,17 @@
     <button id="btnOverShop" class="mid gold" data-t="shop"></button>
     <button id="btnOverScores" class="mid alt" data-t="scores"></button>
     <button id="btnOverMenu" class="mid alt" data-t="mainMenu"></button>
+  </div>
+</div>
+
+<div id="mapsel" class="overlay dim hidden">
+  <h2 data-t="mapselTitle"></h2>
+  <div id="mapCards"></div>
+  <div id="modeSeg" class="seg"><button data-m="tour" data-t="modeTour"></button><button data-m="random" data-t="modeRandom"></button><button data-m="single" data-t="modeSingle"></button></div>
+  <p id="modeNote" class="hint"></p>
+  <div class="row">
+    <button id="btnMapBack" class="mid alt" data-t="back"></button>
+    <button id="btnMapGo" class="mid" data-t="slotStart"></button>
   </div>
 </div>
 
@@ -439,6 +499,10 @@
     <div class="seg touchonly" data-opt="controls"><button data-v="s" data-t="sizeS"></button><button data-v="m" data-t="sizeM"></button><button data-v="l" data-t="sizeL"></button></div>
     <span class="touchonly" data-t="optHand"></span>
     <div class="seg touchonly" data-opt="hand"><button data-v="r" data-t="handR"></button><button data-v="l" data-t="handL"></button></div>
+    <span class="touchonly" data-t="optCtrl"></span>
+    <div class="seg touchonly" data-opt="ctrl"><button data-v="pad" data-t="ctrlPad"></button><button data-v="stick" data-t="ctrlStick"></button></div>
+    <span data-t="optAuto"></span>
+    <div class="seg" data-opt="autohit"><button data-v="1" data-t="on"></button><button data-v="0" data-t="off"></button></div>
     <span class="touchonly" data-t="optHaptic"></span>
     <div class="seg touchonly" data-opt="haptic"><button data-v="1" data-t="on"></button><button data-v="0" data-t="off"></button></div>
   </div>
@@ -450,19 +514,21 @@
 </div>
 
 <div id="tip" class="off"></div>
+<div id="hotbar"></div>
 <div id="touch">
   <button id="btnPauseT" class="tbtn" tabindex="-1" aria-label="Pause"><span class="pico"></span></button>
+  <button id="btnTactic" class="tbtn" tabindex="-1" aria-label="Map"><span class="tico"></span></button>
   <div id="dpad" class="pad">
     <span class="arr up" data-dir="ArrowUp">▲</span>
     <span class="arr down" data-dir="ArrowDown">▼</span>
     <span class="arr left" data-dir="ArrowLeft">◀</span>
     <span class="arr right" data-dir="ArrowRight">▶</span>
   </div>
+  <div id="stick" class="pad"><div class="sbase"><div class="sknob"></div></div></div>
   <div id="actions" class="pad">
     <div class="tbtn a" data-code="KeyA">A<small data-t="tHit"></small></div>
     <div class="tbtn j" data-code="KeyD">▲<small data-t="tJump"></small></div>
     <div class="tbtn s" data-code="KeyS">S<small data-t="tGrab"></small></div>
-    <div class="tbtn b" id="bombBtn" data-code="KeyF"><i class="bomb"></i><small id="bombCount">×3</small></div>
     <div class="tbtn bt" id="btBtn" data-code="Space">BT<small data-t="tSlow"></small></div>
   </div>
 </div>
@@ -681,6 +747,10 @@ const ITEM_DEFS = {
              dam: { ...NO_DAM, range: 100 } },
   // Supply crate: bombs and a refill for the held weapon
   crate:   { kind: 'supply', name: 'CEPHANE', hp: 5, box: [14, 10] },
+  // Land mine laid by Neox: arms after a moment, goes off under the first enemy
+  mine:    { kind: 'mine', name: 'MAYIN', hp: 3, box: [10, 4] },
+  // Box of mines lying around: walking over it fills the mine slot
+  mines:   { kind: 'bag', bag: 'mine', n: 2, name: 'MAYIN KUTUSU', hp: 5, box: [12, 8] },
   // Repair kit: makes the floors around Neox whole again and can stop a collapse
   repair:  { kind: 'repair', name: 'TAMİR KİTİ', hp: 5, box: [14, 10] },
   // Tied-up hostage: freed by Neox, hands over a supply and runs off
@@ -870,8 +940,14 @@ setMapGeometry(MAPS[0]);
 // =====================================================================
 const STRINGS = {
   tr: {
+    mapselTitle: 'HARİTA', modeTour: 'SIRAYLA', modeRandom: 'KARIŞIK', modeSingle: 'SADECE BU',
+    modeNote_tour: 'Her Komutandan sonra sıradaki binaya geçilir.', modeNote_random: 'Her Komutandan sonra rastgele başka bir bina.', modeNote_single: 'Hep bu binada kalınır; her turda bina yenilenir.',
+    tacticTitle: 'TAKTİK GÖRÜNÜM · ZAMAN DONDU', tacticHintT: 'Sürükle: etrafa bak · harita tuşu: devam', tacticHintK: 'Oklar: etrafa bak · M: devam',
+    calm: 'NEFES AL', calmCount: 'AJANLAR GELİYOR:', calmOver: 'AJANLAR GELDİ',
+    slot_bomb: 'BOMBA', slot_mine: 'MAYIN', slot_emp: 'EMP', slot_shock: 'ŞOK', slot_stop: 'ZAMAN DURDURMA', slot_wipe: 'SİLME DALGASI',
+    bagEmpty: 'BOŞ', bagFull: 'DOLU', mineSet: 'MAYIN KURULDU', timeStop: 'ZAMAN DURDU', wipe: 'SİLME DALGASI', gotStop: '+1 ZAMAN DURDURMA', gotWipe: '+1 SİLME DALGASI',
     reviveTitle: 'SON ŞANS', reviveSub: 'Kısa bir reklam izle, 1 canla kaldığın yerden devam et.', reviveYes: '▶ REKLAM İZLE, DEVAM ET', reviveNo: 'HAYIR, BİTİR', revived: 'TEKRAR BAĞLANDIN',
-    adDouble: '▶ REKLAMLA KREDİLERİ 2 KAT AL', adBombs: '▶ REKLAMLA +2 BOMBA', adBombsGot: '+2 bomba', adNone: 'Şu an reklam yok, biraz sonra dene.', adFake: 'TEST REKLAMI', privacy: 'GİZLİLİK', adPrivacy: 'REKLAM İZİNLERİ',
+    adDouble: '▶ REKLAMLA KREDİLERİ 2 KAT AL', adBombs: '▶ REKLAMLA GÜÇ PAKETİ', adBombsGot: '+2 bomba · +1 zaman durdurma · +1 silme', adNone: 'Şu an reklam yok, biraz sonra dene.', adFake: 'TEST REKLAMI', privacy: 'GİZLİLİK', adPrivacy: 'REKLAM İZİNLERİ',
     character: 'KARAKTER', random: 'RASTGELE', done: 'TAMAM', lookLocked: 'Sarı parçalar kilitli: satın almazsan kaydedilmez.',
     savesTitle: 'KAYITLAR', slotDefault: 'Kayıt', slotEmpty: 'Boş', slotNew: 'YENİ', slotPlay: 'DEVAM',
     slotLast: 'Son', slotNoRun: 'Koşu yok', slotRename: 'Adını değiştir', slotDelete: 'Sil', slotSure: 'SİL?',
@@ -904,21 +980,27 @@ const STRINGS = {
     armsHint: 'Seçtiğin silahla başlarsın. Bir silahla indirdiğin her Ajan o silahın ustalığını artırır: daha çok hasar, daha çok cephane, 3. seviyede evrim.',
     optDiff: 'Zorluk', dEasy: 'KOLAY', dNormal: 'NORMAL', dHard: 'ZOR',
     optSpeed: 'Neox hızı', spSlow: 'YAVAŞ', spMid: 'ORTA', spFast: 'HIZLI',
-    optAim: 'Otomatik dön', optHints: 'İpuçları', optHand: 'Kontrol yönü', handR: 'SAĞ', handL: 'SOL', optHaptic: 'Titreşim',
+    optAim: 'Otomatik dön', optHints: 'İpuçları', optHand: 'Kontrol yönü', handR: 'SAĞ', handL: 'SOL', optHaptic: 'Titreşim', optCtrl: 'Hareket', ctrlPad: 'YÖN PEDİ', ctrlStick: 'JOYSTICK', optAuto: 'Oto vuruş',
     comboX: 'KOMBO', comboFocus: 'ODAK+', comboHeal: 'CAN+10', comboMax: 'ODAK DOLU',
     bossIn: 'KOMUTAN GELDİ!', bossName: 'KOMUTAN', bossDown: 'KOMUTAN DÜŞTÜ!', zoneClear: 'BÖLGE TEMİZLENDİ', building: 'BİNA', collapse: 'BİNA ÇÖKÜYOR!', collapseSub: 'Sokağa in ya da tamir kiti bul', escaped: 'KURTULDUN!', crushed: 'ENKAZ ALTINDA KALDIN', collapseStop: 'ÇÖKÜŞ DURDU', repaired: 'BİNA ONARILDI', nextZone: 'SIRADAKİ', zoneBonus: 'YENİ BÖLGE · +250',
-    tipMoveT: 'Yön pediyle yürü · ▲ zıpla · ▼ alt kata in', tipMoveK: '← → yürü · ↑ zıpla · ↓ alt kata in',
+    tipMoveS: 'Sol tarafta parmağını kaydır · kenara it = koş · aşağı it = alt kat · zıplama ▲ tuşunda', tipMoveT: 'Yön pediyle yürü · ▲ zıpla · ▼ alt kata in', tipMoveK: '← → yürü · ↑ zıpla · ↓ alt kata in',
     tipHitT: 'A ile vur · basılı tut: kombo', tipHitK: 'A ile vur · basılı tut: kombo',
-    tipGrabT: 'Silahın / eşyanın üstündeyken S ile al', tipGrabK: 'Silahın / eşyanın üstündeyken S ile al',
+    tipGrabT: 'Silah, bomba ve çantalar üstüne yürüyünce alınır · S masa/sandalye kaldırır', tipGrabK: 'Silah, bomba ve çantalar üstüne yürüyünce alınır · S masa/sandalye kaldırır',
     tipThrowT: 'Elindekini A ile fırlat', tipThrowK: 'Elindekini A ile fırlat',
     tipBtT: 'Odak doldu! BT tuşu zamanı yavaşlatır', tipBtK: 'Odak doldu! SPACE zamanı yavaşlatır',
     tipRunT: 'Pedi kenara kadar it: koş', tipRunK: 'Aynı yöne iki kez bas ya da SHIFT: koş',
-    tipRepairT: 'Bina yıprandı: sarı tamir kiti katları onarır (S ile al)', tipRepairK: 'Bina yıprandı: sarı tamir kiti katları onarır (S ile al)',
-    tipHealT: 'Yeşil çantalar can verir: üstüne gelip S', tipHealK: 'Yeşil çantalar can verir: üstüne gelip S',
+    tipRepairT: 'Bina yıprandı: sarı tamir kiti katları onarır (üstünden geç)', tipRepairK: 'Bina yıprandı: sarı tamir kiti katları onarır (üstünden geç)',
+    tipHealT: 'Yeşil çantalar can verir: üstünden geç', tipHealK: 'Yeşil çantalar can verir: üstünden geç',
   },
   en: {
+    mapselTitle: 'MAP', modeTour: 'IN TURN', modeRandom: 'SHUFFLE', modeSingle: 'ONLY THIS',
+    modeNote_tour: 'After each Commander, on to the next building.', modeNote_random: 'After each Commander, a random other building.', modeNote_single: 'Stay in this building; it is rebuilt every round.',
+    tacticTitle: 'TACTICAL VIEW · TIME FROZEN', tacticHintT: 'Drag: look around · map button: resume', tacticHintK: 'Arrows: look around · M: resume',
+    calm: 'CATCH YOUR BREATH', calmCount: 'AGENTS IN:', calmOver: 'AGENTS INCOMING',
+    slot_bomb: 'BOMB', slot_mine: 'MINE', slot_emp: 'EMP', slot_shock: 'SHOCK', slot_stop: 'TIME STOP', slot_wipe: 'WIPE WAVE',
+    bagEmpty: 'EMPTY', bagFull: 'FULL', mineSet: 'MINE SET', timeStop: 'TIME STOPPED', wipe: 'WIPE WAVE', gotStop: '+1 TIME STOP', gotWipe: '+1 WIPE WAVE',
     reviveTitle: 'LAST CHANCE', reviveSub: 'Watch a short ad and carry on with 1 life.', reviveYes: '▶ WATCH AD, CONTINUE', reviveNo: 'NO, END RUN', revived: 'RECONNECTED',
-    adDouble: '▶ DOUBLE CREDITS WITH AN AD', adBombs: '▶ +2 BOMBS WITH AN AD', adBombsGot: '+2 bombs', adNone: 'No ad right now, try again soon.', adFake: 'TEST AD', privacy: 'PRIVACY', adPrivacy: 'AD CHOICES',
+    adDouble: '▶ DOUBLE CREDITS WITH AN AD', adBombs: '▶ POWER PACK WITH AN AD', adBombsGot: '+2 bombs · +1 time stop · +1 wipe', adNone: 'No ad right now, try again soon.', adFake: 'TEST AD', privacy: 'PRIVACY', adPrivacy: 'AD CHOICES',
     character: 'CHARACTER', random: 'RANDOM', done: 'DONE', lookLocked: 'Yellow parts are locked: buy them or they won\'t be kept.',
     savesTitle: 'SAVES', slotDefault: 'Save', slotEmpty: 'Empty', slotNew: 'NEW', slotPlay: 'PLAY',
     slotLast: 'Last', slotNoRun: 'No run', slotRename: 'Rename', slotDelete: 'Delete', slotSure: 'DEL?',
@@ -951,17 +1033,17 @@ const STRINGS = {
     armsHint: 'You start the run with the weapon you pick. Every Agent you take down with a weapon raises its mastery: more damage, more ammo, and it evolves at level 3.',
     optDiff: 'Difficulty', dEasy: 'EASY', dNormal: 'NORMAL', dHard: 'HARD',
     optSpeed: 'Neox speed', spSlow: 'SLOW', spMid: 'MEDIUM', spFast: 'FAST',
-    optAim: 'Auto-face', optHints: 'Tips', optHand: 'Layout', handR: 'RIGHT', handL: 'LEFT', optHaptic: 'Vibration',
+    optAim: 'Auto-face', optHints: 'Tips', optHand: 'Layout', handR: 'RIGHT', handL: 'LEFT', optHaptic: 'Vibration', optCtrl: 'Movement', ctrlPad: 'D-PAD', ctrlStick: 'JOYSTICK', optAuto: 'Auto-hit',
     comboX: 'COMBO', comboFocus: 'FOCUS+', comboHeal: 'HP+10', comboMax: 'FOCUS FULL',
     bossIn: 'COMMANDER INCOMING!', bossName: 'COMMANDER', bossDown: 'COMMANDER DOWN!', zoneClear: 'ZONE CLEARED', building: 'BUILDING', collapse: 'BUILDING COLLAPSING!', collapseSub: 'Get down to the street or find a repair kit', escaped: 'YOU MADE IT OUT!', crushed: 'CAUGHT IN THE RUBBLE', collapseStop: 'COLLAPSE STOPPED', repaired: 'BUILDING REPAIRED', nextZone: 'NEXT', zoneBonus: 'NEW ZONE · +250',
-    tipMoveT: 'Walk with the pad · ▲ jump · ▼ drop a floor', tipMoveK: '← → walk · ↑ jump · ↓ drop a floor',
+    tipMoveS: 'Slide your thumb on the left · push to the rim = run · push down = drop · jump is the ▲ button', tipMoveT: 'Walk with the pad · ▲ jump · ▼ drop a floor', tipMoveK: '← → walk · ↑ jump · ↓ drop a floor',
     tipHitT: 'A to hit · hold for combos', tipHitK: 'A to hit · hold for combos',
-    tipGrabT: 'Stand on a weapon / object and press S', tipGrabK: 'Stand on a weapon / object and press S',
+    tipGrabT: 'Weapons, bombs and kits are taken as you walk over them · S lifts furniture', tipGrabK: 'Weapons, bombs and kits are taken as you walk over them · S lifts furniture',
     tipThrowT: 'Press A to throw what you hold', tipThrowK: 'Press A to throw what you hold',
     tipBtT: 'Focus full! BT slows down time', tipBtK: 'Focus full! SPACE slows down time',
     tipRunT: 'Push the pad to its edge to run', tipRunK: 'Double-tap a direction or hold SHIFT to run',
-    tipRepairT: 'The building is worn: the yellow repair kit mends floors (S to grab)', tipRepairK: 'The building is worn: the yellow repair kit mends floors (S to grab)',
-    tipHealT: 'Green kits heal: stand on one and press S', tipHealK: 'Green kits heal: stand on one and press S',
+    tipRepairT: 'The building is worn: the yellow repair kit mends floors (walk over it)', tipRepairK: 'The building is worn: the yellow repair kit mends floors (walk over it)',
+    tipHealT: 'Green kits heal: walk over one', tipHealK: 'Green kits heal: walk over one',
   },
 };
 const ITEM_NAMES_EN = {
@@ -976,7 +1058,7 @@ const SETTINGS = (() => {
   const def = {
     lang: (navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en',
     sfx: '1', music: '1', quality: 'auto', controls: 'm',
-    diff: 'normal', aim: '1', hints: '1', hand: 'r', haptic: '1', speed: 'mid',
+    diff: 'normal', aim: '1', hints: '1', hand: 'r', haptic: '1', speed: 'mid', ctrl: 'pad', autohit: '0',
   };
   try { return Object.assign(def, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { return def; }
 })();
@@ -3315,8 +3397,23 @@ function aiPlayer(a) {
   if ((input.isDown('ShiftLeft') || input.isDown('ShiftRight')) && (a.key_left || a.key_right)) a.do_run = true;
   if (input.isDown('KeyA')) a.key_attack = true;
   else if (input.isDown('KeyS')) a.key_pickup = true;
+  else if (SETTINGS.autohit === '1') autoHit(a);
   // Bomb presses wait a few ticks for Neox to be free to throw
   if (input.consume('KeyF')) a.key_bomb = 8;
+}
+
+// Auto-hit option: strike on its own when an Agent is within reach on the same floor
+function autoHit(a) {
+  const game = a.game, wd = ITEM_DEFS[a.weapon.type];
+  if (wd.kind === 'carry' || (game.autoHitT = (game.autoHitT || 0) - 1) > 0) return;
+  const reach = wd.shot || a.weapon.type === 'shotgun' ? Math.min(wd.dam.range, 170) : wd.kind === 'weapon' ? 44 : 30;
+  for (const t of game.actors) {
+    if (!t.isChar || t.hp <= 0 || t.removed || t.team === a.team || t.team === TEAM_NONE || t.shield > 0) continue;
+    if (Math.abs(t.yp - a.yp) > 16 || Math.abs(t.xp - a.xp) > reach) continue;
+    a.key_attack = true;
+    game.autoHitT = 5;
+    return;
+  }
 }
 
 // =====================================================================
@@ -3467,6 +3564,7 @@ class TouchControls {
     this.dpad.querySelectorAll('[data-dir]').forEach(el => { this.arrows[el.dataset.dir] = el; });
     document.querySelectorAll('#actions [data-code]').forEach(el => this.bindButton(el, el.dataset.code));
     this.bindDpad(this.dpad);
+    this.bindStick(document.getElementById('stick'));
     const pauseBtn = document.getElementById('btnPauseT');
     pauseBtn.addEventListener('pointerdown', e => {
       e.preventDefault();
@@ -3527,6 +3625,56 @@ class TouchControls {
     });
     el.addEventListener('pointermove', e => {
       if (!this.active.has(e.pointerId)) return;
+      this.active.set(e.pointerId, calc(e));
+      this.sync();
+    });
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
+  }
+
+  // Floating stick: the base jumps to where the thumb lands. Pushing up does not jump
+  // (the jump button does); a firm push down drops a floor, a push to the rim runs.
+  bindStick(el) {
+    const base = el.querySelector('.sbase'), knob = el.querySelector('.sknob');
+    let origin = null;
+    const R = 50;
+    const calc = e => {
+      const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cs')) || 1;
+      let dx = (e.clientX - origin.x) / (R * k), dy = (e.clientY - origin.y) / (R * k);
+      const m = Math.hypot(dx, dy);
+      if (m > 1) { dx /= m; dy /= m; }
+      knob.style.transform = `translate(${dx * R}px, ${dy * R}px)`;
+      const codes = [];
+      if (dx < -0.3) codes.push('ArrowLeft'); else if (dx > 0.3) codes.push('ArrowRight');
+      if (Math.abs(dx) > 0.85) codes.push('ShiftLeft');
+      if (dy > 0.7 && dy > Math.abs(dx) * 1.2) codes.push('ArrowDown');
+      return new Set(codes);
+    };
+    const end = e => {
+      if (!this.active.has(e.pointerId)) return;
+      this.active.delete(e.pointerId);
+      origin = null;
+      el.classList.remove('on');
+      knob.style.transform = '';
+      base.style.left = base.style.top = '';
+      this.sync();
+    };
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (origin) return;
+      this.capture(el, e.pointerId);
+      this.game.audio.init();
+      const r = el.getBoundingClientRect();
+      origin = { x: e.clientX, y: e.clientY };
+      base.style.left = `${e.clientX - r.left}px`;
+      base.style.top = `${e.clientY - r.top}px`;
+      el.classList.add('on');
+      this.active.set(e.pointerId, calc(e));
+      this.sync();
+    });
+    el.addEventListener('pointermove', e => {
+      if (!this.active.has(e.pointerId) || !origin) return;
       this.active.set(e.pointerId, calc(e));
       this.sync();
     });
@@ -3609,7 +3757,7 @@ class Game {
       menu: $('menu'), pause: $('pause'), over: $('over'), scores: $('scores'), settings: $('settings'),
       menuBest: $('menuBest'), newRecord: $('newRecord'), scoreTable: $('scoreTable'), logo: $('logo'),
       shop: $('shop'), menuCoins: $('menuCoins'), runCoins: $('runCoins'), tip: $('tip'),
-      bombCount: $('bombCount'), bombBtn: $('bombBtn'), patch: $('patch'), patchCards: $('patchCards'), saves: $('saves'), look: $('look'), revive: $('revive'),
+      bombCount: $('bombCount'), bombBtn: $('bombBtn'), patch: $('patch'), patchCards: $('patchCards'), saves: $('saves'), look: $('look'), revive: $('revive'), mapsel: $('mapsel'),
     };
     this.shopUI = new Shop(this);
     this.lookUI = new LookEditor(this);
@@ -3645,7 +3793,7 @@ class Game {
   // Show exactly one overlay (or none while playing)
   showScreen(name) {
     this.screen = name;
-    for (const k of ['menu', 'pause', 'over', 'scores', 'settings', 'shop', 'patch', 'saves', 'look', 'revive']) this.show(this.ui[k], k === name);
+    for (const k of ['menu', 'pause', 'over', 'scores', 'settings', 'shop', 'patch', 'saves', 'look', 'revive', 'mapsel']) this.show(this.ui[k], k === name);
     if (this.updateAdButtons && this.player) this.updateAdButtons();
     if (name === 'shop') this.shopUI.open(); else this.shopUI.close();
     if (name === 'look') this.lookUI.open(); else this.lookUI.close();
@@ -3727,6 +3875,7 @@ class Game {
     this.audio.sfxOn = SETTINGS.sfx === '1';
     this.audio.musicOn = SETTINGS.music === '1';
     document.body.classList.toggle('lefty', SETTINGS.hand === 'l');
+    document.body.classList.toggle('stick', SETTINGS.ctrl === 'stick');
     document.documentElement.style.setProperty('--cs', { s: '0.82', m: '1', l: '1.22' }[SETTINGS.controls] || '1');
     document.querySelectorAll('.seg').forEach(seg => {
       const v = SETTINGS[seg.dataset.opt];
@@ -3793,11 +3942,15 @@ class Game {
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'playing') this.pause(); });
     this.bindSaves();
     this.bindAds();
+    this.buildHotbar();
+    this.bindMapSel();
+    this.bindTactic();
   }
   show(el, on) { el.classList.toggle('hidden', !on); }
 
-  start(mapIdx = 0) {
+  start(mapIdx = 0, mode = 'tour') {
     this.mapIdx = mapIdx;
+    this.mapMode = mode;
     this.audio.init();
     this.audio.startMusic();
     this.audio.musicOff = false;
@@ -3893,6 +4046,7 @@ class Game {
     this.runQueue = [-1, -1, -1, -1]; this.runZero = 0;
     this.ended = false; this.overTimer = 0;
     this.revived = false; this.doubled = false; this.adBombs = false; this.crushed = false;
+    this.freezeT = 0; this.flash = 0; this.calmT = 0; this.calmRun = null; this.plannedMap = null;
     this.mapTimer = 0; this.fade = 0;   // move to the next map after a Commander
     this.integrity = 1; this.integT = 0; this.repairT = 0; this.collapse = null; this.moveKeepBoss = false;
     this.lives = difficulty().lives; this.respawnTimer = 0; this.lifeLostAt = -1;
@@ -3952,7 +4106,7 @@ class Game {
     a.friction_air = 0.85;
     a.is_heavy = def.kind === 'carry';
     a.dam_body = def.damBody || 0;
-    a.on_death = def.kind === 'carry' || def.kind === 'fixed' ? 'die' : type === 'grenade' ? 'explode' : type === 'heal' ? 'break' : 'break';
+    a.on_death = def.kind === 'carry' || def.kind === 'fixed' ? 'die' : type === 'grenade' || type === 'mine' ? 'explode' : 'break';
     if (def.kind === 'fixed') {
       a.gravity = 0; a.friction = 0; a.friction_air = 0;
       a.weapon = { ...def.drop, team: TEAM_NONE, pal: null };
@@ -4053,6 +4207,7 @@ class Game {
   populate() {
     const p = this.spawnChar('neox', 24, STREET_Y, 1);
     p.bombs = BOMB_START;
+    p.bag = { mine: 1 };
     this.player = p;
     if (WALLET.loadout !== 'none') p.pendingWeapon = WALLET.loadout;
     this.patches = this.patches || {};
@@ -4060,9 +4215,11 @@ class Game {
     // Three Agents to start with: roof (katana), lower offices, lobby (pistol)
     // First Agents and rooftop antennas go on the tallest block
     const iw = MAIN.inR - MAIN.inL, roofY = FLOOR_Y[MAIN.k0];
-    const a1 = this.spawnChar('agent', MAIN.inL + Math.round(iw * 0.69), roofY, 1); a1.pendingWeapon = 'sword';
-    this.spawnChar('agent', MAIN.inL + Math.round(iw * 0.62), FLOOR_Y[FLOOR_Y.length - 3], -1);
-    const a3 = this.spawnChar('agent', MAIN.inL + Math.round(iw * 0.25), STREET_Y, -1); a3.pendingWeapon = 'pistol';
+    if (!this.calmNext) {   // a building reached after a move starts empty
+      const a1 = this.spawnChar('agent', MAIN.inL + Math.round(iw * 0.69), roofY, 1); a1.pendingWeapon = 'sword';
+      this.spawnChar('agent', MAIN.inL + Math.round(iw * 0.62), FLOOR_Y[FLOOR_Y.length - 3], -1);
+      const a3 = this.spawnChar('agent', MAIN.inL + Math.round(iw * 0.25), STREET_Y, -1); a3.pendingWeapon = 'pistol';
+    }
     // Rooftop antennas and street lamps hide improvised weapons
     this.spawnItem('antenna', MAIN.inL + Math.round(iw * 0.3), roofY, 1);
     this.spawnItem('antenna', MAIN.inR - Math.round(iw * 0.23), roofY, -1);
@@ -4132,7 +4289,7 @@ class Game {
     for (const t of this.actors) {
       if (t === a || t === a.spawner || t.hp <= 0 || t.removed || t.shield > 0) continue;
       if (t.team === a.team && a.team !== TEAM_NONE) continue;
-      if (t.body_type === 0 || !t.calc_body) continue;
+      if (t.body_type === 0 || !t.calc_body || PICKUP_KINDS.has(t.type_name)) continue;
       if (a.check_dam_actor.has(t)) continue;
       const hit = intersectRect(t.calc_body, rect);
       if (!hit) continue;
@@ -4202,9 +4359,10 @@ class Game {
   maxAmmo(type) { return Math.round(((ITEM_DEFS[type] && ITEM_DEFS[type].ammo) || 1) * (masteryAmmoK(type) + 0.3 * this.patchN('ammo'))); }
 
   throwBomb(a) {
-    if (a.bombs <= 0) return;
-    a.bombs--;
-    const g = this.spawnItem('grenade', a.xp + a.face * 14, a.yp - BODY_H + 10, a.face);
+    const slot = a === this.player ? a.bombType || 'bomb' : 'bomb';
+    if (slot === 'bomb') { if (a.bombs <= 0) return; a.bombs--; }
+    else if (!this.bagTake(slot)) return;
+    const g = this.spawnItem(slot === 'bomb' ? 'grenade' : slot, a.xp + a.face * 14, a.yp - BODY_H + 10, a.face);
     g.xs = a.face * (a.on_ground ? 10 : 9) + a.xs * 0.3;
     g.ys = a.on_ground ? -4 : -1;    // floors are low: a flat, long throw
     g.lob = true;
@@ -4740,6 +4898,8 @@ class Game {
       this.audio.levelUp();
       this.appearItem('heal');
       this.earn(5 + lvl);
+      if (lvl > 0) this.grantPower(lvl);
+      if (lvl >= 1 && Math.random() < 0.5) this.appearItem('mines');
       if (this.player.bombs < 5 || Math.random() < 0.5) this.appearItem('crate');
       if (lvl >= 2) {
         const drones = this.actors.filter(a => a.kind === 'drone' && !a.removed).length;
@@ -4778,7 +4938,7 @@ class Game {
     const before = this.mapTimer;
     if (this.respawnTimer > 0 || this.patchDelay > 0) return;   // wait for Neox to be back up
     this.mapTimer -= dt;
-    const next = MAPS[(this.mapIdx + 1) % MAPS.length];
+    const next = MAPS[this.planNextMap()];
     if (before > 2.4 && this.mapTimer <= 2.4) this.setBanner(tx('zoneClear'), `${tx('nextZone')}: ${mapName(next)}`, 2.4);
     if (this.mapTimer < 1) this.fade = Math.min(1, 1 - this.mapTimer);
     if (this.mapTimer <= 0) this.nextMap();
@@ -4788,13 +4948,16 @@ class Game {
     if (!this.moveKeepBoss) run.boss = false;   // a Commander outlives a collapse, not his own defeat
     this.moveKeepBoss = false;
     run.hp = Math.max(run.hp, PLAYER_HP);       // a breather between buildings
-    this.mapIdx = (this.mapIdx + 1) % MAPS.length;
+    this.mapIdx = this.planNextMap();
+    this.calmNext = true;
     this.reset();
+    this.calmNext = false;
+    this.calmT = BREATHER;
     this.applyRun(run);
+    this.startCalm(run);
     this.player.score += 250;
     this.earn(10);
     this.fade = 1;
-    this.setBanner(mapName(this.mapDef()), tx('zoneBonus'), 2.6);
     this.saveT = 15;
   }
 
@@ -4975,13 +5138,17 @@ class Game {
     if (a.key_bomb > 0) {
       const carrying = ITEM_DEFS[a.weapon.type].kind === 'carry';
       if (a.goto === null && a.control && !carrying && a.hp > 0) {
-        if (a.bombs > 0) a.goto = a.on_ground ? 'bomb' : 'bomb_air';
+        const have = a === this.player ? this.bagCount(a.bombType || 'bomb') : a.bombs;
+        if (have > 0) a.goto = a.on_ground ? 'bomb' : 'bomb_air';
         else if (a === this.player) { a.sound('error'); a.actorScan(tx('noBombs')); }
         a.key_bomb = 0;
       } else {
         a.key_bomb--;
       }
     }
+    if (a.itemType === 'mine') this.mineLogic(a);
+    if (a.noAutoT > 0) a.noAutoT--;
+    if (a === this.player && a.goto === null) this.autoPickup(a);
     if (a.goto === null && a.control) {
       if (a.control === 'combo') controlCombo(a); else controlStand(a);
     }
@@ -5059,12 +5226,12 @@ class Game {
   tick(doP, doW) {
     const p = this.player;
     for (const a of this.actors) {
-      if (a.removed || (a === p ? !doP : !doW)) continue;
+      if (a.removed || (a === p ? !doP : !doW) || this.isFrozen(a)) continue;
       a.rx = a.xp; a.ry = a.yp;
       this.physics(a);
     }
     for (const a of this.actors) {
-      if (a.removed || (a === p ? !doP : !doW)) continue;
+      if (a.removed || (a === p ? !doP : !doW) || this.isFrozen(a)) continue;
       this.logic(a);
     }
     this.flushAdds();
@@ -5097,6 +5264,8 @@ class Game {
       if (this.screen === 'saves' && this.editing) this.slotEdit(null);
       else if (this.screen === 'look') this.lookUI.done();
       else if (this.screen === 'revive') this.declineRevive();
+      else if (this.screen === 'mapsel') this.openSub('saves');
+      else if (this.state === 'tactic') this.endTactic();
       else if (this.screen === 'scores' || this.screen === 'settings' || this.screen === 'shop' || this.screen === 'saves') this.closeSub();
       else if (this.state === 'playing') this.pause();
       else if (this.state === 'paused') this.resume();
@@ -5117,6 +5286,8 @@ class Game {
     }
     if (this.touch) this.touch.update();
     if (this.hurt > 0) this.hurt = Math.max(0, this.hurt - dt * 1.8);
+    if (this.state === 'tactic') { this.updateTactic(dt); input.clearPressed(); return; }
+    if (this.state === 'playing' && (input.consume('KeyM') || input.consume('Tab'))) { this.toggleTactic(); return; }
     const live = this.state === 'playing' || this.state === 'gameover';
     if (!live) { input.clearPressed(); return; }
 
@@ -5133,12 +5304,17 @@ class Game {
         this.noBombT = 0;
       }
       this.updateBuilding(dt);
+      this.updateCalm(dt);
       if (this.patchN('regen') && (this.regenT += dt) >= 3) {
         this.regenT = 0;
         if (this.player.hp < PLAYER_HP) this.player.hp = Math.min(PLAYER_HP, this.player.hp + this.patchN('regen'));
       }
     }
     if (this.coinFlash > 0) this.coinFlash = Math.max(0, this.coinFlash - dt * 2);
+    if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * 2.5);
+    if (this.freezeT > 0 && this.state === 'playing') this.freezeT = Math.max(0, this.freezeT - dt);
+    this.updateHotbar();
+    if (this.state === 'playing') for (let i = 0; i < BAG_SLOTS.length; i++) if (input.consume(`Digit${i + 1}`)) this.useSlot(BAG_SLOTS[i].id);
     if (this.ui.bombCount && this.player && this.shownBombs !== this.player.bombs) {
       this.shownBombs = this.player.bombs;
       this.ui.bombCount.textContent = `×${this.shownBombs}`;
@@ -5220,7 +5396,7 @@ class Game {
       if (seen[name] || !ok()) continue;
       seen[name] = 1;
       saveWallet();
-      this.showTip(tx(`tip${name}${this.isTouch ? 'T' : 'K'}`));
+      this.showTip(tx(`tip${name}${this.isTouch ? (name === 'Move' && SETTINGS.ctrl === 'stick' ? 'S' : 'T') : 'K'}`));
       return;
     }
   }
@@ -5303,12 +5479,12 @@ Object.assign(Game.prototype, {
     const p = this.player, w = p.weapon || { type: 'none' };
     return {
       kills: p.kills, score: p.score, lives: this.lives,
-      hp: p.hp > 0 ? Math.round(p.hp) : PLAYER_HP, bombs: p.bombs,
+      hp: p.hp > 0 ? Math.round(p.hp) : PLAYER_HP, bombs: p.bombs, bag: Object.assign({}, p.bag),
       weapon: { type: p.pendingWeapon || w.type, ammo: w.ammo, hp: w.hp, fresh: !!p.pendingWeapon },
       patches: Object.assign({}, this.patches), runCoins: this.runCoins, bestCombo: this.bestCombo,
       runTime: Math.round(this.runTime), focus: Math.round(this.focus), freed: p.freed || 0,
       boss: !!(this.boss && this.boss.hp > 0), patchPending: this.patchDelay > 0 || this.state === 'patch',
-      map: this.mapDef().id, moving: this.mapTimer > 0 || !!this.collapse, revived: !!this.revived,
+      map: this.mapDef().id, mode: this.mapMode, moving: this.mapTimer > 0 || !!this.collapse, revived: !!this.revived,
     };
   },
 
@@ -5327,6 +5503,8 @@ Object.assign(Game.prototype, {
     this.patches = Object.assign({}, r.patches || {});
     this.applySpeed();
     p.bombs = clamp(r.bombs | 0, 0, this.bombMax());
+    p.bag = {};
+    for (const s of BAG_SLOTS) if (s.id !== 'bomb' && r.bag && r.bag[s.id]) p.bag[s.id] = clamp(r.bag[s.id] | 0, 0, s.max(this));
     this.revived = !!r.revived;
     this.runCoins = r.runCoins | 0; this.bestCombo = r.bestCombo | 0;
     this.runTime = r.runTime || 0; this.focus = clamp(r.focus || 0, 0, 100);
@@ -5334,12 +5512,8 @@ Object.assign(Game.prototype, {
     const lvl = Math.floor(p.kills / AI_KILLS_PER_LEVEL);
     this.level = lvl;
     this.levelDelay = clamp(AI_MAX_DELAY - p.kills - AI_MIN_DELAY, AI_MIN_DELAY, AI_MAX_DELAY);
-    // Bring the tower up to the level's threat: Agents, drones and a living Commander
-    const want = clamp(lvl, MIN_ENEMIES, MAX_ENEMIES);
-    const have = this.actors.filter(a => a.kind === 'agent').length;
-    for (let i = have; i < want; i++) this.spawnSkyAgent(i % 2 === 0);
-    if (lvl >= 2) for (let n = 0; n < Math.min(3, 1 + Math.floor((lvl - 2) / 3)); n++) this.spawnDrone();
-    if (r.boss) this.spawnSkyAgent(true, 'boss');
+    this.mapMode = MAP_MODES.includes(r.mode) ? r.mode : this.mapMode || 'tour';
+    if (!(this.calmT > 0)) this.spawnThreat(r);
     if (r.patchPending) this.patchDelay = 1.4;
     if (r.moving) this.mapTimer = 2.5;   // saved right after a Commander: still heading to the next building
     this.flushAdds();
@@ -5356,6 +5530,16 @@ Object.assign(Game.prototype, {
     storeSaves();
   },
   // The run is over: keep the slot's name and its last result, drop the run
+  // Bring the building up to the level's threat: Agents, drones and a living Commander
+  spawnThreat(r) {
+    const lvl = this.level;
+    const want = clamp(lvl, MIN_ENEMIES, MAX_ENEMIES);
+    const have = this.actors.filter(a => a.kind === 'agent' && a.hp > 0 && !a.removed).length;
+    for (let i = have; i < want; i++) this.spawnSkyAgent(i % 2 === 0);
+    if (lvl >= 2) for (let n = 0; n < Math.min(3, 1 + Math.floor((lvl - 2) / 3)); n++) this.spawnDrone();
+    if (r.boss) this.spawnSkyAgent(true, 'boss');
+    this.flushAdds();
+  },
   finishSlot() {
     const s = this.slot != null && SAVES[this.slot];
     if (!s || !s.run) return;
@@ -5365,12 +5549,17 @@ Object.assign(Game.prototype, {
     s.t = Date.now();
     storeSaves();
   },
-  startInSlot(i, name) {
-    const prev = SAVES[i];
-    SAVES[i] = { name: cleanSaveName(name, i), run: null, t: Date.now(), last: prev && prev.last };
-    this.slot = i;
-    this.start();
-    this.autosave();
+  // A new run in slot i: choose the map first (a retry skips the choice)
+  startInSlot(i, name, ask = true) {
+    const go = (idx, mode) => {
+      const prev = SAVES[i];
+      SAVES[i] = { name: cleanSaveName(name, i), run: null, t: Date.now(), last: prev && prev.last };
+      this.slot = i;
+      this.start(idx, mode);
+      this.autosave();
+    };
+    if (ask) this.openMapSel(go);
+    else { const m = this.mapPick(); go(m.idx, m.mode); }
   },
   continueSlot(i) {
     const s = SAVES[i];
@@ -5386,8 +5575,8 @@ Object.assign(Game.prototype, {
   },
   // Retry from the game-over or pause screen: a fresh run in the same slot
   restartRun() {
-    if (this.slot != null && SAVES[this.slot]) this.startInSlot(this.slot, SAVES[this.slot].name);
-    else this.start();
+    if (this.slot != null && SAVES[this.slot]) this.startInSlot(this.slot, SAVES[this.slot].name, false);
+    else { const m = this.mapPick(); this.start(m.idx, m.mode); }
   },
 
   // ---------- menu ----------
@@ -5582,7 +5771,7 @@ Object.assign(Game.prototype, {
     const can = ADS.ready && !ADS.busy, p = this.player;
     const set = (id, on) => this.show(document.getElementById(id), on);
     set('btnAdDouble', can && !this.doubled && this.runCoins > 0);
-    set('btnAdBombs', can && !this.adBombs && !!p && p.bombs < this.bombMax());
+    set('btnAdBombs', can && !this.adBombs && !!p);
     const left = adCoinsLeft();
     set('btnAdCoins', can && left > 0);
     document.getElementById('btnAdCoins').textContent = `▶ +${AD_COINS} ${COIN}  (${left}/${AD_COINS_DAY})`;
@@ -5653,7 +5842,9 @@ Object.assign(Game.prototype, {
   async adBombsReward() {
     if (!(await this.watchAd()) || this.adBombs || !this.player) return;
     this.adBombs = true;
-    this.player.bombs = Math.min(this.bombMax(), this.player.bombs + AD_BOMBS);
+    this.bagAdd('bomb', AD_BOMBS);
+    this.bagAdd('stop');
+    this.bagAdd('wipe');
     this.audio.buy();
     this.haptic('success');
     this.adToast(tx('adBombsGot'));
@@ -5692,6 +5883,357 @@ Object.assign(Game.prototype, {
     ADS.onChange = () => this.updateAdButtons();
     this.updateAdButtons();
     ADS.post({ type: 'hello' });
+  },
+});
+// =====================================================================
+// The bag: a row of slots at the bottom of the screen, one per kind of
+// throwable or power. A tap (or keys 1-6) uses it straight away. Every
+// slot has a cap: once it is full, more of that kind stays on the floor.
+//   bomb   grenade, thrown ahead        mine   laid at the feet, arms in 1 s
+//   emp    pulse that stuns and downs   shock  electric field
+//   stop   freezes every enemy 6 s      wipe   wave that downs all on screen
+// Walking over pickups takes them: heals, crates, kits, throwables, and
+// a weapon when the hands are empty, it is the same gun or a better one.
+// =====================================================================
+const BAG_SLOTS = [
+  { id: 'bomb', max: g => g.bombMax(), color: '#9fd27a' },
+  { id: 'mine', max: () => 5, color: '#ffb35a' },
+  { id: 'emp', max: () => 3, color: '#9fe8ff' },
+  { id: 'shock', max: () => 3, color: '#7fd8ff' },
+  { id: 'stop', max: () => 2, color: '#c9a7ff' },
+  { id: 'wipe', max: () => 2, color: '#ff9cbf' },
+];
+const STOP_TIME = 6, MINE_ARM = 40, MINE_REACH = 16;
+// Things nobody's punches can break: they are only ever picked up
+const PICKUP_KINDS = new Set(['heal', 'repair', 'supply', 'bag', 'mine']);
+const THROWN_TO_SLOT = { grenade: 'bomb', emp: 'emp', shock: 'shock' };
+
+Object.assign(Game.prototype, {
+  bagCount(id) { const p = this.player; return !p ? 0 : id === 'bomb' ? p.bombs : (p.bag && p.bag[id]) || 0; },
+  bagMax(id) { return BAG_SLOTS.find(s => s.id === id).max(this); },
+  // Adds up to n; returns how many fitted
+  bagAdd(id, n = 1) {
+    const p = this.player, room = this.bagMax(id) - this.bagCount(id), k = Math.max(0, Math.min(n, room));
+    if (!k) return 0;
+    if (id === 'bomb') p.bombs += k;
+    else p.bag[id] = (p.bag[id] || 0) + k;
+    return k;
+  },
+  bagTake(id) {
+    if (this.bagCount(id) <= 0) return false;
+    if (id === 'bomb') this.player.bombs--; else this.player.bag[id]--;
+    return true;
+  },
+
+  // A slot was tapped (or its number key pressed)
+  useSlot(id) {
+    const p = this.player;
+    if (this.state !== 'playing' || this.ended || !p || p.hp <= 0) return;
+    if (this.bagCount(id) <= 0) { p.sound('error'); p.actorScan(tx('bagEmpty')); return; }
+    if (id === 'bomb' || id === 'emp' || id === 'shock') { p.bombType = id; p.key_bomb = 8; return; }
+    if (id === 'mine') {
+      if (!p.on_ground) { p.sound('error'); return; }
+      this.bagTake('mine');
+      this.layMine(p);
+      return;
+    }
+    if (id === 'stop') { this.bagTake('stop'); this.timeStop(); return; }
+    if (id === 'wipe') { this.bagTake('wipe'); this.wipeWave(); }
+  },
+
+  layMine(p) {
+    const m = this.spawnItem('mine', p.xp + p.face * 6, p.yp, p.face);
+    m.team = p.team;
+    m.spawner = p;
+    m.armT = MINE_ARM;
+    m.goto = 'idle';
+    this.audio.play('foot');
+    p.actorScan(tx('mineSet'));
+  },
+  // Armed mines blow up under the first enemy that steps on them
+  mineLogic(m) {
+    if (m.exploding || m.hp <= 0) return;
+    if (m.armT > 0) { m.armT--; return; }
+    for (const t of this.actors) {
+      if (t.removed || t.hp <= 0 || t.team === m.team || (!t.isChar && t.kind !== 'drone')) continue;
+      const ty = t.kind === 'drone' ? t.yp + 20 : t.yp;
+      if (Math.abs(t.xp - m.xp) < MINE_REACH && Math.abs(ty - m.yp) < 12) { m.goto = 'explode'; return; }
+    }
+  },
+
+  timeStop() {
+    this.freezeT = STOP_TIME;
+    this.audio.bulletTime();
+    this.particles.ring(this.player.xp, this.player.yp - 20, 160, '201,167,255', 0.7);
+    this.setBanner(tx('timeStop'), null, 1.4);
+    this.haptic('heavy');
+  },
+  // Frozen in time: enemies, their shots and loose objects; Neox and his own throws move on
+  isFrozen(a) { return this.freezeT > 0 && a !== this.player && a.team !== this.player.team; },
+
+  // Every enemy in view goes down; a Commander loses a third of his health instead
+  wipeWave() {
+    const p = this.player, c = this.cam;
+    this.audio.emp();
+    this.addShake(12);
+    this.flash = 1;
+    this.particles.ring(p.xp, p.yp - 20, 260, '255,156,191', 0.8);
+    for (const t of this.actors) {
+      if (t.removed || t.hp <= 0 || t.team === p.team) continue;
+      if (t.kind !== 'agent' && t.kind !== 'drone') continue;
+      if (t.xp < c.x - 20 || t.xp > c.x + VIEW_W + 20 || t.yp < c.y - 20 || t.yp > c.y + VIEW_H + 40) continue;
+      const dir = t.xp < p.xp ? -1 : 1;
+      if (t.kind === 'drone') { t.hp = 0; this.droneDie(t, p); continue; }
+      t.shield = 0;
+      if (t.shieldHp > 0) this.breakShield(t);
+      t.hp -= t.variant === 'boss' ? Math.ceil((t.maxHp || t.hp) / 3) : t.hp;
+      t.hitEffect(dir);
+      t.xs = dir * 6; t.ys = -5; t.on_ground = false;
+      this.particles.glyphs(t.xp, t.yp, 10, '#ff9cbf');
+      this.resolveDamage(t, p, 8, dir);
+    }
+    this.setBanner(tx('wipe'), null, 1.4);
+    this.haptic('heavy');
+  },
+
+  // Level ups alternate the two powers
+  grantPower(lvl) {
+    const first = lvl % 2 === 1 ? 'stop' : 'wipe', other = first === 'stop' ? 'wipe' : 'stop';
+    const id = this.bagAdd(first) ? first : this.bagAdd(other) ? other : null;
+    if (id) this.player.actorScan(tx(id === 'stop' ? 'gotStop' : 'gotWipe'));
+  },
+
+  // ---------- walking over things picks them up ----------
+  autoPickup(p) {
+    if (!p.calc_body || p.hp <= 0 || !p.control) return;
+    const carrying = ITEM_DEFS[p.weapon.type].kind === 'carry';
+    for (const t of this.actors) {
+      if (t === p || t.removed || t.hp <= 0 || t.body_type === 0 || !t.calc_body || t.itemType === undefined) continue;
+      if (t.team !== TEAM_NONE || (t.alpha !== undefined && t.alpha < 1) || t.noAutoT > 0) continue;
+      if (!rectsOverlap(t.calc_body, p.calc_body)) continue;
+      if (this.takeItem(p, t, carrying)) return;
+    }
+  },
+  takeItem(p, t, carrying) {
+    const kind = t.type_name, type = t.itemType;
+    const done = (scan, sound = 'pickup') => {
+      if (scan) p.actorScan(scan);
+      if (sound === 'pickup') this.audio.pickup(); else if (sound) this.audio.play(sound);
+      t.goto = 'heal_die';
+      t.hp = 0;
+      return true;
+    };
+    if (kind === 'heal') {
+      p.score += 15;
+      p.hp += 15;
+      this.particles.glyphs(p.xp, p.yp, 10, '#5cff9d');
+      return done(tx('scanHeal'), null);
+    }
+    if (kind === 'supply') {
+      const b = this.bagAdd('bomb', 3), m = this.bagAdd('mine', 1);
+      const w = p.weapon, wd = ITEM_DEFS[w.type];
+      if (wd.kind === 'weapon' && !THROWN_TO_SLOT[w.type]) w.ammo = this.maxAmmo(w.type);
+      this.audio.reload();
+      return done(`+${b} ${tx('slot_bomb')}${m ? ` +${m} ${tx('slot_mine')}` : ''}`, null);
+    }
+    if (kind === 'repair') { this.useRepairKit(p); return done(null, null); }
+    if (kind === 'hostage') { if (!t.freed) this.freeHostage(t); return false; }
+    if (kind === 'bag') {
+      const def = ITEM_DEFS[type], k = this.bagAdd(def.bag, def.n);
+      if (!k) return this.bagFull(t, def.bag);
+      return done(`+${k} ${tx('slot_' + def.bag)}`);
+    }
+    if (kind !== 'weapon' || carrying) return false;
+    const slot = THROWN_TO_SLOT[type];
+    if (slot) {
+      if (!this.bagAdd(slot)) return this.bagFull(t, slot);
+      return done(`+1 ${tx('slot_' + slot)}`);
+    }
+    // Weapons: only when it is clearly what the player wants
+    const cur = p.weapon.type, tier = WEAPONS.indexOf(type), curTier = WEAPONS.indexOf(cur);
+    const same = cur === type && p.weapon.ammo < this.maxAmmo(type);
+    const better = cur === 'none' || (tier > curTier && t.ammo > 0) || (p.weapon.ammo <= 0);
+    if (!same && !better) return false;
+    p.pendingWeapon = null;
+    p.weaponSwitch(t);
+    this.removeActor(t);
+    // The weapon that was dropped must not jump straight back into the hands
+    for (const o of this.toAdd) if (o.itemType && o.itemType !== type) o.noAutoT = 80;
+    p.actorScan(`${itemName(type)}:${p.weapon.ammo}`);
+    this.audio.pickup();
+    return true;
+  },
+  bagFull(t, slot) {
+    if (!t.fullShown) { t.fullShown = true; this.player.actorScan(`${tx('slot_' + slot)} ${tx('bagFull')}`); }
+    return false;
+  },
+
+  // ---------- the slot bar on screen ----------
+  buildHotbar() {
+    const bar = document.getElementById('hotbar');
+    bar.textContent = '';
+    this.slotEls = {};
+    BAG_SLOTS.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.className = 'hslot';
+      b.dataset.id = s.id;
+      b.style.setProperty('--sc', s.color);
+      b.innerHTML = '<canvas width="40" height="40"></canvas><b></b><i></i>';
+      b.querySelector('i').textContent = i + 1;
+      b.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.audio.init();
+        this.useSlot(s.id);
+        b.classList.add('on');
+        setTimeout(() => b.classList.remove('on'), 120);
+      });
+      bar.appendChild(b);
+      this.slotEls[s.id] = { b, n: b.querySelector('b'), shown: -1 };
+      this.drawSlotIcon(b.querySelector('canvas'), s.id);
+    });
+  },
+  drawSlotIcon(cv, id) {
+    const g = cv.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.save();
+    g.translate(20, 30);
+    g.scale(3, 3);
+    if (id === 'stop') {
+      // Stopwatch
+      g.fillStyle = '#c9a7ff'; g.fillRect(-4, -9, 8, 8); g.fillRect(-1, -11, 2, 2);
+      g.fillStyle = '#231a33'; g.fillRect(-3, -8, 6, 6);
+      g.fillStyle = '#ffffff'; g.fillRect(-0.5, -7, 1, 3); g.fillRect(0, -5, 2, 1);
+    } else if (id === 'wipe') {
+      // Expanding wave rings
+      g.fillStyle = '#ff9cbf';
+      g.fillRect(-6, -9, 1, 6); g.fillRect(5, -9, 1, 6); g.fillRect(-5, -10, 10, 1); g.fillRect(-5, -3, 10, 1);
+      g.fillRect(-3, -7, 1, 2); g.fillRect(2, -7, 1, 2); g.fillRect(-2, -8, 4, 1); g.fillRect(-2, -5, 4, 1);
+      g.fillStyle = '#ffffff'; g.fillRect(-1, -7, 2, 2);
+    } else {
+      this.renderer.drawItemShape(g, id === 'bomb' ? 'grenade' : id, 0, 0, 1, 0);
+    }
+    g.restore();
+  },
+  updateHotbar() {
+    if (!this.slotEls || !this.player) return;
+    for (const s of BAG_SLOTS) {
+      const e = this.slotEls[s.id], n = this.bagCount(s.id), max = this.bagMax(s.id);
+      const key = n * 100 + max;
+      if (e.shown === key) continue;
+      e.shown = key;
+      e.n.textContent = n;
+      e.b.classList.toggle('empty', n <= 0);
+      e.b.classList.toggle('full', n >= max);
+    }
+  },
+});
+// =====================================================================
+// Map choice for a new run: pick the building to start in and how the
+// run moves on after each Commander:
+//   tour    every building in turn, starting from the chosen one
+//   random  a different building each time
+//   single  stay in the chosen building, rebuilt fresh each round
+// After a move the new building is empty for BREATHER seconds.
+// =====================================================================
+const MAP_MODES = ['tour', 'random', 'single'];
+const BREATHER = 8;
+
+Object.assign(Game.prototype, {
+  mapPick() {
+    const m = WALLET.mapPick || {};
+    return { idx: clamp(m.idx | 0, 0, MAPS.length - 1), mode: MAP_MODES.includes(m.mode) ? m.mode : 'tour' };
+  },
+  openMapSel(onGo) {
+    this.mapSelGo = onGo;
+    this.mapDraft = this.mapPick();
+    this.renderMapSel();
+    this.showScreen('mapsel');
+  },
+  renderMapSel() {
+    const box = document.getElementById('mapCards');
+    box.textContent = '';
+    MAPS.forEach((m, i) => {
+      const c = document.createElement('button');
+      c.className = 'mcard' + (i === this.mapDraft.idx ? ' on' : '');
+      c.innerHTML = '<canvas width="160" height="96"></canvas><span></span>';
+      c.querySelector('span').textContent = mapName(m);
+      c.addEventListener('click', e => { e.currentTarget.blur(); this.mapDraft.idx = i; this.audio.pickup(); this.renderMapSel(); });
+      box.appendChild(c);
+      this.drawMapThumb(c.querySelector('canvas'), m);
+    });
+    document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('sel', b.dataset.m === this.mapDraft.mode));
+    document.getElementById('modeNote').textContent = tx('modeNote_' + this.mapDraft.mode);
+  },
+  // Side view of the building: blocks, floors, bridges and the street
+  drawMapThumb(cv, m) {
+    const keep = MAPS[this.mapIdx] || MAPS[0];
+    setMapGeometry(m);
+    const g = cv.getContext('2d'), th = m.theme, k = Math.min(cv.width / MAP_W, cv.height / MAP_H);
+    const ox = (cv.width - MAP_W * k) / 2, oy = cv.height - MAP_H * k;
+    g.fillStyle = `rgb(${th.sky.join(',')})`; g.fillRect(0, 0, cv.width, cv.height);
+    g.save();
+    g.translate(ox, oy);
+    g.scale(k, k);
+    for (const b of BLOCKS) {
+      const top = FLOOR_Y[b.k0] - 6;
+      g.fillStyle = th.wall[1]; g.fillRect(b.bl * GRID, top, (b.br - b.bl + 1) * GRID, STREET_Y - top);
+      g.fillStyle = th.slabTop;
+      for (let f = b.k0; f < SLABS; f++) g.fillRect(b.bl * GRID, FLOOR_Y[f], (b.br - b.bl + 1) * GRID, 6);
+      g.fillStyle = th.outer; g.fillRect(b.bl * GRID, top, GRID, STREET_Y - top); g.fillRect(b.br * GRID, top, GRID, STREET_Y - top);
+    }
+    g.fillStyle = 'rgba(160,220,255,0.75)';
+    for (const br of BRIDGES) g.fillRect(br.x0, FLOOR_Y[br.k] - 2, br.x1 - br.x0, 8);
+    g.fillStyle = '#2a2d2f'; g.fillRect(0, STREET_Y, MAP_W, MAP_H - STREET_Y);
+    g.fillStyle = ROSA; g.fillRect(MAIN.inL + 40, FLOOR_Y[MAIN.k0] - 30, 12, 24);   // the Commander's roof
+    g.restore();
+    setMapGeometry(keep);
+  },
+  mapSelDone() {
+    WALLET.mapPick = { ...this.mapDraft };
+    saveWallet();
+    const go = this.mapSelGo;
+    this.mapSelGo = null;
+    if (go) go(this.mapDraft.idx, this.mapDraft.mode);
+  },
+
+  // Where the run goes after a Commander
+  planNextMap() {
+    if (this.plannedMap != null) return this.plannedMap;
+    const n = MAPS.length;
+    if (this.mapMode === 'single') this.plannedMap = this.mapIdx;
+    else if (this.mapMode === 'random') this.plannedMap = (this.mapIdx + randInt(1, n - 1)) % n;
+    else this.plannedMap = (this.mapIdx + 1) % n;
+    return this.plannedMap;
+  },
+
+  // ---------- breather after a move ----------
+  startCalm(run) {
+    this.calmT = BREATHER;
+    this.calmRun = run;
+    this.setBanner(mapName(this.mapDef()), `${tx('calm')} · ${tx('zoneBonus')}`, 3);
+  },
+  updateCalm(dt) {
+    if (!(this.calmT > 0) || this.freezeT > 0) return;
+    this.calmT -= dt;
+    if (this.calmT > 0) return;
+    this.calmT = 0;
+    this.spawnThreat(this.calmRun || {});
+    this.calmRun = null;
+    this.setBanner(tx('calmOver'), null, 1.8);
+    this.audio.bossIntro();
+  },
+
+  bindMapSel() {
+    const click = (id, fn) => document.getElementById(id).addEventListener('click', e => { e.currentTarget.blur(); this.audio.init(); fn(); });
+    click('btnMapGo', () => this.mapSelDone());
+    click('btnMapBack', () => { this.mapSelGo = null; this.openSub('saves'); });
+    document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', e => {
+      e.currentTarget.blur();
+      this.mapDraft.mode = b.dataset.m;
+      this.audio.pickup();
+      this.renderMapSel();
+    }));
   },
 });
 
@@ -6861,6 +7403,25 @@ class Renderer {
         }
         break;
       }
+      case 'mine': {
+        // Flat disc; the light blinks fast once armed
+        const armed = !a || !(a.armT > 0);
+        g.fillStyle = '#2b2f2d'; g.fillRect(-5, -3, 10, 3);
+        g.fillStyle = '#4a514c'; g.fillRect(-4, -4, 8, 1);
+        g.fillStyle = armed ? (Math.floor(this.time * 6) % 2 ? '#ff4f4f' : '#5a1818') : '#ffb35a';
+        g.fillRect(-1, -5, 2, 1);
+        break;
+      }
+      case 'mines': {
+        const bob = a ? Math.sin(this.time * 4 + a.uid) * 0.8 : 0;
+        g.translate(0, -bob);
+        g.fillStyle = 'rgba(255,179,90,0.2)'; g.fillRect(-8, -10, 16, 11);
+        g.fillStyle = '#5a4a2a'; g.fillRect(-6, -8, 12, 8);
+        g.fillStyle = '#7a6538'; g.fillRect(-6, -8, 12, 2);
+        g.fillStyle = '#2b2f2d'; g.fillRect(-4, -4, 8, 2);
+        g.fillStyle = '#ff4f4f'; g.fillRect(-1, -5, 2, 1);
+        break;
+      }
       case 'crate': {
         const bob = a ? Math.sin(this.time * 4 + a.uid) * 0.8 : 0;
         g.translate(0, -bob);
@@ -7043,8 +7604,16 @@ class Renderer {
     if (this.qualityMsg) { this.qualityMsg.life -= dt; if (this.qualityMsg.life <= 0) this.qualityMsg = null; }
     if (game.state === 'menu') { this.drawMenu(); return; }
     this.drawWorld(game);
+    if (game.freezeT > 0) {
+      // Time stop: a cold violet wash and a draining clock bar
+      const k = Math.min(1, game.freezeT, (STOP_TIME - game.freezeT) * 4);
+      this.ctx.fillStyle = `rgba(90,60,160,${0.22 * k})`; this.ctx.fillRect(0, 0, W, H);
+      this.ctx.fillStyle = 'rgba(201,167,255,0.85)'; this.ctx.fillRect(0, H - 4 * S, W * game.freezeT / STOP_TIME, 2 * S);
+    }
+    if (game.flash > 0) { this.ctx.fillStyle = `rgba(255,220,235,${game.flash * 0.6})`; this.ctx.fillRect(0, 0, W, H); }
     if (game.fade > 0) { this.ctx.fillStyle = `rgba(5,6,7,${game.fade})`; this.ctx.fillRect(0, 0, W, H); }
     this.drawHUD(game);
+    if (game.state === 'tactic') this.drawTactic(game);
   }
 
   // Interpolated world position of an actor between the last two ticks
@@ -7307,8 +7876,10 @@ class Renderer {
     const lay = game.lay || { insetL: 0, insetR: 0, insetT: 0 };
     const cw = W / us;
     const portrait = document.body.classList.contains('portrait');
-    const left = lay.insetL + (game.isTouch && !portrait ? 60 : 12);
-    const right = cw - lay.insetR - 12;
+    // Touch landscape: the pause and map buttons sit in a top corner (the right one for left-handers)
+    const btnSide = game.isTouch && !portrait ? (document.body.classList.contains('lefty') ? 1 : -1) : 0;
+    const left = lay.insetL + (btnSide < 0 ? 110 : 12);
+    const right = cw - lay.insetR - (btnSide > 0 ? 110 : 12);
     const avail = right - left;
     const top = lay.insetT;
     const wide = avail >= 900;
@@ -7423,6 +7994,14 @@ class Renderer {
       g.fillStyle = '#ffffff'; g.fillText(tx('bossName'), cw / 2, by + 3);
       this.bar(g, bxx, by + 12, bw, 9, boss.hp / boss.maxHp, CRIMSON, ROSA, '#2a1419');
     }
+    // Breather after a move: count down to the Agents' arrival
+    if (game.calmT > 0) {
+      const by = this.hudH + 10;
+      g.textAlign = 'center';
+      g.font = `bold ${fs}px "Courier New", monospace`;
+      g.fillStyle = game.calmT < 3 && blink ? '#ffbf5a' : '#9dffc4';
+      g.fillText(`${tx('calmCount')} ${Math.ceil(game.calmT)}`, cw / 2, by + 3);
+    }
     // Building integrity: shown once the building is hurt; a countdown while it collapses
     const integ = game.integrity, col = game.collapse;
     if (col || (integ < 0.9 && game.mapTimer <= 0)) {
@@ -7513,6 +8092,135 @@ class Renderer {
     }
   }
 }
+// =====================================================================
+// Tactical view: the fight freezes, the controls go away and the player
+// can look around to plan an escape. Drag (or the arrow keys) moves the
+// camera; a map of the whole building shows holes, bridges, Agents and
+// pickups. The same button (or M) carries on from the same moment.
+// =====================================================================
+Object.assign(Game.prototype, {
+  toggleTactic() {
+    if (this.state === 'tactic') { this.endTactic(); return; }
+    if (this.state !== 'playing' || this.ended || !this.player || this.player.hp <= 0) return;
+    this.tacticCam = { x: this.cam.x, y: this.cam.y };
+    this.setUIState('tactic');
+    this.banner = null;
+    this.hideTip();
+    this.input.clearPressed();
+    this.buildMiniMap();
+    this.audio.musicOff = true;
+    this.haptic('light');
+  },
+  endTactic() {
+    if (this.state !== 'tactic') return;
+    const c = this.tacticCam;
+    this.cam.x = this.cam.px = c.x; this.cam.y = this.cam.py = c.y;
+    this.audio.musicOff = this.ended;
+    this.setUIState('playing');
+    this.input.clearPressed();
+  },
+  panTactic(dx, dy) {
+    const c = this.cam;
+    c.x = c.px = clamp(c.x + dx, 0, MAP_W - VIEW_W);
+    c.y = c.py = clamp(c.y + dy, 0, MAP_H - VIEW_H);
+  },
+  // Arrow keys look around while frozen
+  updateTactic(dt) {
+    const i = this.input, v = 320 * dt;
+    this.panTactic((i.isDown('ArrowRight') ? v : 0) - (i.isDown('ArrowLeft') ? v : 0),
+      (i.isDown('ArrowDown') ? v : 0) - (i.isDown('ArrowUp') ? v : 0));
+    if (i.consume('KeyM') || i.consume('Tab') || i.consume('Escape') || i.consume('Enter')) this.endTactic();
+  },
+  // The solid grid, one pixel per cell, drawn once per visit
+  buildMiniMap() {
+    const cv = this.miniMap || (this.miniMap = document.createElement('canvas'));
+    cv.width = GW; cv.height = GH;
+    const g = cv.getContext('2d'), img = g.createImageData(GW, GH), d = img.data, s = this.map.solid;
+    for (let i = 0; i < GW * GH; i++) {
+      const o = i * 4, solid = s[i], street = Math.floor(i / GW) >= STREET_ROW;
+      const col = street ? [52, 56, 58, 255] : solid ? [150, 170, 160, 255] : [18, 22, 24, 200];
+      d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = col[3];
+    }
+    g.putImageData(img, 0, 0);
+  },
+  bindTactic() {
+    const btn = document.getElementById('btnTactic');
+    btn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); this.audio.init(); this.toggleTactic(); });
+    // Drag anywhere on the game to look around
+    let drag = null;
+    const cv = this.canvas;
+    cv.addEventListener('pointerdown', e => { if (this.state === 'tactic') drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+    window.addEventListener('pointermove', e => {
+      if (!drag || drag.id !== e.pointerId || this.state !== 'tactic') return;
+      const k = (this.lay && this.lay.cssW ? this.lay.cssW : cv.clientWidth) / VIEW_W;
+      this.panTactic(-(e.clientX - drag.x) / k, -(e.clientY - drag.y) / k);
+      drag.x = e.clientX; drag.y = e.clientY;
+    });
+    const end = e => { if (drag && drag.id === e.pointerId) drag = null; };
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+  },
+});
+
+// Drawn over the frozen world
+Renderer.prototype.drawTactic = function (game) {
+  const g = this.ctx, c = game.cam, us = this.us, cw = W / us, ch = H / us;
+  g.save();
+  g.fillStyle = 'rgba(10,40,30,0.28)'; g.fillRect(0, 0, W, H);
+  // Markers on every Agent and drone in view, arrows to the ones outside it
+  g.scale(S, S);
+  const pulse = 0.6 + Math.sin(this.time * 6) * 0.4;
+  for (const a of game.actors) {
+    if (a.removed || a.hp <= 0 || (a.kind !== 'agent' && a.kind !== 'drone')) continue;
+    const ay = a.kind === 'drone' ? a.yp - 44 : a.yp - 20;
+    const x = a.xp - c.x, y = ay - c.y;
+    const boss = a.variant === 'boss';
+    g.strokeStyle = boss ? `rgba(255,79,139,${pulse})` : `rgba(255,90,90,${pulse})`;
+    g.lineWidth = 1;
+    if (x > -4 && x < VIEW_W + 4 && y > -4 && y < VIEW_H + 4) {
+      const r = boss ? 16 : 12;
+      g.strokeRect(Math.round(x - r) + 0.5, Math.round(y - r - 4) + 0.5, r * 2, r * 2 + 6);
+    } else {
+      const ex = clamp(x, 8, VIEW_W - 8), ey = clamp(y, 8, VIEW_H - 8), ang = Math.atan2(y - ey, x - ex);
+      g.save(); g.translate(ex, ey); g.rotate(ang);
+      g.fillStyle = g.strokeStyle;
+      g.beginPath(); g.moveTo(6, 0); g.lineTo(-3, -4); g.lineTo(-3, 4); g.closePath(); g.fill();
+      g.restore();
+    }
+  }
+  g.restore();
+  // Whole-building map in a corner
+  g.save();
+  g.scale(us, us);
+  const lay = game.lay || { insetR: 0, insetT: 0 };
+  const k = Math.min(Math.min(cw * 0.42, 220) / GW, (ch - (this.hudH || 60) - 60) * 0.6 / GH), mw = GW * k, mh = GH * k;
+  const mx = cw - lay.insetR - mw - 10, my = (this.hudH || 60) + 8;
+  g.fillStyle = 'rgba(8,10,11,0.85)'; g.fillRect(mx - 3, my - 3, mw + 6, mh + 6);
+  if (game.miniMap) { g.imageSmoothingEnabled = false; g.drawImage(game.miniMap, mx, my, mw, mh); }
+  const toMini = (x, y) => [mx + x / GRID * k, my + y / GRID * k];
+  for (const a of game.actors) {
+    if (a.removed || a.hp <= 0) continue;
+    let col = null;
+    if (a.kind === 'agent') col = a.variant === 'boss' ? ROSA : '#ff5a5a';
+    else if (a.kind === 'drone') col = '#ffb35a';
+    else if (a.type_name === 'heal' || a.type_name === 'repair' || a.type_name === 'supply' || a.type_name === 'bag') col = '#5cff9d';
+    if (!col) continue;
+    const [x, y] = toMini(a.xp, a.kind === 'drone' ? a.yp - 40 : a.yp - 10);
+    g.fillStyle = col; g.fillRect(x - 1.5, y - 1.5, 3, 3);
+  }
+  const [px, py] = toMini(game.player.xp, game.player.yp - 10);
+  g.fillStyle = Math.floor(this.time * 4) % 2 ? '#ffffff' : '#7dffb0'; g.fillRect(px - 2, py - 2, 4, 4);
+  const [vx, vy] = toMini(c.x, c.y);
+  g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 1;
+  g.strokeRect(vx + 0.5, vy + 0.5, VIEW_W / GRID * k, VIEW_H / GRID * k);
+  // Title and hint
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `bold ${cw < 520 ? 12 : 16}px "Courier New", monospace`; g.fillStyle = '#9dffc4';
+  g.fillText(tx('tacticTitle'), cw / 2, (this.hudH || 60) + 14);
+  g.font = `${cw < 520 ? 10 : 12}px "Courier New", monospace`; g.fillStyle = '#d8f5e6';
+  g.fillText(tx(game.isTouch ? 'tacticHintT' : 'tacticHintK'), cw / 2, ch - (document.body.classList.contains('portrait') ? 20 : 26));
+  g.restore();
+};
 
 // =====================================================================
 // Bootstrap
