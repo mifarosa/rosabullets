@@ -1075,6 +1075,7 @@ setMapGeometry(MAPS[0]);
 // =====================================================================
 const STRINGS = {
   tr: {
+    radioHint: 'Telsizle çağırıyor! Bitmeden indir', alarm: 'ALARM!', alarmSub: 'Takviye geliyor', radioCut: 'TELSİZ KESİLDİ!', sniperHint: 'Keskin nişancı! Görüş hattından çık', missionIn: 'REHİNE GÖREVİ', missionSub: '3 rehineyi çatıdaki helipada taşı · 2:00', missionTag: 'REHİNE', carryHostage: 'Helipada götür!', rescued: 'KURTARILDI', missionDone: 'GÖREV TAMAM!', missionDoneSub: 'Kurtarma helikopteri geliyor', missionFail: 'GÖREV BAŞARISIZ', missionFailSub: 'Sıradaki bina lanetli',
     setDone: 'SET TAMAM', cursed: 'LANETLİ BİNA', keyDrop: 'ANAHTAR KART düştü!', keyGot: 'ANAHTAR KART', keyWhere: 'Çelik kasa kapısına götür', keyHeld: 'KART', vaultHint: 'Çelik kasa… anahtar kart lazım', vaultOpen: 'KASA AÇILDI!', stationUse: 'CAN İSTASYONU', heliIn: 'Helikopterle geliyor · pisti uzak tut', signHospital: 'MATRİSK HASTANESİ',
     pressHit: 'Prese girdin!', pressKill: 'PRES!', signFactory: 'MATRİSK FABRİKA', beltHint: 'Bantlar taşır · pres inmeden geç',
     carWarn: '⚠ ARABA GELİYOR!', carKill: 'ARABA ÇARPTI!', signGarage: 'OTOPARK', garageExit: 'ÇIKIŞ',
@@ -1134,6 +1135,7 @@ const STRINGS = {
     tipHealT: 'Yeşil çantalar can verir: üstünden geç', tipHealK: 'Yeşil çantalar can verir: üstünden geç',
   },
   en: {
+    radioHint: 'Radioing for help! Drop him first', alarm: 'ALARM!', alarmSub: 'Reinforcements inbound', radioCut: 'RADIO CUT!', sniperHint: 'Sniper! Break his line of sight', missionIn: 'RESCUE MISSION', missionSub: 'Carry 3 hostages to the roof helipad · 2:00', missionTag: 'HOSTAGES', carryHostage: 'Take them to the helipad!', rescued: 'RESCUED', missionDone: 'MISSION COMPLETE!', missionDoneSub: 'Rescue chopper inbound', missionFail: 'MISSION FAILED', missionFailSub: 'The next building is cursed',
     setDone: 'SET COMPLETE', cursed: 'CURSED BUILDING', keyDrop: 'KEY CARD dropped!', keyGot: 'KEY CARD', keyWhere: 'Take it to the steel vault door', keyHeld: 'CARD', vaultHint: 'Steel vault… needs a key card', vaultOpen: 'VAULT OPEN!', stationUse: 'HEAL STATION', heliIn: 'Flying in · keep off the pad', signHospital: 'MATRISK HOSPITAL',
     pressHit: 'Caught in the press!', pressKill: 'PRESSED!', signFactory: 'MATRISK WORKS', beltHint: 'Belts carry you · cross before the press drops',
     carWarn: '⚠ CAR COMING!', carKill: 'RUN OVER!', signGarage: 'PARKING', garageExit: 'EXIT',
@@ -3616,6 +3618,8 @@ function autoHit(a) {
 function aiComputer(a) {
   const game = a.game, player = game.player;
   if (player.hp <= 0) return;
+  // Snipers hold their perch until Neox is right next to them
+  if (a.sniper && !(Math.abs(player.xp - a.xp) < SNIPE_CLOSE && Math.abs(player.yp - a.yp) < 20)) { a.face = player.xp < a.xp ? -1 : 1; return; }
   if (a.ai_mode === AI_DELAY) {
     a.ai_delay = Math.round(randInt(AI_MIN_DELAY, game.levelDelay) * (a.aiDelayK || 1));
     a.ai_mode = AI_DELAY_WAIT;
@@ -3669,7 +3673,7 @@ function aiComputer(a) {
     if (a.weapon.type === 'none' && !a.heavyBody) {
       let best = null, bd = AI_MIN_DIST_PICKUP;
       for (const t of game.actors) {
-        if (t.team !== TEAM_NONE || t.type_name === 'fixed' || t.type_name === 'heal' || t.type_name === 'repair' || !t.type_name) continue;
+        if (t.team !== TEAM_NONE || t.type_name === 'fixed' || t.type_name === 'heal' || t.type_name === 'repair' || !t.type_name || t.itemType === 'rescuee') continue;
         if (t.type_name !== 'weapon' && t.type_name !== 'carry') continue;
         if (t.body_type === 0 || t.hp <= 0 || !t.on_ground || t.removed || t.hidden) continue;
         let d = Math.hypot(a.xp - t.xp, a.yp - t.yp);
@@ -3925,6 +3929,7 @@ function variantPalette(v) {
   else if (v === 'gunner') { suit('#2b2230', '#433849', '#19131c'); p.tie = ROSA; p.glint = ROSA; }
   else if (v === 'shield') { suit('#1d2a3a', '#33465e', '#121b26'); p.tie = '#8fb3d9'; }
   else if (v === 'brute') { suit('#2e3238', '#454a52', '#1b1e22'); p.tie = '#ffd34d'; p.hair = p.skinShade; }
+  else if (v === 'sniper') { suit('#2f3a2a', '#465640', '#1c2419'); p.tie = '#5cff9d'; p.glint = '#ff4f6e'; }
   else if (v === 'boss') { suit('#d9dcd6', '#ffffff', '#9ea39c'); p.tie = CRIMSON; p.shirt = '#1b1d1f'; p.glint = ROSA; p.pantsDark = '#7f847e'; }
   return p;
 }
@@ -4284,6 +4289,7 @@ class Game {
     this.runCoins = 0; this.coinFlash = 0; this.boss = null; this.runTime = 0;
     this.sets = this.freshSets(); this.hasKey = false; this.keyKills = 0; this.setRegenT = 0;
     this.rollCurse();
+    this.resetOps();
     this.patches = {}; this.patchDelay = 0; this.patchChoice = null; this.regenT = 0;
     this.tipTimer = 0; this.tipGap = 1.2; this.hideTip();
     this.ramp = { frame: 0, total: 0 };
@@ -4759,6 +4765,7 @@ class Game {
   // ---------- hostages ----------
   freeHostage(t) {
     if (t.freed) return;
+    if (t.mission) { this.freeMissionHostage(t); return; }
     t.freed = true;
     const p = this.player, dir = p.xp < t.xp ? -1 : 1;   // gifts fly toward Neox
     t.face = -dir;
@@ -5111,6 +5118,7 @@ class Game {
     this.earn(v.coins, enemy.xp, enemy.yp - 20);
     this.haptic('light');
     this.maybeDropKey(enemy);
+    this.radioCut(enemy);
     if (enemy === this.boss) {
       this.boss = null;
       this.setBanner(tx('bossDown'), null, 2.2);
@@ -5154,6 +5162,7 @@ class Game {
         if (Math.random() < 0.5) this.appearItem('emp');
         if (lvl >= 3 && Math.random() < 0.35) this.appearItem('shock');
       }
+      if (lvl >= 2 && Math.random() < 0.5 && !this.actors.some(s => s.sniper && s.hp > 0 && !s.removed)) this.spawnSniper();
       if ((lvl + 1) % BOSS_EVERY === 0 && !this.boss && !this.heli) {
         this.callHeli();
       } else {
@@ -5378,6 +5387,7 @@ class Game {
   logic(a) {
     if (a.goto === '_die' && a !== this.player) { this.removeActor(a); return; }
     if (a.kind === 'drone') this.droneLogic(a);
+    else if (a.kind === 'agent') this.radioLogic(a);
     if (a.key_bomb > 0) {
       const carrying = ITEM_DEFS[a.weapon.type].kind === 'carry';
       if (a.goto === null && a.control && !carrying && a.hp > 0) {
@@ -5557,6 +5567,7 @@ class Game {
       this.updatePresses(dt);
       this.updateHeli(dt);
       this.updateRunMods(dt);
+      this.updateOps(dt);
       if (this.patchN('regen') && (this.regenT += dt) >= 3) {
         this.regenT = 0;
         if (this.player.hp < PLAYER_HP) this.player.hp = Math.min(PLAYER_HP, this.player.hp + this.patchN('regen'));
@@ -6300,6 +6311,11 @@ Object.assign(Game.prototype, {
       const def = ITEM_DEFS[type], k = this.bagAdd(def.bag, def.n);
       if (!k) return this.bagFull(t, def.bag);
       return done(`+${k} ${tx('slot_' + def.bag)}`);
+    }
+    if (type === 'rescuee') {
+      if (t.boarded || p.weapon.type === 'rescuee') return false;
+      this.liftRescuee(p, t);
+      return true;
     }
     if (kind !== 'weapon' || carrying) return false;
     const slot = THROWN_TO_SLOT[type];
@@ -7098,7 +7114,9 @@ Object.assign(Game.prototype, {
 
   // ---------- curses ----------
   rollCurse() {
-    this.curse = this.calmNext && Math.random() < CURSE_CHANCE ? choose(CURSES).id : null;
+    const forced = this.calmNext && this.curseNext;   // a failed rescue curses the next building
+    this.curseNext = false;
+    this.curse = forced || (this.calmNext && Math.random() < CURSE_CHANCE) ? choose(CURSES).id : null;
     this.curseT = this.curse ? 2.8 : 0;
   },
   curseDef() { return this.curse ? CURSES.find(c => c.id === this.curse) : null; },
@@ -7276,6 +7294,264 @@ Object.assign(Game.prototype, {
       a.xp += dir * (a === this.player ? 0.6 : 0.9);
     }
     if (Math.random() < 0.4) this.particles.smoke(h.x + rand(-HELI_WASH, HELI_WASH) * 0.6, pad.y - 2, 1, 3);
+  },
+});
+// =====================================================================
+// Agent operations
+//  - Radio alarm: an Agent who spots Neox may radio for help; finish him
+//    before the call goes through or reinforcements come in at the doors
+//  - Sniper: a marksman on a rooftop paints Neox with a laser, then fires;
+//    break the line of sight before the shot
+//  - Rescue mission: tied-up hostages must be carried to the roof helipad
+//    before the clock runs out; failing it curses the next building
+// =====================================================================
+const RADIO_TIME = 2.2, RADIO_SEE_X = 200, RADIO_SEE_T = 0.6, RADIO_CHANCE = 0.55, ALARM_COOL = 18, ALARM_ADDS = 2;
+const SNIPE_AIM = 1.9, SNIPE_COOL = 2.4, SNIPE_RANGE = 430, SNIPE_DMG = 26, SNIPE_CLOSE = 90;
+const MISSION_TIME = 120, MISSION_N = 3, MISSION_CHANCE = 0.4, MISSION_PAY = 60;
+
+VARIANTS.sniper = { hp: 0.7, spd: 0.85, power: 1, delay: 1, coins: 4, score: 60 };
+ITEM_DEFS.rescuee = { kind: 'carry', name: 'REHİNE', use: 'throw', hp: 9999, friction: 0.8, damBody: 0, range: 60, box: [14, 22], die: 'hitWood' };
+ITEM_NAMES_EN.rescuee = 'HOSTAGE';
+
+Object.assign(Game.prototype, {
+  // ---------- radio alarm ----------
+  resetOps() {
+    this.alarmCool = 0; this.alarmFlash = 0;
+    this.mission = null; this.evac = null;
+    this.missionPending = this.calmNext && Math.random() < MISSION_CHANCE;
+  },
+
+  // Per tick for every Agent: spotting Neox, calling it in
+  radioLogic(a) {
+    if (a.kind !== 'agent' || a.hp <= 0 || a.variant === 'boss' || a.sniper || a.radioDone || a.materialize > 0) return;
+    const p = this.player, dt = 1 / FPS;
+    if (a.radioT > 0) {
+      if (a.anim && (a.anim.startsWith('hit') || a.anim.startsWith('death'))) return;   // a hit holds the call
+      a.radioT += dt;
+      if (a.radioT >= RADIO_TIME) this.raiseAlarm(a);
+      return;
+    }
+    if (this.alarmCool > 0 || this.calmT > 0 || p.hp <= 0 || this.respawnTimer > 0 || this.boss) return;
+    const sees = Math.abs(p.xp - a.xp) < RADIO_SEE_X && Math.abs(p.yp - a.yp) < 14;
+    a.sawT = sees ? (a.sawT || 0) + dt : 0;
+    if (a.sawT < RADIO_SEE_T) return;
+    if (a.radioRoll === undefined) a.radioRoll = Math.random() < RADIO_CHANCE;
+    if (!a.radioRoll || this.actors.some(o => o.radioT > 0 && !o.radioDone && o.hp > 0 && !o.removed)) return;
+    a.radioT = 0.001;
+    this.audio.tone({ type: 'square', freq: 900, freqEnd: 1200, dur: 0.08, gain: 0.04 });
+    if (!this.radioHinted) { this.radioHinted = true; p.actorScan(tx('radioHint')); }
+  },
+
+  raiseAlarm(a) {
+    a.radioDone = true;
+    a.radioT = 0;
+    this.alarmCool = ALARM_COOL;
+    this.alarmFlash = 1.6;
+    this.setBanner(tx('alarm'), tx('alarmSub'), 2.2);
+    for (let i = 0; i < 4; i++) this.audio.tone({ type: 'sawtooth', freq: 620, freqEnd: 900, dur: 0.22, gain: 0.05, start: i * 0.25, lowpass: 2200 });
+    this.haptic('heavy');
+    const live = this.actors.filter(o => o.kind === 'agent' && o.hp > 0 && !o.removed).length;
+    const n = Math.min(ALARM_ADDS + (this.level >= 6 ? 1 : 0), MAX_ENEMIES + 3 - live);
+    const b = blockAt(a.xp) || MAIN;
+    for (let i = 0; i < n; i++) {
+      const side = i % 2 ? 1 : -1;
+      const g = this.spawnChar('agent', side < 0 ? b.inL + 14 : b.inR - 14, a.yp, -side);
+      g.hp = g.maxHp = MIN_ENEMY_HP + this.level;
+      if (Math.random() < 0.5) g.pendingWeapon = WEAPONS[randInt(1, Math.max(1, Math.min(this.level, WEAPONS.length - 1)))];
+      g.materialize = 1;
+      g.radioDone = true;          // reinforcements do not call for more
+      this.applyVariant(g, this.pickVariant());
+    }
+  },
+
+  // Killed mid-call: the radio goes quiet
+  radioCut(enemy) {
+    if (!(enemy.radioT > 0) || enemy.radioDone) return;
+    enemy.radioT = 0; enemy.radioDone = true;
+    const p = this.player;
+    p.score += 50;
+    this.earn(4, enemy.xp, enemy.yp - 30);
+    p.actorScan(tx('radioCut'));
+  },
+
+  // ---------- sniper ----------
+  spawnSniper() {
+    const p = this.player, blocks = BLOCKS.length > 1 ? BLOCKS.filter(b => !(p.xp > b.inL - 10 && p.xp < b.inR + 10)) : BLOCKS;
+    const b = choose(blocks.length ? blocks : BLOCKS), y = FLOOR_Y[b.k0];
+    let x = 0;
+    for (let i = 0; i < 12; i++) {
+      x = Math.round(rand(b.inL + 24, b.inR - 24));
+      if (!this.helipad || Math.abs(x - this.helipad.x) > 70) break;
+    }
+    const a = this.spawnChar('agent', x, y, p.xp < x ? -1 : 1);
+    a.hp = a.maxHp = MIN_ENEMY_HP + this.level;
+    a.materialize = 1;
+    this.applyVariant(a, 'sniper');
+    a.sniper = true; a.aim = -1; a.perchX = x;
+    a.pendingWeapon = 'pistol';
+    return a;
+  },
+
+  // Clear line from the scope to Neox: walls and floors block it
+  lineClear(x0, y0, x1, y1) {
+    const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 5);
+    for (let i = 2; i < n - 1; i++) {
+      const k = i / n;
+      if (this.map.solidAtPx(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k)) return false;
+    }
+    return true;
+  },
+  sniperEye(a) { return { x: a.xp + a.face * 8, y: a.yp - 31 }; },
+
+  updateSnipers(dt) {
+    if (this.freezeT > 0) return;
+    dt *= this.bt.active ? 0.4 : 1;
+    const p = this.player;
+    for (const a of this.actors) {
+      if (!a.sniper || a.removed || a.hp <= 0) continue;
+      if (a.shotFlash > 0) a.shotFlash = Math.max(0, a.shotFlash - dt);
+      if (a.aim < 0) { a.aim = Math.min(0, a.aim + dt); continue; }
+      const e = this.sniperEye(a), tx2 = p.xp, ty2 = p.yp - 22;
+      const ok = p.hp > 0 && this.respawnTimer <= 0 && a.materialize <= 0 && a.on_ground && !a.anim.startsWith('hit')
+        && Math.hypot(tx2 - e.x, ty2 - e.y) < SNIPE_RANGE && this.lineClear(e.x, e.y, tx2, ty2);
+      if (!ok) { a.aim = Math.max(0, a.aim - dt * 2); continue; }
+      a.face = p.xp < a.xp ? -1 : 1;
+      if (a.aim === 0) { this.audio.tone({ type: 'sine', freq: 1500, dur: 0.06, gain: 0.03 }); if (!this.sniperHinted) { this.sniperHinted = true; p.actorScan(tx('sniperHint')); } }
+      a.aim += dt;
+      if (a.aim < SNIPE_AIM) continue;
+      // Fire: a hitscan round along the laser
+      a.aim = -SNIPE_COOL;
+      a.shotFlash = 0.14;
+      a.shotTo = { x: tx2, y: ty2 };
+      this.audio.tone({ type: 'square', freq: 260, freqEnd: 40, dur: 0.18, gain: 0.09 });
+      this.audio.noiseBurst({ dur: 0.12, gain: 0.08, lowpass: 2400 });
+      if (p.shield > 0) continue;
+      const dir = p.xp < a.xp ? -1 : 1;
+      p.hp = Math.max(0, p.hp - Math.max(1, Math.round(SNIPE_DMG * difficulty().dmg)));
+      this.combo = 0;
+      this.hurt = Math.min(1, this.hurt + 0.8);
+      this.addShake(6);
+      this.haptic('heavy');
+      this.particles.sparks(p.xp, ty2, dir, 10, '#ff4f6e', 150);
+      p.hitEffect(dir);
+      this.resolveDamage(p, null, 10, dir);
+      p.xs = dir * 5; p.ys = -3; p.on_ground = false;
+    }
+  },
+
+  // ---------- rescue mission ----------
+  startMission() {
+    this.missionPending = false;
+    this.mission = { t: MISSION_TIME, saved: 0, done: false, over: false, boarded: [] };
+    for (let i = 0; i < MISSION_N; i++) {
+      let h = null;
+      for (let tries = 0; tries < 10; tries++) {
+        h = this.appearItem('hostage');
+        if (h.yp < STREET_Y - 4 && Math.abs(h.yp - this.helipad.y) > 6) break;   // inside, not on the street or the pad roof
+        h.removed = true; this.toAdd = this.toAdd.filter(o => o !== h); h = null;
+      }
+      if (!h) h = this.appearItem('hostage');
+      h.mission = true;
+    }
+    this.setBanner(tx('missionIn'), tx('missionSub'), 2.8);
+    this.audio.bossIntro();
+  },
+
+  // A mission hostage, once untied, goes straight onto Neox's shoulders
+  freeMissionHostage(t) {
+    t.freed = true;
+    this.removeActor(t);
+    const p = this.player;
+    const it = this.spawnItem('rescuee', t.xp, t.yp, t.face);
+    p.score += 100;
+    this.particles.glyphs(t.xp, t.yp, 12, '#7dffb0');
+    this.audio.comboUp(2);
+    this.haptic('success');
+    if (p.weapon.type !== 'rescuee' && p.hp > 0) this.liftRescuee(p, it);
+  },
+  liftRescuee(p, it) {
+    this.flushAdds();
+    p.weaponSwitch(it);
+    this.removeActor(it);
+    p.actorScan(tx('carryHostage'));
+  },
+
+  updateMission(dt) {
+    const m = this.mission, p = this.player;
+    if (this.missionPending && !(this.calmT > 0) && !this.boss && !this.heli && this.mapTimer <= 0 && !this.collapse && this.state === 'playing') this.startMission();
+    if (this.evac) this.updateEvac(dt);
+    if (!m || m.over) return;
+    if (this.freezeT <= 0) m.t -= dt;
+    // Carried onto the pad: the hostage waits there for the lift
+    const pad = this.helipad;
+    if (p.weapon.type === 'rescuee' && p.hp > 0 && Math.abs(p.yp - pad.y) < 6 && Math.abs(p.xp - pad.x) < 46) {
+      p.weaponSwitch(null);
+      const it = this.spawnItem('rescuee', pad.x - 30 + m.saved * 22, pad.y, 1);
+      it.boarded = true; it.body_type = 0; it.freed = true;
+      m.boarded.push(it);
+      m.saved++;
+      this.earn(8, p.xp, p.yp - 30);
+      p.actorScan(`${tx('rescued')} ${m.saved}/${MISSION_N}`);
+      this.audio.coin();
+      if (m.saved >= MISSION_N) {
+        m.over = m.done = true;
+        this.callEvac();
+      }
+      return;
+    }
+    if (m.t <= 0) this.failMission();
+  },
+
+  failMission() {
+    const m = this.mission, p = this.player;
+    m.over = true;
+    if (p.weapon.type === 'rescuee') p.weaponSwitch(null);
+    for (const a of this.actors.concat(this.toAdd)) {
+      if ((a.type_name === 'hostage' && a.mission) || (a.itemType === 'rescuee' && !a.boarded)) { a.fade = 0.05; a.body_type = 0; }
+    }
+    this.curseNext = true;
+    this.setBanner(tx('missionFail'), tx('missionFailSub'), 2.6);
+    this.audio.bossDown();
+  },
+
+  // A rescue helicopter lands on the pad, takes the hostages and leaves
+  callEvac() {
+    const pad = this.helipad, side = pad.x < MAP_W / 2 ? -1 : 1;
+    this.evac = { x: pad.x + side * (VIEW_W / 2 + 160), y: pad.y - 170, face: -side, phase: 'in', t: 0, rotor: 0, friendly: true, dropped: true, fireT: 1 };
+    this.setBanner(tx('missionDone'), tx('missionDoneSub'), 2.4);
+    const p = this.player;
+    p.score += 1000;
+    this.earn(MISSION_PAY, p.xp, p.yp - 30);
+    this.appearItem('crate');
+    this.audio.levelUp();
+    this.haptic('success');
+  },
+  updateEvac(dt) {
+    const h = this.evac, pad = this.helipad;
+    if (this.freezeT > 0) return;
+    h.rotor += dt;
+    const hoverY = pad.y - 30;
+    if (h.phase === 'in') {
+      const dx = pad.x - h.x, dy = hoverY - h.y, d = Math.hypot(dx, dy), step = HELI_SPEED * dt;
+      if (d <= step) { h.x = pad.x; h.y = hoverY; h.phase = 'hover'; h.t = 0; } else { h.x += dx / d * step; h.y += dy / d * step; }
+    } else if (h.phase === 'hover') {
+      h.t += dt;
+      if (h.t > 1.2) for (const it of this.mission ? this.mission.boarded : []) { if (!it.removed) { it.fade = 0.08; } }
+      if (h.t >= 2.2) { h.phase = 'out'; h.t = 0; }
+    } else {
+      h.t += dt;
+      h.y -= (60 + h.t * 90) * dt;
+      h.x += h.face * (80 + h.t * 140) * dt;
+      if (h.y < this.cam.y - 260) this.evac = null;
+    }
+    if (this.evac && this.inView({ x: h.x - 60, y: h.y - 30, w: 120, h: 60 }, 120) && this.audio.ok('rotor', 0.1)) this.audio.noiseBurst({ dur: 0.07, gain: 0.06, lowpass: 380 });
+  },
+
+  updateOps(dt) {
+    if (this.alarmCool > 0) this.alarmCool = Math.max(0, this.alarmCool - dt);
+    if (this.alarmFlash > 0) this.alarmFlash = Math.max(0, this.alarmFlash - dt);
+    this.updateSnipers(dt);
+    this.updateMission(dt);
   },
 });
 
@@ -8368,9 +8644,9 @@ class Renderer {
     if (pose.overhead) {
       g.save();
       g.translate(0.4, -20.6);
-      if (pose.overhead.type === 'agent') {
+      if (pose.overhead.type === 'agent' || pose.overhead.type === 'rescuee') {
         g.translate(9.5, 0.5);
-        this.drawFigure(g, { ...LYING_POSE }, pose.overhead.pal || pal, false);
+        this.drawFigure(g, { ...LYING_POSE }, pose.overhead.type === 'rescuee' ? HOSTAGE_PAL : pose.overhead.pal || pal, false);
       } else {
         g.scale(1 / UNIT, 1 / UNIT);
         this.drawItemShape(g, pose.overhead.type, 0, 0, 1, 0);
@@ -8716,10 +8992,11 @@ class Renderer {
         g.fillStyle = blink ? '#9fe8ff' : '#4f8fb0'; g.fillRect(-2, -4, 4, 2);
         g.fillStyle = '#9aa39a'; g.fillRect(-1, -9, 2, 2);
         break;
+      case 'rescuee':
       case 'hostage': {
         // A civilian figure drawn with the character rig: kneeling and tied, or waving once freed
         const pal = HOSTAGE_PAL;
-        const freed = a && a.freed, t = this.time, run = freed && a.xs !== 0;
+        const freed = (a && a.freed) || type === 'rescuee', t = this.time, run = freed && a.xs !== 0;
         g.save();
         g.scale(UNIT, UNIT);
         const pose = freed
@@ -9077,6 +9354,7 @@ class Renderer {
     if (game.trains && game.trains.length) this.drawTrains(wg, game, cx, cy);
     if (game.presses && game.presses.length) this.drawPresses(wg, game, cx, cy);
     this.drawHeli(wg, game);
+    this.drawOps(wg, game);
     this.drawParticles(wg, game.particles.list);
     this.drawHints(wg, game);
     wg.setTransform(1, 0, 0, 1, 0, 0);
@@ -9088,6 +9366,7 @@ class Renderer {
     this.drawScans(g, game);
     g.restore();
     this.drawOffscreen(g, game);
+    this.drawOpsOverlay(g, game);
 
     if (game.bt.active) {
       g.fillStyle = 'rgba(40,255,140,0.09)';
@@ -9764,6 +10043,11 @@ Object.assign(Renderer.prototype, {
     if (c) items.push({ txt: `☠ ${modName(c)}`, col: c.col });
     for (const s of SETS) if (game.setDone(s.id)) items.push({ txt: `◆ ${modName(s)}`, col: s.col });
     if (game.hasKey) items.push({ txt: `▣ ${tx('keyHeld')}`, col: '#ffd34d', blink: true });
+    const m = game.mission;
+    if (m && !m.over) {
+      const s = Math.max(0, Math.ceil(m.t));
+      items.unshift({ txt: `⛑ ${tx('missionTag')} ${m.saved}/${MISSION_N} · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, col: '#7dffb0', blink: s <= 20 });
+    }
     if (!items.length) return;
     g.save();
     g.scale(us, us);
@@ -9846,8 +10130,11 @@ Object.assign(Renderer.prototype, {
 
   // The gunship: dark hull, rosa stripe, glass nose, tail boom and spinning rotor
   drawHeli(g, game) {
-    const h = game.heli;
-    if (!h) return;
+    if (game.heli) this.drawChopper(g, game.heli);
+    if (game.evac) this.drawChopper(g, game.evac);
+  },
+  drawChopper(g, h) {
+    const fr = h.friendly;
     const x = Math.round(h.x), y = Math.round(h.y), f = h.face;
     g.save();
     g.translate(x, y);
@@ -9855,21 +10142,22 @@ Object.assign(Renderer.prototype, {
     const tilt = h.phase === 'in' ? 0.08 : h.phase === 'out' ? -0.12 : 0;
     g.rotate(tilt);
     // Tail boom and tail rotor
-    g.fillStyle = '#2b2f33'; g.fillRect(-58, -6, 40, 5);
+    g.fillStyle = fr ? '#b9c6c5' : '#2b2f33'; g.fillRect(-58, -6, 40, 5);
     g.fillStyle = '#1c1f22'; g.fillRect(-62, -14, 6, 12);
     const tr = Math.sin(h.rotor * 60);
     g.fillStyle = 'rgba(200,210,220,0.6)'; g.fillRect(-60, -14 - 6 * Math.abs(tr), 2, 12 * Math.abs(tr) + 2);
     // Hull
-    g.fillStyle = '#33383d'; g.fillRect(-22, -14, 42, 20);
-    g.fillStyle = '#3f454b'; g.fillRect(-22, -14, 42, 3);
-    g.fillStyle = '#25292d'; g.fillRect(-22, 3, 42, 3);
-    g.fillStyle = ROSA; g.fillRect(-20, -4, 36, 2);
+    g.fillStyle = fr ? '#d9e3e2' : '#33383d'; g.fillRect(-22, -14, 42, 20);
+    g.fillStyle = fr ? '#f2f7f6' : '#3f454b'; g.fillRect(-22, -14, 42, 3);
+    g.fillStyle = fr ? '#9fb0af' : '#25292d'; g.fillRect(-22, 3, 42, 3);
+    g.fillStyle = fr ? '#2fc4b0' : ROSA; g.fillRect(-20, -4, 36, 2);
+    if (fr) { g.fillStyle = '#ff4f6e'; g.fillRect(-17, -11, 2, 6); g.fillRect(-19, -9, 6, 2); }
     // Glass nose and open door with the gun
     g.fillStyle = '#1c3a44'; g.fillRect(14, -12, 10, 10);
     g.fillStyle = 'rgba(160,230,255,0.35)'; g.fillRect(15, -11, 4, 4);
     g.fillStyle = '#121416'; g.fillRect(-6, -10, 12, 12);
-    g.fillStyle = '#5a5f64'; g.fillRect(4, -2, 10, 2);
-    if (h.dropped && h.phase === 'hover' && h.fireT > HELI_FIRE_EVERY - 0.06) { g.fillStyle = '#ffd34d'; g.fillRect(14, -4, 4, 6); }
+    if (!fr) { g.fillStyle = '#5a5f64'; g.fillRect(4, -2, 10, 2); }
+    if (!fr && h.dropped && h.phase === 'hover' && h.fireT > HELI_FIRE_EVERY - 0.06) { g.fillStyle = '#ffd34d'; g.fillRect(14, -4, 4, 6); }
     // Skids
     g.fillStyle = '#1c1f22'; g.fillRect(-16, 9, 32, 2); g.fillRect(-10, 6, 2, 3); g.fillRect(8, 6, 2, 3);
     // Mast and main rotor blur
@@ -9880,6 +10168,78 @@ Object.assign(Renderer.prototype, {
     // Red belly light
     if (Math.floor(this.time * 3) % 2 === 0) { g.fillStyle = '#ff4f6e'; g.fillRect(-1, 6, 2, 2); }
     g.restore();
+  },
+});
+// =====================================================================
+// Drawing for Agent operations: radio calls, sniper lasers, the rescue mission
+// =====================================================================
+Object.assign(Renderer.prototype, {
+  // World space, after the actors
+  drawOps(g, game) {
+    const blink = Math.floor(this.time * 6) % 2 === 0;
+    for (const a of game.actors) {
+      if (a.removed || a.hp <= 0 || a.kind !== 'agent') continue;
+      // Radio: a handset over the head and a filling bar
+      if (a.radioT > 0 && !a.radioDone) {
+        const [x, y] = this.lerpPos(a, game), k = a.radioT / RADIO_TIME;
+        const bx = Math.round(x) - 9, by = Math.round(y) - 62;
+        g.fillStyle = 'rgba(13,14,16,0.8)'; g.fillRect(bx - 1, by - 1, 20, 11);
+        g.fillStyle = '#1c1f22'; g.fillRect(bx + 1, by + 1, 4, 7);
+        g.fillStyle = '#8d949c'; g.fillRect(bx + 2, by - 2, 1, 3);
+        g.fillStyle = blink ? '#ff4f6e' : '#8a2236'; g.fillRect(bx + 2, by + 2, 2, 2);
+        g.fillStyle = '#3a1f27'; g.fillRect(bx + 7, by + 3, 10, 3);
+        g.fillStyle = '#ff4f6e'; g.fillRect(bx + 7, by + 3, Math.round(10 * k), 3);
+      }
+      // Sniper: laser from the scope, brighter as the aim settles; a tracer on the shot
+      if (a.sniper) {
+        const e = game.sniperEye(a), p = game.player;
+        if (a.aim > 0) {
+          const k = Math.min(1, a.aim / SNIPE_AIM), late = a.aim > SNIPE_AIM - 0.45;
+          g.strokeStyle = `rgba(255,60,90,${late && blink ? 0.95 : 0.25 + k * 0.5})`;
+          g.lineWidth = late ? 1.5 : 1;
+          g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(p.xp, p.yp - 22); g.stroke();
+          g.fillStyle = `rgba(255,60,90,${0.5 + k * 0.5})`; g.fillRect(Math.round(p.xp) - 1, Math.round(p.yp) - 23, 3, 3);
+        }
+        if (a.shotFlash > 0 && a.shotTo) {
+          g.strokeStyle = `rgba(255,240,200,${a.shotFlash / 0.14})`; g.lineWidth = 2;
+          g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(a.shotTo.x, a.shotTo.y); g.stroke();
+        }
+        // Long rifle in the hands
+        const [x, y] = this.lerpPos(a, game);
+        g.fillStyle = '#1c1f22'; g.fillRect(Math.round(x) + (a.face > 0 ? 2 : -24), Math.round(y) - 30, 22, 2);
+        g.fillStyle = '#ff4f6e'; g.fillRect(Math.round(x) + (a.face > 0 ? 8 : -12), Math.round(y) - 32, 4, 2);
+      }
+    }
+    g.lineWidth = 1;
+  },
+
+  // Screen space: a red alarm pulse at the edges, green arrows to hostages and the pad
+  drawOpsOverlay(g, game) {
+    if (game.alarmFlash > 0) {
+      const k = Math.abs(Math.sin(this.time * 9)) * Math.min(1, game.alarmFlash) * 0.35;
+      g.fillStyle = `rgba(255,40,70,${k})`;
+      const b = 10 * this.us;
+      g.fillRect(0, 0, W, b); g.fillRect(0, H - b, W, b); g.fillRect(0, 0, b, H); g.fillRect(W - b, 0, b, H);
+    }
+    const m = game.mission, p = game.player;
+    if (!m || m.over || p.hp <= 0) return;
+    const targets = [];
+    if (p.weapon.type === 'rescuee') targets.push({ x: game.helipad.x, y: game.helipad.y - 10 });
+    else for (const a of game.actors) {
+      if ((a.type_name === 'hostage' && a.mission && !a.freed) || (a.itemType === 'rescuee' && !a.boarded)) targets.push({ x: a.xp, y: a.yp - 14 });
+    }
+    for (const t of targets) {
+      const sx = (t.x - this.camX) * S, sy = (t.y - this.camY) * S;
+      if (sx > 0 && sx < W && sy > 0 && sy < H) continue;
+      const mg = 22 * this.us;
+      const ex = clamp(sx, mg, W - mg), ey = clamp(sy, ((this.hudH || 52) + 30) * this.us, H - mg);
+      g.save();
+      g.translate(ex, ey); g.rotate(Math.atan2(sy - ey, sx - ex)); g.scale(this.us, this.us);
+      g.globalAlpha = 0.9; g.fillStyle = '#7dffb0';
+      g.beginPath(); g.moveTo(10, 0); g.lineTo(-5, -7); g.lineTo(-5, 7); g.closePath(); g.fill();
+      g.restore();
+    }
+    g.globalAlpha = 1;
   },
 });
 
