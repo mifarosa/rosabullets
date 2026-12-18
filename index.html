@@ -60,7 +60,7 @@
   .mcard.on { border-color: var(--rosa); box-shadow: 0 0 0 2px rgba(255, 79, 139, 0.35); }
   #modeSeg button { min-width: 6.5em; }
   @media (orientation: landscape) and (max-height: 600px) {
-    #mapCards { grid-template-columns: repeat(7, minmax(0, 1fr)); width: min(98vw, 980px); }
+    #mapCards { grid-template-columns: repeat(8, minmax(0, 1fr)); width: min(98vw, 1080px); }
     #mapsel h2 { margin: 0; }
   }
   /* Bag slots along the bottom */
@@ -765,6 +765,9 @@ const ITEM_DEFS = {
   stopkit: { kind: 'bag', bag: 'stop', n: 1, name: 'ZAMAN ÇİPİ', hp: 5, box: [10, 10] },
   wipekit: { kind: 'bag', bag: 'wipe', n: 1, name: 'TEMİZLİK ÇİPİ', hp: 5, box: [10, 10] },
   mines:   { kind: 'bag', bag: 'mine', n: 2, name: 'MAYIN KUTUSU', hp: 5, box: [12, 8] },
+  // Key card: an Agent drops it, it opens the building's steel vault
+  key:     { kind: 'key', name: 'ANAHTAR KART', hp: 5, box: [10, 7] },
+  gurney:  { kind: 'carry', name: 'SEDYE', use: 'throw', hp: 30, friction: 0.95, damBody: 6, range: 95, box: [30, 14], die: 'hitMetal' },
   // Repair kit: makes the floors around Neox whole again and can stop a collapse
   repair:  { kind: 'repair', name: 'TAMİR KİTİ', hp: 5, box: [14, 10] },
   // Tied-up hostage: freed by Neox, hands over a supply and runs off
@@ -1038,6 +1041,31 @@ const MAPS = [
       }
     },
   },
+  {
+    // Wards with beds and monitors, heal stations on the walls, gurneys to throw, a helipad up top
+    id: 'hospital', tr: 'HASTANE', en: 'HOSPITAL',
+    bl: 8, br: 87, slabs: 7, roofRow: 24,
+    shafts: [{ i: 4 }],
+    stations: 5,
+    carries: ['gurney', 'gurney', 'chair', 'plant', 'trash'],
+    theme: {
+      wall: ['#24393b', '#2c4446'], lobby: ['#26393a', '#2f4547'], back: 'hospital',
+      slab: '#3c4a4b', slabTop: '#7a9192', roofTop: '#8aa3a3', slabDark: '#2a3536',
+      outer: '#465859', outerTop: '#78908f', column: ['#3a4a4b', '#4b5d5e', '#2a3637'],
+      light: 'rgba(200,255,245,0.12)', lamp: '#e0fffb', label: 'rgba(92,255,200,0.6)', sky: [14, 22, 24],
+      roof: 'hospital', decor: 'sign',
+    },
+    furnish(game) {
+      // A gurney or two on every ward floor
+      for (let k = 1; k <= SLABS; k++) {
+        const y = FLOOR_Y[k];
+        for (const x of [IN_L + 50, IN_R - 60, (IN_L + IN_R) / 2 + 40]) {
+          if (game.inSecretZone(x, y) || game.nearShaft(x, 30) || Math.random() < 0.45) continue;
+          game.spawnItem('gurney', Math.round(x), y, Math.random() < 0.5 ? -1 : 1);
+        }
+      }
+    },
+  },
 ];
 const mapName = m => (SETTINGS.lang === 'en' ? m.en : m.tr);
 setMapGeometry(MAPS[0]);
@@ -1047,6 +1075,7 @@ setMapGeometry(MAPS[0]);
 // =====================================================================
 const STRINGS = {
   tr: {
+    setDone: 'SET TAMAM', cursed: 'LANETLİ BİNA', keyDrop: 'ANAHTAR KART düştü!', keyGot: 'ANAHTAR KART', keyWhere: 'Çelik kasa kapısına götür', keyHeld: 'KART', vaultHint: 'Çelik kasa… anahtar kart lazım', vaultOpen: 'KASA AÇILDI!', stationUse: 'CAN İSTASYONU', heliIn: 'Helikopterle geliyor · pisti uzak tut', signHospital: 'MATRİSK HASTANESİ',
     pressHit: 'Prese girdin!', pressKill: 'PRES!', signFactory: 'MATRİSK FABRİKA', beltHint: 'Bantlar taşır · pres inmeden geç',
     carWarn: '⚠ ARABA GELİYOR!', carKill: 'ARABA ÇARPTI!', signGarage: 'OTOPARK', garageExit: 'ÇIKIŞ',
     liftCrush: 'Asansör ezdi!', liftHint: 'Asansör: kabine bin, katlar arasında taşır · boşluğa dikkat',
@@ -1105,6 +1134,7 @@ const STRINGS = {
     tipHealT: 'Yeşil çantalar can verir: üstünden geç', tipHealK: 'Yeşil çantalar can verir: üstünden geç',
   },
   en: {
+    setDone: 'SET COMPLETE', cursed: 'CURSED BUILDING', keyDrop: 'KEY CARD dropped!', keyGot: 'KEY CARD', keyWhere: 'Take it to the steel vault door', keyHeld: 'CARD', vaultHint: 'Steel vault… needs a key card', vaultOpen: 'VAULT OPEN!', stationUse: 'HEAL STATION', heliIn: 'Flying in · keep off the pad', signHospital: 'MATRISK HOSPITAL',
     pressHit: 'Caught in the press!', pressKill: 'PRESSED!', signFactory: 'MATRISK WORKS', beltHint: 'Belts carry you · cross before the press drops',
     carWarn: '⚠ CAR COMING!', carKill: 'RUN OVER!', signGarage: 'PARKING', garageExit: 'EXIT',
     liftCrush: 'Crushed by the lift!', liftHint: 'Lift: step in and ride between floors · mind the open shaft',
@@ -1167,7 +1197,7 @@ const ITEM_NAMES_EN = {
   none: 'FISTS', staff: 'STAFF', pistol: 'PISTOL', sword: 'KATANA', phazer: 'PHAZER', shotgun: 'SHOTGUN',
   grenade: 'GRENADE', steel: 'STEEL PIPE', post: 'LAMP POST', desk: 'DESK', chair: 'CHAIR', chair2: 'ARMCHAIR',
   trash: 'TRASH CAN', plant: 'POT PLANT', agent: 'AGENT', antenna: 'ANTENNA', lamp: 'STREET LAMP', heal: 'FIRST AID',
-  emp: 'EMP', crate: 'AMMO CRATE', hostage: 'HOSTAGE', shock: 'SHOCK BOMB', rack: 'SERVER RACK', barrel: 'BARREL', repair: 'REPAIR KIT',
+  emp: 'EMP', crate: 'AMMO CRATE', hostage: 'HOSTAGE', shock: 'SHOCK BOMB', rack: 'SERVER RACK', barrel: 'BARREL', repair: 'REPAIR KIT', key: 'KEY CARD', gurney: 'GURNEY',
 };
 
 const SETTINGS_KEY = 'rosabullets_settings', SCORES_KEY = 'rosabullets_scores';
@@ -4229,6 +4259,8 @@ class Game {
     this.buildFactory();
     this.buildElevators();
     this.buildSecrets();
+    this.buildStations();
+    this.buildHelipad();
     if (this.renderer.bgMap !== def.id) this.renderer.rebuildBuilding();
     this.actors = [];
     this.toAdd = [];
@@ -4250,6 +4282,8 @@ class Game {
     this.integrity = 1; this.integT = 0; this.repairT = 0; this.collapse = null; this.moveKeepBoss = false;
     this.lives = difficulty().lives; this.respawnTimer = 0; this.lifeLostAt = -1;
     this.runCoins = 0; this.coinFlash = 0; this.boss = null; this.runTime = 0;
+    this.sets = this.freshSets(); this.hasKey = false; this.keyKills = 0; this.setRegenT = 0;
+    this.rollCurse();
     this.patches = {}; this.patchDelay = 0; this.patchChoice = null; this.regenT = 0;
     this.tipTimer = 0; this.tipGap = 1.2; this.hideTip();
     this.ramp = { frame: 0, total: 0 };
@@ -4397,6 +4431,7 @@ class Game {
 
   // Item fades in at a random spot of a random floor
   appearItem(type) {
+    if (type === 'heal' && this.curse === 'nomeds') return null;
     const spot = randomSpot(30);
     const x = spot.x, y = spot.y - 3;
     const a = this.spawnItem(type, x, y, Math.random() < 0.5 ? -1 : 1);
@@ -4558,7 +4593,7 @@ class Game {
   }
 
   // ---------- bombs, supplies, EMP ----------
-  bombMax() { return BOMB_MAX + 3 * this.patchN('bombs'); }
+  bombMax() { return BOMB_MAX + 3 * this.patchN('bombs') + (this.setDone('bomber') ? 3 : 0); }
   maxAmmo(type) { return Math.round(((ITEM_DEFS[type] && ITEM_DEFS[type].ammo) || 1) * (masteryAmmoK(type) + 0.3 * this.patchN('ammo'))); }
 
   throwBomb(a) {
@@ -4844,7 +4879,7 @@ class Game {
     const src = a.spawner && a.spawner !== a ? a.spawner : a;
     let d = base * (src.power || 1);
     if (t === this.player && src !== t) d *= difficulty().dmg;
-    if (src === this.player && t !== src) d *= masteryDamageK(this.attackWeapon(a)) + 0.15 * this.patchN('power');
+    if (src === this.player && t !== src) d *= (masteryDamageK(this.attackWeapon(a)) + 0.15 * this.patchN('power')) * (this.setDone('gunner') ? 1.25 : 1);
     return Math.max(1, Math.round(d));
   }
 
@@ -4870,7 +4905,7 @@ class Game {
 
   // Credits go straight to the wallet so quitting mid-run keeps them
   earn(n, x, y) {
-    n = Math.max(1, Math.round(n * difficulty().coins * (1 + 0.25 * this.patchN('greed'))));
+    n = Math.max(1, Math.round(n * difficulty().coins * (1 + 0.25 * this.patchN('greed')) * this.payK()));
     WALLET.coins += n;
     this.runCoins += n;
     this.coinFlash = 1;
@@ -5075,6 +5110,7 @@ class Game {
     p.score += v.score;
     this.earn(v.coins, enemy.xp, enemy.yp - 20);
     this.haptic('light');
+    this.maybeDropKey(enemy);
     if (enemy === this.boss) {
       this.boss = null;
       this.setBanner(tx('bossDown'), null, 2.2);
@@ -5093,7 +5129,7 @@ class Game {
       else if (a.type_name === 'carry') carries++;
     }
     for (const a of this.toAdd) if (a.kind === 'agent' && a.hp > 0) enemies++;
-    if (!this.bt.active) this.focus = Math.min(100, this.focus + 10 * (1 + 0.4 * this.patchN('focus')));
+    if (!this.bt.active) this.focus = Math.min(100, this.focus + 10 * (1 + 0.4 * this.patchN('focus')) * this.focusK());
     this.particles.glyphs(enemy.xp, enemy.yp, 14);
     const lvl = Math.floor(p.kills / AI_KILLS_PER_LEVEL);
     if (this.level !== lvl) {
@@ -5118,12 +5154,8 @@ class Game {
         if (Math.random() < 0.5) this.appearItem('emp');
         if (lvl >= 3 && Math.random() < 0.35) this.appearItem('shock');
       }
-      if ((lvl + 1) % BOSS_EVERY === 0 && !this.boss) {
-        this.spawnSkyAgent(true, 'boss');
-        this.setBanner(tx('bossIn'), null, 2.6);
-        this.audio.bossIntro();
-        this.audio.setTrack('boss');
-        this.haptic('heavy');
+      if ((lvl + 1) % BOSS_EVERY === 0 && !this.boss && !this.heli) {
+        this.callHeli();
       } else {
         this.audio.setTrack(this.runTrack());
       }
@@ -5155,6 +5187,7 @@ class Game {
   }
   nextMap() {
     const run = this.snapshotRun();
+    delete run.curse;                           // the next building rolls its own
     if (!this.moveKeepBoss) run.boss = false;   // a Commander outlives a collapse, not his own defeat
     this.moveKeepBoss = false;
     run.hp = Math.max(run.hp, PLAYER_HP);       // a breather between buildings
@@ -5522,6 +5555,8 @@ class Game {
       this.updateLasers(dt);
       this.updateElevators(dt);
       this.updatePresses(dt);
+      this.updateHeli(dt);
+      this.updateRunMods(dt);
       if (this.patchN('regen') && (this.regenT += dt) >= 3) {
         this.regenT = 0;
         if (this.player.hp < PLAYER_HP) this.player.hp = Math.min(PLAYER_HP, this.player.hp + this.patchN('regen'));
@@ -5700,7 +5735,8 @@ Object.assign(Game.prototype, {
       weapon: { type: p.pendingWeapon || w.type, ammo: w.ammo, hp: w.hp, fresh: !!p.pendingWeapon },
       patches: Object.assign({}, this.patches), runCoins: this.runCoins, bestCombo: this.bestCombo,
       runTime: Math.round(this.runTime), focus: Math.round(this.focus), freed: p.freed || 0,
-      boss: !!(this.boss && this.boss.hp > 0), patchPending: this.patchDelay > 0 || this.state === 'patch',
+      boss: !!((this.boss && this.boss.hp > 0) || (this.heli && !this.heli.dropped)), patchPending: this.patchDelay > 0 || this.state === 'patch',
+      sets: JSON.parse(JSON.stringify(this.sets || this.freshSets())), curse: this.curse || null,
       map: this.mapDef().id, mode: this.mapMode, moving: this.mapTimer > 0 || !!this.collapse, revived: !!this.revived,
     };
   },
@@ -5718,6 +5754,9 @@ Object.assign(Game.prototype, {
       p.pendingWeapon = null;
     }
     this.patches = Object.assign({}, r.patches || {});
+    const fs = this.freshSets(), rs = r.sets || {};
+    this.sets = { bomber: rs.bomber | 0, gunner: Array.isArray(rs.gunner) ? rs.gunner.slice(0, 3) : [], survivor: rs.survivor | 0, bender: rs.bender | 0, done: Object.assign(fs.done, rs.done || {}) };
+    if (r.curse !== undefined) { this.curse = CURSES.some(c => c.id === r.curse) ? r.curse : null; this.curseT = 0; }
     this.applySpeed();
     p.bombs = clamp(r.bombs | 0, 0, this.bombMax());
     p.bag = {};
@@ -6122,7 +6161,7 @@ const BAG_SLOTS = [
 ];
 const STOP_TIME = 6, MINE_ARM = 40, MINE_REACH = 16;
 // Things nobody's punches can break: they are only ever picked up
-const PICKUP_KINDS = new Set(['heal', 'repair', 'supply', 'bag', 'mine']);
+const PICKUP_KINDS = new Set(['heal', 'repair', 'supply', 'bag', 'mine', 'key']);
 const THROWN_TO_SLOT = { grenade: 'bomb', emp: 'emp', shock: 'shock' };
 
 Object.assign(Game.prototype, {
@@ -6179,7 +6218,7 @@ Object.assign(Game.prototype, {
   },
 
   timeStop() {
-    this.freezeT = STOP_TIME;
+    this.freezeT = this.freezeMax = this.stopTime();
     this.audio.bulletTime();
     this.particles.ring(this.player.xp, this.player.yp - 20, 160, '201,167,255', 0.7);
     this.setBanner(tx('timeStop'), null, 1.4);
@@ -6238,6 +6277,7 @@ Object.assign(Game.prototype, {
       if (sound === 'pickup') this.audio.pickup(); else if (sound) this.audio.play(sound);
       t.goto = 'heal_die';
       t.hp = 0;
+      this.noteSetPickup(kind, type);
       return true;
     };
     if (kind === 'heal') {
@@ -6254,6 +6294,7 @@ Object.assign(Game.prototype, {
       return done(`+${b} ${tx('slot_bomb')}${m ? ` +${m} ${tx('slot_mine')}` : ''}`, null);
     }
     if (kind === 'repair') { this.useRepairKit(p); return done(null, null); }
+    if (kind === 'key') { this.hasKey = true; this.setBanner(tx('keyGot'), tx('keyWhere'), 2.2); return done(null); }
     if (kind === 'hostage') { if (!t.freed) this.freeHostage(t); return false; }
     if (kind === 'bag') {
       const def = ITEM_DEFS[type], k = this.bagAdd(def.bag, def.n);
@@ -6278,6 +6319,7 @@ Object.assign(Game.prototype, {
     for (const o of this.toAdd) if (o.itemType && o.itemType !== type) o.noAutoT = 80;
     p.actorScan(`${itemName(type)}:${p.weapon.ammo}`);
     this.audio.pickup();
+    this.noteSetPickup('weapon', type);
     return true;
   },
   bagFull(t, slot) {
@@ -6845,12 +6887,12 @@ Object.assign(Game.prototype, {
     SECRET_ZONES.length = 0;
     this.secrets = [];
     this.lasers = [];
-    this.secretHinted = false;
+    this.secretHinted = false; this.vaultHinted = false;
     const blocks = BLOCKS.filter(b => b.br - b.bl - 1 >= 30);
     if (!blocks.length) return;
     const used = new Set();
-    // One or two secret rooms per building
-    const nRooms = Math.random() < 0.5 ? 1 : 2;
+    // Two or three sealed rooms per building; the first one built is the key-card vault
+    const nRooms = Math.random() < 0.5 ? 2 : 3;
     for (let i = 0, tries = 0; i < nRooms && tries < 20; tries++) {
       const b = choose(blocks), ks = this.trapStoreys(b).filter(k => !used.has(b.bl * 100 + k));
       if (!ks.length) continue;
@@ -6863,7 +6905,8 @@ Object.assign(Game.prototype, {
       const top = slabRow(k) + 1;
       const t = map.addTile('secret', col, top);
       const x0 = side < 0 ? b.inL : (col + 1) * GRID, x1 = side < 0 ? col * GRID : b.inR;
-      const s = { k, side, tile: t, x0, x1, y: FLOOR_Y[k + 1], top: top * GRID, open: false, loot: [] };
+      const s = { k, side, tile: t, x0, x1, y: FLOOR_Y[k + 1], top: top * GRID, open: false, loot: [], vault: !this.secrets.length };
+      if (s.vault) t.vault = true;
       this.secrets.push(s);
       SECRET_ZONES.push(s);
     }
@@ -6889,9 +6932,12 @@ Object.assign(Game.prototype, {
         a.xp = s.side < 0 ? s.x1 + 20 : s.x0 - 20;
       }
       const mid = (s.x0 + s.x1) / 2, w = s.x1 - s.x0;
-      const types = [choose(['stopkit', 'wipekit']), Math.random() < 0.6 ? WEAPONS[randInt(3, 5)] : choose(SECRET_LOOT)];
+      const types = s.vault
+        ? ['stopkit', 'wipekit', WEAPONS[randInt(5, WEAPONS.length - 1)], 'crate']
+        : [choose(['stopkit', 'wipekit']), Math.random() < 0.6 ? WEAPONS[randInt(3, 5)] : choose(SECRET_LOOT)];
+      const gap = w * (s.vault ? 0.2 : 0.4);
       types.forEach((type, i) => {
-        const it = this.spawnItem(type, Math.round(mid + (i - 0.5) * w * 0.4), s.y, s.side);
+        const it = this.spawnItem(type, Math.round(mid + (i - (types.length - 1) / 2) * gap), s.y, s.side);
         it.hidden = true;
         s.loot.push(it);
       });
@@ -6906,11 +6952,19 @@ Object.assign(Game.prototype, {
   hitSecret(a, t) {
     const s = this.secrets.find(q => q.tile === t);
     if (!s || s.open) return;
+    const p = this.player, mine = a === p || a.spawner === p;
+    if (s.vault) {
+      // Steel: blasts only scorch it, the key card opens it
+      if (mine && this.hasKey) { this.openVault(s); return; }
+      this.particles.sparks((t.col + 0.5) * GRID, a.yp - 20, -a.face, 4, '#ffe9a8', 90);
+      this.audio.block();
+      if ((mine || a.exploding) && !this.vaultHinted) { this.vaultHinted = true; p.actorScan(tx('vaultHint')); }
+      return;
+    }
     if (a.exploding) { this.openSecret(s); return; }
     this.particles.sparks((t.col + 0.5) * GRID, a.yp - 20, -a.face, 3, '#b9b2a5', 70);
     this.audio.block();
-    const p = this.player;
-    if ((a === p || a.spawner === p) && !this.secretHinted) { this.secretHinted = true; p.actorScan(tx('secretHint')); }
+    if (mine && !this.secretHinted) { this.secretHinted = true; p.actorScan(tx('secretHint')); }
   },
 
   openSecret(s) {
@@ -6918,14 +6972,13 @@ Object.assign(Game.prototype, {
     const map = this.map, t = s.tile;
     t.hp = 0; map.applyTile(t); t.fixedGap = true;
     const x = (t.col + 0.5) * GRID, y = s.y - 30;
-    this.particles.debris(x, y, 18, ['#8d8678', '#6e685c', '#4c4840'], 140);
-    this.particles.smoke(x, y, 10, 6);
-    this.tileSound(t, 'rocks');
+    if (s.vault) { this.particles.sparks(x, y, s.side, 16, '#ffd34d', 160); this.tileSound(t, 'hitMetal'); }
+    else { this.particles.debris(x, y, 18, ['#8d8678', '#6e685c', '#4c4840'], 140); this.particles.smoke(x, y, 10, 6); this.tileSound(t, 'rocks'); }
     for (const it of s.loot) it.hidden = false;
     const p = this.player;
-    this.earn(15, (s.x0 + s.x1) / 2, s.y - 30);
-    p.score += 150;
-    this.setBanner(tx('secretFound'), null, 2);
+    this.earn(s.vault ? VAULT_PAY : 15, (s.x0 + s.x1) / 2, s.y - 30);
+    p.score += s.vault ? 400 : 150;
+    this.setBanner(tx(s.vault ? 'vaultOpen' : 'secretFound'), null, 2);
     this.audio.coin();
     this.audio.bossDown();
     this.haptic('heavy');
@@ -6979,6 +7032,250 @@ Object.assign(Game.prototype, {
     for (const l of this.lasers || []) {
       if (Math.abs(l.x - x) < 130 && Math.abs(l.y - y) < 60) l.emp = LASER_EMP;
     }
+  },
+});
+// =====================================================================
+// Run modifiers
+//  - Sets: three pickups of a kind complete a set with a bonus for the rest of the run
+//  - Curses: a building reached on the tour may come cursed; harder rules, more credits
+//  - Vault: one sealed room per building opens only with a key card an Agent drops
+//  - Heal stations (hospital): wall units that patch Neox up a few times, with a cooldown
+// =====================================================================
+const SETS = [
+  { id: 'bomber', n: 3, tr: 'BOMBACI', en: 'BOMBER', dtr: '+3 bomba kapasitesi', den: '+3 bomb capacity', col: '#9fd27a' },
+  { id: 'gunner', n: 3, tr: 'SİLAHŞÖR', en: 'GUNSLINGER', dtr: '+%25 hasar', den: '+25% damage', col: '#ffd34d' },
+  { id: 'survivor', n: 3, tr: 'HAYATTA KALAN', en: 'SURVIVOR', dtr: '+1 can, yavaş iyileşme', den: '+1 life, slow regen', col: '#5cff9d' },
+  { id: 'bender', n: 3, tr: 'ZAMAN BÜKÜCÜ', en: 'TIME BENDER', dtr: 'Zaman durdurma 9 sn, odak ×1.5', den: '9 s time stop, focus ×1.5', col: '#c9a7ff' },
+];
+const CURSES = [
+  { id: 'dark', tr: 'KARANLIK', en: 'DARKNESS', dtr: 'Işıklar söndü · kredi ×1.5', den: 'Lights out · credits ×1.5', col: '#8a9bff' },
+  { id: 'blind', tr: 'KÖR', en: 'BLIND', dtr: 'Ekran dışı oklar yok · kredi ×1.5', den: 'No off-screen arrows · credits ×1.5', col: '#c9c2b5' },
+  { id: 'swift', tr: 'HIZLI AJANLAR', en: 'SWIFT AGENTS', dtr: 'Ajanlar %25 hızlı · kredi ×1.5', den: 'Agents 25% faster · credits ×1.5', col: '#ff9c4f' },
+  { id: 'nomeds', tr: 'İLAÇSIZ', en: 'NO MEDS', dtr: 'İlk yardım çıkmaz · kredi ×1.5', den: 'No first-aid kits · credits ×1.5', col: '#ff5a6e' },
+];
+const CURSE_CHANCE = 0.35, CURSE_PAY = 1.5, SWIFT_K = 1.25;
+const KEY_CHANCE = 0.25, KEY_SURE = 6, VAULT_PAY = 40;
+const REGEN_EVERY = 2, BENDER_STOP = 9;
+const STATION_HEAL = 30, STATION_USES = 3, STATION_COOL = 20;
+const modName = o => (SETTINGS.lang === 'en' ? o.en : o.tr);
+const modDesc = o => (SETTINGS.lang === 'en' ? o.den : o.dtr);
+
+Object.assign(Game.prototype, {
+  // ---------- sets ----------
+  freshSets() { return { bomber: 0, gunner: [], survivor: 0, bender: 0, done: {} }; },
+  setDone(id) { return !!(this.sets && this.sets.done[id]); },
+  setCount(id) { const v = this.sets[id]; return Array.isArray(v) ? v.length : v; },
+
+  // A pickup counts towards its set; the third one completes it
+  countSet(id, type) {
+    const s = this.sets;
+    if (!s || s.done[id]) return;
+    if (id === 'gunner') { if (s.gunner.includes(type)) return; s.gunner.push(type); } else s[id]++;
+    const def = SETS.find(q => q.id === id), n = this.setCount(id), p = this.player;
+    if (n < def.n) { p.actorScan(`${modName(def)} ${n}/${def.n}`); return; }
+    s.done[id] = true;
+    this.applySet(id, true);
+    this.setBanner(`${tx('setDone')}: ${modName(def)}`, modDesc(def), 2.4);
+    this.particles.ring(p.xp, p.yp - 20, 90, '255,211,77', 0.6);
+    this.audio.levelUp();
+    this.haptic('success');
+  },
+  // fresh: just completed (one-off gifts); otherwise re-applied after a load
+  applySet(id, fresh) {
+    const p = this.player;
+    if (id === 'bomber' && fresh) p.bombs = this.bombMax();
+    if (id === 'survivor' && fresh) this.lives = Math.min(MAX_LIVES, this.lives + 1);
+  },
+  // Which set a successful pickup feeds
+  noteSetPickup(kind, type) {
+    if (kind === 'supply' || type === 'mines' || type === 'bomb' || type === 'grenade') return this.countSet('bomber', type);
+    if (kind === 'heal' || kind === 'repair') return this.countSet('survivor', type);
+    if (type === 'stopkit' || type === 'wipekit') return this.countSet('bender', type);
+    if (kind === 'weapon' && WEAPONS.includes(type) && type !== 'none' && type !== 'grenade') return this.countSet('gunner', type);
+  },
+  stopTime() { return this.setDone('bender') ? BENDER_STOP : STOP_TIME; },
+  focusK() { return this.setDone('bender') ? 1.5 : 1; },
+
+  // ---------- curses ----------
+  rollCurse() {
+    this.curse = this.calmNext && Math.random() < CURSE_CHANCE ? choose(CURSES).id : null;
+    this.curseT = this.curse ? 2.8 : 0;
+  },
+  curseDef() { return this.curse ? CURSES.find(c => c.id === this.curse) : null; },
+  payK() { return this.curse ? CURSE_PAY : 1; },
+
+  // ---------- vault and key card ----------
+  vault() { return (this.secrets || []).find(s => s.vault && !s.open) || null; },
+
+  // An Agent may drop the key card while the vault is still shut
+  maybeDropKey(enemy) {
+    if (!this.vault() || this.hasKey || this.actors.some(t => t.itemType === 'key' && !t.removed && t.hp > 0)) return;
+    this.keyKills = (this.keyKills || 0) + 1;
+    if (Math.random() >= KEY_CHANCE && this.keyKills < KEY_SURE) return;
+    this.keyKills = 0;
+    const it = this.spawnItem('key', enemy.xp, enemy.yp - 6, enemy.face);
+    it.on_ground = false; it.ys = -4;
+    this.player.actorScan(tx('keyDrop'));
+  },
+  openVault(s) {
+    this.hasKey = false;
+    this.openSecret(s);
+  },
+
+  // ---------- heal stations ----------
+  buildStations() {
+    this.stations = [];
+    const n = this.mapDef().stations || 0;
+    for (let i = 0, tries = 0; i < n && tries < 40; tries++) {
+      const b = choose(BLOCKS), ks = this.trapStoreys(b);
+      if (!ks.length) continue;
+      const k = choose(ks), y = FLOOR_Y[k + 1];
+      const x = Math.round(rand(b.inL + 30, b.inR - 30));
+      if (this.inSecretZone(x, y) || this.nearShaft(x, 30) || this.nearRamp(k, x, x, 20)) continue;
+      if ((this.lasers || []).some(l => l.k === k && Math.abs(l.x - x) < 60)) continue;
+      if (this.stations.some(s => Math.abs(s.y - y) < 4 && Math.abs(s.x - x) < 120)) continue;
+      this.stations.push({ x, y, uses: STATION_USES, cool: 0, glow: 0 });
+      i++;
+    }
+  },
+  updateStations(dt, p) {
+    for (const s of this.stations || []) {
+      s.cool = Math.max(0, s.cool - dt);
+      s.glow = Math.max(0, s.glow - dt);
+      if (s.uses <= 0 || s.cool > 0 || p.hp <= 0 || p.hp >= PLAYER_HP || !p.on_ground) continue;
+      if (Math.abs(p.yp - s.y) > 4 || Math.abs(p.xp - s.x) > 12) continue;
+      s.uses--; s.cool = STATION_COOL; s.glow = 1;
+      p.hp = Math.min(PLAYER_HP, p.hp + STATION_HEAL);
+      this.particles.glyphs(p.xp, p.yp, 14, '#5cff9d');
+      p.actorScan(`${tx('stationUse')} +${STATION_HEAL} (${s.uses})`);
+      this.audio.heal();
+      this.haptic('success');
+    }
+  },
+
+  // ---------- per frame ----------
+  updateRunMods(dt) {
+    const p = this.player;
+    if (!p) return;
+    if (this.curseT > 0 && (this.curseT -= dt) <= 0 && this.curse) {
+      const c = this.curseDef();
+      this.setBanner(`☠ ${tx('cursed')}: ${modName(c)}`, modDesc(c), 2.8);
+      this.audio.bossIntro();
+    }
+    if (this.curse === 'swift') {
+      for (const a of this.actors) if (a.kind === 'agent' && !a.swift && a.hp > 0) { a.swift = true; a.spd = (a.spd || 1) * SWIFT_K; }
+    }
+    if (this.setDone('survivor') && p.hp > 0 && p.hp < PLAYER_HP && (this.setRegenT = (this.setRegenT || 0) + dt) >= REGEN_EVERY) {
+      this.setRegenT = 0; p.hp = Math.min(PLAYER_HP, p.hp + 1);
+    }
+    // Walking up to the vault door with the card opens it
+    const v = this.hasKey && this.vault();
+    if (v && p.hp > 0 && Math.abs(p.yp - v.y) < 6 && Math.abs(p.xp - (v.tile.col + 0.5) * GRID) < 22) this.openVault(v);
+    this.updateStations(dt, p);
+  },
+});
+// =====================================================================
+// Commander's helicopter
+//  The Commander no longer drops out of the sky: a gunship flies in to the
+//  helipad on the main roof, hovers, lets him down, sprays the roof with its
+//  door gun for a few seconds and leaves. Its rotor wash shoves people around.
+// =====================================================================
+const HELI_SPEED = 190, HELI_HOVER = 5.2, HELI_DROP = 0.9, HELI_FIRE_EVERY = 0.32;
+const HELI_RANGE = 300, HELI_SHOT = 8, HELI_WASH = 110, HELI_ALT = 62;
+
+Object.assign(Game.prototype, {
+  // The pad sits mid-roof on the tallest block, clear of lift shafts
+  buildHelipad() {
+    const b = MAIN, y = FLOOR_Y[b.k0];
+    let x = Math.round((b.inL + b.inR) / 2);
+    for (const dx of [0, 60, -60, 120, -120]) {
+      if (!this.nearShaft(x + dx, 40)) { x += dx; break; }
+    }
+    this.helipad = { x, y };
+    this.heli = null;
+  },
+
+  callHeli() {
+    const pad = this.helipad, side = pad.x < MAP_W / 2 ? -1 : 1;
+    this.heli = {
+      x: pad.x + side * (VIEW_W / 2 + 160), y: pad.y - 170, face: -side,
+      phase: 'in', t: 0, fireT: 0.6, dropped: false, rotor: 0, gone: false,
+    };
+    this.setBanner(tx('bossIn'), tx('heliIn'), 2.6);
+    this.audio.bossIntro();
+    this.audio.setTrack('boss');
+    this.haptic('heavy');
+  },
+
+  updateHeli(dt) {
+    const h = this.heli;
+    if (!h) return;
+    if (this.freezeT > 0) return;
+    dt *= this.bt.active ? 0.4 : 1;
+    h.rotor += dt;
+    const pad = this.helipad, hoverY = pad.y - HELI_ALT;
+    if (h.phase === 'in') {
+      const dx = pad.x - h.x, dy = hoverY - h.y, d = Math.hypot(dx, dy), step = HELI_SPEED * dt;
+      if (d <= step) { h.x = pad.x; h.y = hoverY; h.phase = 'hover'; h.t = 0; }
+      else { h.x += dx / d * step; h.y += dy / d * step; }
+      if (Math.abs(dx) > 4) h.face = dx > 0 ? 1 : -1;
+    } else if (h.phase === 'hover') {
+      h.t += dt;
+      h.y = hoverY + Math.sin(h.t * 3) * 2;
+      if (!h.dropped && h.t >= HELI_DROP) this.heliDrop(h);
+      if (h.dropped) this.heliFire(h, dt);
+      this.rotorWash(h);
+      if (h.t >= HELI_HOVER) { h.phase = 'out'; h.t = 0; }
+    } else {
+      h.t += dt;
+      h.y -= (60 + h.t * 90) * dt;
+      h.x += h.face * (80 + h.t * 140) * dt;
+      if (h.y < this.cam.y - 260 || h.x < -200 || h.x > MAP_W + 200) { this.heli = null; return; }
+    }
+    if (this.inView({ x: h.x - 60, y: h.y - 30, w: 120, h: 60 }, 120) && this.audio.ok('rotor', 0.1)) {
+      this.audio.noiseBurst({ dur: 0.07, gain: 0.07, lowpass: 380 });
+    }
+  },
+
+  // The Commander jumps down onto the pad
+  heliDrop(h) {
+    h.dropped = true;
+    const a = this.spawnChar('agent', h.x - h.face * 6, h.y + 18, -h.face);
+    a.hp = a.maxHp = MIN_ENEMY_HP + this.level;
+    a.pendingWeapon = 'sword';
+    a.materialize = 1;
+    this.applyVariant(a, 'boss');
+    this.particles.ring(h.x, this.helipad.y - 10, 60, '255,79,139', 0.5);
+    this.addShake(4);
+  },
+
+  // Door gun: short aimed bursts at Neox while he is close to the pad
+  heliFire(h, dt) {
+    const p = this.player, boss = this.boss;
+    if ((h.fireT -= dt) > 0 || !boss) return;
+    h.fireT = HELI_FIRE_EVERY;
+    if (p.hp <= 0 || this.respawnTimer > 0 || Math.abs(p.xp - h.x) > HELI_RANGE || p.yp < h.y || p.yp - h.y > 260) return;
+    const mx = h.x + h.face * 10, my = h.y + 10;
+    const dx = p.xp - mx, dy = p.yp - 22 - my, d = Math.hypot(dx, dy) || 1;
+    const gun = { xp: mx, yp: my, face: dx < 0 ? -1 : 1, team: boss.team, power: 1 };
+    const s = this.spawnProjectile(gun, 'bullet', 0, 0);
+    s.spawner = boss;
+    s.xs = dx / d * HELI_SHOT; s.ys = dy / d * HELI_SHOT;
+    s.last_xp = mx; s.heliShot = true;
+    this.particles.sparks(mx, my, gun.face, 2, '#ffd34d', 60);
+    if (this.audio.ok('heliGun', 0.08)) this.audio.tone({ type: 'square', freq: 180, freqEnd: 60, dur: 0.05, gain: 0.05 });
+  },
+
+  // Rotor wash: everyone near the pad is shoved away from it, dust flies
+  rotorWash(h) {
+    const pad = this.helipad;
+    for (const a of this.actors) {
+      if (a.removed || a.hp <= 0 || !a.isChar || a === this.boss) continue;
+      if (Math.abs(a.yp - pad.y) > 6 || Math.abs(a.xp - h.x) > HELI_WASH) continue;
+      const dir = a.xp < h.x ? -1 : 1;
+      a.xp += dir * (a === this.player ? 0.6 : 0.9);
+    }
+    if (Math.random() < 0.4) this.particles.smoke(h.x + rand(-HELI_WASH, HELI_WASH) * 0.6, pad.y - 2, 1, 3);
   },
 });
 
@@ -7223,6 +7520,26 @@ class Renderer {
         g.fillStyle = '#7e8c91'; g.fillRect(x0, top + 26, iw, 1);
         for (let vx = x0 + 70; vx < x1; vx += 150) { g.fillStyle = '#c8324a'; g.fillRect(vx - 3, top + 23, 7, 2); g.fillRect(vx, top + 24, 1, 4); }
         g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x0, bottom - 10, iw, 10);
+      } else if (th.back === 'hospital') {
+        // Ward: pale tiled dado, a teal guide stripe, beds with heart monitors and curtain rails
+        g.fillStyle = '#3a5355'; g.fillRect(x0, bottom - 24, iw, 14);
+        for (let tx2 = x0; tx2 < x1; tx2 += 8) { g.fillStyle = 'rgba(255,255,255,0.05)'; g.fillRect(tx2, bottom - 24, 1, 14); }
+        g.fillStyle = '#2fc4b0'; g.fillRect(x0, bottom - 26, iw, 2);
+        g.fillStyle = '#516a6c'; g.fillRect(x0, top + 6, iw, 1);
+        for (let bx2 = x0 + 46; bx2 + 40 < x1 - 20; bx2 += 150) {
+          g.fillStyle = 'rgba(160,220,215,0.12)'; g.fillRect(bx2 - 6, top + 7, 2, bottom - top - 20);
+          for (let cy2 = top + 9; cy2 < bottom - 16; cy2 += 4) { g.fillStyle = 'rgba(160,220,215,0.08)'; g.fillRect(bx2 - 8, cy2, 6, 2); }
+          g.fillStyle = '#5d6f71'; g.fillRect(bx2, bottom - 18, 36, 3); g.fillRect(bx2, bottom - 15, 2, 5); g.fillRect(bx2 + 34, bottom - 15, 2, 5);
+          g.fillStyle = '#d9e6e4'; g.fillRect(bx2 + 2, bottom - 21, 32, 3);
+          g.fillStyle = '#eef6f4'; g.fillRect(bx2 + 2, bottom - 24, 8, 3);
+          g.fillStyle = '#16211f'; g.fillRect(bx2 + 42, bottom - 40, 14, 10);
+          g.fillStyle = '#5cff9d'; g.fillRect(bx2 + 43, bottom - 35, 3, 1); g.fillRect(bx2 + 46, bottom - 38, 1, 4); g.fillRect(bx2 + 47, bottom - 35, 3, 1); g.fillRect(bx2 + 50, bottom - 36, 1, 2); g.fillRect(bx2 + 51, bottom - 35, 4, 1);
+          g.fillStyle = '#4a5a5c'; g.fillRect(bx2 + 48, bottom - 30, 2, 20);
+        }
+        for (let cx3 = x0 + 120; cx3 < x1 - 20; cx3 += 300) {
+          g.fillStyle = 'rgba(255,79,110,0.55)'; g.fillRect(cx3, top + 12, 3, 9); g.fillRect(cx3 - 3, top + 15, 9, 3);
+        }
+        g.fillStyle = 'rgba(0,0,0,0.2)'; g.fillRect(x0, bottom - 10, iw, 10);
       } else if (th.back === 'garage') {
         // Low concrete deck: ducts under the ceiling, bay numbers, a painted wainscot, open-air gaps on the sides
         g.fillStyle = '#1b1d21'; g.fillRect(x0, top, iw, 6);
@@ -7413,6 +7730,15 @@ class Renderer {
       g.fillStyle = '#323d39'; g.fillRect(x0 + 140, bottom - 18, 84, 3);
       g.fillStyle = ROSA; g.fillText(def.id === 'plaza' ? tx('signPlaza') : tx('sign'), x0 + 182, top + 16);
       g.fillStyle = 'rgba(255,79,139,0.25)'; g.fillRect(x0 + 142, top + 28, 80, 1);
+    } else if (def.id === 'hospital') {
+      // Reception: a curved desk, the cross over the entrance, an ambulance bay door
+      for (let px = x0; px < x1; px += 20) { g.fillStyle = (px / 20) % 2 ? '#2b4244' : '#2f4749'; g.fillRect(px, top + 8, 19, hh - 8); }
+      g.fillStyle = '#d9e6e4'; g.fillRect(mid - 40, bottom - 18, 80, 18);
+      g.fillStyle = '#2fc4b0'; g.fillRect(mid - 40, bottom - 18, 80, 2);
+      g.fillStyle = '#ff4f6e'; g.fillRect(mid - 3, top + 22, 6, 18); g.fillRect(mid - 9, top + 28, 18, 6);
+      g.fillStyle = '#1e2b2c'; g.fillRect(x1 - 110, top + 30, 80, hh - 30);
+      for (let y = top + 32; y < bottom; y += 4) { g.fillStyle = '#2a3a3b'; g.fillRect(x1 - 108, y, 76, 2); }
+      g.fillStyle = '#5cffc8'; g.fillText(tx('signHospital'), mid, top + 10);
     } else if (def.id === 'factory') {
       // Loading dock: a roll-up door, pallets and the works sign
       g.fillStyle = '#2b2520'; g.fillRect(mid - 50, top + 30, 100, hh - 30);
@@ -7477,6 +7803,17 @@ class Renderer {
       g.fillStyle = '#1a1f1e'; g.fillRect(x1 - 118, roofTop - 10, 4, 10); g.fillRect(x1 - 92, roofTop - 10, 4, 10);
       g.fillStyle = 'rgba(255,79,139,0.55)'; g.font = 'bold 9px monospace'; g.textBaseline = 'top';
       g.fillText('MATRİSK', x1 - 120, roofTop - 44);
+    } else if (kind === 'hospital') {
+      // Rooftop plant: air handlers and a lit cross on a frame
+      for (const ax of [x0 + 30, x0 + 84]) {
+        g.fillStyle = '#2c3b3c'; g.fillRect(ax, roofTop - 18, 40, 18);
+        g.fillStyle = '#3c4f50'; g.fillRect(ax, roofTop - 18, 40, 2);
+        g.fillStyle = '#1a2425'; g.beginPath(); g.arc(ax + 20, roofTop - 9, 6, 0, Math.PI * 2); g.fill();
+      }
+      const cx2 = x1 - 60;
+      g.fillStyle = '#4a5a5c'; g.fillRect(cx2 - 1, roofTop - 40, 2, 40); g.fillRect(cx2 - 20, roofTop - 40, 2, 40); g.fillRect(cx2 + 18, roofTop - 40, 2, 40);
+      g.fillStyle = '#e9eef0'; g.fillRect(cx2 - 22, roofTop - 74, 44, 36);
+      g.fillStyle = '#ff4f6e'; g.fillRect(cx2 - 5, roofTop - 70, 10, 28); g.fillRect(cx2 - 14, roofTop - 61, 28, 10);
     } else if (kind === 'factory') {
       // Sawtooth skylights and two smoking chimneys
       for (let sx = x0 + 10; sx + 30 < x1 - 10; sx += 36) {
@@ -7631,6 +7968,7 @@ class Renderer {
 
   // Cracked partition: looks like plain plaster with a few hairline cracks
   drawSecretWall(g, t, x, y, st) {
+    if (t.vault) return this.drawVaultDoor(g, t, x, y, st);
     if (st >= 3) {
       g.fillStyle = '#3c3a35'; g.fillRect(x, y + t.h * GRID - 3, GRID, 3);
       g.fillStyle = '#56524a'; g.fillRect(x + 1, y + t.h * GRID - 5, 3, 2); g.fillRect(x + 5, y + t.h * GRID - 4, 2, 1);
@@ -8271,6 +8609,25 @@ class Renderer {
         }
         g.fillStyle = '#05080a'; g.fillRect(-7, -1, 3, 1); g.fillRect(4, -1, 3, 1);
         break;
+      case 'gurney':
+        // Wheeled stretcher: tubular frame, white mattress, a folded blanket
+        g.fillStyle = '#7d8a8f'; g.fillRect(-15, -9, 30, 2); g.fillRect(-12, -7, 2, 5); g.fillRect(10, -7, 2, 5); g.fillRect(-12, -4, 24, 1);
+        g.fillStyle = '#e9eef0'; g.fillRect(-14, -12, 28, 3);
+        g.fillStyle = '#2fc4b0'; g.fillRect(2, -13, 10, 2);
+        g.fillStyle = '#ffffff'; g.fillRect(-14, -14, 7, 2);
+        g.fillStyle = '#1c1f22'; g.fillRect(-13, -2, 3, 2); g.fillRect(10, -2, 3, 2);
+        break;
+      case 'key': {
+        // Key card: a gold card with a chip, bobbing and glinting
+        const bob = a ? Math.sin(this.time * 4 + a.uid) * 0.8 : 0;
+        g.translate(0, -bob - 1);
+        g.fillStyle = 'rgba(255,211,77,0.25)'; g.fillRect(-7, -10, 14, 10);
+        g.fillStyle = '#ffd34d'; g.fillRect(-5, -8, 10, 7);
+        g.fillStyle = '#b8862a'; g.fillRect(-5, -2, 10, 1);
+        g.fillStyle = '#5a4a20'; g.fillRect(-3, -6, 3, 2);
+        g.fillStyle = '#fff6c8'; if (blink) g.fillRect(2, -7, 1, 1);
+        break;
+      }
       case 'barrel':
         g.fillStyle = '#9b4a24'; g.fillRect(-6, -16, 12, 16);
         g.fillStyle = '#b8612f'; g.fillRect(-6, -16, 3, 16);
@@ -8604,15 +8961,17 @@ class Renderer {
     if (this.qualityMsg) { this.qualityMsg.life -= dt; if (this.qualityMsg.life <= 0) this.qualityMsg = null; }
     if (game.state === 'menu') { this.drawMenu(); return; }
     this.drawWorld(game);
+    this.drawDarkness(game);
     if (game.freezeT > 0) {
       // Time stop: a cold violet wash and a draining clock bar
-      const k = Math.min(1, game.freezeT, (STOP_TIME - game.freezeT) * 4);
+      const fm = game.freezeMax || STOP_TIME, k = Math.min(1, game.freezeT, (fm - game.freezeT) * 4);
       this.ctx.fillStyle = `rgba(90,60,160,${0.22 * k})`; this.ctx.fillRect(0, 0, W, H);
-      this.ctx.fillStyle = 'rgba(201,167,255,0.85)'; this.ctx.fillRect(0, H - 4 * S, W * game.freezeT / STOP_TIME, 2 * S);
+      this.ctx.fillStyle = 'rgba(201,167,255,0.85)'; this.ctx.fillRect(0, H - 4 * S, W * game.freezeT / fm, 2 * S);
     }
     if (game.flash > 0) { this.ctx.fillStyle = `rgba(255,220,235,${game.flash * 0.6})`; this.ctx.fillRect(0, 0, W, H); }
     if (game.fade > 0) { this.ctx.fillStyle = `rgba(5,6,7,${game.fade})`; this.ctx.fillRect(0, 0, W, H); }
     this.drawHUD(game);
+    this.drawRunMods(game);
     if (game.state === 'tactic') this.drawTactic(game);
   }
 
@@ -8661,6 +9020,8 @@ class Renderer {
     wg.drawImage(this.bg, cx, cy, VIEW_W, VIEW_H, 0, 0, VIEW_W, VIEW_H);
     wg.translate(-cx, -cy);
     this.drawTiles(wg, { x: cx, y: cy });
+    this.drawHelipad(wg, game);
+    this.drawStations(wg, game);
     this.drawTraps(wg, game, cx, cy);
 
     // Actors back to front: scenery, items, bodies, characters, the player, shots
@@ -8715,6 +9076,7 @@ class Renderer {
     }
     if (game.trains && game.trains.length) this.drawTrains(wg, game, cx, cy);
     if (game.presses && game.presses.length) this.drawPresses(wg, game, cx, cy);
+    this.drawHeli(wg, game);
     this.drawParticles(wg, game.particles.list);
     this.drawHints(wg, game);
     wg.setTransform(1, 0, 0, 1, 0, 0);
@@ -8783,7 +9145,7 @@ class Renderer {
   // Rosa arrows at the screen edge pointing at Agents outside the view
   drawOffscreen(g, game) {
     const p = game.player;
-    if (p.hp <= 0) return;
+    if (p.hp <= 0 || game.curse === 'blind') return;
     for (const a of game.actors) {
       if ((a.kind !== 'agent' && a.kind !== 'drone') || a.hp <= 0 || a.removed || a.alpha < 0.5) continue;
       const sx = (a.xp - this.camX) * S, sy = (a.yp - 20 - this.camY) * S;
@@ -9376,6 +9738,150 @@ Renderer.prototype.drawPresses = function (g, game, cx, cy) {
     g.fillRect(p.x - PRESS_W / 2, fy - 1, PRESS_W, 2);
   }
 };
+// =====================================================================
+// Drawing for run modifiers, the vault, heal stations and the helicopter
+// =====================================================================
+Object.assign(Renderer.prototype, {
+  // Darkness curse: only a pool of light around Neox (screen space, over the world)
+  drawDarkness(game) {
+    const p = game.player;
+    if (game.curse !== 'dark' || !p) return;
+    const g = this.ctx;
+    const [x, y] = this.lerpPos(p, game);
+    const sx = (x - this.camX) * S, sy = (y - 22 - this.camY) * S, r = 100 * S;
+    const grad = g.createRadialGradient(sx, sy, r * 0.25, sx, sy, r);
+    grad.addColorStop(0, 'rgba(0,0,6,0)');
+    grad.addColorStop(1, 'rgba(0,0,6,0.93)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+  },
+
+  // Under the HUD: the curse, completed sets and the key card
+  drawRunMods(game) {
+    const g = this.ctx, us = this.us, lay = game.lay || { insetL: 0 };
+    const items = [];
+    const c = game.curseDef && game.curseDef();
+    if (c) items.push({ txt: `☠ ${modName(c)}`, col: c.col });
+    for (const s of SETS) if (game.setDone(s.id)) items.push({ txt: `◆ ${modName(s)}`, col: s.col });
+    if (game.hasKey) items.push({ txt: `▣ ${tx('keyHeld')}`, col: '#ffd34d', blink: true });
+    if (!items.length) return;
+    g.save();
+    g.scale(us, us);
+    g.font = 'bold 10px "Courier New", monospace';
+    g.textBaseline = 'middle';
+    let x = lay.insetL + 12;
+    const y = (this.hudH || 52) + 11;
+    for (const it of items) {
+      const w = g.measureText(it.txt).width + 10;
+      g.fillStyle = 'rgba(13,14,16,0.7)'; g.fillRect(x, y - 7, w, 14);
+      g.fillStyle = it.col; g.fillRect(x, y + 6, w, 1);
+      g.globalAlpha = it.blink && Math.floor(this.time * 3) % 2 ? 0.6 : 1;
+      g.fillText(it.txt, x + 5, y);
+      g.globalAlpha = 1;
+      x += w + 6;
+    }
+    g.restore();
+  },
+
+  // Vault door: a steel slab with rivets, a wheel and a card reader light
+  drawVaultDoor(g, t, x, y, st) {
+    const h = t.h * GRID, game = this.game;
+    if (st >= 3) {
+      g.fillStyle = '#4a4f55'; g.fillRect(x - 2, y + h - 4, GRID + 4, 4);
+      return;
+    }
+    g.fillStyle = '#5b6168'; g.fillRect(x, y, GRID, h);
+    g.fillStyle = '#7c838b'; g.fillRect(x, y, 1, h);
+    g.fillStyle = '#3b4046'; g.fillRect(x + GRID - 1, y, 1, h);
+    for (let ry = y + 4; ry < y + h - 2; ry += 9) { g.fillStyle = '#8d949c'; g.fillRect(x + 1, ry, 1, 1); g.fillRect(x + GRID - 3, ry, 1, 1); }
+    g.fillStyle = '#2e3236'; g.fillRect(x + 1, y + h / 2 - 3, GRID - 2, 6);
+    g.fillStyle = '#9aa1a8'; g.fillRect(x + 2, y + h / 2 - 1, GRID - 4, 2);
+    // Reader: red while locked, green when Neox carries the card
+    const ok = game.hasKey, blink = Math.floor(this.time * 3) % 2 === 0;
+    g.fillStyle = '#16181b'; g.fillRect(x + 1, y + h - 26, GRID - 2, 8);
+    g.fillStyle = ok ? (blink ? '#5cff9d' : '#2f9e62') : (blink ? '#ff4f6e' : '#8a2236');
+    g.fillRect(x + 2, y + h - 24, GRID - 4, 2);
+    g.fillStyle = '#ffd34d'; g.fillRect(x + 2, y + h - 20, GRID - 4, 1);
+  },
+
+  // Heal station: a white wall unit with a green cross and a charge light
+  drawStations(g, game) {
+    const blink = Math.floor(this.time * 2) % 2 === 0;
+    for (const s of game.stations || []) {
+      if (!game.inView({ x: s.x - 10, y: s.y - 40, w: 20, h: 40 }, 20)) continue;
+      const x = Math.round(s.x), y = Math.round(s.y);
+      const ready = s.uses > 0 && s.cool <= 0;
+      g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(x - 8, y - 33, 18, 26);
+      g.fillStyle = s.uses > 0 ? '#e9eef0' : '#8b9194'; g.fillRect(x - 9, y - 34, 18, 26);
+      g.fillStyle = '#b8c2c6'; g.fillRect(x - 9, y - 9, 18, 1);
+      g.fillStyle = ready ? '#2fc46e' : s.uses > 0 ? '#9aa6a0' : '#5d6360';
+      g.fillRect(x - 2, y - 30, 4, 12); g.fillRect(x - 6, y - 26, 12, 4);
+      // Pips: uses left; a bar drains while it recharges
+      for (let i = 0; i < STATION_USES; i++) { g.fillStyle = i < s.uses ? '#5cff9d' : '#4a4f4d'; g.fillRect(x - 7 + i * 5, y - 15, 3, 2); }
+      if (s.cool > 0 && s.uses > 0) { g.fillStyle = '#ffd34d'; g.fillRect(x - 8, y - 11, Math.round(16 * (1 - s.cool / STATION_COOL)), 1); }
+      if (ready && blink) { g.fillStyle = 'rgba(92,255,157,0.18)'; g.fillRect(x - 12, y - 37, 24, 32); }
+      if (s.glow > 0) { g.fillStyle = `rgba(92,255,157,${s.glow * 0.5})`; g.fillRect(x - 14, y - 40, 28, 40); }
+      g.fillStyle = '#8b959a'; g.fillRect(x + 6, y - 8, 1, 8);   // hose to the floor
+    }
+  },
+
+  // Helipad on the main roof: a low deck, painted H, edge lights and a windsock
+  drawHelipad(g, game) {
+    const pad = game.helipad;
+    if (!pad || !game.inView({ x: pad.x - 50, y: pad.y - 40, w: 100, h: 40 }, 40)) return;
+    const x = Math.round(pad.x), y = Math.round(pad.y), blink = Math.floor(this.time * 2) % 2 === 0;
+    g.fillStyle = '#2a2e2c'; g.fillRect(x - 44, y - 3, 88, 3);
+    g.fillStyle = '#e8e2d4'; g.fillRect(x - 44, y - 3, 88, 1);
+    g.fillStyle = '#ffd34d';
+    g.fillRect(x - 8, y - 2, 2, 2); g.fillRect(x + 6, y - 2, 2, 2); g.fillRect(x - 6, y - 2, 12, 1);
+    for (const ex of [x - 44, x + 42]) { g.fillStyle = blink || game.heli ? '#5cff9d' : '#2f6e4a'; g.fillRect(ex, y - 5, 2, 2); }
+    // Windsock: streams harder while the rotor turns
+    const wx = x + 54, stream = game.heli ? 1 : 0.5 + Math.sin(this.time * 1.3) * 0.15;
+    g.fillStyle = '#8d949c'; g.fillRect(wx, y - 26, 1, 26);
+    for (let i = 0; i < 4; i++) {
+      g.fillStyle = i % 2 ? '#e8e2d4' : '#ff7a2e';
+      g.fillRect(wx + 1 + i * 4 * stream, y - 26 + i * (1 - stream) * 3, Math.max(2, 4 * stream), 3 - i * 0.4);
+    }
+  },
+
+  // The gunship: dark hull, rosa stripe, glass nose, tail boom and spinning rotor
+  drawHeli(g, game) {
+    const h = game.heli;
+    if (!h) return;
+    const x = Math.round(h.x), y = Math.round(h.y), f = h.face;
+    g.save();
+    g.translate(x, y);
+    g.scale(f, 1);
+    const tilt = h.phase === 'in' ? 0.08 : h.phase === 'out' ? -0.12 : 0;
+    g.rotate(tilt);
+    // Tail boom and tail rotor
+    g.fillStyle = '#2b2f33'; g.fillRect(-58, -6, 40, 5);
+    g.fillStyle = '#1c1f22'; g.fillRect(-62, -14, 6, 12);
+    const tr = Math.sin(h.rotor * 60);
+    g.fillStyle = 'rgba(200,210,220,0.6)'; g.fillRect(-60, -14 - 6 * Math.abs(tr), 2, 12 * Math.abs(tr) + 2);
+    // Hull
+    g.fillStyle = '#33383d'; g.fillRect(-22, -14, 42, 20);
+    g.fillStyle = '#3f454b'; g.fillRect(-22, -14, 42, 3);
+    g.fillStyle = '#25292d'; g.fillRect(-22, 3, 42, 3);
+    g.fillStyle = ROSA; g.fillRect(-20, -4, 36, 2);
+    // Glass nose and open door with the gun
+    g.fillStyle = '#1c3a44'; g.fillRect(14, -12, 10, 10);
+    g.fillStyle = 'rgba(160,230,255,0.35)'; g.fillRect(15, -11, 4, 4);
+    g.fillStyle = '#121416'; g.fillRect(-6, -10, 12, 12);
+    g.fillStyle = '#5a5f64'; g.fillRect(4, -2, 10, 2);
+    if (h.dropped && h.phase === 'hover' && h.fireT > HELI_FIRE_EVERY - 0.06) { g.fillStyle = '#ffd34d'; g.fillRect(14, -4, 4, 6); }
+    // Skids
+    g.fillStyle = '#1c1f22'; g.fillRect(-16, 9, 32, 2); g.fillRect(-10, 6, 2, 3); g.fillRect(8, 6, 2, 3);
+    // Mast and main rotor blur
+    g.fillStyle = '#1c1f22'; g.fillRect(-2, -19, 4, 5);
+    const span = 46 + Math.sin(h.rotor * 40) * 6;
+    g.fillStyle = 'rgba(190,200,210,0.55)'; g.fillRect(-span, -21, span * 2, 2);
+    g.fillStyle = 'rgba(190,200,210,0.18)'; g.fillRect(-52, -22, 104, 4);
+    // Red belly light
+    if (Math.floor(this.time * 3) % 2 === 0) { g.fillStyle = '#ff4f6e'; g.fillRect(-1, 6, 2, 2); }
+    g.restore();
+  },
+});
 
 // =====================================================================
 // Bootstrap

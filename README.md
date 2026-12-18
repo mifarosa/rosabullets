@@ -102,6 +102,11 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 - **Harita seçimi ve modlar:** Yeni koşuda harita kartlardan seçilir. **TUR** sıradaki binaya geçer, **KARIŞIK** rastgele farklı bir binaya, **TEK HARİTA** hep aynı binada sürer.
 - **Nefes molası:** Bina değişince düşmanlar silinir ve 8 saniye kimse gelmez; geri sayım ekranda görünür.
 - **Taktik harita:** Sağ üstteki harita tuşu (ya da M) oyunu durdurur, tuşlar kapanır. Ekranı sürükleyip etrafa bakabilir, köşedeki mini haritada düşmanları ve eşyaları görebilirsin.
+- **Set bonusları:** Aynı türden 3 şey toplayınca koşu boyunca kalıcı bonus açılır. **BOMBACI** (3 cephane/bomba/mayın): +3 bomba kapasitesi, bombalar dolar. **SİLAHŞÖR** (3 farklı silah): +%25 hasar. **HAYATTA KALAN** (3 ilk yardım/tamir kiti): +1 can ve yavaş iyileşme. **ZAMAN BÜKÜCÜ** (3 güç çipi): zaman durdurma 9 saniye, odak ×1.5. İlerleme Neox'un üstünde "BOMBACI 2/3" gibi görünür; tamamlanan setler HUD'un altında rozet olur.
+- **Lanetli binalar:** Turda yeni binaya geçince %35 ihtimalle bina lanetli gelir: **KARANLIK** (yalnız Neox'un çevresi aydınlık), **KÖR** (ekran dışı oklar yok), **HIZLI AJANLAR** (%25 hızlı) ya da **İLAÇSIZ** (ilk yardım çıkmaz). Lanetli binada kazanılan kredi ×1.5. Lanet HUD'un altında ☠ rozetiyle görünür.
+- **Çelik kasa:** Her binada gizli odalardan biri çelik kapılı kasadır; bomba açmaz. Ajanlardan biri **anahtar kart** düşürür (en geç 6. öldürmede). Kartla kapıya yürüyünce kasa açılır: iki güç çipi, güçlü bir silah, cephane, +40 kredi ve +400 puan.
+- **Komutan helikopterle gelir:** Ana binanın çatısındaki helipada bir helikopter iner, Komutan'ı bırakır, birkaç saniye kapı silahıyla ateş eder ve gider. Pervane rüzgârı pistteki herkesi iter. Zaman durdurma helikopteri de dondurur.
+- **Hastane haritası:** Koğuşlar, yataklar, monitörler. Duvarlardaki **can istasyonları** üstüne gelince +30 can verir; her biri 3 kez kullanılır, kullanımlar arasında 20 saniye dolması gerekir. **Sedyeler** kaldırılıp fırlatılabilir.
 - **HP:** Üstteki HP barı canını gösterir. Hasar alınca ekran kenarı kırmızı yanar. Hasar almış Ajanların başının üstünde can barı belirir.
 
 Tüm grafikler kodla çizilir, tüm sesler ve müzik Web Audio ile sentezlenir. Hiçbir dış oyundan görsel, ses ya da harita kullanılmamıştır.
