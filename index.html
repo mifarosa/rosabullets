@@ -60,7 +60,7 @@
   .mcard.on { border-color: var(--rosa); box-shadow: 0 0 0 2px rgba(255, 79, 139, 0.35); }
   #modeSeg button { min-width: 6.5em; }
   @media (orientation: landscape) and (max-height: 600px) {
-    #mapCards { grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(97vw, 900px); }
+    #mapCards { grid-template-columns: repeat(7, minmax(0, 1fr)); width: min(98vw, 980px); }
     #mapsel h2 { margin: 0; }
   }
   /* Bag slots along the bottom */
@@ -1008,6 +1008,36 @@ const MAPS = [
       game.spawnItem('trash', IN_L + 140, STREET_Y, 1);
     },
   },
+  {
+    // Production floors: conveyor belts feed into hydraulic presses, chimneys on the roof
+    id: 'factory', tr: 'FABRİKA', en: 'FACTORY',
+    bl: 8, br: 93, slabs: 7, roofRow: 26,
+    belts: [
+      { k: 1, i: 2, n: 5, dir: 1 }, { k: 2, i: 7, n: 5, dir: -1 }, { k: 3, i: 2, n: 5, dir: -1 },
+      { k: 4, i: 7, n: 5, dir: 1 }, { k: 5, i: 2, n: 10, dir: 1 }, { k: 6, i: 7, n: 5, dir: -1 }, { k: 7, i: 3, n: 8, dir: 1 },
+    ],
+    presses: [
+      { k: 1, i: 6 }, { k: 2, i: 7 }, { k: 3, i: 3 }, { k: 4, i: 11 }, { k: 5, i: 5 }, { k: 5, i: 10 }, { k: 6, i: 9 }, { k: 7, i: 8 },
+    ],
+    carries: ['barrel', 'barrel', 'trash', 'chair'],
+    theme: {
+      wall: ['#2a211d', '#332823'], lobby: ['#27201c', '#30271f'], back: 'factory',
+      slab: '#3d3832', slabTop: '#655c50', roofTop: '#6f6556', slabDark: '#2c2824',
+      outer: '#3f3832', outerTop: '#62584c', column: ['#3a332c', '#4a4239', '#29241f'],
+      light: 'rgba(255,190,110,0.12)', lamp: '#ffd9a0', label: 'rgba(255,170,60,0.6)', sky: [22, 18, 16],
+      roof: 'factory', decor: 'panel',
+    },
+    furnish(game) {
+      // Barrels and bins away from the belts
+      for (let k = 1; k <= SLABS; k++) {
+        const y = FLOOR_Y[k];
+        for (const x of [IN_L + 34, IN_R - 34, IN_L + 70]) {
+          if (game.onBelt(x - 8, x + 8, k) || game.inSecretZone(x, y) || Math.random() < 0.4) continue;
+          game.spawnItem(Math.random() < 0.7 ? 'barrel' : 'trash', x, y, 1);
+        }
+      }
+    },
+  },
 ];
 const mapName = m => (SETTINGS.lang === 'en' ? m.en : m.tr);
 setMapGeometry(MAPS[0]);
@@ -1017,6 +1047,7 @@ setMapGeometry(MAPS[0]);
 // =====================================================================
 const STRINGS = {
   tr: {
+    pressHit: 'Prese girdin!', pressKill: 'PRES!', signFactory: 'MATRİSK FABRİKA', beltHint: 'Bantlar taşır · pres inmeden geç',
     carWarn: '⚠ ARABA GELİYOR!', carKill: 'ARABA ÇARPTI!', signGarage: 'OTOPARK', garageExit: 'ÇIKIŞ',
     liftCrush: 'Asansör ezdi!', liftHint: 'Asansör: kabine bin, katlar arasında taşır · boşluğa dikkat',
     secretHint: 'Çatlak duvar… bomba lazım', secretFound: 'GİZLİ ODA!', laserHint: 'Lazer! Kapalıyken geç · EMP söndürür',
@@ -1074,6 +1105,7 @@ const STRINGS = {
     tipHealT: 'Yeşil çantalar can verir: üstünden geç', tipHealK: 'Yeşil çantalar can verir: üstünden geç',
   },
   en: {
+    pressHit: 'Caught in the press!', pressKill: 'PRESSED!', signFactory: 'MATRISK WORKS', beltHint: 'Belts carry you · cross before the press drops',
     carWarn: '⚠ CAR COMING!', carKill: 'RUN OVER!', signGarage: 'PARKING', garageExit: 'EXIT',
     liftCrush: 'Crushed by the lift!', liftHint: 'Lift: step in and ride between floors · mind the open shaft',
     secretHint: 'Cracked wall… needs a bomb', secretFound: 'SECRET ROOM!', laserHint: 'Laser! Cross when it is off · EMP kills it',
@@ -2202,6 +2234,16 @@ class AudioEngine {
     this.tone({ freq: 1800, freqEnd: 60, dur: 0.7, gain: 0.3 });
     this.tone({ type: 'square', freq: 120, freqEnd: 40, dur: 0.5, gain: 0.12, lowpass: 900 });
     for (let i = 0; i < 6; i++) this.noiseBurst({ dur: 0.04, type: 'highpass', freq: 5000, gain: 0.25, start: 0.05 + i * 0.06 });
+  }
+  pressWarn() {
+    if (!this.ok('pressWarn', 0.3)) return;
+    this.tone({ type: 'sawtooth', freq: 60, freqEnd: 90, dur: 0.6, gain: 0.12, lowpass: 500 });
+    this.noiseBurst({ dur: 0.5, type: 'bandpass', freq: 1600, q: 6, gain: 0.12 });
+  }
+  pressSlam() {
+    if (!this.ok('pressSlam', 0.15)) return;
+    this.noiseBurst({ dur: 0.35, type: 'lowpass', freq: 1200, freqEnd: 120, gain: 0.55 });
+    this.tone({ type: 'square', freq: 70, freqEnd: 40, dur: 0.3, gain: 0.25, lowpass: 400 });
   }
   carHorn() {
     if (!this.ok('carHorn', 0.8)) return;
@@ -4184,6 +4226,7 @@ class Game {
     this.map.reset(def);
     this.resetTrains();
     this.buildRamps();
+    this.buildFactory();
     this.buildElevators();
     this.buildSecrets();
     if (this.renderer.bgMap !== def.id) this.renderer.rebuildBuilding();
@@ -5315,6 +5358,7 @@ class Game {
     }
     if (a.itemType === 'mine') this.mineLogic(a);
     else if (a.itemType === 'car') this.carLogic(a);
+    this.beltPush(a);
     if (a.noAutoT > 0) a.noAutoT--;
     if (a === this.player && a.goto === null) this.autoPickup(a);
     if (a.goto === null && a.control) {
@@ -5477,6 +5521,7 @@ class Game {
       this.updateTrains(dt);
       this.updateLasers(dt);
       this.updateElevators(dt);
+      this.updatePresses(dt);
       if (this.patchN('regen') && (this.regenT += dt) >= 3) {
         this.regenT = 0;
         if (this.player.hp < PLAYER_HP) this.player.hp = Math.min(PLAYER_HP, this.player.hp + this.patchN('regen'));
@@ -6682,6 +6727,96 @@ Object.assign(Game.prototype, {
   },
 });
 // =====================================================================
+// Factory: conveyor belts carry whatever stands on them, hydraulic presses
+// slam down from the ceiling on a cycle (a shudder warns first). Belts feed
+// Agents straight into the presses. Time stop halts the whole line.
+// =====================================================================
+const BELT_SPEED = 1.4;                          // world px per tick
+const PRESS_UP = 2.4, PRESS_WARN = 0.7, PRESS_SLAM = 0.12, PRESS_HOLD = 0.45, PRESS_RISE = 0.6;
+const PRESS_W = 30, PRESS_DMG = 24;
+
+Object.assign(Game.prototype, {
+  buildFactory() {
+    const def = this.mapDef();
+    this.belts = [];
+    this.presses = [];
+    const tileX = (b, i) => (b.bl + 1 + 6 * i) * GRID;
+    for (const s of def.belts || []) {
+      const b = BLOCKS[s.b || 0];
+      this.belts.push({ k: s.k, y: FLOOR_Y[s.k], x0: tileX(b, s.i), x1: tileX(b, s.i + s.n), dir: s.dir });
+    }
+    (def.presses || []).forEach((s, n) => {
+      const b = BLOCKS[s.b || 0];
+      this.presses.push({ k: s.k, x: tileX(b, s.i) + 24, y: FLOOR_Y[s.k], top: (slabRow(s.k - 1) + 1) * GRID, t: rand(0, PRESS_UP) + n * 0.4, hit: new Set() });
+    });
+  },
+  onBelt(x0, x1, k) { return (this.belts || []).some(b => (k === undefined || b.k === k) && x1 > b.x0 - 8 && x0 < b.x1 + 8); },
+
+  // Per tick, for every actor standing on a belt
+  beltPush(a) {
+    if (!this.belts || !this.belts.length || this.freezeT > 0 || !a.on_ground || a.type_name === 'fixed') return;
+    for (const b of this.belts) {
+      if (Math.abs(a.yp - b.y) > 1 || a.xp < b.x0 || a.xp > b.x1) continue;
+      a.xp += b.dir * BELT_SPEED * (this.bt.active ? 0.4 : 1);
+      return;
+    }
+  },
+
+  // Press cycle: up -> shudder -> slam -> hold -> rise
+  pressPhase(p) {
+    const c = p.t % (PRESS_UP + PRESS_WARN + PRESS_SLAM + PRESS_HOLD + PRESS_RISE);
+    if (c < PRESS_UP) return ['up', 0];
+    if (c < PRESS_UP + PRESS_WARN) return ['warn', 0];
+    let d = c - PRESS_UP - PRESS_WARN;
+    if (d < PRESS_SLAM) return ['slam', d / PRESS_SLAM];
+    d -= PRESS_SLAM;
+    if (d < PRESS_HOLD) return ['hold', 1];
+    return ['rise', 1 - (d - PRESS_HOLD) / PRESS_RISE];
+  },
+
+  updatePresses(dt) {
+    if (!this.presses || !this.presses.length || this.freezeT > 0) return;
+    dt *= this.bt.active ? 0.4 : 1;
+    const pl = this.player;
+    for (const p of this.presses) {
+      const before = this.pressPhase(p)[0];
+      p.t += dt;
+      const [ph] = this.pressPhase(p);
+      if (ph === 'warn' && before === 'up' && this.inView({ x: p.x - 20, y: p.top, w: 40, h: p.y - p.top }, 30)) this.audio.pressWarn();
+      if (ph === 'hold' && before === 'slam') {
+        p.hit.clear();
+        if (this.inView({ x: p.x - 20, y: p.top, w: 40, h: p.y - p.top }, 30)) { this.audio.pressSlam(); this.addShake(4); }
+        this.particles.dust(p.x - 12, p.y, 5); this.particles.dust(p.x + 12, p.y, 5);
+      }
+      if (ph !== 'slam' && ph !== 'hold') continue;
+      // Everyone under the head gets flattened and squeezed out to the side
+      for (const a of this.actors) {
+        if (a.removed || a.hp <= 0 || !a.isChar || p.hit.has(a)) continue;
+        if (Math.abs(a.xp - p.x) > PRESS_W / 2 + 4 || a.yp < p.top + 10 || a.yp > p.y + 2) continue;
+        p.hit.add(a);
+        const side = a.xp < p.x ? -1 : 1;
+        a.xp = p.x + side * (PRESS_W / 2 + 10);
+        this.particles.sparks(p.x, a.yp - 10, side, 10, '#ffd34d', 160);
+        a.hitEffect(side);
+        if (a === pl) {
+          if (a.shield > 0 || this.respawnTimer > 0) continue;
+          a.hp = Math.max(0, a.hp - Math.max(1, Math.round(PRESS_DMG * difficulty().dmg)));
+          this.combo = 0; this.hurt = 1; this.addShake(8); this.haptic('heavy');
+          pl.actorScan(tx('pressHit'));
+        } else {
+          a.shield = 0;
+          if (a.shieldHp > 0) this.breakShield(a);
+          a.hp -= a.variant === 'boss' ? Math.ceil((a.maxHp || a.hp) / 4) : a.hp;
+          if (a.hp <= 0) pl.actorScan(tx('pressKill'));
+        }
+        this.audio.hit(true);
+        this.resolveDamage(a, null, 10, side);
+        a.xs = side * 6; a.ys = -4; a.on_ground = false;
+      }
+    }
+  },
+});
+// =====================================================================
 // Secret rooms and traps
 //  - Secret room: a short stretch at the end of a floor sealed by a cracked
 //    wall. Only a blast opens it (bomb, mine, grenade); inside waits loot.
@@ -6740,7 +6875,7 @@ Object.assign(Game.prototype, {
       const k = choose(ks), y = FLOOR_Y[k + 1];
       const x = Math.round(rand(b.inL + 50, b.inR - 50));
       if (this.secrets.some(s => s.k === k && x > s.x0 - 40 && x < s.x1 + 40)) continue;
-      if (this.lasers.some(l => l.k === k && Math.abs(l.x - x) < 90) || this.nearShaft(x, 50) || this.nearRamp(k, x, x, 24)) continue;
+      if (this.lasers.some(l => l.k === k && Math.abs(l.x - x) < 90) || this.nearShaft(x, 50) || this.nearRamp(k, x, x, 24) || (this.presses || []).some(p => p.k === k + 1 && Math.abs(p.x - x) < 60)) continue;
       this.lasers.push({ x, k, y, top: (slabRow(k) + 1) * GRID, t: rand(0, LASER_ON + LASER_WARN + LASER_OFF), emp: 0, hitT: new Map() });
       i++;
     }
@@ -7075,6 +7210,19 @@ class Renderer {
         }
         g.fillStyle = '#18211d'; g.fillRect(x0, bottom - 9, iw, 9);
         g.fillStyle = '#2f3d37'; g.fillRect(x0, bottom - 10, iw, 1);
+      } else if (th.back === 'factory') {
+        // Brick walls, a pipe run with valves, grimy high windows and a hazard dado
+        for (let by = top + 2, row = 0; by < bottom - 12; by += 6, row++) {
+          for (let bx = x0 + (row % 2) * 6; bx < x1; bx += 12) { g.fillStyle = (bx + by) % 3 ? '#35281f' : '#3c2d23'; g.fillRect(bx, by, 11, 5); }
+        }
+        for (let wx = x0 + 40; wx + 30 < x1 - 20; wx += 110) {
+          g.fillStyle = 'rgba(255,200,120,0.08)'; g.fillRect(wx, top + 8, 30, 14);
+          g.fillStyle = '#1e1814'; g.fillRect(wx, top + 15, 30, 1); g.fillRect(wx + 15, top + 8, 1, 14);
+        }
+        g.fillStyle = '#5d6a6e'; g.fillRect(x0, top + 26, iw, 3);
+        g.fillStyle = '#7e8c91'; g.fillRect(x0, top + 26, iw, 1);
+        for (let vx = x0 + 70; vx < x1; vx += 150) { g.fillStyle = '#c8324a'; g.fillRect(vx - 3, top + 23, 7, 2); g.fillRect(vx, top + 24, 1, 4); }
+        g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x0, bottom - 10, iw, 10);
       } else if (th.back === 'garage') {
         // Low concrete deck: ducts under the ceiling, bay numbers, a painted wainscot, open-air gaps on the sides
         g.fillStyle = '#1b1d21'; g.fillRect(x0, top, iw, 6);
@@ -7265,6 +7413,12 @@ class Renderer {
       g.fillStyle = '#323d39'; g.fillRect(x0 + 140, bottom - 18, 84, 3);
       g.fillStyle = ROSA; g.fillText(def.id === 'plaza' ? tx('signPlaza') : tx('sign'), x0 + 182, top + 16);
       g.fillStyle = 'rgba(255,79,139,0.25)'; g.fillRect(x0 + 142, top + 28, 80, 1);
+    } else if (def.id === 'factory') {
+      // Loading dock: a roll-up door, pallets and the works sign
+      g.fillStyle = '#2b2520'; g.fillRect(mid - 50, top + 30, 100, hh - 30);
+      for (let y = top + 32; y < bottom; y += 4) { g.fillStyle = '#3a322a'; g.fillRect(mid - 48, y, 96, 2); }
+      for (const px of [x0 + 30, x1 - 70]) { g.fillStyle = '#6b5232'; g.fillRect(px, bottom - 6, 40, 2); g.fillRect(px, bottom - 2, 40, 2); g.fillRect(px + 2, bottom - 6, 3, 6); g.fillRect(px + 35, bottom - 6, 3, 6); }
+      g.fillStyle = '#ffb35a'; g.fillText(tx('signFactory'), mid, top + 14);
     } else if (def.id === 'garage') {
       for (let px = x0; px < x1; px += 30) { g.fillStyle = (px / 30) % 2 ? '#25282d' : '#292c31'; g.fillRect(px, top + 8, 29, hh - 8); }
       // Ticket booth and barrier arm, lane arrows on the floor
@@ -7323,6 +7477,18 @@ class Renderer {
       g.fillStyle = '#1a1f1e'; g.fillRect(x1 - 118, roofTop - 10, 4, 10); g.fillRect(x1 - 92, roofTop - 10, 4, 10);
       g.fillStyle = 'rgba(255,79,139,0.55)'; g.font = 'bold 9px monospace'; g.textBaseline = 'top';
       g.fillText('MATRİSK', x1 - 120, roofTop - 44);
+    } else if (kind === 'factory') {
+      // Sawtooth skylights and two smoking chimneys
+      for (let sx = x0 + 10; sx + 30 < x1 - 10; sx += 36) {
+        g.fillStyle = '#3a332c'; g.beginPath(); g.moveTo(sx, roofTop); g.lineTo(sx + 30, roofTop); g.lineTo(sx + 30, roofTop - 14); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(255,210,140,0.18)'; g.fillRect(sx + 27, roofTop - 13, 3, 12);
+      }
+      for (const cx2 of [x0 + 60, x1 - 80]) {
+        g.fillStyle = '#4a3328'; g.fillRect(cx2, roofTop - 90, 16, 90);
+        for (let y = roofTop - 86; y < roofTop; y += 6) { g.fillStyle = '#3e2a21'; g.fillRect(cx2, y, 16, 1); }
+        g.fillStyle = '#c8324a'; g.fillRect(cx2, roofTop - 80, 16, 3);
+        g.fillStyle = 'rgba(120,110,105,0.25)'; g.beginPath(); g.arc(cx2 + 10, roofTop - 100, 10, 0, Math.PI * 2); g.arc(cx2 + 20, roofTop - 112, 13, 0, Math.PI * 2); g.fill();
+      }
     } else if (kind === 'garage') {
       // Open top deck: lamp posts and a big P sign
       for (let px = x0 + 50; px < x1 - 40; px += 130) {
@@ -7483,6 +7649,7 @@ class Renderer {
   // Dark curtain over sealed secret rooms, and the laser gates
   drawTraps(g, game, cx, cy) {
     this.drawLifts(g, game, cx, cy);
+    this.drawBelts(g, game, cx, cy);
     for (const s of game.secrets || []) {
       if (s.open || s.x1 < cx || s.x0 > cx + VIEW_W) continue;
       g.fillStyle = '#0a0b0c'; g.fillRect(s.x0, s.top, s.x1 - s.x0, s.y - s.top);
@@ -8547,6 +8714,7 @@ class Renderer {
       }
     }
     if (game.trains && game.trains.length) this.drawTrains(wg, game, cx, cy);
+    if (game.presses && game.presses.length) this.drawPresses(wg, game, cx, cy);
     this.drawParticles(wg, game.particles.list);
     this.drawHints(wg, game);
     wg.setTransform(1, 0, 0, 1, 0, 0);
@@ -9156,6 +9324,57 @@ Renderer.prototype.drawRoadCar = function (g, tr, bot) {
   g.fillStyle = 'rgba(220,225,232,0.3)';
   for (let i = 0; i < 4; i++) g.fillRect(-30 - i * 10, -16 + i * 4, -16, 1);
   g.restore();
+};
+
+// Conveyor belts (under the actors) and press heads (over them)
+Renderer.prototype.drawBelts = function (g, game, cx, cy) {
+  const run = game.freezeT > 0 ? 0 : this.time * BELT_SPEED * FPS;
+  for (const b of game.belts || []) {
+    const fy = b.y + 5 + TY;
+    if (b.x1 < cx - 10 || b.x0 > cx + VIEW_W + 10 || fy < cy - 10 || fy > cy + VIEW_H + 20) continue;
+    const w = b.x1 - b.x0;
+    g.fillStyle = '#16181b'; g.fillRect(b.x0, fy - 4, w, 5);
+    g.fillStyle = '#2b2e33'; g.fillRect(b.x0, fy - 4, w, 1);
+    // Chevrons slide along with the belt
+    g.save(); g.beginPath(); g.rect(b.x0 + 3, fy - 4, w - 6, 5); g.clip();
+    const off = ((run * b.dir) % 12 + 12) % 12;
+    g.fillStyle = 'rgba(255,190,80,0.55)';
+    for (let x = b.x0 - 12 + off; x < b.x1 + 12; x += 12) {
+      if (b.dir > 0) { g.fillRect(x, fy - 3, 2, 1); g.fillRect(x + 1, fy - 2, 2, 1); g.fillRect(x, fy - 1, 2, 1); }
+      else { g.fillRect(x + 1, fy - 3, 2, 1); g.fillRect(x, fy - 2, 2, 1); g.fillRect(x + 1, fy - 1, 2, 1); }
+    }
+    g.restore();
+    // End rollers and legs
+    g.fillStyle = '#4a4f57';
+    for (const x of [b.x0 + 2, b.x1 - 2]) { g.beginPath(); g.arc(x, fy - 2, 3, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = '#d9a531'; g.fillRect(b.x0, fy + 1, 4, 2); g.fillRect(b.x1 - 4, fy + 1, 4, 2);
+  }
+};
+
+Renderer.prototype.drawPresses = function (g, game, cx, cy) {
+  const blink = Math.floor(this.time * 10) % 2 === 0;
+  for (const p of game.presses || []) {
+    if (p.x < cx - 30 || p.x > cx + VIEW_W + 30 || p.y < cy - 10 || p.top > cy + VIEW_H + 10) continue;
+    const [ph, k] = game.pressPhase(p);
+    const top = p.top + TY, fy = p.y + 5 + TY, travel = fy - top - 10 - 16;
+    const ext = ph === 'slam' ? k : ph === 'hold' ? 1 : ph === 'rise' ? k : 0;
+    const shake = ph === 'warn' && game.freezeT <= 0 ? (blink ? 1 : -1) : 0;
+    const hy = Math.round(top + 10 + ext * travel) + shake;
+    // Housing on the ceiling with a warning lamp
+    g.fillStyle = '#2a2d31'; g.fillRect(p.x - 22, top, 44, 10);
+    g.fillStyle = '#3d4248'; g.fillRect(p.x - 22, top + 9, 44, 1);
+    g.fillStyle = ph === 'warn' || ph === 'slam' || ph === 'hold' ? (blink ? '#ff3b4f' : '#5c1a22') : '#36d17a';
+    g.fillRect(p.x + 14, top + 3, 4, 4);
+    // Twin piston rods
+    g.fillStyle = '#9aa1ab'; g.fillRect(p.x - 10, top + 10, 3, hy - top - 10); g.fillRect(p.x + 7, top + 10, 3, hy - top - 10);
+    // Head with hazard stripes
+    g.fillStyle = '#3b3f45'; g.fillRect(p.x - PRESS_W / 2, hy, PRESS_W, 16);
+    for (let i = 0; i < PRESS_W; i += 6) { g.fillStyle = (i / 6) % 2 ? '#1c1a16' : '#d9a531'; g.fillRect(p.x - PRESS_W / 2 + i, hy + 12, 6, 4); }
+    g.fillStyle = '#5a5f66'; g.fillRect(p.x - PRESS_W / 2, hy, PRESS_W, 2);
+    // Danger zone marking on the floor
+    g.fillStyle = ph === 'warn' && blink ? 'rgba(255,59,79,0.5)' : 'rgba(217,165,49,0.35)';
+    g.fillRect(p.x - PRESS_W / 2, fy - 1, PRESS_W, 2);
+  }
 };
 
 // =====================================================================
