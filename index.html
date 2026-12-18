@@ -606,9 +606,13 @@ const blockAt = x => BLOCKS.find(b => x > b.inL && x < b.inR) || null;
 const floorIndex = y => FLOOR_Y.indexOf(y);
 // A random spot to stand on: some block's floor (or its lobby on the street)
 function randomSpot(margin = 30) {
-  const b = choose(BLOCKS);
-  const k = randInt(b.k0, SLABS);
-  return { b, x: b.inL + margin + Math.round(rand(0, 1) * Math.max(0, b.inR - b.inL - 2 * margin)), y: FLOOR_Y[k] };
+  for (let i = 0; ; i++) {
+    const b = choose(BLOCKS);
+    const k = randInt(b.k0, SLABS);
+    const s = { b, x: b.inL + margin + Math.round(rand(0, 1) * Math.max(0, b.inR - b.inL - 2 * margin)), y: FLOOR_Y[k] };
+    // Sealed secret rooms stay untouched (SECRET_ZONES lives in secrets.js)
+    if (i > 8 || !SECRET_ZONES.some(z => !z.open && Math.abs(s.y - z.y) < 4 && s.x > z.x0 - 4 && s.x < z.x1 + 4)) return s;
+  }
 }
 
 const TILE_HP = 40;
@@ -750,6 +754,8 @@ const ITEM_DEFS = {
   // Land mine laid by Neox: arms after a moment, goes off under the first enemy
   mine:    { kind: 'mine', name: 'MAYIN', hp: 3, box: [10, 4] },
   // Box of mines lying around: walking over it fills the mine slot
+  stopkit: { kind: 'bag', bag: 'stop', n: 1, name: 'ZAMAN ÇİPİ', hp: 5, box: [10, 10] },
+  wipekit: { kind: 'bag', bag: 'wipe', n: 1, name: 'TEMİZLİK ÇİPİ', hp: 5, box: [10, 10] },
   mines:   { kind: 'bag', bag: 'mine', n: 2, name: 'MAYIN KUTUSU', hp: 5, box: [12, 8] },
   // Repair kit: makes the floors around Neox whole again and can stop a collapse
   repair:  { kind: 'repair', name: 'TAMİR KİTİ', hp: 5, box: [14, 10] },
@@ -968,6 +974,7 @@ setMapGeometry(MAPS[0]);
 // =====================================================================
 const STRINGS = {
   tr: {
+    secretHint: 'Çatlak duvar… bomba lazım', secretFound: 'GİZLİ ODA!', laserHint: 'Lazer! Kapalıyken geç · EMP söndürür',
     trainWarn: '⚠ TREN GELİYOR! RAYLARDAN ÇIK', trainKill: 'TREN ÇARPTI!', signMetro: 'METRO', railsLbl: 'RAYLAR',
     mapselTitle: 'HARİTA', modeTour: 'SIRAYLA', modeRandom: 'KARIŞIK', modeSingle: 'SADECE BU',
     modeNote_tour: 'Her Komutandan sonra sıradaki binaya geçilir.', modeNote_random: 'Her Komutandan sonra rastgele başka bir bina.', modeNote_single: 'Hep bu binada kalınır; her turda bina yenilenir.',
@@ -1022,6 +1029,7 @@ const STRINGS = {
     tipHealT: 'Yeşil çantalar can verir: üstünden geç', tipHealK: 'Yeşil çantalar can verir: üstünden geç',
   },
   en: {
+    secretHint: 'Cracked wall… needs a bomb', secretFound: 'SECRET ROOM!', laserHint: 'Laser! Cross when it is off · EMP kills it',
     trainWarn: '⚠ TRAIN COMING! GET OFF THE RAILS', trainKill: 'HIT BY THE TRAIN!', signMetro: 'METRO', railsLbl: 'RAILS',
     mapselTitle: 'MAP', modeTour: 'IN TURN', modeRandom: 'SHUFFLE', modeSingle: 'ONLY THIS',
     modeNote_tour: 'After each Commander, on to the next building.', modeNote_random: 'After each Commander, a random other building.', modeNote_single: 'Stay in this building; it is rebuilt every round.',
@@ -3521,7 +3529,7 @@ function aiComputer(a) {
       for (const t of game.actors) {
         if (t.team !== TEAM_NONE || t.type_name === 'fixed' || t.type_name === 'heal' || t.type_name === 'repair' || !t.type_name) continue;
         if (t.type_name !== 'weapon' && t.type_name !== 'carry') continue;
-        if (t.body_type === 0 || t.hp <= 0 || !t.on_ground || t.removed) continue;
+        if (t.body_type === 0 || t.hp <= 0 || !t.on_ground || t.removed || t.hidden) continue;
         let d = Math.hypot(a.xp - t.xp, a.yp - t.yp);
         if (t.type_name === 'weapon') d /= 2;
         if (d < bd) { bd = d; best = t; }
@@ -4074,6 +4082,7 @@ class Game {
     setMapGeometry(def);
     this.map.reset(def);
     this.resetTrains();
+    this.buildSecrets();
     if (this.renderer.bgMap !== def.id) this.renderer.rebuildBuilding();
     this.actors = [];
     this.toAdd = [];
@@ -4099,6 +4108,8 @@ class Game {
     this.tipTimer = 0; this.tipGap = 1.2; this.hideTip();
     this.ramp = { frame: 0, total: 0 };
     this.populate();
+    this.flushAdds();
+    this.stockSecrets();
     this.flushAdds();
     const p = this.player;
     this.cam = { x: 0, y: 0, px: 0, py: 0 };
@@ -4308,7 +4319,8 @@ class Game {
         if (id < 0) continue;
         const t = map.tiles[id];
         if (t.hp <= 0 || a.check_dam_tile.has(id)) continue;
-        map.tileBreak(id, solid, a.dam_hp);
+        if (t.kind === 'secret') this.hitSecret(a, t);
+        else map.tileBreak(id, solid, a.dam_hp);
         a.check_dam_tile.add(id);
         if (a.dam_tile === 1 && !a.is_heavy) {
           if (right) a.xp = c * GRID - (a.face === 1 ? box.x + box.w + 1 : -box.x + 1);
@@ -4426,6 +4438,7 @@ class Game {
     this.particles.sparks(x, y - 16, -1, 14, '#9fe8ff', 160);
     this.audio.emp();
     this.addShake(5);
+    this.empLasers(x, y);
     for (const t of this.actors) {
       if (t.removed || t.hp <= 0 || (team !== TEAM_NONE && t.team === team)) continue;
       if (Math.abs(t.xp - x) > 120 || Math.abs(t.yp - y) > 56) continue;
@@ -5350,6 +5363,7 @@ class Game {
       this.updateBuilding(dt);
       this.updateCalm(dt);
       this.updateTrains(dt);
+      this.updateLasers(dt);
       if (this.patchN('regen') && (this.regenT += dt) >= 3) {
         this.regenT = 0;
         if (this.player.hp < PLAYER_HP) this.player.hp = Math.min(PLAYER_HP, this.player.hp + this.patchN('regen'));
@@ -6054,7 +6068,7 @@ Object.assign(Game.prototype, {
     const carrying = ITEM_DEFS[p.weapon.type].kind === 'carry';
     for (const t of this.actors) {
       if (t === p || t.removed || t.hp <= 0 || t.body_type === 0 || !t.calc_body || t.itemType === undefined) continue;
-      if (t.team !== TEAM_NONE || (t.alpha !== undefined && t.alpha < 1) || t.noAutoT > 0) continue;
+      if (t.team !== TEAM_NONE || (t.alpha !== undefined && t.alpha < 1) || t.noAutoT > 0 || t.hidden) continue;
       if (!rectsOverlap(t.calc_body, p.calc_body)) continue;
       if (this.takeItem(p, t, carrying)) return;
     }
@@ -6366,6 +6380,169 @@ Object.assign(Game.prototype, {
       this.audio.hit(true);
       this.resolveDamage(a, null, 10, dir);
       a.xs = dir * 13; a.ys = -6; a.on_ground = false;
+    }
+  },
+});
+// =====================================================================
+// Secret rooms and traps
+//  - Secret room: a short stretch at the end of a floor sealed by a cracked
+//    wall. Only a blast opens it (bomb, mine, grenade); inside waits loot.
+//  - Laser gate: a beam from ceiling to floor that cycles on and off with a
+//    short flicker before it fires. It burns anyone walking through, Agents too.
+//    An EMP shuts it down for a while; time stop powers it down.
+// =====================================================================
+const SECRET_ZONES = [];                    // closed rooms: kept clear of random spawns
+const SECRET_W = 9;                         // cells between the outer wall and the cracked wall
+const LASER_ON = 1.6, LASER_WARN = 0.7, LASER_OFF = 2.1, LASER_DMG = 12, LASER_EMP = 8;
+const SECRET_LOOT = ['stopkit', 'wipekit', 'mines', 'heal'];
+
+TILE_KINDS.secret = { w: 1, h: 8, layout: s => (s < 3 ? ['2', '2', '2', '2', '2', '2', '2', '2'] : ['0', '0', '0', '0', '0', '0', '0', '0']) };
+
+Object.assign(Game.prototype, {
+  // Storeys that can hold a room or a trap: not the roof, not the lobby, not a rail level
+  trapStoreys(b) {
+    const rails = this.mapDef().tracks || [];
+    const out = [];
+    for (let k = b.k0 + 1; k < SLABS - 1; k++) if (!rails.includes(k)) out.push(k);
+    return out;
+  },
+
+  buildSecrets() {
+    const def = this.mapDef(), map = this.map;
+    SECRET_ZONES.length = 0;
+    this.secrets = [];
+    this.lasers = [];
+    this.secretHinted = false;
+    const blocks = BLOCKS.filter(b => b.br - b.bl - 1 >= 30);
+    if (!blocks.length) return;
+    const used = new Set();
+    // One or two secret rooms per building
+    const nRooms = Math.random() < 0.5 ? 1 : 2;
+    for (let i = 0; i < nRooms; i++) {
+      const b = choose(blocks), ks = this.trapStoreys(b).filter(k => !used.has(b.bl * 100 + k));
+      if (!ks.length) continue;
+      const k = choose(ks), side = Math.random() < 0.5 ? -1 : 1;
+      if (BRIDGES.some(g => g.k === k + 1)) continue;   // bridge doors sit at the floor ends
+      used.add(b.bl * 100 + k);
+      const col = side < 0 ? b.bl + SECRET_W : b.br - SECRET_W;
+      const top = slabRow(k) + 1;
+      const t = map.addTile('secret', col, top);
+      const x0 = side < 0 ? b.inL : (col + 1) * GRID, x1 = side < 0 ? col * GRID : b.inR;
+      const s = { k, side, tile: t, x0, x1, y: FLOOR_Y[k + 1], top: top * GRID, open: false, loot: [] };
+      this.secrets.push(s);
+      SECRET_ZONES.push(s);
+    }
+    // Two to four laser gates, away from secret walls and floor ends
+    const nLasers = clamp(1 + Math.floor(this.level / 3) + randInt(0, 1), 2, 4);
+    for (let i = 0, tries = 0; i < nLasers && tries < 30; tries++) {
+      const b = choose(blocks), ks = this.trapStoreys(b);
+      if (!ks.length) continue;
+      const k = choose(ks), y = FLOOR_Y[k + 1];
+      const x = Math.round(rand(b.inL + 110, b.inR - 110));
+      if (this.secrets.some(s => s.k === k && x > s.x0 - 40 && x < s.x1 + 40)) continue;
+      if (this.lasers.some(l => l.k === k && Math.abs(l.x - x) < 90)) continue;
+      this.lasers.push({ x, k, y, top: (slabRow(k) + 1) * GRID, t: rand(0, LASER_ON + LASER_WARN + LASER_OFF), emp: 0, hitT: new Map() });
+      i++;
+    }
+  },
+
+  // After furnishing: push stray furniture out of sealed rooms, then stock them
+  stockSecrets() {
+    for (const s of this.secrets) {
+      for (const a of this.actors) {
+        if (a.removed || a === this.player || Math.abs(a.yp - s.y) > 4 || a.xp < s.x0 || a.xp > s.x1) continue;
+        a.xp = s.side < 0 ? s.x1 + 20 : s.x0 - 20;
+      }
+      const mid = (s.x0 + s.x1) / 2, w = s.x1 - s.x0;
+      const types = [choose(['stopkit', 'wipekit']), Math.random() < 0.6 ? WEAPONS[randInt(3, 5)] : choose(SECRET_LOOT)];
+      types.forEach((type, i) => {
+        const it = this.spawnItem(type, Math.round(mid + (i - 0.5) * w * 0.4), s.y, s.side);
+        it.hidden = true;
+        s.loot.push(it);
+      });
+    }
+  },
+
+  inSecretZone(x, y) {
+    return SECRET_ZONES.some(s => !s.open && Math.abs(y - s.y) < 4 && x > s.x0 - 4 && x < s.x1 + 4);
+  },
+
+  // Something hit a cracked wall: only blasts break it
+  hitSecret(a, t) {
+    const s = this.secrets.find(q => q.tile === t);
+    if (!s || s.open) return;
+    if (a.exploding) { this.openSecret(s); return; }
+    this.particles.sparks((t.col + 0.5) * GRID, a.yp - 20, -a.face, 3, '#b9b2a5', 70);
+    this.audio.block();
+    const p = this.player;
+    if ((a === p || a.spawner === p) && !this.secretHinted) { this.secretHinted = true; p.actorScan(tx('secretHint')); }
+  },
+
+  openSecret(s) {
+    s.open = true;
+    const map = this.map, t = s.tile;
+    t.hp = 0; map.applyTile(t); t.fixedGap = true;
+    const x = (t.col + 0.5) * GRID, y = s.y - 30;
+    this.particles.debris(x, y, 18, ['#8d8678', '#6e685c', '#4c4840'], 140);
+    this.particles.smoke(x, y, 10, 6);
+    this.tileSound(t, 'rocks');
+    for (const it of s.loot) it.hidden = false;
+    const p = this.player;
+    this.earn(15, (s.x0 + s.x1) / 2, s.y - 30);
+    p.score += 150;
+    this.setBanner(tx('secretFound'), null, 2);
+    this.audio.coin();
+    this.audio.bossDown();
+    this.haptic('heavy');
+  },
+
+  // ---------- laser gates ----------
+  laserPhase(l) {
+    const c = l.t % (LASER_ON + LASER_WARN + LASER_OFF);
+    if (l.emp > 0 || this.freezeT > 0) return 'down';
+    if (c < LASER_OFF) return 'off';
+    if (c < LASER_OFF + LASER_WARN) return 'warn';
+    return 'on';
+  },
+
+  updateLasers(dt) {
+    if (!this.lasers || !this.lasers.length) return;
+    dt *= this.bt.active ? 0.4 : 1;
+    const p = this.player;
+    for (const l of this.lasers) {
+      if (l.emp > 0) l.emp = Math.max(0, l.emp - dt);
+      if (this.freezeT > 0) continue;
+      l.t += dt;
+      for (const [a, cd] of l.hitT) { if (cd - dt <= 0) l.hitT.delete(a); else l.hitT.set(a, cd - dt); }
+      if (this.laserPhase(l) !== 'on') continue;
+      for (const a of this.actors) {
+        if (a.removed || a.hp <= 0 || !a.isChar || l.hitT.has(a)) continue;
+        if (Math.abs(a.xp - l.x) > 7 || a.yp < l.top + 10 || a.yp > l.y + 2) continue;
+        l.hitT.set(a, 0.7);
+        const dir = a.xs > 0.5 ? -1 : a.xs < -0.5 ? 1 : (a.xp < l.x ? -1 : 1);
+        this.particles.sparks(l.x, a.yp - 22, dir, 8, '#ff5a6e', 140);
+        if (a === p) {
+          if (a.shield > 0 || this.respawnTimer > 0) continue;
+          a.hp = Math.max(0, a.hp - Math.max(1, Math.round(LASER_DMG * difficulty().dmg)));
+          this.combo = 0;
+          this.hurt = Math.min(1, this.hurt + 0.6);
+          this.addShake(4);
+          this.haptic('medium');
+          if (!this.laserHinted) { this.laserHinted = true; p.actorScan(tx('laserHint')); }
+        } else {
+          a.hp = Math.max(0, a.hp - (a.variant === 'boss' ? 4 : 8));
+        }
+        a.hitEffect(dir);
+        this.audio.block();
+        this.resolveDamage(a, null, 6, dir);
+        a.xs = dir * 7; a.ys = -3; a.on_ground = false;
+      }
+    }
+  },
+
+  empLasers(x, y) {
+    for (const l of this.lasers || []) {
+      if (Math.abs(l.x - x) < 130 && Math.abs(l.y - y) < 60) l.emp = LASER_EMP;
     }
   },
 });
@@ -6831,6 +7008,7 @@ class Renderer {
       else if (t.kind === 'bridge') this.drawBridge(g, t, x, y, w, st);
       else if (t.kind === 'wall') this.drawWallTile(g, t, x, y, st);
       else if (t.kind === 'door') this.drawDoor(g, t, x, y, st);
+      else if (t.kind === 'secret') this.drawSecretWall(g, t, x, y, st);
       else this.drawDecor(g, t, x, y, st);
     }
   }
@@ -6881,6 +7059,53 @@ class Renderer {
     g.stroke();
     g.fillStyle = '#2c3134'; g.fillRect(x, y + 9, w, 1);
     if (st > 0) { g.fillStyle = 'rgba(255,79,139,0.75)'; for (let k = 0; k < st * 2; k++) g.fillRect(x + 6 + k * 9, y + 1, 1, 3); }
+  }
+
+  // Cracked partition: looks like plain plaster with a few hairline cracks
+  drawSecretWall(g, t, x, y, st) {
+    if (st >= 3) {
+      g.fillStyle = '#3c3a35'; g.fillRect(x, y + t.h * GRID - 3, GRID, 3);
+      g.fillStyle = '#56524a'; g.fillRect(x + 1, y + t.h * GRID - 5, 3, 2); g.fillRect(x + 5, y + t.h * GRID - 4, 2, 1);
+      return;
+    }
+    const th = this.theme, h = t.h * GRID;
+    g.fillStyle = th.outer; g.fillRect(x, y, GRID, h);
+    g.fillStyle = th.outerTop; g.fillRect(x, y, 1, h);
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(x + GRID - 1, y, 1, h);
+    g.fillStyle = 'rgba(0,0,0,0.55)';
+    const r = prng(t.seed);
+    let cy = y + 10 + Math.floor(r() * 10);
+    for (let i = 0; i < 6; i++) { const cx = x + 2 + Math.floor(r() * 4); g.fillRect(cx, cy, 1, 3); g.fillRect(cx + 1, cy + 3, 1, 2); cy += 5 + Math.floor(r() * 4); }
+  }
+
+  // Dark curtain over sealed secret rooms, and the laser gates
+  drawTraps(g, game, cx, cy) {
+    for (const s of game.secrets || []) {
+      if (s.open || s.x1 < cx || s.x0 > cx + VIEW_W) continue;
+      g.fillStyle = '#0a0b0c'; g.fillRect(s.x0, s.top, s.x1 - s.x0, s.y - s.top);
+      g.fillStyle = 'rgba(255,255,255,0.03)';
+      for (let yy = s.top + 6; yy < s.y; yy += 9) g.fillRect(s.x0, yy, s.x1 - s.x0, 1);
+    }
+    const blink = Math.floor(this.time * 14) % 2 === 0;
+    for (const l of game.lasers || []) {
+      if (l.x < cx - 10 || l.x > cx + VIEW_W + 10 || l.y < cy - 10 || l.top > cy + VIEW_H) continue;
+      const ph = game.laserPhase(l), h = l.y - l.top;
+      // Emitters on the ceiling and the floor
+      g.fillStyle = '#1a1c20'; g.fillRect(l.x - 4, l.top, 8, 5); g.fillRect(l.x - 4, l.y - 4, 8, 4);
+      g.fillStyle = ph === 'down' ? '#3a4048' : ph === 'off' ? '#5c2a30' : '#ff3b4f';
+      g.fillRect(l.x - 1, l.top + 4, 2, 2); g.fillRect(l.x - 1, l.y - 5, 2, 1);
+      if (ph === 'down') {
+        if (l.emp > 0 && blink) { g.fillStyle = '#9fe8ff'; g.fillRect(l.x - 3, l.top + 6, 1, 1); g.fillRect(l.x + 2, l.y - 6, 1, 1); }
+        continue;
+      }
+      if (ph === 'warn') {
+        if (blink) { g.fillStyle = 'rgba(255,59,79,0.45)'; g.fillRect(l.x, l.top + 5, 1, h - 9); }
+      } else if (ph === 'on') {
+        g.fillStyle = 'rgba(255,59,79,0.22)'; g.fillRect(l.x - 3, l.top + 5, 7, h - 9);
+        g.fillStyle = '#ff3b4f'; g.fillRect(l.x - 1, l.top + 5, 3, h - 9);
+        g.fillStyle = '#ffd0d6'; g.fillRect(l.x, l.top + 5, 1, h - 9);
+      }
+    }
   }
 
   drawWallTile(g, t, x, y, st) {
@@ -7601,6 +7826,19 @@ class Renderer {
         g.fillRect(-1, -5, 2, 1);
         break;
       }
+      case 'stopkit':
+      case 'wipekit': {
+        // Power chips: a glowing card with the stopwatch or the wave rings
+        const bob = a ? Math.sin(this.time * 4 + a.uid) * 0.8 : 0;
+        g.translate(0, -bob - 1);
+        const col = type === 'stopkit' ? '#c9a7ff' : '#ff9cbf';
+        g.fillStyle = type === 'stopkit' ? 'rgba(201,167,255,0.25)' : 'rgba(255,156,191,0.25)'; g.fillRect(-7, -12, 14, 13);
+        g.fillStyle = '#1c1a24'; g.fillRect(-5, -10, 10, 10);
+        g.fillStyle = col; g.fillRect(-5, -10, 10, 1); g.fillRect(-5, -1, 10, 1); g.fillRect(-5, -10, 1, 10); g.fillRect(4, -10, 1, 10);
+        if (type === 'stopkit') { g.fillRect(-2, -8, 4, 4); g.fillStyle = '#fff'; g.fillRect(-0.5, -8, 1, 2); g.fillRect(0, -6, 2, 1); }
+        else { g.fillRect(-3, -7, 6, 1); g.fillRect(-3, -3, 6, 1); g.fillRect(-3, -7, 1, 5); g.fillRect(2, -7, 1, 5); g.fillStyle = '#fff'; g.fillRect(-1, -5, 2, 1); }
+        break;
+      }
       case 'mines': {
         const bob = a ? Math.sin(this.time * 4 + a.uid) * 0.8 : 0;
         g.translate(0, -bob);
@@ -7850,12 +8088,13 @@ class Renderer {
     wg.drawImage(this.bg, cx, cy, VIEW_W, VIEW_H, 0, 0, VIEW_W, VIEW_H);
     wg.translate(-cx, -cy);
     this.drawTiles(wg, { x: cx, y: cy });
+    this.drawTraps(wg, game, cx, cy);
 
     // Actors back to front: scenery, items, bodies, characters, the player, shots
     const inView = (x, y) => x > cx - 60 && x < cx + VIEW_W + 60 && y > cy - 40 && y < cy + VIEW_H + 90;
     const layers = [[], [], [], [], []];
     for (const a of game.actors) {
-      if (a.removed) continue;
+      if (a.removed || a.hidden) continue;
       if (a.kind === 'bullet' || a.kind === 'plasma' || a.kind === 'drone') layers[4].push(a);
       else if (a === game.player) layers[3].push(a);
       else if (a.isChar) layers[a.hp > 0 ? 2 : 1].push(a);
