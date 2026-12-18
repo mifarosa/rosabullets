@@ -53,14 +53,14 @@
   .hidden { display: none !important; }
   #logo { width: min(88vw, 620px); image-rendering: pixelated; margin-bottom: clamp(6px, 3vmin, 26px); }
   /* Map choice */
-  #mapCards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(94vw, 520px); }
+  #mapCards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: min(94vw, 560px); }
   .mcard { font: inherit; padding: 4px; border: 2px solid #3a3f42; border-radius: 6px; background: #1d2022; color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
   .mcard canvas { width: 100%; aspect-ratio: 5 / 3; image-rendering: pixelated; border-radius: 3px; }
-  .mcard span { font-size: 12px; font-weight: bold; letter-spacing: 0.05em; }
+  .mcard span { font-size: 11px; text-align: center; line-height: 1.15; font-weight: bold; letter-spacing: 0.05em; }
   .mcard.on { border-color: var(--rosa); box-shadow: 0 0 0 2px rgba(255, 79, 139, 0.35); }
   #modeSeg button { min-width: 6.5em; }
   @media (orientation: landscape) and (max-height: 600px) {
-    #mapCards { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(96vw, 760px); }
+    #mapCards { grid-template-columns: repeat(5, minmax(0, 1fr)); width: min(96vw, 860px); }
     #mapsel h2 { margin: 0; }
   }
   /* Bag slots along the bottom */
@@ -931,6 +931,34 @@ const MAPS = [
       game.spawnItem('trash', 60, STREET_Y, 1);
     },
   },
+  {
+    // Two rail levels cross the station: trains tear through every so often
+    id: 'metro', tr: 'METRO İSTASYONU', en: 'METRO STATION',
+    bl: 8, br: 99, slabs: 8, roofRow: 26,
+    tracks: [2, 5],
+    noWall: k => k === 2 || k === 5,
+    carries: ['trash', 'chair', 'plant', 'chair2'],
+    theme: {
+      wall: ['#1c2026', '#23282f'], lobby: ['#1d2127', '#262b33'], back: 'metro',
+      slab: '#33373d', slabTop: '#5b6068', roofTop: '#666b73', slabDark: '#26292e',
+      outer: '#363b42', outerTop: '#575d66', column: ['#2c3037', '#3a3f47', '#1f2227'],
+      light: 'rgba(255,240,200,0.12)', lamp: '#fff1cf', label: 'rgba(255,210,90,0.6)', sky: [18, 18, 24],
+      roof: 'metro', decor: 'screen',
+    },
+    furnish(game) {
+      const w = IN_R - IN_L, rails = new Set(this.tracks.map(k => k + 1));
+      for (let k = 1; k < SLABS; k++) {
+        if (rails.has(k)) continue;   // nothing left lying on the rails
+        const y = FLOOR_Y[k];
+        if (k % 2 === 0) { game.spawnItem('chair2', IN_L + Math.round(w * 0.3), y, 1); game.spawnItem('chair2', IN_L + Math.round(w * 0.34), y, 1); }
+        if (k % 3 === 1) game.spawnItem('trash', IN_L + Math.round(w * 0.62), y, 1);
+        if (k % 2 === 1) game.spawnItem('plant', IN_L + Math.round(w * 0.85), y, -1);
+      }
+      game.spawnItem('trash', IN_L + 50, STREET_Y, 1);
+      game.spawnItem('plant', IN_R - 40, STREET_Y, -1);
+      game.spawnItem('chair', IN_L + Math.round(w * 0.45), STREET_Y, 1);
+    },
+  },
 ];
 const mapName = m => (SETTINGS.lang === 'en' ? m.en : m.tr);
 setMapGeometry(MAPS[0]);
@@ -940,6 +968,7 @@ setMapGeometry(MAPS[0]);
 // =====================================================================
 const STRINGS = {
   tr: {
+    trainWarn: '⚠ TREN GELİYOR! RAYLARDAN ÇIK', trainKill: 'TREN ÇARPTI!', signMetro: 'METRO', railsLbl: 'RAYLAR',
     mapselTitle: 'HARİTA', modeTour: 'SIRAYLA', modeRandom: 'KARIŞIK', modeSingle: 'SADECE BU',
     modeNote_tour: 'Her Komutandan sonra sıradaki binaya geçilir.', modeNote_random: 'Her Komutandan sonra rastgele başka bir bina.', modeNote_single: 'Hep bu binada kalınır; her turda bina yenilenir.',
     tacticTitle: 'TAKTİK GÖRÜNÜM · ZAMAN DONDU', tacticHintT: 'Sürükle: etrafa bak · harita tuşu: devam', tacticHintK: 'Oklar: etrafa bak · M: devam',
@@ -993,6 +1022,7 @@ const STRINGS = {
     tipHealT: 'Yeşil çantalar can verir: üstünden geç', tipHealK: 'Yeşil çantalar can verir: üstünden geç',
   },
   en: {
+    trainWarn: '⚠ TRAIN COMING! GET OFF THE RAILS', trainKill: 'HIT BY THE TRAIN!', signMetro: 'METRO', railsLbl: 'RAILS',
     mapselTitle: 'MAP', modeTour: 'IN TURN', modeRandom: 'SHUFFLE', modeSingle: 'ONLY THIS',
     modeNote_tour: 'After each Commander, on to the next building.', modeNote_random: 'After each Commander, a random other building.', modeNote_single: 'Stay in this building; it is rebuilt every round.',
     tacticTitle: 'TACTICAL VIEW · TIME FROZEN', tacticHintT: 'Drag: look around · map button: resume', tacticHintK: 'Arrows: look around · M: resume',
@@ -2112,6 +2142,19 @@ class AudioEngine {
     this.tone({ freq: 1800, freqEnd: 60, dur: 0.7, gain: 0.3 });
     this.tone({ type: 'square', freq: 120, freqEnd: 40, dur: 0.5, gain: 0.12, lowpass: 900 });
     for (let i = 0; i < 6; i++) this.noiseBurst({ dur: 0.04, type: 'highpass', freq: 5000, gain: 0.25, start: 0.05 + i * 0.06 });
+  }
+  // Metro: a two-tone platform chime, then the train's roar and wheel clatter
+  trainWarn() {
+    if (!this.ok('trainWarn', 1)) return;
+    [0, 0.5, 1.0, 1.5].forEach((t, i) => this.tone({ type: 'square', freq: i % 2 ? 587 : 784, dur: 0.32, gain: 0.08, start: t, lowpass: 2600 }));
+  }
+  trainPass() {
+    if (!this.ok('trainPass', 1)) return;
+    this.tone({ type: 'sawtooth', freq: 70, freqEnd: 55, dur: 1.6, gain: 0.22, attack: 0.25, lowpass: 500 });
+    this.noiseBurst({ dur: 1.7, type: 'lowpass', freq: 900, freqEnd: 300, gain: 0.35, attack: 0.3 });
+    for (let i = 0; i < 8; i++) this.noiseBurst({ dur: 0.05, type: 'bandpass', freq: 2200, q: 4, gain: 0.25, start: 0.2 + i * 0.17 });
+    this.tone({ type: 'square', freq: 466, dur: 0.5, gain: 0.07, start: 0.05, lowpass: 2000 });
+    this.tone({ type: 'square', freq: 392, dur: 0.6, gain: 0.07, start: 0.05, lowpass: 2000 });
   }
   block() {
     if (!this.ok('block', 0.05)) return;
@@ -4030,6 +4073,7 @@ class Game {
     const def = this.mapDef();
     setMapGeometry(def);
     this.map.reset(def);
+    this.resetTrains();
     if (this.renderer.bgMap !== def.id) this.renderer.rebuildBuilding();
     this.actors = [];
     this.toAdd = [];
@@ -5305,6 +5349,7 @@ class Game {
       }
       this.updateBuilding(dt);
       this.updateCalm(dt);
+      this.updateTrains(dt);
       if (this.patchN('regen') && (this.regenT += dt) >= 3) {
         this.regenT = 0;
         if (this.player.hp < PLAYER_HP) this.player.hp = Math.min(PLAYER_HP, this.player.hp + this.patchN('regen'));
@@ -6236,6 +6281,94 @@ Object.assign(Game.prototype, {
     }));
   },
 });
+// =====================================================================
+// Metro: trains run along the rail storeys of a map that lists `tracks`.
+// Each line waits, flashes a warning, then a train crosses the whole map:
+// everyone standing on that storey is hit hard and thrown along.
+// Jump up or drop a floor to get out of the way; lure Agents onto the rails.
+// =====================================================================
+const TRAIN_CAR = 118, TRAIN_CARS = 3, TRAIN_SPEED = 520, TRAIN_WARN = 2.8, TRAIN_GAP = [12, 20], TRAIN_DMG = 34;
+const trainLen = () => TRAIN_CAR * TRAIN_CARS;
+
+Object.assign(Game.prototype, {
+  resetTrains() {
+    const def = this.mapDef();
+    this.trains = (def.tracks || []).map((k, i) => ({
+      k, dir: i % 2 ? -1 : 1, x: -9999, state: 'wait', t: rand(6, 10) + i * 5, hit: new Set(), blink: 0,
+    }));
+  },
+  // Vertical span of a rail storey: from under the slab above to the rails
+  trainBand(tr) { return [(slabRow(tr.k) + 1) * GRID, FLOOR_Y[tr.k + 1]]; },
+  onTrack(tr, a) {
+    const [top, bot] = this.trainBand(tr), y = a.kind === 'drone' ? a.yp - 20 : a.yp;
+    return y > top + 4 && y <= bot + 2;
+  },
+
+  updateTrains(dt) {
+    if (!this.trains || !this.trains.length || this.freezeT > 0) return;
+    dt *= this.bt.active ? 0.4 : 1;
+    const p = this.player;
+    for (const tr of this.trains) {
+      tr.blink += dt;
+      if (tr.state === 'wait') {
+        if ((tr.t -= dt) > 0) continue;
+        tr.state = 'warn'; tr.t = TRAIN_WARN;
+        tr.dir = Math.random() < 0.5 ? -1 : 1;
+        this.audio.trainWarn();
+        // Only the player on (or next to) that storey needs the shout
+        if (p && p.hp > 0 && Math.abs(floorIndex(p.yp) - (tr.k + 1)) <= 1) {
+          p.actorScan(tx('trainWarn'));
+          this.haptic('medium');
+        }
+      } else if (tr.state === 'warn') {
+        if ((tr.t -= dt) > 0) continue;
+        tr.state = 'run';
+        tr.x = tr.dir > 0 ? -trainLen() : MAP_W;
+        tr.hit.clear();
+        this.audio.trainPass();
+      } else {
+        tr.x += tr.dir * TRAIN_SPEED * dt;
+        this.trainHits(tr);
+        if (tr.x > MAP_W + 20 || tr.x < -trainLen() - 20) {
+          tr.state = 'wait'; tr.t = rand(TRAIN_GAP[0], TRAIN_GAP[1]);
+        }
+        // Rumble while the train is close to the camera
+        const c = this.cam, mid = tr.x + trainLen() / 2;
+        if (Math.abs(mid - (c.x + VIEW_W / 2)) < VIEW_W && Math.random() < 0.3) this.addShake(1.5);
+      }
+    }
+  },
+
+  trainHits(tr) {
+    const x0 = tr.x - 6, x1 = tr.x + trainLen() + 6, p = this.player, dir = tr.dir;
+    for (const a of this.actors) {
+      if (a.removed || a.hp <= 0 || tr.hit.has(a)) continue;
+      if (!a.isChar && a.kind !== 'drone') continue;
+      if (a.xp < x0 || a.xp > x1 || !this.onTrack(tr, a)) continue;
+      tr.hit.add(a);
+      this.particles.sparks(a.xp, a.yp - 20, dir, 10, '#ffe7a8', 180);
+      if (a.kind === 'drone') { a.hp = 0; this.droneDie(a, null); continue; }
+      if (a === p) {
+        if (a.shield > 0 || this.respawnTimer > 0) continue;
+        const dmg = Math.max(1, Math.round(TRAIN_DMG * difficulty().dmg));
+        a.hp = Math.max(0, a.hp - dmg);
+        this.combo = 0;
+        this.hurt = 1;
+        this.addShake(9);
+        this.haptic('heavy');
+      } else {
+        a.shield = 0;
+        if (a.shieldHp > 0) this.breakShield(a);
+        a.hp -= a.variant === 'boss' ? Math.ceil((a.maxHp || a.hp) / 3) : a.hp;
+        if (a.hp <= 0) p.actorScan(tx('trainKill'));
+      }
+      a.hitEffect(dir);
+      this.audio.hit(true);
+      this.resolveDamage(a, null, 10, dir);
+      a.xs = dir * 13; a.ys = -6; a.on_ground = false;
+    }
+  },
+});
 
 // =====================================================================
 // Renderer - every sprite is drawn procedurally (no image files).
@@ -6465,6 +6598,30 @@ class Renderer {
         }
         g.fillStyle = '#18211d'; g.fillRect(x0, bottom - 9, iw, 9);
         g.fillStyle = '#2f3d37'; g.fillRect(x0, bottom - 10, iw, 1);
+      } else if (th.back === 'metro') {
+        const rail = (def.tracks || []).includes(k);
+        if (rail) {
+          // Rail level: dark tunnel tiles, a cable run, ballast, sleepers and two rails
+          g.fillStyle = '#121418'; g.fillRect(x0, top, iw, hh);
+          for (let ty = top + 4; ty < bottom - 14; ty += 8) for (let tx2 = x0 + ((ty / 8) % 2) * 6; tx2 < x1; tx2 += 12) { g.fillStyle = '#181b20'; g.fillRect(tx2, ty, 11, 7); }
+          g.fillStyle = '#0b0c0f'; g.fillRect(x0, top + 14, iw, 3);
+          g.fillStyle = '#2a2d33'; g.fillRect(x0, bottom - 12, iw, 12);
+          for (let sx2 = x0; sx2 < x1; sx2 += 9) { g.fillStyle = '#3d3329'; g.fillRect(sx2, bottom - 6, 6, 3); }
+          g.fillStyle = '#9aa1ab'; g.fillRect(x0, bottom - 8, iw, 1); g.fillRect(x0, bottom - 4, iw, 1);
+          g.fillStyle = 'rgba(255,210,90,0.55)'; g.font = 'bold 8px monospace'; g.textBaseline = 'top';
+          for (let lx2 = x0 + 60; lx2 < x1 - 60; lx2 += 240) g.fillText('⚠ ' + tx('railsLbl'), lx2, top + 22);
+        } else {
+          // Concourse: pale wall tiles, a coloured line stripe, route boards and benches
+          for (let ty = top + 6; ty < bottom - 10; ty += 6) for (let tx2 = x0; tx2 < x1; tx2 += 10) { g.fillStyle = ((tx2 + ty) / 2) % 2 ? '#2b3038' : '#30353e'; g.fillRect(tx2, ty, 9, 5); }
+          const lineCol = k % 2 ? 'rgba(255,79,139,0.55)' : 'rgba(255,200,80,0.5)';
+          g.fillStyle = lineCol; g.fillRect(x0, top + Math.round(hh * 0.45), iw, 3);
+          for (let bx2 = x0 + 70; bx2 + 60 < x1 - 40; bx2 += 230) {
+            g.fillStyle = '#14171c'; g.fillRect(bx2, top + 12, 60, 20);
+            g.fillStyle = lineCol; g.fillRect(bx2 + 4, top + 21, 52, 2);
+            for (let d = 0; d < 5; d++) { g.fillStyle = '#e8e2d4'; g.fillRect(bx2 + 6 + d * 12, top + 19, 4, 6); }
+          }
+          g.fillStyle = '#d9a531'; g.fillRect(x0, bottom - 3, iw, 2);
+        }
       } else if (th.back === 'racks') {
         // Server aisles along the back wall: tall cabinets with status LEDs, cable trays above
         g.fillStyle = '#0e141a'; g.fillRect(x0, top + 4, iw, 4);
@@ -6521,8 +6678,18 @@ class Renderer {
       g.textAlign = 'left';
     }
     }
+    // Elevated rails in the yards: the trains come out of the station onto concrete viaducts
+    for (const k of def.tracks || []) {
+      const ry = slabRow(k + 1) * GRID + TY;
+      for (const [a0, a1] of [[0, BL * GRID], [(BR + 1) * GRID, MAP_W]]) {
+        g.fillStyle = '#2c3036'; g.fillRect(a0, ry, a1 - a0, 10);
+        g.fillStyle = '#4a4f57'; g.fillRect(a0, ry, a1 - a0, 2);
+        g.fillStyle = '#9aa1ab'; g.fillRect(a0, ry - 4, a1 - a0, 1);
+        for (let px = a0 + 14; px < a1 - 6; px += 40) { g.fillStyle = '#23272c'; g.fillRect(px, ry + 10, 8, STREET_ROW * GRID + TY - ry - 10); }
+      }
+    }
     // Open sides of an unfinished building: scaffolding poles and planks against the facade
-    if (def.noWall) {
+    if (def.noWall && !def.tracks) {
       for (const side of [-1, 1]) {
         const px = side < 0 ? BL * GRID - 12 : (BR + 1) * GRID + 4;
         g.fillStyle = '#6b5a3c';
@@ -6565,6 +6732,18 @@ class Renderer {
       g.fillStyle = '#323d39'; g.fillRect(x0 + 140, bottom - 18, 84, 3);
       g.fillStyle = ROSA; g.fillText(def.id === 'plaza' ? tx('signPlaza') : tx('sign'), x0 + 182, top + 16);
       g.fillStyle = 'rgba(255,79,139,0.25)'; g.fillRect(x0 + 142, top + 28, 80, 1);
+    } else if (def.id === 'metro') {
+      for (let px = x0; px < x1; px += 20) { g.fillStyle = (px / 20) % 2 ? '#2a2f37' : '#2e333c'; g.fillRect(px, top + 8, 19, hh - 8); }
+      for (let k = -3; k <= 3; k++) {   // ticket gates
+        const gx = mid + k * 22;
+        g.fillStyle = '#3a404a'; g.fillRect(gx - 4, bottom - 22, 8, 22);
+        g.fillStyle = k % 2 ? 'rgba(120,255,170,0.9)' : 'rgba(255,79,139,0.9)'; g.fillRect(gx - 1, bottom - 20, 2, 2);
+      }
+      // Escalator up to the concourse
+      g.fillStyle = '#20242a'; g.beginPath(); g.moveTo(x0 + 20, bottom); g.lineTo(x0 + 70, bottom); g.lineTo(x0 + 130, top + 10); g.lineTo(x0 + 110, top + 10); g.closePath(); g.fill();
+      g.strokeStyle = '#3d434c'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0 + 20, bottom - 4); g.lineTo(x0 + 110, top + 6); g.stroke();
+      g.fillStyle = ROSA; g.fillText(tx('signMetro'), mid, top + 16);
+      g.fillStyle = 'rgba(255,79,139,0.3)'; g.fillRect(mid - 50, top + 28, 100, 1);
     } else if (def.id === 'datacenter') {
       for (let px = x0; px < x1; px += 32) { g.fillStyle = (px / 32) % 2 ? '#1a232c' : '#1d2730'; g.fillRect(px, top + 8, 31, hh - 8); }
       for (let k = -2; k <= 2; k++) {   // security turnstiles
@@ -6601,6 +6780,16 @@ class Renderer {
       g.fillStyle = '#1a1f1e'; g.fillRect(x1 - 118, roofTop - 10, 4, 10); g.fillRect(x1 - 92, roofTop - 10, 4, 10);
       g.fillStyle = 'rgba(255,79,139,0.55)'; g.font = 'bold 9px monospace'; g.textBaseline = 'top';
       g.fillText('MATRİSK', x1 - 120, roofTop - 44);
+    } else if (kind === 'metro') {
+      // Station roof: a long glass canopy and a lit sign on a mast
+      g.fillStyle = 'rgba(150,190,210,0.18)'; g.fillRect(x0 + 30, roofTop - 22, x1 - x0 - 200, 4);
+      for (let px = x0 + 30; px < x1 - 170; px += 40) { g.fillStyle = '#2b3036'; g.fillRect(px, roofTop - 22, 3, 22); }
+      const sx3 = x1 - 110;
+      g.fillStyle = '#2b3036'; g.fillRect(sx3 + 18, roofTop - 46, 4, 46);
+      g.fillStyle = '#14171c'; g.fillRect(sx3, roofTop - 74, 40, 30);
+      g.fillStyle = ROSA; g.fillRect(sx3 + 2, roofTop - 72, 36, 26);
+      g.fillStyle = '#14171c'; g.font = 'bold 20px monospace'; g.textBaseline = 'top'; g.textAlign = 'center';
+      g.fillText('M', sx3 + 20, roofTop - 70); g.textAlign = 'left';
     } else if (kind === 'cooling') {
       for (let ux = x0 + 30; ux + 60 < x1 - 30; ux += 110) {
         g.fillStyle = '#1a222b'; g.fillRect(ux, roofTop - 26, 60, 26);
@@ -7712,6 +7901,7 @@ class Renderer {
         }
       }
     }
+    if (game.trains && game.trains.length) this.drawTrains(wg, game, cx, cy);
     this.drawParticles(wg, game.particles.list);
     this.drawHints(wg, game);
     wg.setTransform(1, 0, 0, 1, 0, 0);
@@ -8222,6 +8412,70 @@ Renderer.prototype.drawTactic = function (game) {
   g.restore();
 };
 
+// Trains and rail signals, drawn in world space over the actors
+Renderer.prototype.drawTrains = function (g, game, cx, cy) {
+  const blink = Math.floor(this.time * 6) % 2 === 0;
+  for (const tr of game.trains) {
+    const [top, bot] = game.trainBand(tr);
+    if (bot < cy - 20 || top > cy + VIEW_H + 20) continue;
+    // Signal lamps at both portals: green when clear, flashing red before and during a pass
+    const alarm = tr.state !== 'wait';
+    for (const sx of [IN_L + 4, IN_R - 8]) {
+      g.fillStyle = '#0b0c0f'; g.fillRect(sx - 1, top + 3, 6, 12);
+      g.fillStyle = alarm ? (blink ? '#ff3b4f' : '#4a1018') : '#36d17a';
+      g.fillRect(sx, top + 4 + (alarm ? 0 : 6), 4, 4);
+    }
+    if (tr.state === 'warn') {
+      // Headlight glow growing at the edge the train comes from, and rails lighting up
+      const k = 1 - tr.t / TRAIN_WARN, ex = tr.dir > 0 ? cx : cx + VIEW_W;
+      const grad = g.createRadialGradient(ex, bot - 20, 2, ex, bot - 20, 40 + 120 * k);
+      grad.addColorStop(0, `rgba(255,240,200,${0.25 + 0.45 * k})`);
+      grad.addColorStop(1, 'rgba(255,240,200,0)');
+      g.fillStyle = grad; g.fillRect(ex - 170, top, 340, bot - top);
+      if (blink) { g.fillStyle = 'rgba(255,59,79,0.55)'; g.fillRect(cx, bot - 8, VIEW_W, 1); g.fillRect(cx, bot - 4, VIEW_W, 1); }
+      g.fillStyle = blink ? '#ff3b4f' : '#ffd34d'; g.font = 'bold 9px monospace'; g.textBaseline = 'top'; g.textAlign = 'center';
+      g.fillText(tr.dir > 0 ? '◀◀ ' + tx('trainWarn') : tx('trainWarn') + ' ▶▶', cx + VIEW_W / 2, top + 6);
+      g.textAlign = 'left';
+      continue;
+    }
+    if (tr.state !== 'run') continue;
+    const h = Math.min(52, bot - top - 6), by = bot - 4 - h;
+    for (let i = 0; i < TRAIN_CARS; i++) {
+      const x = Math.round(tr.x + i * TRAIN_CAR), w = TRAIN_CAR - 4;
+      if (x > cx + VIEW_W + 10 || x + w < cx - 10) continue;
+      const lead = tr.dir > 0 ? i === TRAIN_CARS - 1 : i === 0;
+      // Body, roof and skirt
+      g.fillStyle = '#cdd2d9'; g.fillRect(x, by, w, h);
+      g.fillStyle = '#e9ecf0'; g.fillRect(x, by, w, 3);
+      g.fillStyle = '#474c54'; g.fillRect(x, by + h - 8, w, 8);
+      g.fillStyle = ROSA; g.fillRect(x, by + h - 14, w, 4);
+      // Windows with lit interiors, two doors per car
+      for (let wx = x + 8; wx + 14 < x + w - 6; wx += 20) {
+        const door = (wx - x) % 60 < 20 && wx > x + 20;
+        if (door) { g.fillStyle = '#8f96a0'; g.fillRect(wx, by + 8, 14, h - 22); g.fillStyle = '#273240'; g.fillRect(wx + 2, by + 11, 4, 14); g.fillRect(wx + 8, by + 11, 4, 14); }
+        else { g.fillStyle = '#273240'; g.fillRect(wx, by + 10, 14, 15); g.fillStyle = 'rgba(255,236,190,0.35)'; g.fillRect(wx + 1, by + 11, 12, 6); }
+      }
+      // Wheels
+      g.fillStyle = '#16181c';
+      for (const wx of [x + 14, x + 28, x + w - 30, x + w - 16]) { g.beginPath(); g.arc(wx, bot - 3, 4, 0, Math.PI * 2); g.fill(); }
+      // Driver's cab: slanted nose, windscreen and headlight on the leading car
+      if (lead) {
+        const nx = tr.dir > 0 ? x + w : x;
+        g.fillStyle = '#cdd2d9'; g.beginPath(); g.moveTo(nx, by + 6); g.lineTo(nx + tr.dir * 10, by + 18); g.lineTo(nx + tr.dir * 10, by + h); g.lineTo(nx, by + h); g.closePath(); g.fill();
+        g.fillStyle = '#1d2733'; g.beginPath(); g.moveTo(nx, by + 9); g.lineTo(nx + tr.dir * 8, by + 19); g.lineTo(nx, by + 24); g.closePath(); g.fill();
+        g.fillStyle = '#fffbe8'; g.fillRect(nx + tr.dir * 6 - 2, by + h - 20, 4, 3);
+        const beam = g.createLinearGradient(nx, 0, nx + tr.dir * 90, 0);
+        beam.addColorStop(0, 'rgba(255,245,210,0.35)'); beam.addColorStop(1, 'rgba(255,245,210,0)');
+        g.fillStyle = beam; g.beginPath(); g.moveTo(nx + tr.dir * 8, by + h - 19); g.lineTo(nx + tr.dir * 90, by + h - 34); g.lineTo(nx + tr.dir * 90, by + h - 2); g.closePath(); g.fill();
+      }
+    }
+    // Speed streaks behind the tail
+    const tail = tr.dir > 0 ? tr.x : tr.x + trainLen();
+    g.fillStyle = 'rgba(220,225,232,0.25)';
+    for (let i = 0; i < 5; i++) g.fillRect(tail - tr.dir * (10 + i * 14), by + 8 + i * 8, -tr.dir * 24, 1);
+  }
+};
+
 // =====================================================================
 // Bootstrap
 // =====================================================================
@@ -8230,7 +8484,7 @@ const wrap = document.getElementById('wrap');
 const game = new Game(canvas);
 window.__rosabullets = game; // handy for debugging in the console
 // Wallet and look data for tests
-game.dev = { WALLET, LOOK_PARTS, LOOK_DEFAULT, outfitPalette, outfitById };
+game.dev = { WALLET, LOOK_PARTS, LOOK_DEFAULT, outfitPalette, outfitById, FLOOR_Y, geo: () => ({ IN_L, IN_R, MAP_W }) };
 // World geometry for tests: getters, since it changes with the map
 game.K = { FLOOR_Y, GRID, slabRow,
   get IN_L() { return IN_L; }, get IN_R() { return IN_R; }, get BL() { return BL; }, get BR() { return BR; },
