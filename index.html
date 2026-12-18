@@ -5200,7 +5200,7 @@ class Game {
   }
   nextMap() {
     const run = this.snapshotRun();
-    for (const k of ['curse', 'mission', 'missionPending', 'hasKey', 'sniper']) delete run[k];   // the next building rolls its own
+    for (const k of ['curse', 'mission', 'missionPending', 'hasKey', 'sniper', 'rooms']) delete run[k];   // the next building rolls its own
     this.zones = run.zones = (this.zones || 0) + 1;
     if (!this.moveKeepBoss) run.boss = false;   // a Commander outlives a collapse, not his own defeat
     this.moveKeepBoss = false;
@@ -5753,7 +5753,7 @@ Object.assign(Game.prototype, {
       runTime: Math.round(this.runTime), focus: Math.round(this.focus), freed: p.freed || 0,
       boss: !!((this.boss && this.boss.hp > 0) || (this.heli && !this.heli.dropped)), patchPending: this.patchDelay > 0 || this.state === 'patch',
       sets: JSON.parse(JSON.stringify(this.sets || this.freshSets())), curse: this.curse || null,
-      zones: this.zones || 0, curseNext: !!this.curseNext, hasKey: !!this.hasKey, missionPending: !!this.missionPending,
+      rooms: this.roomsSnapshot(), zones: this.zones || 0, curseNext: !!this.curseNext, hasKey: !!this.hasKey, missionPending: !!this.missionPending,
       sniper: this.actors.some(a => a.sniper && a.hp > 0 && !a.removed),
       mission: this.mission && !this.mission.over ? { t: Math.round(this.mission.t), saved: this.mission.saved } : null,
       map: this.mapDef().id, mode: this.mapMode, moving: this.mapTimer > 0 || !!this.collapse, revived: !!this.revived,
@@ -5847,6 +5847,7 @@ Object.assign(Game.prototype, {
     this.slot = i;
     this.loadingRun = true;
     this.loadZones = s.run.zones | 0;
+    this.loadRooms = Array.isArray(s.run.rooms) ? s.run.rooms : null;
     this.start(mapIndexOf(s.run.map));
     this.applyRun(s.run);
     this.loadingRun = false;
@@ -6921,8 +6922,20 @@ Object.assign(Game.prototype, {
     const blocks = BLOCKS.filter(b => b.br - b.bl - 1 >= 30);
     if (!blocks.length) return;
     const used = new Set();
+    // A continued run rebuilds the rooms it saved, in the same places
+    const saved = this.loadingRun && Array.isArray(this.loadRooms) ? this.loadRooms : null;
+    this.loadRooms = null;
+    if (saved) {
+      for (const r of saved) {
+        const b = BLOCKS.find(q => q.bl === r.bl);
+        if (!b || !this.trapStoreys(b).includes(r.k) || used.has(b.bl * 100 + r.k)) continue;
+        used.add(b.bl * 100 + r.k);
+        const s = this.makeRoom(b, r.k, r.side < 0 ? -1 : 1, !!r.vault);
+        s.saved = r;
+      }
+    }
     // Two or three sealed rooms per building; the first one built is the key-card vault
-    const nRooms = Math.random() < 0.5 ? 2 : 3;
+    const nRooms = saved ? 0 : Math.random() < 0.5 ? 2 : 3;
     for (let i = 0, tries = 0; i < nRooms && tries < 20; tries++) {
       const b = choose(blocks), ks = this.trapStoreys(b).filter(k => !used.has(b.bl * 100 + k));
       if (!ks.length) continue;
@@ -6931,14 +6944,7 @@ Object.assign(Game.prototype, {
       { const c = side < 0 ? b.bl + SECRET_W : b.br - SECRET_W; if (this.nearRamp(k, side < 0 ? b.inL : c * GRID, side < 0 ? c * GRID : b.inR, 4)) continue; }
       i++;
       used.add(b.bl * 100 + k);
-      const col = side < 0 ? b.bl + SECRET_W : b.br - SECRET_W;
-      const top = slabRow(k) + 1;
-      const t = map.addTile('secret', col, top);
-      const x0 = side < 0 ? b.inL : (col + 1) * GRID, x1 = side < 0 ? col * GRID : b.inR;
-      const s = { k, side, tile: t, x0, x1, y: FLOOR_Y[k + 1], top: top * GRID, open: false, loot: [], vault: !this.secrets.length && this.unlocked('vault') };
-      if (s.vault) t.vault = true;
-      this.secrets.push(s);
-      SECRET_ZONES.push(s);
+      this.makeRoom(b, k, side, !this.secrets.length && this.unlocked('vault'));
     }
     // Two to four laser gates, away from secret walls and floor ends
     const nLasers = this.unlocked('lasers') ? clamp(1 + Math.floor(this.zones / 2) + randInt(0, 1), 2, 4) : 0;
@@ -6954,6 +6960,26 @@ Object.assign(Game.prototype, {
     }
   },
 
+  makeRoom(b, k, side, vault) {
+    const col = side < 0 ? b.bl + SECRET_W : b.br - SECRET_W;
+    const top = slabRow(k) + 1;
+    const t = this.map.addTile('secret', col, top);
+    const x0 = side < 0 ? b.inL : (col + 1) * GRID, x1 = side < 0 ? col * GRID : b.inR;
+    const s = { k, side, bl: b.bl, tile: t, x0, x1, y: FLOOR_Y[k + 1], top: top * GRID, open: false, loot: [], vault };
+    if (vault) t.vault = true;
+    this.secrets.push(s);
+    SECRET_ZONES.push(s);
+    return s;
+  },
+
+  // For the save: where each room is, whether it is open, what is still inside
+  roomsSnapshot() {
+    return (this.secrets || []).map(s => ({
+      bl: s.bl, k: s.k, side: s.side, vault: !!s.vault, open: !!s.open,
+      loot: s.loot.filter(l => !l.removed && l.hp > 0).map(l => l.itemType),
+    }));
+  },
+
   // After furnishing: push stray furniture out of sealed rooms, then stock them
   stockSecrets() {
     for (const s of this.secrets) {
@@ -6962,7 +6988,7 @@ Object.assign(Game.prototype, {
         a.xp = s.side < 0 ? s.x1 + 20 : s.x0 - 20;
       }
       const mid = (s.x0 + s.x1) / 2, w = s.x1 - s.x0;
-      const types = s.vault
+      const types = s.saved ? (s.saved.loot || []).filter(t => ITEM_DEFS[t]) : s.vault
         ? ['stopkit', 'wipekit', WEAPONS[randInt(5, WEAPONS.length - 1)], 'crate']
         : [choose(['stopkit', 'wipekit']), Math.random() < 0.6 ? WEAPONS[randInt(3, 5)] : choose(SECRET_LOOT)];
       const gap = w * (s.vault ? 0.2 : 0.4);
@@ -6971,6 +6997,14 @@ Object.assign(Game.prototype, {
         it.hidden = true;
         s.loot.push(it);
       });
+      // Opened before the save: the wall stays down, no second reward
+      if (s.saved && s.saved.open) {
+        s.open = true;
+        const t = s.tile;
+        t.hp = 0; this.map.applyTile(t); t.fixedGap = true;
+        for (const it of s.loot) it.hidden = false;
+      }
+      delete s.saved;
     }
   },
 
