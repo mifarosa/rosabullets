@@ -1075,6 +1075,7 @@ setMapGeometry(MAPS[0]);
 // =====================================================================
 const STRINGS = {
   tr: {
+    newUnlock: 'YENİ TEHLİKELER', news1: 'Lazerler · çelik kasa · keskin nişancı · lanetli binalar', news2: 'Rehine kurtarma görevleri',
     radioHint: 'Telsizle çağırıyor! Bitmeden indir', alarm: 'ALARM!', alarmSub: 'Takviye geliyor', radioCut: 'TELSİZ KESİLDİ!', sniperHint: 'Keskin nişancı! Görüş hattından çık', missionIn: 'REHİNE GÖREVİ', missionSub: '3 rehineyi çatıdaki helipada taşı · 2:00', missionTag: 'REHİNE', carryHostage: 'Helipada götür!', rescued: 'KURTARILDI', missionDone: 'GÖREV TAMAM!', missionDoneSub: 'Kurtarma helikopteri geliyor', missionFail: 'GÖREV BAŞARISIZ', missionFailSub: 'Sıradaki bina lanetli',
     setDone: 'SET TAMAM', cursed: 'LANETLİ BİNA', keyDrop: 'ANAHTAR KART düştü!', keyGot: 'ANAHTAR KART', keyWhere: 'Çelik kasa kapısına götür', keyHeld: 'KART', vaultHint: 'Çelik kasa… anahtar kart lazım', vaultOpen: 'KASA AÇILDI!', stationUse: 'CAN İSTASYONU', heliIn: 'Helikopterle geliyor · pisti uzak tut', signHospital: 'MATRİSK HASTANESİ',
     pressHit: 'Prese girdin!', pressKill: 'PRES!', signFactory: 'MATRİSK FABRİKA', beltHint: 'Bantlar taşır · pres inmeden geç',
@@ -1135,6 +1136,7 @@ const STRINGS = {
     tipHealT: 'Yeşil çantalar can verir: üstünden geç', tipHealK: 'Yeşil çantalar can verir: üstünden geç',
   },
   en: {
+    newUnlock: 'NEW THREATS', news1: 'Lasers · steel vault · sniper · cursed buildings', news2: 'Hostage rescue missions',
     radioHint: 'Radioing for help! Drop him first', alarm: 'ALARM!', alarmSub: 'Reinforcements inbound', radioCut: 'RADIO CUT!', sniperHint: 'Sniper! Break his line of sight', missionIn: 'RESCUE MISSION', missionSub: 'Carry 3 hostages to the roof helipad · 2:00', missionTag: 'HOSTAGES', carryHostage: 'Take them to the helipad!', rescued: 'RESCUED', missionDone: 'MISSION COMPLETE!', missionDoneSub: 'Rescue chopper inbound', missionFail: 'MISSION FAILED', missionFailSub: 'The next building is cursed',
     setDone: 'SET COMPLETE', cursed: 'CURSED BUILDING', keyDrop: 'KEY CARD dropped!', keyGot: 'KEY CARD', keyWhere: 'Take it to the steel vault door', keyHeld: 'CARD', vaultHint: 'Steel vault… needs a key card', vaultOpen: 'VAULT OPEN!', stationUse: 'HEAL STATION', heliIn: 'Flying in · keep off the pad', signHospital: 'MATRISK HOSPITAL',
     pressHit: 'Caught in the press!', pressKill: 'PRESSED!', signFactory: 'MATRISK WORKS', beltHint: 'Belts carry you · cross before the press drops',
@@ -4178,6 +4180,8 @@ class Game {
   show(el, on) { el.classList.toggle('hidden', !on); }
 
   start(mapIdx = 0, mode = 'tour') {
+    this.zones = this.loadingRun ? this.loadZones || 0 : 0;   // buildings cleared this run
+    this.curseNext = false;
     this.mapIdx = mapIdx;
     this.mapMode = mode;
     this.audio.init();
@@ -5162,7 +5166,7 @@ class Game {
         if (Math.random() < 0.5) this.appearItem('emp');
         if (lvl >= 3 && Math.random() < 0.35) this.appearItem('shock');
       }
-      if (lvl >= 2 && Math.random() < 0.5 && !this.actors.some(s => s.sniper && s.hp > 0 && !s.removed)) this.spawnSniper();
+      if (lvl >= 2 && this.unlocked('sniper') && Math.random() < 0.5 && !this.actors.some(s => s.sniper && s.hp > 0 && !s.removed)) this.spawnSniper();
       if ((lvl + 1) % BOSS_EVERY === 0 && !this.boss && !this.heli) {
         this.callHeli();
       } else {
@@ -5196,7 +5200,8 @@ class Game {
   }
   nextMap() {
     const run = this.snapshotRun();
-    delete run.curse;                           // the next building rolls its own
+    for (const k of ['curse', 'mission', 'missionPending', 'hasKey', 'sniper']) delete run[k];   // the next building rolls its own
+    this.zones = run.zones = (this.zones || 0) + 1;
     if (!this.moveKeepBoss) run.boss = false;   // a Commander outlives a collapse, not his own defeat
     this.moveKeepBoss = false;
     run.hp = Math.max(run.hp, PLAYER_HP);       // a breather between buildings
@@ -5743,11 +5748,14 @@ Object.assign(Game.prototype, {
     return {
       kills: p.kills, score: p.score, lives: this.lives,
       hp: p.hp > 0 ? Math.round(p.hp) : PLAYER_HP, bombs: p.bombs, bag: Object.assign({}, p.bag),
-      weapon: { type: p.pendingWeapon || w.type, ammo: w.ammo, hp: w.hp, fresh: !!p.pendingWeapon },
+      weapon: { type: (p.pendingWeapon || w.type) === 'rescuee' ? 'none' : p.pendingWeapon || w.type, ammo: w.ammo, hp: w.hp, fresh: !!p.pendingWeapon },
       patches: Object.assign({}, this.patches), runCoins: this.runCoins, bestCombo: this.bestCombo,
       runTime: Math.round(this.runTime), focus: Math.round(this.focus), freed: p.freed || 0,
       boss: !!((this.boss && this.boss.hp > 0) || (this.heli && !this.heli.dropped)), patchPending: this.patchDelay > 0 || this.state === 'patch',
       sets: JSON.parse(JSON.stringify(this.sets || this.freshSets())), curse: this.curse || null,
+      zones: this.zones || 0, curseNext: !!this.curseNext, hasKey: !!this.hasKey, missionPending: !!this.missionPending,
+      sniper: this.actors.some(a => a.sniper && a.hp > 0 && !a.removed),
+      mission: this.mission && !this.mission.over ? { t: Math.round(this.mission.t), saved: this.mission.saved } : null,
       map: this.mapDef().id, mode: this.mapMode, moving: this.mapTimer > 0 || !!this.collapse, revived: !!this.revived,
     };
   },
@@ -5767,6 +5775,10 @@ Object.assign(Game.prototype, {
     this.patches = Object.assign({}, r.patches || {});
     const fs = this.freshSets(), rs = r.sets || {};
     this.sets = { bomber: rs.bomber | 0, gunner: Array.isArray(rs.gunner) ? rs.gunner.slice(0, 3) : [], survivor: rs.survivor | 0, bender: rs.bender | 0, done: Object.assign(fs.done, rs.done || {}) };
+    this.zones = r.zones | 0; this.curseNext = !!r.curseNext;
+    if (r.hasKey !== undefined) this.hasKey = !!r.hasKey && !!this.vault();
+    if (r.missionPending !== undefined) this.missionPending = !!r.missionPending;
+    if (r.mission && r.mission.t > 0) this.startMission(clamp(r.mission.saved | 0, 0, MISSION_N - 1), clamp(r.mission.t, 5, MISSION_TIME));
     if (r.curse !== undefined) { this.curse = CURSES.some(c => c.id === r.curse) ? r.curse : null; this.curseT = 0; }
     this.applySpeed();
     p.bombs = clamp(r.bombs | 0, 0, this.bombMax());
@@ -5805,6 +5817,7 @@ Object.assign(Game.prototype, {
     for (let i = have; i < want; i++) this.spawnSkyAgent(i % 2 === 0);
     if (lvl >= 2) for (let n = 0; n < Math.min(3, 1 + Math.floor((lvl - 2) / 3)); n++) this.spawnDrone();
     if (r.boss) this.spawnSkyAgent(true, 'boss');
+    if (r.sniper) this.spawnSniper();
     this.flushAdds();
   },
   finishSlot() {
@@ -5833,6 +5846,7 @@ Object.assign(Game.prototype, {
     if (!s || !s.run) return;
     this.slot = i;
     this.loadingRun = true;
+    this.loadZones = s.run.zones | 0;
     this.start(mapIndexOf(s.run.map));
     this.applyRun(s.run);
     this.loadingRun = false;
@@ -6921,13 +6935,13 @@ Object.assign(Game.prototype, {
       const top = slabRow(k) + 1;
       const t = map.addTile('secret', col, top);
       const x0 = side < 0 ? b.inL : (col + 1) * GRID, x1 = side < 0 ? col * GRID : b.inR;
-      const s = { k, side, tile: t, x0, x1, y: FLOOR_Y[k + 1], top: top * GRID, open: false, loot: [], vault: !this.secrets.length };
+      const s = { k, side, tile: t, x0, x1, y: FLOOR_Y[k + 1], top: top * GRID, open: false, loot: [], vault: !this.secrets.length && this.unlocked('vault') };
       if (s.vault) t.vault = true;
       this.secrets.push(s);
       SECRET_ZONES.push(s);
     }
     // Two to four laser gates, away from secret walls and floor ends
-    const nLasers = clamp(1 + Math.floor(this.level / 3) + randInt(0, 1), 2, 4);
+    const nLasers = this.unlocked('lasers') ? clamp(1 + Math.floor(this.zones / 2) + randInt(0, 1), 2, 4) : 0;
     for (let i = 0, tries = 0; i < nLasers && tries < 30; tries++) {
       const b = choose(BLOCKS.filter(q => q.inR - q.inL >= 140)), ks = b ? this.trapStoreys(b) : [];
       if (!ks.length) continue;
@@ -7073,6 +7087,13 @@ const CURSE_CHANCE = 0.35, CURSE_PAY = 1.5, SWIFT_K = 1.25;
 const KEY_CHANCE = 0.25, KEY_SURE = 6, VAULT_PAY = 40;
 const REGEN_EVERY = 2, BENDER_STOP = 9;
 const STATION_HEAL = 30, STATION_USES = 3, STATION_COOL = 20;
+// Mechanics open up as the run goes on: buildings cleared (zones) and level
+const UNLOCKS = {
+  radio: g => g.level >= 1,
+  lasers: g => g.zones >= 1, vault: g => g.zones >= 1, sniper: g => g.zones >= 1, curse: g => g.zones >= 1,
+  mission: g => g.zones >= 2,
+};
+const UNLOCK_NEWS = { 1: 'news1', 2: 'news2' };
 const modName = o => (SETTINGS.lang === 'en' ? o.en : o.tr);
 const modDesc = o => (SETTINGS.lang === 'en' ? o.den : o.dtr);
 
@@ -7113,10 +7134,12 @@ Object.assign(Game.prototype, {
   focusK() { return this.setDone('bender') ? 1.5 : 1; },
 
   // ---------- curses ----------
+  unlocked(id) { return !!window.__rbUnlockAll || UNLOCKS[id](this); },   // the flag is a test hook
   rollCurse() {
     const forced = this.calmNext && this.curseNext;   // a failed rescue curses the next building
     this.curseNext = false;
-    this.curse = forced || (this.calmNext && Math.random() < CURSE_CHANCE) ? choose(CURSES).id : null;
+    this.curse = forced || (this.calmNext && this.unlocked('curse') && Math.random() < CURSE_CHANCE) ? choose(CURSES).id : null;
+    this.newsT = this.calmNext && UNLOCK_NEWS[this.zones] ? 5.4 : 0;
     this.curseT = this.curse ? 2.8 : 0;
   },
   curseDef() { return this.curse ? CURSES.find(c => c.id === this.curse) : null; },
@@ -7179,6 +7202,10 @@ Object.assign(Game.prototype, {
       const c = this.curseDef();
       this.setBanner(`☠ ${tx('cursed')}: ${modName(c)}`, modDesc(c), 2.8);
       this.audio.bossIntro();
+    }
+    if (this.newsT > 0 && (this.newsT -= dt) <= 0 && UNLOCK_NEWS[this.zones]) {
+      this.setBanner(tx('newUnlock'), tx(UNLOCK_NEWS[this.zones]), 3.4);
+      this.audio.comboUp(3);
     }
     if (this.curse === 'swift') {
       for (const a of this.actors) if (a.kind === 'agent' && !a.swift && a.hp > 0) { a.swift = true; a.spd = (a.spd || 1) * SWIFT_K; }
@@ -7318,12 +7345,12 @@ Object.assign(Game.prototype, {
   resetOps() {
     this.alarmCool = 0; this.alarmFlash = 0;
     this.mission = null; this.evac = null;
-    this.missionPending = this.calmNext && Math.random() < MISSION_CHANCE;
+    this.missionPending = this.calmNext && this.unlocked('mission') && Math.random() < MISSION_CHANCE;
   },
 
   // Per tick for every Agent: spotting Neox, calling it in
   radioLogic(a) {
-    if (a.kind !== 'agent' || a.hp <= 0 || a.variant === 'boss' || a.sniper || a.radioDone || a.materialize > 0) return;
+    if (a.kind !== 'agent' || a.hp <= 0 || a.variant === 'boss' || a.sniper || a.radioDone || a.materialize > 0 || !this.unlocked('radio')) return;
     const p = this.player, dt = 1 / FPS;
     if (a.radioT > 0) {
       if (a.anim && (a.anim.startsWith('hit') || a.anim.startsWith('death'))) return;   // a hit holds the call
@@ -7440,10 +7467,17 @@ Object.assign(Game.prototype, {
   },
 
   // ---------- rescue mission ----------
-  startMission() {
+  // saved / t: picking a mission back up from a save
+  startMission(saved = 0, t = MISSION_TIME) {
     this.missionPending = false;
-    this.mission = { t: MISSION_TIME, saved: 0, done: false, over: false, boarded: [] };
-    for (let i = 0; i < MISSION_N; i++) {
+    this.mission = { t, saved, done: false, over: false, boarded: [] };
+    const pad = this.helipad;
+    for (let i = 0; i < saved; i++) {
+      const it = this.spawnItem('rescuee', pad.x - 30 + i * 22, pad.y, 1);
+      it.boarded = true; it.body_type = 0; it.freed = true;
+      this.mission.boarded.push(it);
+    }
+    for (let i = saved; i < MISSION_N; i++) {
       let h = null;
       for (let tries = 0; tries < 10; tries++) {
         h = this.appearItem('hostage');
@@ -7453,6 +7487,7 @@ Object.assign(Game.prototype, {
       if (!h) h = this.appearItem('hostage');
       h.mission = true;
     }
+    if (saved || t < MISSION_TIME) return;
     this.setBanner(tx('missionIn'), tx('missionSub'), 2.8);
     this.audio.bossIntro();
   },
