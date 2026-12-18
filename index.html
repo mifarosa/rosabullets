@@ -60,7 +60,7 @@
   .mcard.on { border-color: var(--rosa); box-shadow: 0 0 0 2px rgba(255, 79, 139, 0.35); }
   #modeSeg button { min-width: 6.5em; }
   @media (orientation: landscape) and (max-height: 600px) {
-    #mapCards { grid-template-columns: repeat(5, minmax(0, 1fr)); width: min(96vw, 860px); }
+    #mapCards { grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(97vw, 900px); }
     #mapsel h2 { margin: 0; }
   }
   /* Bag slots along the bottom */
@@ -754,6 +754,7 @@ const ITEM_DEFS = {
   // Land mine laid by Neox: arms after a moment, goes off under the first enemy
   mine:    { kind: 'mine', name: 'MAYIN', hp: 3, box: [10, 4] },
   // Box of mines lying around: walking over it fills the mine slot
+  car:     { kind: 'fixed', name: 'ARABA', hp: 40, box: [44, 18], die: 'hitMetal' },
   stopkit: { kind: 'bag', bag: 'stop', n: 1, name: 'ZAMAN ÇİPİ', hp: 5, box: [10, 10] },
   wipekit: { kind: 'bag', bag: 'wipe', n: 1, name: 'TEMİZLİK ÇİPİ', hp: 5, box: [10, 10] },
   mines:   { kind: 'bag', bag: 'mine', n: 2, name: 'MAYIN KUTUSU', hp: 5, box: [12, 8] },
@@ -970,6 +971,36 @@ const MAPS = [
       game.spawnItem('chair', IN_L + Math.round(w * 0.45), STREET_Y, 1);
     },
   },
+  {
+    // Open-sided concrete decks joined by ramps; traffic on the ground floor and the street
+    id: 'garage', tr: 'OTOPARK', en: 'PARKING GARAGE',
+    bl: 8, br: 87, slabs: 7, roofRow: 24,
+    ramps: [
+      { k: 1, i: 2, n: 4, dir: 1 }, { k: 2, i: 7, n: 4, dir: -1 }, { k: 3, i: 2, n: 4, dir: 1 },
+      { k: 4, i: 7, n: 4, dir: -1 }, { k: 5, i: 2, n: 4, dir: 1 }, { k: 6, i: 7, n: 4, dir: -1 },
+    ],
+    drives: [6],
+    shafts: [{ i: 6 }],
+    carries: ['trash', 'barrel', 'chair', 'trash'],
+    theme: {
+      wall: ['#22252a', '#2a2d32'], lobby: ['#202328', '#292c31'], back: 'garage',
+      slab: '#3a3d42', slabTop: '#62666d', roofTop: '#6c7077', slabDark: '#2a2c30',
+      outer: '#3b3e44', outerTop: '#5c6068', column: ['#34373c', '#44484e', '#26282c'],
+      light: 'rgba(230,240,255,0.11)', lamp: '#e8f0ff', label: 'rgba(255,211,77,0.65)', sky: [16, 18, 22],
+      roof: 'garage', decor: 'sign',
+    },
+    furnish(game) {
+      // Parked cars at the free ends of every deck (ramps take the middle stretches)
+      for (let k = 0; k < SLABS; k++) {
+        const y = FLOOR_Y[k];
+        for (const x of [IN_L + 40, IN_L + 92, IN_R - 40, IN_R - 92]) {
+          if (game.inSecretZone(x, y) || game.nearRamp(k, x - 24, x + 24, 4) || game.nearRamp(k - 1, x - 24, x + 24, 4) || game.nearShaft(x, 30)) continue;
+          if (Math.random() < 0.7) game.parkCar(x, y, Math.random() < 0.5 ? -1 : 1);
+        }
+      }
+      game.spawnItem('trash', IN_L + 140, STREET_Y, 1);
+    },
+  },
 ];
 const mapName = m => (SETTINGS.lang === 'en' ? m.en : m.tr);
 setMapGeometry(MAPS[0]);
@@ -979,6 +1010,7 @@ setMapGeometry(MAPS[0]);
 // =====================================================================
 const STRINGS = {
   tr: {
+    carWarn: '⚠ ARABA GELİYOR!', carKill: 'ARABA ÇARPTI!', signGarage: 'OTOPARK', garageExit: 'ÇIKIŞ',
     liftCrush: 'Asansör ezdi!', liftHint: 'Asansör: kabine bin, katlar arasında taşır · boşluğa dikkat',
     secretHint: 'Çatlak duvar… bomba lazım', secretFound: 'GİZLİ ODA!', laserHint: 'Lazer! Kapalıyken geç · EMP söndürür',
     trainWarn: '⚠ TREN GELİYOR! RAYLARDAN ÇIK', trainKill: 'TREN ÇARPTI!', signMetro: 'METRO', railsLbl: 'RAYLAR',
@@ -1035,6 +1067,7 @@ const STRINGS = {
     tipHealT: 'Yeşil çantalar can verir: üstünden geç', tipHealK: 'Yeşil çantalar can verir: üstünden geç',
   },
   en: {
+    carWarn: '⚠ CAR COMING!', carKill: 'RUN OVER!', signGarage: 'PARKING', garageExit: 'EXIT',
     liftCrush: 'Crushed by the lift!', liftHint: 'Lift: step in and ride between floors · mind the open shaft',
     secretHint: 'Cracked wall… needs a bomb', secretFound: 'SECRET ROOM!', laserHint: 'Laser! Cross when it is off · EMP kills it',
     trainWarn: '⚠ TRAIN COMING! GET OFF THE RAILS', trainKill: 'HIT BY THE TRAIN!', signMetro: 'METRO', railsLbl: 'RAILS',
@@ -2157,6 +2190,19 @@ class AudioEngine {
     this.tone({ freq: 1800, freqEnd: 60, dur: 0.7, gain: 0.3 });
     this.tone({ type: 'square', freq: 120, freqEnd: 40, dur: 0.5, gain: 0.12, lowpass: 900 });
     for (let i = 0; i < 6; i++) this.noiseBurst({ dur: 0.04, type: 'highpass', freq: 5000, gain: 0.25, start: 0.05 + i * 0.06 });
+  }
+  carHorn() {
+    if (!this.ok('carHorn', 0.8)) return;
+    for (const t of [0, 0.35]) { this.tone({ type: 'square', freq: 415, dur: 0.25, gain: 0.08, start: t, lowpass: 1800 }); this.tone({ type: 'square', freq: 523, dur: 0.25, gain: 0.07, start: t, lowpass: 1800 }); }
+  }
+  carPass() {
+    if (!this.ok('carPass', 0.8)) return;
+    this.tone({ type: 'sawtooth', freq: 110, freqEnd: 70, dur: 0.9, gain: 0.14, attack: 0.15, lowpass: 700 });
+    this.noiseBurst({ dur: 0.8, type: 'lowpass', freq: 700, freqEnd: 250, gain: 0.2, attack: 0.2 });
+  }
+  carAlarm() {
+    if (!this.ok('carAlarm', 1.2)) return;
+    for (let i = 0; i < 8; i++) this.tone({ type: 'square', freq: i % 2 ? 880 : 1175, dur: 0.14, gain: 0.06, start: i * 0.15, lowpass: 3000 });
   }
   liftDing() {
     if (!this.ok('liftDing', 0.5)) return;
@@ -4094,6 +4140,7 @@ class Game {
     setMapGeometry(def);
     this.map.reset(def);
     this.resetTrains();
+    this.buildRamps();
     this.buildElevators();
     this.buildSecrets();
     if (this.renderer.bgMap !== def.id) this.renderer.rebuildBuilding();
@@ -4797,7 +4844,12 @@ class Game {
       }
       // Dropping through a one-way floor: that row is ignored until the feet are below it
       if (a.dropRow >= 0 && a.yp + 5 >= (a.dropRow + 1) * GRID) a.dropRow = -1;
-      if (found) {
+      // A ramp surface above the floor under the feet wins: that is how you walk onto its low end
+      let ramp = this.rampSnap(a);
+      if (ramp !== null && found && fr * GRID - 5 <= ramp + 0.5) ramp = null;
+      if (ramp !== null) found = false;
+      a.onRamp = ramp !== null;
+      if (found || ramp !== null) {
         if (!a.on_ground) {
           if (a.is_heavy && a.ys > 6) {
             // Hard landings crack the floor and stun the lander
@@ -4819,6 +4871,7 @@ class Game {
           a.ys = 0;
           a.dropRow = -1;
         }
+        if (ramp !== null) { a.yp = ramp; a.ys = 0; }
         a.on_ground = true;
       } else {
         if (a.on_fall && a.on_ground) {
@@ -5218,6 +5271,7 @@ class Game {
       }
     }
     if (a.itemType === 'mine') this.mineLogic(a);
+    else if (a.itemType === 'car') this.carLogic(a);
     if (a.noAutoT > 0) a.noAutoT--;
     if (a === this.player && a.goto === null) this.autoPickup(a);
     if (a.goto === null && a.control) {
@@ -6317,20 +6371,25 @@ Object.assign(Game.prototype, {
 // Jump up or drop a floor to get out of the way; lure Agents onto the rails.
 // =====================================================================
 const TRAIN_CAR = 118, TRAIN_CARS = 3, TRAIN_SPEED = 520, TRAIN_WARN = 2.8, TRAIN_GAP = [12, 20], TRAIN_DMG = 34;
-const trainLen = () => TRAIN_CAR * TRAIN_CARS;
+// Road traffic in the parking garage reuses the same machinery with one small, slower car
+const VEHICLES = {
+  train: { len: TRAIN_CAR * TRAIN_CARS, speed: TRAIN_SPEED, warn: TRAIN_WARN, gap: TRAIN_GAP, dmg: TRAIN_DMG, agentDmg: 999, band: 999 },
+  car: { len: 50, speed: 300, warn: 1.8, gap: [7, 13], dmg: 20, agentDmg: 14, band: 26 },
+};
 
 Object.assign(Game.prototype, {
   resetTrains() {
     const def = this.mapDef();
-    this.trains = (def.tracks || []).map((k, i) => ({
-      k, dir: i % 2 ? -1 : 1, x: -9999, state: 'wait', t: rand(6, 10) + i * 5, hit: new Set(), blink: 0,
-    }));
+    const lanes = (def.tracks || []).map(k => ({ k, kind: 'train' })).concat((def.drives || []).map(k => ({ k, kind: 'car' })));
+    this.trains = lanes.map((l, i) => Object.assign({
+      k: l.k, kind: l.kind, dir: i % 2 ? -1 : 1, x: -9999, state: 'wait', t: rand(6, 10) + i * 5, hit: new Set(), blink: 0, hue: 0,
+    }, VEHICLES[l.kind]));
   },
   // Vertical span of a rail storey: from under the slab above to the rails
   trainBand(tr) { return [(slabRow(tr.k) + 1) * GRID, FLOOR_Y[tr.k + 1]]; },
   onTrack(tr, a) {
     const [top, bot] = this.trainBand(tr), y = a.kind === 'drone' ? a.yp - 20 : a.yp;
-    return y > top + 4 && y <= bot + 2;
+    return y > Math.max(top + 4, bot - tr.band) && y <= bot + 2;
   },
 
   updateTrains(dt) {
@@ -6341,35 +6400,36 @@ Object.assign(Game.prototype, {
       tr.blink += dt;
       if (tr.state === 'wait') {
         if ((tr.t -= dt) > 0) continue;
-        tr.state = 'warn'; tr.t = TRAIN_WARN;
+        tr.state = 'warn'; tr.t = tr.warn;
         tr.dir = Math.random() < 0.5 ? -1 : 1;
-        this.audio.trainWarn();
+        tr.hue = randInt(0, 5);
+        if (tr.kind === 'car') this.audio.carHorn(); else this.audio.trainWarn();
         // Only the player on (or next to) that storey needs the shout
         if (p && p.hp > 0 && Math.abs(floorIndex(p.yp) - (tr.k + 1)) <= 1) {
-          p.actorScan(tx('trainWarn'));
+          p.actorScan(tx(tr.kind === 'car' ? 'carWarn' : 'trainWarn'));
           this.haptic('medium');
         }
       } else if (tr.state === 'warn') {
         if ((tr.t -= dt) > 0) continue;
         tr.state = 'run';
-        tr.x = tr.dir > 0 ? -trainLen() : MAP_W;
+        tr.x = tr.dir > 0 ? -tr.len : MAP_W;
         tr.hit.clear();
-        this.audio.trainPass();
+        if (tr.kind === 'car') this.audio.carPass(); else this.audio.trainPass();
       } else {
-        tr.x += tr.dir * TRAIN_SPEED * dt;
+        tr.x += tr.dir * tr.speed * dt;
         this.trainHits(tr);
-        if (tr.x > MAP_W + 20 || tr.x < -trainLen() - 20) {
-          tr.state = 'wait'; tr.t = rand(TRAIN_GAP[0], TRAIN_GAP[1]);
+        if (tr.x > MAP_W + 20 || tr.x < -tr.len - 20) {
+          tr.state = 'wait'; tr.t = rand(tr.gap[0], tr.gap[1]);
         }
         // Rumble while the train is close to the camera
-        const c = this.cam, mid = tr.x + trainLen() / 2;
-        if (Math.abs(mid - (c.x + VIEW_W / 2)) < VIEW_W && Math.random() < 0.3) this.addShake(1.5);
+        const c = this.cam, mid = tr.x + tr.len / 2;
+        if (tr.kind === 'train' && Math.abs(mid - (c.x + VIEW_W / 2)) < VIEW_W && Math.random() < 0.3) this.addShake(1.5);
       }
     }
   },
 
   trainHits(tr) {
-    const x0 = tr.x - 6, x1 = tr.x + trainLen() + 6, p = this.player, dir = tr.dir;
+    const x0 = tr.x - 6, x1 = tr.x + tr.len + 6, p = this.player, dir = tr.dir;
     for (const a of this.actors) {
       if (a.removed || a.hp <= 0 || tr.hit.has(a)) continue;
       if (!a.isChar && a.kind !== 'drone') continue;
@@ -6379,7 +6439,7 @@ Object.assign(Game.prototype, {
       if (a.kind === 'drone') { a.hp = 0; this.droneDie(a, null); continue; }
       if (a === p) {
         if (a.shield > 0 || this.respawnTimer > 0) continue;
-        const dmg = Math.max(1, Math.round(TRAIN_DMG * difficulty().dmg));
+        const dmg = Math.max(1, Math.round(tr.dmg * difficulty().dmg));
         a.hp = Math.max(0, a.hp - dmg);
         this.combo = 0;
         this.hurt = 1;
@@ -6388,8 +6448,8 @@ Object.assign(Game.prototype, {
       } else {
         a.shield = 0;
         if (a.shieldHp > 0) this.breakShield(a);
-        a.hp -= a.variant === 'boss' ? Math.ceil((a.maxHp || a.hp) / 3) : a.hp;
-        if (a.hp <= 0) p.actorScan(tx('trainKill'));
+        a.hp -= a.variant === 'boss' ? Math.ceil((a.maxHp || a.hp) / (tr.kind === 'car' ? 5 : 3)) : Math.min(a.hp, tr.agentDmg);
+        if (a.hp <= 0) p.actorScan(tx(tr.kind === 'car' ? 'carKill' : 'trainKill'));
       }
       a.hitEffect(dir);
       this.audio.hit(true);
@@ -6503,6 +6563,80 @@ Object.assign(Game.prototype, {
   },
 });
 // =====================================================================
+// Parking garage: walkable ramps between floors, parked cars with alarms
+// that blow up when wrecked, and traffic on the ground floor (see metro.js).
+// A ramp lives in one storey: an opening is cut in the slab above it and a
+// sloped surface runs from the lower floor up to the edge of that opening.
+// =====================================================================
+const CAR_COLORS = ['#c8324a', '#2f6db5', '#d8d8d2', '#2b2f33', '#e0b13a', '#3c8f63'];
+
+Object.assign(Game.prototype, {
+  buildRamps() {
+    const def = this.mapDef(), map = this.map;
+    this.ramps = [];
+    for (const r of def.ramps || []) {
+      const b = BLOCKS[r.b || 0];
+      const c0 = b.bl + 1 + 6 * r.i, c1 = c0 + 6 * r.n;
+      // Cut the opening: whole slab tiles become fixed holes, every cell open
+      for (let c = c0; c < c1; c += 6) {
+        const id = map.refAt(c, slabRow(r.k));
+        if (id >= 0) { const t = map.tiles[id]; t.hp = 0; t.fixedGap = true; t.rampHole = true; }
+      }
+      for (let c = c0; c < c1; c++) map.solid[c + slabRow(r.k) * GW] = 0;
+      const x0 = c0 * GRID, x1 = c1 * GRID;
+      this.ramps.push({ k: r.k, dir: r.dir, x0, x1, yTop: FLOOR_Y[r.k], yBot: FLOOR_Y[r.k + 1] });
+    }
+  },
+
+  // Height of a ramp under x, or null
+  rampAt(x, r) {
+    if (x < r.x0 || x > r.x1) return null;
+    const t = (x - r.x0) / (r.x1 - r.x0);
+    return r.dir > 0 ? lerp(r.yBot, r.yTop, t) : lerp(r.yTop, r.yBot, t);
+  },
+  // Called by bodyCheck when no floor cell is under the feet: stick to a ramp surface
+  rampSnap(a) {
+    if (!this.ramps || !this.ramps.length || a.dropRow >= 0) return null;
+    for (const r of this.ramps) {
+      const ry = this.rampAt(a.xp, r);
+      if (ry === null) continue;
+      if ((a.on_ground && Math.abs(a.yp - ry) <= 10) || (a.last_yp <= ry + 3 && a.yp >= ry - 3)) return ry;
+    }
+    return null;
+  },
+  // Rooms with a ramp running through them (or an opening in their floor) at x0..x1
+  nearRamp(k, x0, x1, pad = 20) {
+    return (this.ramps || []).some(r => (r.k === k || r.k === k + 1) && x1 > r.x0 - pad && x0 < r.x1 + pad);
+  },
+
+  // ---------- parked cars ----------
+  parkCar(x, y, face) {
+    const c = this.spawnItem('car', x, y, face);
+    c.on_death = 'explode';
+    c.weapon = { type: 'none', team: TEAM_NONE, pal: null };
+    c.hue = randInt(0, CAR_COLORS.length - 1);
+    c.alarm = 0;
+    c.lastHp = c.hp;
+    return c;
+  },
+  carLogic(c) {
+    if (c.hp < c.lastHp && c.hp > 0) {
+      if (c.alarm <= 0) this.audio.carAlarm();
+      c.alarm = 4;
+      this.makeNoise(c);
+    }
+    c.lastHp = c.hp;
+    if (c.alarm > 0) c.alarm -= 1 / FPS;
+  },
+  // A screaming alarm pulls nearby Agents over to look
+  makeNoise(c) {
+    for (const t of this.actors) {
+      if (t.kind !== 'agent' || t.hp <= 0 || Math.abs(t.yp - c.yp) > 8 || Math.abs(t.xp - c.xp) > 220) continue;
+      t.ai_target_x = c.xp + (t.xp < c.xp ? -30 : 30); t.ai_target_y = c.yp;
+    }
+  },
+});
+// =====================================================================
 // Secret rooms and traps
 //  - Secret room: a short stretch at the end of a floor sealed by a cracked
 //    wall. Only a blast opens it (bomb, mine, grenade); inside waits loot.
@@ -6542,6 +6676,7 @@ Object.assign(Game.prototype, {
       if (!ks.length) continue;
       const k = choose(ks), side = Math.random() < 0.5 ? -1 : 1;
       if (BRIDGES.some(g => g.k === k + 1)) continue;   // bridge doors sit at the floor ends
+      { const c = side < 0 ? b.bl + SECRET_W : b.br - SECRET_W; if (this.nearRamp(k, side < 0 ? b.inL : c * GRID, side < 0 ? c * GRID : b.inR, 4)) continue; }
       i++;
       used.add(b.bl * 100 + k);
       const col = side < 0 ? b.bl + SECRET_W : b.br - SECRET_W;
@@ -6560,7 +6695,7 @@ Object.assign(Game.prototype, {
       const k = choose(ks), y = FLOOR_Y[k + 1];
       const x = Math.round(rand(b.inL + 50, b.inR - 50));
       if (this.secrets.some(s => s.k === k && x > s.x0 - 40 && x < s.x1 + 40)) continue;
-      if (this.lasers.some(l => l.k === k && Math.abs(l.x - x) < 90) || this.nearShaft(x, 50)) continue;
+      if (this.lasers.some(l => l.k === k && Math.abs(l.x - x) < 90) || this.nearShaft(x, 50) || this.nearRamp(k, x, x, 24)) continue;
       this.lasers.push({ x, k, y, top: (slabRow(k) + 1) * GRID, t: rand(0, LASER_ON + LASER_WARN + LASER_OFF), emp: 0, hitT: new Map() });
       i++;
     }
@@ -6895,6 +7030,20 @@ class Renderer {
         }
         g.fillStyle = '#18211d'; g.fillRect(x0, bottom - 9, iw, 9);
         g.fillStyle = '#2f3d37'; g.fillRect(x0, bottom - 10, iw, 1);
+      } else if (th.back === 'garage') {
+        // Low concrete deck: ducts under the ceiling, bay numbers, a painted wainscot, open-air gaps on the sides
+        g.fillStyle = '#1b1d21'; g.fillRect(x0, top, iw, 6);
+        g.fillStyle = '#3a3e45'; g.fillRect(x0, top + 7, iw, 3);
+        for (let px2 = x0 + 20; px2 < x1; px2 += 90) { g.fillStyle = '#4a4f57'; g.fillRect(px2, top + 6, 2, 5); }
+        g.fillStyle = k % 2 ? 'rgba(80,150,255,0.35)' : 'rgba(255,211,77,0.35)'; g.fillRect(x0, bottom - 22, iw, 12);
+        g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x0, bottom - 10, iw, 10);
+        g.font = 'bold 9px monospace'; g.textBaseline = 'top';
+        for (let bx2 = x0 + 30, n = 1; bx2 < x1 - 20; bx2 += 52, n++) {
+          g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(bx2 - 26, bottom - 34, 1, 24);
+          g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillText(String.fromCharCode(65 + (SLABS - 1 - k)) + n, bx2 - 6, bottom - 34);
+        }
+        g.fillStyle = '#ffd34d'; g.font = 'bold 14px monospace';
+        g.fillText('P', x0 + 6, top + 16);
       } else if (th.back === 'metro') {
         const rail = (def.tracks || []).includes(k);
         if (rail) {
@@ -6995,6 +7144,23 @@ class Renderer {
       g.fillStyle = '#2e343a'; g.fillRect(x0 - 8, rt - 24, w + 16, 3);
       g.fillStyle = '#14171a'; g.beginPath(); g.arc(x0 + w / 2, rt - 11, 6, 0, Math.PI * 2); g.fill();
     }
+    // Ramps: a sloped deck with a yellow kerb and painted arrows, a crash barrier at the open end above
+    for (const r of def.ramps || []) {
+      const b = BLOCKS[r.b || 0], x0 = (b.bl + 1 + 6 * r.i) * GRID, x1 = x0 + 6 * r.n * GRID;
+      const yT = FLOOR_Y[r.k] + 5 + TY, yB = FLOOR_Y[r.k + 1] + 5 + TY;
+      const yl = r.dir > 0 ? yB : yT, yr = r.dir > 0 ? yT : yB;
+      g.fillStyle = th.slab; g.beginPath(); g.moveTo(x0, yl); g.lineTo(x1, yr); g.lineTo(x1, yr + 8); g.lineTo(x0, yl + 8); g.closePath(); g.fill();
+      g.strokeStyle = '#ffd34d'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, yl); g.lineTo(x1, yr); g.stroke();
+      g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.moveTo(x0, yl + 8); g.lineTo(x1, yr + 8); g.lineTo(x1, yB + 8 > yr + 8 ? yB : yr + 8); g.lineTo(x0, yB); g.closePath(); g.fill();
+      for (let i = 1; i < 4; i++) {
+        const ax = x0 + (x1 - x0) * i / 4, ay = lerp(yl, yr, i / 4) - 10;
+        g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(ax - 6, ay, 10, 1); g.fillRect(ax + (r.dir > 0 ? 2 : -6), ay - 2, 2, 5);
+      }
+      // Barrier where the upper deck drops into the ramp opening
+      const bx = r.dir > 0 ? x0 : x1 - 3;
+      g.fillStyle = '#d9a531'; g.fillRect(bx, yT - 14, 3, 14);
+      for (let i = 0; i < 3; i++) { g.fillStyle = i % 2 ? '#1c1a16' : '#d9a531'; g.fillRect(r.dir > 0 ? bx - 12 + 3 : bx, yT - 14 + i * 4, 12, 2); }
+    }
     // Elevated rails in the yards: the trains come out of the station onto concrete viaducts
     for (const k of def.tracks || []) {
       const ry = slabRow(k + 1) * GRID + TY;
@@ -7049,6 +7215,16 @@ class Renderer {
       g.fillStyle = '#323d39'; g.fillRect(x0 + 140, bottom - 18, 84, 3);
       g.fillStyle = ROSA; g.fillText(def.id === 'plaza' ? tx('signPlaza') : tx('sign'), x0 + 182, top + 16);
       g.fillStyle = 'rgba(255,79,139,0.25)'; g.fillRect(x0 + 142, top + 28, 80, 1);
+    } else if (def.id === 'garage') {
+      for (let px = x0; px < x1; px += 30) { g.fillStyle = (px / 30) % 2 ? '#25282d' : '#292c31'; g.fillRect(px, top + 8, 29, hh - 8); }
+      // Ticket booth and barrier arm, lane arrows on the floor
+      g.fillStyle = '#30343a'; g.fillRect(mid - 70, bottom - 30, 22, 30);
+      g.fillStyle = 'rgba(255,240,200,0.35)'; g.fillRect(mid - 66, bottom - 26, 14, 9);
+      g.fillStyle = '#e8e2d4'; g.fillRect(mid - 48, bottom - 20, 50, 3);
+      for (let i = 0; i < 5; i++) { g.fillStyle = '#c8324a'; g.fillRect(mid - 44 + i * 10, bottom - 20, 5, 3); }
+      for (let ax = x0 + 40; ax < x1 - 40; ax += 120) { g.fillStyle = 'rgba(255,255,255,0.3)'; g.fillRect(ax, bottom - 3, 20, 2); g.fillRect(ax + 16, bottom - 5, 4, 6); }
+      g.fillStyle = '#ffd34d'; g.fillText(tx('signGarage'), mid, top + 16);
+      g.fillStyle = 'rgba(255,211,77,0.3)'; g.fillRect(mid - 50, top + 28, 100, 1);
     } else if (def.id === 'metro') {
       for (let px = x0; px < x1; px += 20) { g.fillStyle = (px / 20) % 2 ? '#2a2f37' : '#2e333c'; g.fillRect(px, top + 8, 19, hh - 8); }
       for (let k = -3; k <= 3; k++) {   // ticket gates
@@ -7097,6 +7273,16 @@ class Renderer {
       g.fillStyle = '#1a1f1e'; g.fillRect(x1 - 118, roofTop - 10, 4, 10); g.fillRect(x1 - 92, roofTop - 10, 4, 10);
       g.fillStyle = 'rgba(255,79,139,0.55)'; g.font = 'bold 9px monospace'; g.textBaseline = 'top';
       g.fillText('MATRİSK', x1 - 120, roofTop - 44);
+    } else if (kind === 'garage') {
+      // Open top deck: lamp posts and a big P sign
+      for (let px = x0 + 50; px < x1 - 40; px += 130) {
+        g.fillStyle = '#3a3e45'; g.fillRect(px, roofTop - 40, 2, 40); g.fillRect(px - 6, roofTop - 40, 14, 2);
+        g.fillStyle = '#e8f0ff'; g.fillRect(px - 5, roofTop - 38, 12, 1);
+      }
+      g.fillStyle = '#2f6db5'; g.fillRect(x1 - 70, roofTop - 58, 30, 30);
+      g.fillStyle = '#ffffff'; g.font = 'bold 22px monospace'; g.textBaseline = 'top'; g.textAlign = 'center';
+      g.fillText('P', x1 - 55, roofTop - 54); g.textAlign = 'left';
+      g.fillStyle = '#3a3e45'; g.fillRect(x1 - 57, roofTop - 28, 4, 28);
     } else if (kind === 'metro') {
       // Station roof: a long glass canopy and a lit sign on a mast
       g.fillStyle = 'rgba(150,190,210,0.18)'; g.fillRect(x0 + 30, roofTop - 22, x1 - x0 - 200, 4);
@@ -7142,7 +7328,7 @@ class Renderer {
     const vx0 = cam.x - 8, vx1 = cam.x + VIEW_W + 8, vy0 = cam.y - 80, vy1 = cam.y + VIEW_H + 16;
     for (const t of map.tiles) {
       const x = t.col * GRID, y = t.row * GRID + TY, w = t.w * GRID, h = t.h * GRID;
-      if (x > vx1 || x + w < vx0 || y > vy1 || y + h < vy0) continue;
+      if (x > vx1 || x + w < vx0 || y > vy1 || y + h < vy0 || t.rampHole) continue;
       const st = tileStage(t.hp);
       if (t.kind === 'slab' || t.kind === 'roof') this.drawSlab(g, t, x, y, w, st);
       else if (t.kind === 'bridge') this.drawBridge(g, t, x, y, w, st);
@@ -7993,6 +8179,9 @@ class Renderer {
         g.fillRect(-1, -5, 2, 1);
         break;
       }
+      case 'car':
+        paintCar(g, a ? a.hue || 0 : 0, a && a.alarm > 0 && blink, false);
+        break;
       case 'stopkit':
       case 'wipekit': {
         // Power chips: a glowing card with the stopwatch or the wave rings
@@ -8833,18 +9022,20 @@ Renderer.prototype.drawTrains = function (g, game, cx, cy) {
     }
     if (tr.state === 'warn') {
       // Headlight glow growing at the edge the train comes from, and rails lighting up
-      const k = 1 - tr.t / TRAIN_WARN, ex = tr.dir > 0 ? cx : cx + VIEW_W;
+      const k = 1 - tr.t / tr.warn, ex = tr.dir > 0 ? cx : cx + VIEW_W;
       const grad = g.createRadialGradient(ex, bot - 20, 2, ex, bot - 20, 40 + 120 * k);
       grad.addColorStop(0, `rgba(255,240,200,${0.25 + 0.45 * k})`);
       grad.addColorStop(1, 'rgba(255,240,200,0)');
       g.fillStyle = grad; g.fillRect(ex - 170, top, 340, bot - top);
       if (blink) { g.fillStyle = 'rgba(255,59,79,0.55)'; g.fillRect(cx, bot - 8, VIEW_W, 1); g.fillRect(cx, bot - 4, VIEW_W, 1); }
       g.fillStyle = blink ? '#ff3b4f' : '#ffd34d'; g.font = 'bold 9px monospace'; g.textBaseline = 'top'; g.textAlign = 'center';
-      g.fillText(tr.dir > 0 ? '◀◀ ' + tx('trainWarn') : tx('trainWarn') + ' ▶▶', cx + VIEW_W / 2, top + 6);
+      const wt = tx(tr.kind === 'car' ? 'carWarn' : 'trainWarn');
+      g.fillText(tr.dir > 0 ? '◀◀ ' + wt : wt + ' ▶▶', cx + VIEW_W / 2, Math.max(top + 6, bot - 60));
       g.textAlign = 'left';
       continue;
     }
     if (tr.state !== 'run') continue;
+    if (tr.kind === 'car') { this.drawRoadCar(g, tr, bot); continue; }
     const h = Math.min(52, bot - top - 6), by = bot - 4 - h;
     for (let i = 0; i < TRAIN_CARS; i++) {
       const x = Math.round(tr.x + i * TRAIN_CAR), w = TRAIN_CAR - 4;
@@ -8876,10 +9067,45 @@ Renderer.prototype.drawTrains = function (g, game, cx, cy) {
       }
     }
     // Speed streaks behind the tail
-    const tail = tr.dir > 0 ? tr.x : tr.x + trainLen();
+    const tail = tr.dir > 0 ? tr.x : tr.x + tr.len;
     g.fillStyle = 'rgba(220,225,232,0.25)';
     for (let i = 0; i < 5; i++) g.fillRect(tail - tr.dir * (10 + i * 14), by + 8 + i * 8, -tr.dir * 24, 1);
   }
+};
+
+// A side-view car, feet at y = 0, nose towards +x (flip with scale for -1)
+function paintCar(g, hue, alarm, lit) {
+  const body = CAR_COLORS[hue % CAR_COLORS.length];
+  g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(-22, -2, 44, 2);
+  g.fillStyle = body; g.fillRect(-22, -12, 44, 8); g.fillRect(-13, -18, 22, 6);
+  g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(-22, -12, 44, 1); g.fillRect(-13, -18, 22, 1);
+  g.fillStyle = '#1b2430'; g.fillRect(-11, -17, 9, 5); g.fillRect(0, -17, 8, 5);
+  g.fillStyle = 'rgba(160,200,230,0.25)'; g.fillRect(-10, -16, 3, 3); g.fillRect(1, -16, 3, 3);
+  g.fillStyle = '#121418';
+  g.beginPath(); g.arc(-13, -4, 4, 0, Math.PI * 2); g.arc(13, -4, 4, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#6e737a'; g.fillRect(-14, -5, 2, 2); g.fillRect(12, -5, 2, 2);
+  g.fillStyle = lit ? '#fffbe8' : '#c9c3a8'; g.fillRect(19, -11, 3, 2);
+  g.fillStyle = '#b3262f'; g.fillRect(-22, -11, 2, 2);
+  if (alarm) {
+    g.fillStyle = 'rgba(255,170,40,0.9)'; g.fillRect(19, -11, 3, 2); g.fillRect(-22, -11, 2, 2);
+    g.fillStyle = 'rgba(255,170,40,0.25)'; g.fillRect(16, -14, 10, 8); g.fillRect(-26, -14, 9, 8);
+  }
+}
+
+Renderer.prototype.drawRoadCar = function (g, tr, bot) {
+  const x = Math.round(tr.x + tr.len / 2);
+  g.save();
+  g.translate(x, bot);
+  g.scale(tr.dir, 1);
+  g.scale(1.15, 1.15);
+  paintCar(g, tr.hue, false, true);
+  // Headlight beam and a few speed streaks
+  const beam = g.createLinearGradient(22, 0, 90, 0);
+  beam.addColorStop(0, 'rgba(255,245,210,0.35)'); beam.addColorStop(1, 'rgba(255,245,210,0)');
+  g.fillStyle = beam; g.beginPath(); g.moveTo(22, -11); g.lineTo(90, -22); g.lineTo(90, 0); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(220,225,232,0.3)';
+  for (let i = 0; i < 4; i++) g.fillRect(-30 - i * 10, -16 + i * 4, -16, 1);
+  g.restore();
 };
 
 // =====================================================================
