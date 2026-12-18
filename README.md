@@ -62,14 +62,14 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 
 ## Kampanya
 
-Oyunun hedefi bellidir: Neox sekiz Matrisk binasını sırayla temizleyip sistemi çökertir. Her bina 5 dalgadır, toplam **40 seviye**.
+Oyunun hedefi bellidir: Neox sekiz Matrisk binasını sırayla temizleyip sistemi çökertir. Her bina 5 dalgadır; ilk tur 40 seviye. Oyun orada bitmez: Matrisk yeniden kurulur ve her turda zorlaşarak **sınırsız** devam eder.
 
 - **Brifing:** Her binaya girmeden önce bir ekran açılır: 5 dalganın her birinde hangi düşmanların geleceği (ör. "4 Ajan · 1 Koşucu"), binadaki tehlikeler (tren, lazer, asansör...), varsa lanet ve rehine görevi. BAŞLA'ya basınca ilk dalga gelir. Hiçbir şey sürpriz değildir.
 - **Dalgalar:** Bir dalganın düşmanları sabittir ve aynı anda en fazla 2-4'ü sahadadır (binaya göre). Hepsi indirilince "DALGA TEMİZ" yazar, 3 saniye sonra sıradaki dalga gelir. Dalga başlarken gerekirse can çantası ve cephane çıkar.
 - **5. dalga:** Komutan helikopterle iner, yanında birkaç koruma olur. Hepsi indirilince **BİNA TEMİZ**: +1 can, kredi, sonra sıradaki binanın brifingi.
 - **Bina çökerse:** Aynı bina yeniden kurulur ve 1. dalgadan tekrar oynanır (içerideysen bir can gider).
-- **Kazanmak:** 8. binanın Komutanı düşünce **MATRİSK ÇÖKTÜ!** ekranı gelir.
-- **İlerleme ve paylaşma:** Ulaştığın en yüksek seviye (ör. 18/40) kaydedilir ve menüde görünür. Oyun bitince sonuç ekranında ulaştığın seviye, en iyi seviyen ve skor yazar; **PAYLAŞ** düğmesi telefonun paylaşma menüsünü açar ("RosaBullets · SEVİYE 18/40 · Şantiye · DALGA 3/5 · 12340 puan").
+- **Turlar:** 8. binanın Komutanı düşünce **MATRİSK ÇÖKTÜ!** yazar, ardından "Matrisk yeniden kuruluyor · TUR 2" ve oyun Kule'den 41. seviyeyle devam eder. Her yeni turda dalgalardaki düşman sayısı yaklaşık %35 artar, sahada aynı anda 1 düşman daha olabilir (en fazla +3), Ajanların canı %20 ve vuruşu %10 güçlenir, Komutan da güçlenir. Telsiz, lazer ve kasa Tur 2'den itibaren her binada vardır. Brifing artmış sayıları ve tur etiketini gösterir.
+- **İlerleme ve paylaşma:** Ulaştığın en yüksek seviye (ör. 18 ya da 63) kaydedilir ve menüde görünür. Oyun bitince sonuç ekranında ulaştığın seviye, en iyi seviyen ve skor yazar; **PAYLAŞ** düğmesi telefonun paylaşma menüsünü açar ("RosaBullets · SEVİYE 63 · TUR 2 · Metro İstasyonu · DALGA 3/5 · 12340 puan").
 - **Kayıt:** Kayıttan devam edince kaldığın binanın brifingi açılır ve kaldığın dalga baştan başlar.
 
 Tasarım gerekçeleri için [OYUN_TASARIMI.md](OYUN_TASARIMI.md) dosyasına bak.
@@ -85,7 +85,7 @@ Tasarım gerekçeleri için [OYUN_TASARIMI.md](OYUN_TASARIMI.md) dosyasına bak.
 - **Kombo ödülleri:** Her 10 vuruşta kredi kazanılır, sırayla odak (+30), can (+10) ve dolu odak verilir. 10 kombodan sonra puanlar ×2, 25'ten sonra ×3, 50'den sonra ×4 olur. Hasar alınca kombo sıfırlanır.
 - **Krediler:** Kredi azdır ve emekle gelir: sıradan Ajan kredi vermez; Koşucu, Silahlı, Kalkanlı ve drone 1, İri ve Nişancı 2, Komutan 15 verir. Dalga temizlemek 2, bina temizlemek 10 + 5 × bina numarası kredi verir. Kombo, gizli oda (8), kasa (20) ve rehine görevi (25) de kredi getirir. Tam bir kampanya yaklaşık 600-800 kredi eder.
 - **Müzik:** Menü, lobi, ofis, çatı ve Komutan için ayrı parçalar vardır. Bullet-Time sırasında müzik yavaşlar ve kalınlaşır.
-- **Seviye:** 8 bina × 5 dalga = **40 seviye**. Ekranın sağ üstünde SEVİYE x/40, DALGA x/5 ve dalgada KALAN düşman sayısı görünür.
+- **Seviye:** 8 bina × 5 dalga = turda 40 seviye, turlar sınırsız. Ekranın sağ üstünde SEVİYE, DALGA x/5 ve dalgada KALAN düşman sayısı görünür.
 - **Bullet-Time (BT):** Vuruşlar odak barını doldurur. Bar dolunca BT tuşu yanar. Basınca 3 saniye boyunca dünya 0,4 hızda, Neox 0,8 hızda akar: kalabalıktan kaçmak, mermilerden sıyrılmak ve rakipleri tek tek indirmek için kullanılır.
 - **3 can:** HP bitince bir can gider. Neox düştüğü yerde yeniden doğar, yakındaki Ajanları iter ve 2,5 saniye hasar almaz. Her bina temizlendiğinde +1 can (en fazla 5). Vurulunca 0,6 saniye hasar almazsın ve sersemleme kısa sürer: art arda vuruşlarla kilitlenmezsin.
 - **Bomba:** Koşuya 3 bombayla başlarsın (en çok 9). Bomba düz ve uzun atılır, değdiği yerde patlar ve seni yakmaz. Cephane sandıkları +3 bomba verir ve elindeki silahı doldurur.

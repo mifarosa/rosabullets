@@ -1115,7 +1115,7 @@ const STRINGS = {
     hzLift: 'Asansörler: inen kabin ezer', hzBridge: 'Köprüler binaları bağlar', hzStation: 'Can istasyonları: +30 can, 3 kullanım',
     hzRadio: 'Telsizci Ajanlar: çağrı bitmeden indir, yoksa dalga hızlanır', hzLaser: 'Lazer kapıları: kapalıyken geç', hzVault: 'Çelik kasa: anahtar kartı bir Ajan düşürür',
     hzSniper: 'Nişancı: lazeri görünce duvar arkasına geç',
-    waveClear: 'DALGA TEMİZ', buildingClear: 'BİNA TEMİZ!', winTitle: 'MATRİSK ÇÖKTÜ!', winSub: 'Sekiz binanın hepsi düştü', shareWon: 'Tüm binalar geçildi',
+    waveClear: 'DALGA TEMİZ', buildingClear: 'BİNA TEMİZ!', winTitle: 'MATRİSK ÇÖKTÜ!', tour: 'TUR', tourNext: 'Matrisk yeniden kuruluyor · TUR', tourTag: 'daha çok ve daha güçlü Ajan',
     stStageL: 'ULAŞILAN SEVİYE', stBestL: 'EN İYİ SEVİYE', share: 'PAYLAŞ', copied: 'KOPYALANDI', sharePts: 'puan',
     mapLocked: 'Bu binaya ulaşınca açılır', mapPickNote: 'Ulaştığın herhangi bir binadan başlayabilirsin. Binalar sırayla gelir.', alarmNone: 'Gelecek kimse kalmadı',
     newUnlock: 'YENİ TEHLİKELER', news1: 'Lazerler · çelik kasa · keskin nişancı · lanetli binalar', news2: 'Rehine kurtarma görevleri',
@@ -1184,7 +1184,7 @@ const STRINGS = {
     hzLift: 'Lifts: a car coming down crushes', hzBridge: 'Bridges link the blocks', hzStation: 'Heal stations: +30 HP, 3 uses',
     hzRadio: 'Radio Agents: drop them before the call ends, or the wave speeds up', hzLaser: 'Laser gates: cross while off', hzVault: 'Steel vault: an Agent drops the key card',
     hzSniper: 'Sniper: when you see the laser, get behind a wall',
-    waveClear: 'WAVE CLEAR', buildingClear: 'BUILDING CLEAR!', winTitle: 'MATRISK IS DOWN!', winSub: 'All eight buildings have fallen', shareWon: 'All buildings cleared',
+    waveClear: 'WAVE CLEAR', buildingClear: 'BUILDING CLEAR!', winTitle: 'MATRISK IS DOWN!', tour: 'ROUND', tourNext: 'Matrisk is rebuilding · ROUND', tourTag: 'more and stronger Agents',
     stStageL: 'LEVEL REACHED', stBestL: 'BEST LEVEL', share: 'SHARE', copied: 'COPIED', sharePts: 'points',
     mapLocked: 'Opens once you reach this building', mapPickNote: 'Start in any building you have reached. Buildings come in order.', alarmNone: 'Nobody left to come',
     newUnlock: 'NEW THREATS', news1: 'Lasers · steel vault · sniper · cursed buildings', news2: 'Hostage rescue missions',
@@ -4089,7 +4089,7 @@ class Game {
     return i;
   }
   updateMenuBest() {
-    this.ui.menuBest.textContent = this.highScore > 0 ? `${tx('best')}: ${tx('stage')} ${WALLET.bestStage | 0}/${STAGES()} · ${this.highScore}` : '';
+    this.ui.menuBest.textContent = this.highScore > 0 ? `${tx('best')}: ${tx('stage')} ${WALLET.bestStage | 0} · ${this.highScore}` : '';
     this.ui.menuCoins.textContent = `${COIN} ${WALLET.coins}`;
   }
 
@@ -4234,6 +4234,8 @@ class Game {
 
   start(mapIdx = 0, mode = 'tour') {
     this.zones = this.loadingRun ? this.loadZones || 0 : 0;   // buildings cleared this run
+    if (!this.loadingRun) this.tour = 0;
+    this.lapNext = false;
     this.curseNext = false;
     this.mapIdx = mapIdx;
     this.mapMode = mode;
@@ -4279,10 +4281,10 @@ class Game {
     if (isRecord) this.highScore = p.score;
     document.getElementById('stScore').textContent = p.score;
     document.getElementById('stKills').textContent = p.kills;
-    document.getElementById('stStage').textContent = `${this.stage + 1}/${STAGES()}`;
-    document.getElementById('overTitle').textContent = tx(this.won ? 'winTitle' : 'crash');
-    document.getElementById('stWhere').textContent = this.won ? tx('shareWon') : `${mapName(this.mapDef())} · ${tx('wave')} ${(this.camp ? Math.max(0, this.camp.wave) : 0) + 1}/${WAVES}`;
-    document.getElementById('stBest').textContent = `${WALLET.bestStage | 0}/${STAGES()}`;
+    document.getElementById('stStage').textContent = `${this.stage + 1}`;
+    document.getElementById('overTitle').textContent = tx('crash');
+    document.getElementById('stWhere').textContent = this.whereText();
+    document.getElementById('stBest').textContent = `${WALLET.bestStage | 0}`;
     document.getElementById('stCombo').textContent = this.bestCombo;
     document.getElementById('stRank').textContent = this.lastRank >= 0 ? `${this.lastRank + 1} / 10` : '-';
     this.show(this.ui.newRecord, isRecord);
@@ -5204,6 +5206,7 @@ class Game {
   nextMap() {
     const run = this.snapshotRun();
     for (const k of ['curse', 'mission', 'missionPending', 'hasKey', 'sniper', 'rooms', 'wave']) delete run[k];   // the next building rolls its own
+    if (this.lapNext) { run.tour = (this.tour | 0) + 1; this.lapNext = false; }
     this.zones = run.zones = (this.zones || 0) + 1;
     run.boss = false;
     this.moveKeepBoss = false;
@@ -5756,7 +5759,7 @@ Object.assign(Game.prototype, {
       boss: !!((this.boss && this.boss.hp > 0) || (this.heli && !this.heli.dropped)), patchPending: this.patchDelay > 0 || this.state === 'patch',
       sets: JSON.parse(JSON.stringify(this.sets || this.freshSets())), curse: this.curse || null,
       wave: this.camp ? clamp(this.camp.wave < 0 ? this.camp.next : this.camp.wave, 0, WAVES - 1) : 0,
-      rooms: this.roomsSnapshot(), zones: this.zones || 0, curseNext: !!this.curseNext, hasKey: !!this.hasKey, missionPending: !!this.missionPending,
+      rooms: this.roomsSnapshot(), zones: this.zones || 0, tour: this.tour | 0, curseNext: !!this.curseNext, hasKey: !!this.hasKey, missionPending: !!this.missionPending,
       sniper: this.actors.some(a => a.sniper && a.hp > 0 && !a.removed),
       mission: this.mission && !this.mission.over ? { t: Math.round(this.mission.t), saved: this.mission.saved } : null,
       map: this.mapDef().id, mode: this.mapMode, moving: this.mapTimer > 0 || !!this.collapse, revived: !!this.revived,
@@ -5778,7 +5781,7 @@ Object.assign(Game.prototype, {
     this.patches = Object.assign({}, r.patches || {});
     const fs = this.freshSets(), rs = r.sets || {};
     this.sets = { bomber: rs.bomber | 0, gunner: Array.isArray(rs.gunner) ? rs.gunner.slice(0, 3) : [], survivor: rs.survivor | 0, bender: rs.bender | 0, done: Object.assign(fs.done, rs.done || {}) };
-    this.zones = r.zones | 0; this.curseNext = !!r.curseNext;
+    this.zones = r.zones | 0; this.tour = Math.max(0, r.tour | 0); this.curseNext = !!r.curseNext;
     if (r.hasKey !== undefined) this.hasKey = !!r.hasKey && !!this.vault();
     if (r.missionPending !== undefined) this.missionPending = !!r.missionPending;
     if (r.mission && r.mission.t > 0) this.startMission(clamp(r.mission.saved | 0, 0, MISSION_N - 1), clamp(r.mission.t, 5, MISSION_TIME));
@@ -5866,7 +5869,7 @@ Object.assign(Game.prototype, {
     document.getElementById('btnStart').classList.toggle('alt', i >= 0);  // continuing is the main action then
     if (i < 0) return;
     const s = SAVES[i];
-    btn.querySelector('.cname').textContent = `${s.name} · ${tx('stage')} ${runStage(s.run)}/${STAGES()}`;
+    btn.querySelector('.cname').textContent = `${s.name} · ${tx('stage')} ${runStage(s.run)}`;
     btn.dataset.slot = i;
   },
 
@@ -5900,7 +5903,7 @@ Object.assign(Game.prototype, {
         nm.textContent = s.name;
         if (s.run) {
           const r = s.run;
-          meta.textContent = `${tx('stage')} ${runStage(r)}/${STAGES()} · ${r.score} · ${'♥'.repeat(clamp(r.lives, 0, MAX_LIVES))} · ${mapName(MAPS[mapIndexOf(r.map)])}`;
+          meta.textContent = `${tx('stage')} ${runStage(r)} · ${r.score} · ${'♥'.repeat(clamp(r.lives, 0, MAX_LIVES))} · ${mapName(MAPS[mapIndexOf(r.map)])}`;
           btns.append(mk('sb go', tx('slotPlay'), () => this.continueSlot(i)));
         } else {
           meta.textContent = s.last ? `${tx('slotLast')}: ${s.last.s} · ${tx('level')} ${s.last.l}` : tx('slotNoRun');
@@ -5966,7 +5969,7 @@ Object.assign(Game.prototype, {
 });
 
 // 1-based stage of a saved run
-const runStage = r => mapIndexOf(r.map) * WAVES + clamp(r.wave | 0, 0, WAVES - 1) + 1;
+const runStage = r => ((r.tour | 0) * MAPS.length + mapIndexOf(r.map)) * WAVES + clamp(r.wave | 0, 0, WAVES - 1) + 1;
 // =====================================================================
 // Rewarded ads. Only the native app shows ads: it tells the page whether
 // one is ready ({type: 'adState'}) and answers each request with
@@ -6499,7 +6502,7 @@ Object.assign(Game.prototype, {
   // Campaign order; a collapse sends Neox back into the same building
   planNextMap() {
     if (this.plannedMap != null) return this.plannedMap;
-    this.plannedMap = this.restartSame ? this.mapIdx : Math.min(this.mapIdx + 1, MAPS.length - 1);
+    this.plannedMap = this.restartSame ? this.mapIdx : (this.mapIdx + 1) % MAPS.length;
     this.restartSame = false;
     return this.plannedMap;
   },
@@ -7129,7 +7132,7 @@ const REGEN_EVERY = 2, BENDER_STOP = 9;
 const STATION_HEAL = 30, STATION_USES = 3, STATION_COOL = 20;
 // Mechanics open up as the run goes on: buildings cleared (zones) and level
 const UNLOCKS = {
-  radio: g => g.mapIdx >= 1, lasers: g => g.mapIdx >= 2, vault: g => g.mapIdx >= 3,
+  radio: g => g.tour > 0 || g.mapIdx >= 1, lasers: g => g.tour > 0 || g.mapIdx >= 2, vault: g => g.tour > 0 || g.mapIdx >= 3,   // later rounds have everything from the start
   sniper: g => true, curse: g => true, mission: g => true,   // these three follow the campaign tables
 };
 const UNLOCK_NEWS = { 1: 'news1', 2: 'news2' };
@@ -7651,11 +7654,18 @@ const enemyName = k => ENEMY_NAMES[k][SETTINGS.lang === 'en' ? 1 : 0];
 
 // "A4 R2" -> [['agent', 4], ['runner', 2]]
 const parseWave = s => s.split(' ').map(t => [ROSTER_KIND[t[0]], +t.slice(1)]);
-const waveText = s => parseWave(s).map(([k, n]) => (k === 'boss' ? enemyName(k) : `${n} ${enemyName(k)}`)).join(' · ');
+const specText = spec => spec.map(([k, n]) => (k === 'boss' ? enemyName(k) : `${n} ${enemyName(k)}`)).join(' · ');
+const waveText = s => specText(parseWave(s));
+// Endless play: after the eighth building the city is rebuilt and a new round starts.
+// Each round has more enemies per wave, more of them at once, and tougher ones.
+const TOUR_COUNT = 0.35, TOUR_CAP_MAX = 3, TOUR_HP = 0.2, TOUR_DMG = 0.1, TOUR_LEVEL = 4;
+const tourSpec = (s, t) => parseWave(s).map(([k, n]) => [k, k === 'boss' ? 1 : n + Math.round(n * t * TOUR_COUNT)]);
 
 Object.assign(Game.prototype, {
   building() { return this.mapIdx; },
-  stageOf(b, w) { return b * WAVES + w; },
+  stageOf(b, w) { return ((this.tour | 0) * MAPS.length + b) * WAVES + w; },
+  waveSpec(b, n) { return tourSpec(ROSTER[b][n], this.tour | 0); },
+  waveCap(b) { return WAVE_CAP[b] + Math.min(this.tour | 0, TOUR_CAP_MAX); },
 
   // What a building holds besides its Agents: shown on the briefing
   buildingHazards(b) {
@@ -7667,9 +7677,9 @@ Object.assign(Game.prototype, {
     if ((def.shafts || []).length) out.push('hzLift');
     if ((def.bridges || []).length) out.push('hzBridge');
     if (def.stations) out.push('hzStation');
-    if (b >= 1) out.push('hzRadio');
-    if (b >= 2) out.push('hzLaser');
-    if (b >= 3) out.push('hzVault');
+    if (b >= 1 || this.tour) out.push('hzRadio');
+    if (b >= 2 || this.tour) out.push('hzLaser');
+    if (b >= 3 || this.tour) out.push('hzVault');
     if (ROSTER[b].some(w => w.includes('N'))) out.push('hzSniper');
     return out;
   },
@@ -7678,23 +7688,24 @@ Object.assign(Game.prototype, {
   openBrief(resumeWave = 0) {
     const b = this.building(), def = this.mapDef();
     this.camp = { wave: -1, next: resumeWave, delay: 1.2, queue: [], spawnT: 0, extra: 0, cleared: false };
-    document.getElementById('briefTitle').textContent = `${tx('building')} ${b + 1}/${MAPS.length} · ${mapName(def)}`;
+    document.getElementById('briefTitle').textContent = `${this.tour ? `${tx('tour')} ${this.tour + 1} · ` : ''}${tx('building')} ${b + 1}/${MAPS.length} · ${mapName(def)}`;
     const s0 = this.stageOf(b, 0) + 1;
-    document.getElementById('briefSub').textContent = `${tx('stage')} ${s0}–${s0 + WAVES - 1} / ${STAGES()}`;
+    document.getElementById('briefSub').textContent = `${tx('stage')} ${s0}–${s0 + WAVES - 1}`;
     const box = document.getElementById('briefWaves');
     box.textContent = '';
-    ROSTER[b].forEach((w, i) => {
+    ROSTER[b].forEach((w0, i) => {
       const row = document.createElement('div');
       row.className = 'bw' + (i === resumeWave ? ' now' : '') + (i < resumeWave ? ' done' : '') + (i === WAVES - 1 ? ' boss' : '');
       const n = document.createElement('b'); n.textContent = `${i + 1}`;
       const t = document.createElement('span');
-      t.textContent = waveText(w) + (CAMP_MISSION[b] === i ? ` · ${tx('missionTag')}` : '');
+      t.textContent = specText(this.waveSpec(b, i)) + (CAMP_MISSION[b] === i ? ` · ${tx('missionTag')}` : '');
       row.append(n, t);
       box.appendChild(row);
     });
     const tags = document.getElementById('briefTags');
     tags.textContent = '';
     const add = (txt, cls) => { const d = document.createElement('div'); d.className = 'bt' + (cls ? ' ' + cls : ''); d.textContent = txt; tags.appendChild(d); };
+    if (this.tour) add(`▲ ${tx('tour')} ${this.tour + 1}: ${tx('tourTag')} · +${Math.round(this.tour * TOUR_HP * 100)}% ♥ · +${Math.round(this.tour * TOUR_DMG * 100)}% ⚔`, 'curse');
     if (CAMP_CURSE[b]) { const c = CURSES.find(q => q.id === CAMP_CURSE[b]); add(`☠ ${modName(c)}: ${modDesc(c)}`, 'curse'); }
     if (CAMP_MISSION[b] !== undefined) add(`⛑ ${tx('briefMission')}`, 'mission');
     for (const h of this.buildingHazards(b)) add(tx(h));
@@ -7717,17 +7728,18 @@ Object.assign(Game.prototype, {
     const b = this.building(), c = this.camp, p = this.player;
     c.wave = n; c.cleared = false; c.extra = 0; c.spawnT = 0.4;
     c.queue = [];
-    for (const [k, cnt] of parseWave(ROSTER[b][n])) for (let i = 0; i < cnt; i++) c.queue.push(k);
+    for (const [k, cnt] of this.waveSpec(b, n)) for (let i = 0; i < cnt; i++) c.queue.push(k);
     // Commander first; the rest in a light shuffle so a wave is not always the same order
     const boss = c.queue.filter(k => k === 'boss'), rest = c.queue.filter(k => k !== 'boss');
     for (let i = rest.length - 1; i > 0; i--) { const j = randInt(0, i); [rest[i], rest[j]] = [rest[j], rest[i]]; }
     c.queue = boss.concat(rest);
     c.total = c.queue.length;
     this.stage = this.stageOf(b, n);
-    this.level = Math.round(b * 1.3 + n * 0.3);
-    this.levelDelay = clamp(84 - b * 6 - n * 2, 30, 84);
+    const t = this.tour | 0;
+    this.level = Math.round(b * 1.3 + n * 0.3) + t * TOUR_LEVEL;
+    this.levelDelay = clamp(84 - b * 6 - n * 2 - t * 8, 22, 84);
     this.noteBestStage(this.stage + 1);
-    this.setBanner(`${tx('wave')} ${n + 1}/${WAVES}`, waveText(ROSTER[b][n]), 2.4);
+    this.setBanner(`${tx('wave')} ${n + 1}/${WAVES}`, specText(this.waveSpec(b, n)), 2.4);
     this.audio.levelUp();
     // Supplies at the start of each wave, all fixed
     if (n > 0) {
@@ -7762,6 +7774,8 @@ Object.assign(Game.prototype, {
     if (k === 'sniper') { this.spawnSniper(); return; }
     const armed = k === 'agent' && Math.random() < 0.15 + 0.06 * b;
     const a = this.spawnSkyAgent(false, k);
+    const t = this.tour | 0;
+    if (t && a) { a.hp = a.maxHp = Math.round(a.maxHp * (1 + t * TOUR_HP)); a.power = (a.power || 1) * (1 + t * TOUR_DMG); }
     if (armed) a.pendingWeapon = WEAPONS[randInt(1, clamp(1 + Math.floor(b / 2), 1, 4))];
   },
 
@@ -7773,7 +7787,7 @@ Object.assign(Game.prototype, {
       return;
     }
     if (c.wave < 0 || c.cleared) return;
-    const alive = this.waveAlive(), cap = WAVE_CAP[this.building()] + c.extra;
+    const alive = this.waveAlive(), cap = this.waveCap(this.building()) + c.extra;
     if (c.queue.length && alive < cap && (c.spawnT -= dt) <= 0) {
       this.spawnWaveEnemy(c.queue.shift());
       c.spawnT = SPAWN_GAP;
@@ -7788,7 +7802,7 @@ Object.assign(Game.prototype, {
     p.score += 100 * (c.wave + 1);
     this.earn(2, p.xp, p.yp - 30);
     if (c.wave < WAVES - 1) {
-      this.setBanner(tx('waveClear'), `${tx('wave')} ${c.wave + 2}/${WAVES}: ${waveText(ROSTER[b][c.wave + 1])}`, WAVE_GAP);
+      this.setBanner(tx('waveClear'), `${tx('wave')} ${c.wave + 2}/${WAVES}: ${specText(this.waveSpec(b, c.wave + 1))}`, WAVE_GAP);
       c.next = c.wave + 1;
       c.delay = WAVE_GAP;
       this.audio.comboUp(2);
@@ -7801,20 +7815,14 @@ Object.assign(Game.prototype, {
     p.score += 1000 + 250 * b;
     this.audio.bossDown();
     this.haptic('success');
-    if (b >= MAPS.length - 1) { this.winRun(); return; }
-    this.setBanner(tx('buildingClear'), `+1 ♥ · ${tx('nextZone')}: ${mapName(MAPS[b + 1])}`, MAP_MOVE_TIME);
+    if (b >= MAPS.length - 1) {
+      // The city is rebuilt: a new, harder round starts from the first building
+      this.lapNext = true;
+      this.setBanner(this.tour ? tx('buildingClear') : tx('winTitle'), `+1 ♥ · ${tx('tourNext')} ${(this.tour | 0) + 2}`, MAP_MOVE_TIME);
+    } else this.setBanner(tx('buildingClear'), `+1 ♥ · ${tx('nextZone')}: ${mapName(MAPS[b + 1])}`, MAP_MOVE_TIME);
     this.mapTimer = MAP_MOVE_TIME;
   },
 
-  // All eight buildings down
-  winRun() {
-    this.won = true;
-    this.ended = true;
-    this.overTimer = 3;
-    this.setBanner(tx('winTitle'), tx('winSub'), 3);
-    this.audio.levelUp();
-    this.finishSlot();
-  },
 
   // ---------- best progress and sharing ----------
   noteBestStage(s) {
@@ -7825,8 +7833,10 @@ Object.assign(Game.prototype, {
 
   shareText() {
     const p = this.player, s = (this.stage | 0) + 1;
-    const where = this.won ? tx('shareWon') : `${mapName(this.mapDef())} · ${tx('wave')} ${(this.camp ? Math.max(0, this.camp.wave) : 0) + 1}/${WAVES}`;
-    return `RosaBullets · ${tx('stage')} ${s}/${STAGES()} · ${where} · ${p.score} ${tx('sharePts')}`;
+    return `RosaBullets · ${tx('stage')} ${s} · ${this.whereText()} · ${p.score} ${tx('sharePts')}`;
+  },
+  whereText() {
+    return `${this.tour ? `${tx('tour')} ${this.tour + 1} · ` : ''}${mapName(this.mapDef())} · ${tx('wave')} ${(this.camp ? Math.max(0, this.camp.wave) : 0) + 1}/${WAVES}`;
   },
   shareRun() {
     const text = this.shareText();
@@ -9886,14 +9896,14 @@ class Renderer {
       g.font = F(15); g.fillStyle = '#ffffff';
       g.fillText(`${tx('score')} ${String(p.score).padStart(7, '0')}`, right, rows[0]);
       g.font = F(13); g.fillStyle = '#d8c9cf';
-      g.fillText(`${tx('stage')} ${game.stage + 1}/${STAGES()}   ${waveTxt}`, right - 170, rows[0]);
+      g.fillText(`${tx('stage')} ${game.stage + 1}   ${waveTxt}`, right - 170, rows[0]);
       g.fillStyle = '#8f8187'; g.fillText(`${tx('next')}: ${toNext}`, right - 170, rows[1]);
       this.comboOrBest(g, game, right, rows[1], 13);
     } else {
       g.font = F(13); g.fillStyle = '#ffffff';
       g.fillText(`${tx('score')} ${p.score}`, right, rows[0]);
       g.font = F(fs); g.fillStyle = '#d8c9cf';
-      g.fillText(`${tx('stage')} ${game.stage + 1}/${STAGES()} · ${waveTxt} · ${tx('next')} ${toNext}`, right, rows[1]);
+      g.fillText(`${tx('stage')} ${game.stage + 1} · ${waveTxt} · ${tx('next')} ${toNext}`, right, rows[1]);
       if (game.combo > 1) this.comboOrBest(g, game, right, rows[2], fs);
       g.textAlign = 'left';
       held(left, rows[2], rows[2]);

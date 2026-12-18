@@ -4,13 +4,13 @@ Bu belge oyunun neden böyle kurulduğunu anlatır. Kurallar ve sayılar README'
 
 ## 1. Oyuncu bu oyunu neden oynar?
 
-**Tek cümle:** Neox, Matrisk'in sekiz binasını tek tek temizleyip sistemi çökertir. Her bina bir bölüm, her bölüm beş dalga.
+**Tek cümle:** Neox, Matrisk'in sekiz binasını tek tek temizleyip sistemi çökertir. Her bina bir bölüm, her bölüm beş dalga. Sistem her çöktüğünde daha güçlü kurulur: oyun sınırsızdır.
 
 Oyuncu üç şey için oynar:
 
-1. **Net bir hedef.** Ekranda hep "SEVİYE 12/40" yazar. Nerede olduğunu, ne kadar kaldığını bilir. 40/40 görmek oyunun bitişidir.
+1. **Net bir hedef.** Ekranda hep "SEVİYE 12" ve dalga yazar. İlk hedef 40. seviye (Matrisk çöker); ondan sonrası "ne kadar uzağa gidebilirim" yarışıdır.
 2. **Kısa, temiz zaferler.** Bir dalga 30-60 saniye sürer. Her dalga sonunda "DALGA TEMİZ", her bina sonunda "BİNA TEMİZ" ve bir can. Oyuncu kısa aralıklarla ödül alır.
-3. **Gösterilebilir ilerleme.** En iyi seviye kaydedilir. Oyun bitince PAYLAŞ düğmesi "RosaBullets · SEVİYE 18/40" yazısını arkadaşına gönderir. "Ben 18'e geldim, sen?" karşılaştırması oyunun kendi reklamıdır.
+3. **Gösterilebilir ilerleme.** En iyi seviye kaydedilir. Oyun bitince PAYLAŞ düğmesi "RosaBullets · SEVİYE 63 · TUR 2" yazısını arkadaşına gönderir. Sınır olmadığı için "ben 63'e geldim, sen?" karşılaştırması hiç bitmez; bu oyunun kendi reklamıdır.
 
 ## 2. Önceki sürümde ne yanlıştı?
 
@@ -32,7 +32,7 @@ Oyuncu üç şey için oynar:
 - **Yenilgi pahalı değil.** 3 can, her bina sonunda +1 can (en fazla 5). Bina çökerse yalnızca o bina baştan başlar. Kayıttan devam edince aynı dalgadan dönülür.
 - **Ritim.** Dalga (çatışma) → 3 sn mola + malzeme → sonraki dalga. Her binanın 3. dalgasında kod yaması seçimi, 5. dalgasında Komutan helikopterle iner. Bu tepe noktası her binada aynı yerde, oyuncu onu bekler.
 
-## 4. Kampanya: 8 bina × 5 dalga = 40 seviye
+## 4. Kampanya: 8 bina × 5 dalga, sınırsız tur
 
 Harfler: A Ajan, R Koşucu, G Silahlı, S Kalkanlı, B İri, D Drone, N Nişancı, K Komutan.
 
@@ -47,7 +47,19 @@ Harfler: A Ajan, R Koşucu, G Silahlı, S Kalkanlı, B İri, D Drone, N Nişanc�
 | 7 | Fabrika | 4A 2G 1B | 3R 2S 1N 1D | 3A 2B 2G | 4A 2S 2G 1N | K 2B | 4 | Bantlar, presler; rehine görevi (2. dalga) |
 | 8 | Hastane | 4A 2G 2S | 3R 2B 1N 1D | 4A 2G 2S 1D | 3B 3G 2S | K 2G 1B | 4 | Lanet: İLAÇSIZ; rehine görevi (3. dalga) |
 
-Bir dalga 3-9 düşmandır. Tam kampanya 237 düşman, 8 Komutan.
+Bir dalga 3-9 düşmandır. İlk tur 237 düşman, 8 Komutan.
+
+### Turlar (41. seviyeden sonra)
+Tablo aynı kalır, sayılar büyür. Tur numarası t (Tur 1 için t = 0):
+
+| | Tur 1 | Tur 2 | Tur 3 | Tur 4 | Tur 5+ |
+|---|---|---|---|---|---|
+| Dalga düşman sayısı | ×1 | ~×1,35 | ~×1,7 | ~×2,05 | her turda +%35 |
+| Aynı anda sahada | 2-4 | 3-5 | 4-6 | 5-7 | 5-7 (tavan) |
+| Ajan canı | ×1 | ×1,2 | ×1,4 | ×1,6 | her turda +%20 |
+| Ajan vuruşu | ×1 | ×1,1 | ×1,2 | ×1,3 | her turda +%10 |
+
+Tur 2'den itibaren telsiz, lazer ve kasa her binada vardır. Lanet ve rehine görevleri aynı binalarda tekrar gelir. Her bina sonunda +1 can sürer, böylece iyi oynayan oyuncu birkaç tur dayanabilir. Artış durmaz: bir noktada herkes düşer, soru kimin daha uzağa gittiğidir.
 
 ### Her dalganın başında (sabit)
 - Can %80'in altındaysa ilk yardım çantası.
@@ -70,18 +82,17 @@ Kredi (◆) kalıcıdır, mağazada harcanır (kıyafet, başlangıç silahı, N
 | Gizli oda / kasa | 8 / 20 |
 | Rehine görevi | 25 |
 
-Hedef: ilk tam kampanya ~600-800 kredi. Bu ORTA hızı alır ama HIZLI'yı ve pahalı silahları almaz; onlar ikinci ve üçüncü oyunun hedefidir.
+Hedef: ilk tur ~600-800 kredi; sonraki turlarda düşman çoğaldığı için biraz daha fazla. Bu ORTA hızı alır ama HIZLI'yı ve pahalı silahları almaz; onlar ikinci ve üçüncü oyunun hedefidir.
 
 ## 6. İlerleme ve paylaşma
 
-- **En iyi seviye** (ör. 18/40) cihazda saklanır, ana menüde "EN İYİ: SEVİYE 18/40" görünür.
-- Yeni koşu, ulaşılan herhangi bir binadan başlayabilir. Bu sayede 6. binaya gelen oyuncu her seferinde Kule'den başlamak zorunda kalmaz. Ama 40/40 ancak o koşuda o binaya ulaşarak görülür.
+- **En iyi seviye** (ör. 63) cihazda saklanır, ana menüde "EN İYİ: SEVİYE 63" görünür.
+- Yeni koşu, ulaşılan herhangi bir binadan başlayabilir. Bu sayede 6. binaya gelen oyuncu her seferinde Kule'den başlamak zorunda kalmaz. Tur 2'ye ise ancak tek koşuda sekiz binayı geçerek ulaşılır.
 - Sonuç ekranı: ulaşılan seviye, bina, dalga, skor, en iyi seviye ve PAYLAŞ. Telefonda paylaşma menüsü açılır; tarayıcıda panoya kopyalanır.
-- Kazanınca: "MATRİSK ÇÖKTÜ!" ekranı ve 40/40.
+- 40. seviyede "MATRİSK ÇÖKTÜ!", ardından "Matrisk yeniden kuruluyor · TUR 2".
 
 ## 7. Bilinçli olarak yapılmayanlar
 
-- **Zorluk ayarı yok:** Herkes aynı 40 seviyeyi oynar; paylaşılan sayı herkes için aynı anlama gelir.
+- **Zorluk ayarı yok:** Herkes aynı seviyeleri oynar; paylaşılan sayı herkes için aynı anlama gelir.
 - **Rastgele lanet, rastgele görev yok:** Hepsi sabit binalarda, brifingde yazar.
-- **Sonsuz mod yok:** Oyunun bir sonu var. Sonsuz mod istenirse ayrı bir mod olarak eklenir, kampanyanın sayısını bozmaz.
 - **Günlük meydan okuma yok (şimdilik):** Kampanya oturduktan sonra, aynı tabloyla "günün binası" olarak eklenebilir.
