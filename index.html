@@ -822,6 +822,7 @@ const MAPS = [
   {
     id: 'tower', tr: 'MATRİSK KULESİ', en: 'MATRISK TOWER',
     bl: 10, br: 71, slabs: 11, roofRow: 22,
+    shafts: [{ i: 4 }],
     carries: ['desk', 'chair', 'chair2', 'trash', 'plant'],
     theme: {
       wall: ['#1a2420', '#232f2a'], lobby: ['#1f2624', '#2a3330'], back: 'windows',
@@ -855,6 +856,7 @@ const MAPS = [
     id: 'plaza', tr: 'MATRİSK PLAZA', en: 'MATRISK PLAZA',
     slabs: 12, roofRow: 22,
     blocks: [{ bl: 8, br: 33, k0: 4 }, { bl: 40, br: 71, k0: 0 }, { bl: 78, br: 97, k0: 7 }],
+    shafts: [{ b: 1, i: 2 }],
     bridges: [{ k: 4, a: 0, b: 1 }, { k: 8, a: 0, b: 1 }, { k: 7, a: 1, b: 2 }, { k: 10, a: 1, b: 2 }],
     carries: ['desk', 'chair', 'chair2', 'plant', 'trash'],
     theme: {
@@ -887,6 +889,7 @@ const MAPS = [
     // Wide and low: long floors full of server racks, cold light, no windows
     id: 'datacenter', tr: 'SUNUCU MERKEZİ', en: 'DATA CENTER',
     bl: 8, br: 99, slabs: 6, roofRow: 28,
+    shafts: [{ i: 4 }, { i: 11 }],
     carries: ['rack', 'chair', 'trash', 'rack'],
     theme: {
       wall: ['#121a22', '#18232d'], lobby: ['#161e26', '#1f2a33'], back: 'racks',
@@ -913,6 +916,7 @@ const MAPS = [
     // Narrow and tall, still being built: open sides, missing slabs, barrels everywhere
     id: 'site', tr: 'İNŞAAT ALANI', en: 'CONSTRUCTION SITE',
     bl: 20, br: 63, slabs: 14, roofRow: 22,
+    shafts: [{ i: 3 }],
     carries: ['barrel', 'trash', 'barrel', 'chair'],
     gaps: (k, i) => k >= 2 && k < 13 && k % 2 === 0 && i === (k * 5) % 7,
     noWall: (k, side) => k < 4 ? side === (k % 2 ? 1 : -1) : k === 7 && side === 1,
@@ -942,6 +946,7 @@ const MAPS = [
     id: 'metro', tr: 'METRO İSTASYONU', en: 'METRO STATION',
     bl: 8, br: 99, slabs: 8, roofRow: 26,
     tracks: [2, 5],
+    shafts: [{ i: 7 }],
     noWall: k => k === 2 || k === 5,
     carries: ['trash', 'chair', 'plant', 'chair2'],
     theme: {
@@ -974,6 +979,7 @@ setMapGeometry(MAPS[0]);
 // =====================================================================
 const STRINGS = {
   tr: {
+    liftCrush: 'Asansör ezdi!', liftHint: 'Asansör: kabine bin, katlar arasında taşır · boşluğa dikkat',
     secretHint: 'Çatlak duvar… bomba lazım', secretFound: 'GİZLİ ODA!', laserHint: 'Lazer! Kapalıyken geç · EMP söndürür',
     trainWarn: '⚠ TREN GELİYOR! RAYLARDAN ÇIK', trainKill: 'TREN ÇARPTI!', signMetro: 'METRO', railsLbl: 'RAYLAR',
     mapselTitle: 'HARİTA', modeTour: 'SIRAYLA', modeRandom: 'KARIŞIK', modeSingle: 'SADECE BU',
@@ -1029,6 +1035,7 @@ const STRINGS = {
     tipHealT: 'Yeşil çantalar can verir: üstünden geç', tipHealK: 'Yeşil çantalar can verir: üstünden geç',
   },
   en: {
+    liftCrush: 'Crushed by the lift!', liftHint: 'Lift: step in and ride between floors · mind the open shaft',
     secretHint: 'Cracked wall… needs a bomb', secretFound: 'SECRET ROOM!', laserHint: 'Laser! Cross when it is off · EMP kills it',
     trainWarn: '⚠ TRAIN COMING! GET OFF THE RAILS', trainKill: 'HIT BY THE TRAIN!', signMetro: 'METRO', railsLbl: 'RAILS',
     mapselTitle: 'MAP', modeTour: 'IN TURN', modeRandom: 'SHUFFLE', modeSingle: 'ONLY THIS',
@@ -2150,6 +2157,11 @@ class AudioEngine {
     this.tone({ freq: 1800, freqEnd: 60, dur: 0.7, gain: 0.3 });
     this.tone({ type: 'square', freq: 120, freqEnd: 40, dur: 0.5, gain: 0.12, lowpass: 900 });
     for (let i = 0; i < 6; i++) this.noiseBurst({ dur: 0.04, type: 'highpass', freq: 5000, gain: 0.25, start: 0.05 + i * 0.06 });
+  }
+  liftDing() {
+    if (!this.ok('liftDing', 0.5)) return;
+    this.tone({ freq: 1319, dur: 0.5, gain: 0.08 });
+    this.tone({ freq: 1047, dur: 0.7, gain: 0.07, start: 0.18 });
   }
   // Metro: a two-tone platform chime, then the train's roar and wheel clatter
   trainWarn() {
@@ -4082,6 +4094,7 @@ class Game {
     setMapGeometry(def);
     this.map.reset(def);
     this.resetTrains();
+    this.buildElevators();
     this.buildSecrets();
     if (this.renderer.bgMap !== def.id) this.renderer.rebuildBuilding();
     this.actors = [];
@@ -4109,6 +4122,7 @@ class Game {
     this.ramp = { frame: 0, total: 0 };
     this.populate();
     this.flushAdds();
+    this.clearShafts();
     this.stockSecrets();
     this.flushAdds();
     const p = this.player;
@@ -5364,6 +5378,7 @@ class Game {
       this.updateCalm(dt);
       this.updateTrains(dt);
       this.updateLasers(dt);
+      this.updateElevators(dt);
       if (this.patchN('regen') && (this.regenT += dt) >= 3) {
         this.regenT = 0;
         if (this.player.hp < PLAYER_HP) this.player.hp = Math.min(PLAYER_HP, this.player.hp + this.patchN('regen'));
@@ -6384,6 +6399,110 @@ Object.assign(Game.prototype, {
   },
 });
 // =====================================================================
+// Elevator shafts: a column of open slab holes through a block with a car
+// that runs between the lobby and the top floor, pausing at every floor.
+// The car floor is a one-way solid row written straight into the tile grid,
+// so it carries whoever stands on it like any other floor.
+// Hazards: an open shaft drops you several floors, and a car coming down
+// shoves aside (and hurts) anyone standing in its way.
+// =====================================================================
+const LIFT_STEP = 0.1, LIFT_WAIT = 1.8, LIFT_W = 4, LIFT_CRUSH = 18;
+
+Object.assign(Game.prototype, {
+  buildElevators() {
+    const def = this.mapDef(), map = this.map;
+    this.lifts = [];
+    for (const sh of def.shafts || []) {
+      const b = BLOCKS[sh.b || 0];
+      const tcol = b.bl + 1 + 6 * sh.i;              // first cell of the slab tile the shaft cuts
+      const col = tcol + 1;                           // open cells: the hole of a broken slab tile
+      // Hole in every floor slab of the block below its roof
+      for (let k = b.k0 + 1; k < SLABS; k++) {
+        const id = map.refAt(tcol, slabRow(k));
+        if (id < 0) continue;
+        const t = map.tiles[id];
+        t.hp = 0; t.fixedGap = true; t.shaft = true; map.applyTile(t);
+      }
+      const stops = [];
+      for (let k = b.k0 + 1; k < SLABS; k++) stops.push(slabRow(k));
+      stops.push(STREET_ROW);
+      const lift = { b, col, x0: col * GRID, x1: (col + LIFT_W) * GRID, stops, row: STREET_ROW, si: stops.length - 1, dir: -1, wait: LIFT_WAIT, stepT: 0, top: slabRow(b.k0) };
+      this.lifts.push(lift);
+      this.setLiftRow(lift, lift.row, 1);
+    }
+  },
+
+  setLiftRow(l, row, v) {
+    if (row >= STREET_ROW) return;   // the street is solid already
+    for (let c = l.col; c < l.col + LIFT_W; c++) this.map.solid[c + row * GW] = v;
+  },
+
+  // Furniture placed over a shaft would just fall down it: slide it to the side
+  clearShafts() {
+    for (const l of this.lifts) {
+      for (const a of this.actors) {
+        if (a.removed || a.isChar || a.xp < l.x0 - 10 || a.xp > l.x1 + 10) continue;
+        a.xp = a.xp < (l.x0 + l.x1) / 2 ? l.x0 - 16 : l.x1 + 16;
+      }
+    }
+  },
+  nearShaft(x, pad = 40) { return (this.lifts || []).some(l => x > l.x0 - pad && x < l.x1 + pad); },
+
+  updateElevators(dt) {
+    if (!this.lifts || !this.lifts.length) return;
+    dt *= this.bt.active ? 0.4 : 1;
+    for (const l of this.lifts) {
+      if (l.wait > 0) { l.wait -= dt; continue; }
+      if ((l.stepT += dt) < LIFT_STEP) continue;
+      l.stepT = 0;
+      const target = l.stops[l.si];
+      if (l.row === target) {
+        // Arrived: open up, wait, then head for the next floor (ping-pong)
+        if (l.si === 0) l.dir = 1; else if (l.si === l.stops.length - 1) l.dir = -1;
+        l.si += l.dir;
+        l.wait = LIFT_WAIT;
+        if (this.inView({ x: l.x0, y: l.row * GRID - 60, w: 32, h: 60 }, 40)) this.audio.liftDing();
+        continue;
+      }
+      this.moveLift(l, target > l.row ? 1 : -1);
+    }
+  },
+
+  moveLift(l, d) {
+    const old = l.row, row = old + d, dy = d * GRID, p = this.player;
+    // Riders: everyone standing on the car floor moves with it
+    const riders = this.actors.filter(a => !a.removed && a.on_ground && a.xp > l.x0 - 4 && a.xp < l.x1 + 4 && Math.floor((a.yp + 5) / GRID) === old);
+    this.setLiftRow(l, old, 0);
+    this.setLiftRow(l, row, 1);
+    l.row = row;
+    for (const a of riders) { a.yp += dy; a.last_yp += dy; a.ry += dy; }
+    if (d < 0) return;
+    // Going down: the car floor sweeps through anyone standing in the shaft below
+    const y = row * GRID;
+    for (const a of this.actors) {
+      if (a.removed || riders.includes(a) || a.xp < l.x0 - 2 || a.xp > l.x1 + 2) continue;
+      const head = a.yp - (a.isChar ? BODY_H : 10);
+      if (!(a.yp + 5 > y + GRID && head < y + GRID)) continue;
+      const side = a.xp < (l.x0 + l.x1) / 2 ? -1 : 1;
+      a.xp = side < 0 ? l.x0 - 10 : l.x1 + 10;
+      a.xs = side * 6; a.ys = -4; a.on_ground = false;
+      if (!a.isChar || a.hp <= 0) continue;
+      this.particles.sparks(a.xp, a.yp - 20, side, 8, '#ffe7a8', 140);
+      a.hitEffect(side);
+      if (a === p) {
+        if (a.shield > 0 || this.respawnTimer > 0) continue;
+        a.hp = Math.max(0, a.hp - Math.max(1, Math.round(LIFT_CRUSH * difficulty().dmg)));
+        this.combo = 0; this.hurt = Math.min(1, this.hurt + 0.6); this.addShake(6); this.haptic('heavy');
+        p.actorScan(tx('liftCrush'));
+      } else {
+        a.hp = Math.max(0, a.hp - (a.variant === 'boss' ? 6 : 12));
+      }
+      this.audio.hit(true);
+      this.resolveDamage(a, null, 8, side);
+    }
+  },
+});
+// =====================================================================
 // Secret rooms and traps
 //  - Secret room: a short stretch at the end of a floor sealed by a cracked
 //    wall. Only a blast opens it (bomb, mine, grenade); inside waits loot.
@@ -6418,11 +6537,12 @@ Object.assign(Game.prototype, {
     const used = new Set();
     // One or two secret rooms per building
     const nRooms = Math.random() < 0.5 ? 1 : 2;
-    for (let i = 0; i < nRooms; i++) {
+    for (let i = 0, tries = 0; i < nRooms && tries < 20; tries++) {
       const b = choose(blocks), ks = this.trapStoreys(b).filter(k => !used.has(b.bl * 100 + k));
       if (!ks.length) continue;
       const k = choose(ks), side = Math.random() < 0.5 ? -1 : 1;
       if (BRIDGES.some(g => g.k === k + 1)) continue;   // bridge doors sit at the floor ends
+      i++;
       used.add(b.bl * 100 + k);
       const col = side < 0 ? b.bl + SECRET_W : b.br - SECRET_W;
       const top = slabRow(k) + 1;
@@ -6435,12 +6555,12 @@ Object.assign(Game.prototype, {
     // Two to four laser gates, away from secret walls and floor ends
     const nLasers = clamp(1 + Math.floor(this.level / 3) + randInt(0, 1), 2, 4);
     for (let i = 0, tries = 0; i < nLasers && tries < 30; tries++) {
-      const b = choose(blocks), ks = this.trapStoreys(b);
+      const b = choose(BLOCKS.filter(q => q.inR - q.inL >= 140)), ks = b ? this.trapStoreys(b) : [];
       if (!ks.length) continue;
       const k = choose(ks), y = FLOOR_Y[k + 1];
-      const x = Math.round(rand(b.inL + 110, b.inR - 110));
+      const x = Math.round(rand(b.inL + 50, b.inR - 50));
       if (this.secrets.some(s => s.k === k && x > s.x0 - 40 && x < s.x1 + 40)) continue;
-      if (this.lasers.some(l => l.k === k && Math.abs(l.x - x) < 90)) continue;
+      if (this.lasers.some(l => l.k === k && Math.abs(l.x - x) < 90) || this.nearShaft(x, 50)) continue;
       this.lasers.push({ x, k, y, top: (slabRow(k) + 1) * GRID, t: rand(0, LASER_ON + LASER_WARN + LASER_OFF), emp: 0, hitT: new Map() });
       i++;
     }
@@ -6855,6 +6975,26 @@ class Renderer {
       g.textAlign = 'left';
     }
     }
+    // Elevator shafts: dark well with guide rails and cables, door frames on every floor, winch room on the roof
+    for (const sh of def.shafts || []) {
+      const b = BLOCKS[sh.b || 0], col = b.bl + 2 + 6 * sh.i, x0 = col * GRID, w = LIFT_W * GRID;
+      const top = slabRow(b.k0) * GRID + TY + GRID, bot = STREET_ROW * GRID + TY;
+      g.fillStyle = '#0c0e10'; g.fillRect(x0, top, w, bot - top);
+      g.fillStyle = '#262a2f'; g.fillRect(x0 + 2, top, 2, bot - top); g.fillRect(x0 + w - 4, top, 2, bot - top);
+      g.fillStyle = '#3a3f46'; g.fillRect(x0 + 2, top, 1, bot - top); g.fillRect(x0 + w - 4, top, 1, bot - top);
+      g.fillStyle = '#4b4f55'; g.fillRect(x0 + w / 2 - 3, top, 1, bot - top); g.fillRect(x0 + w / 2 + 2, top, 1, bot - top);
+      for (let k = b.k0 + 1; k <= SLABS; k++) {
+        const fy = (k < SLABS ? slabRow(k) : STREET_ROW) * GRID + TY;
+        g.fillStyle = '#4a4f57'; g.fillRect(x0 - 4, fy - 58, 4, 58); g.fillRect(x0 + w, fy - 58, 4, 58); g.fillRect(x0 - 4, fy - 60, w + 8, 3);
+        g.fillStyle = '#ffd34d'; g.fillRect(x0 + w / 2 - 6, fy - 66, 12, 4);
+        g.fillStyle = '#1a1c20'; g.font = 'bold 4px monospace'; g.textBaseline = 'top'; g.textAlign = 'center';
+        g.fillText(k < SLABS ? String(SLABS - 1 - k) : 'L', x0 + w / 2, fy - 66); g.textAlign = 'left';
+      }
+      const rt = slabRow(b.k0) * GRID + TY;
+      g.fillStyle = '#20252a'; g.fillRect(x0 - 8, rt - 24, w + 16, 24);
+      g.fillStyle = '#2e343a'; g.fillRect(x0 - 8, rt - 24, w + 16, 3);
+      g.fillStyle = '#14171a'; g.beginPath(); g.arc(x0 + w / 2, rt - 11, 6, 0, Math.PI * 2); g.fill();
+    }
     // Elevated rails in the yards: the trains come out of the station onto concrete viaducts
     for (const k of def.tracks || []) {
       const ry = slabRow(k + 1) * GRID + TY;
@@ -7061,6 +7201,32 @@ class Renderer {
     if (st > 0) { g.fillStyle = 'rgba(255,79,139,0.75)'; for (let k = 0; k < st * 2; k++) g.fillRect(x + 6 + k * 9, y + 1, 1, 3); }
   }
 
+  // Elevator cars (behind the actors, so riders show inside) and warning lips on open shaft holes
+  drawLifts(g, game, cx, cy) {
+    for (const l of game.lifts || []) {
+      if (l.x1 < cx - 10 || l.x0 > cx + VIEW_W + 10) continue;
+      const w = l.x1 - l.x0;
+      for (const r of l.stops) {
+        if (r === l.row || r >= STREET_ROW) continue;
+        const y = r * GRID + TY;
+        if (y < cy - 10 || y > cy + VIEW_H + 10) continue;
+        for (let i = 0; i < w; i += 4) { g.fillStyle = (i / 4) % 2 ? '#1c1a16' : '#d9a531'; g.fillRect(l.x0 + i, y, 4, 1); }
+      }
+      const fy = l.row * GRID + TY, h = FLOOR_HEIGHT - 12, top = fy - h;
+      if (fy < cy - 10 || top > cy + VIEW_H + 10) continue;
+      // Cables up to the winch
+      g.fillStyle = '#5a5f66'; g.fillRect(l.x0 + w / 2 - 3, l.top * GRID + TY, 1, top - l.top * GRID - TY); g.fillRect(l.x0 + w / 2 + 2, l.top * GRID + TY, 1, top - l.top * GRID - TY);
+      // Cabin: back wall, frame, lamp, floor plate
+      g.fillStyle = 'rgba(120,130,140,0.28)'; g.fillRect(l.x0, top, w, h);
+      g.fillStyle = '#8a9099'; g.fillRect(l.x0, top, w, 3); g.fillRect(l.x0, top, 2, h); g.fillRect(l.x1 - 2, top, 2, h);
+      g.fillStyle = '#fff1cf'; g.fillRect(l.x0 + w / 2 - 5, top + 3, 10, 1);
+      g.fillStyle = 'rgba(255,241,207,0.12)'; g.fillRect(l.x0 + 2, top + 4, w - 4, 14);
+      g.fillStyle = '#5d636b'; g.fillRect(l.x0 - 1, fy, w + 2, 4);
+      g.fillStyle = '#9aa1ab'; g.fillRect(l.x0 - 1, fy, w + 2, 1);
+      if (l.wait > 0 && l.row < STREET_ROW + 1) { g.fillStyle = '#7dff9d'; g.fillRect(l.x0 + w / 2 - 1, top + 6, 2, 2); }
+    }
+  }
+
   // Cracked partition: looks like plain plaster with a few hairline cracks
   drawSecretWall(g, t, x, y, st) {
     if (st >= 3) {
@@ -7080,6 +7246,7 @@ class Renderer {
 
   // Dark curtain over sealed secret rooms, and the laser gates
   drawTraps(g, game, cx, cy) {
+    this.drawLifts(g, game, cx, cy);
     for (const s of game.secrets || []) {
       if (s.open || s.x1 < cx || s.x0 > cx + VIEW_W) continue;
       g.fillStyle = '#0a0b0c'; g.fillRect(s.x0, s.top, s.x1 - s.x0, s.y - s.top);
