@@ -13,7 +13,7 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 
 **Kayıtlar:** OYNA'ya basınca 4 kayıt slotu açılır. Boş bir slotta YENİ'ye basıp kayda isim verirsin. Koşu her dalga başında, duraklatınca, ana menüye dönünce, uygulama arka plana geçince ve her 15 saniyede bir otomatik kaydedilir. Ana menüdeki **DEVAM ET** en son oynanan kaydı açar. Devam edince binanın brifingi açılır ve kalınan dalga baştan başlar; skor, öldürmeler, canlar, bomba, elindeki silah ve mermisi, kod yamaları korunur. Canlar bitince koşu kapanır ve slotta son skor ile seviye kalır. ✎ ismi değiştirir, ✕ iki dokunuşla siler.
 
-**Ayarlar:** Dil (Türkçe / English), Neox hızı (yavaş / orta / hızlı), otomatik dönme, ipuçları, ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük; düşükte ekran daha az pikselle çizilir, kod yağmuru önbelleğe alınır, zayıf Android telefonlar otomatikte doğrudan düşükte başlar), dokunmatik tuş boyutu, kontrol yönü (sağ / sol el) ve titreşim. Ayarlar, skorlar ve krediler cihazda saklanır.
+**Ayarlar:** Dil (Türkçe / English), Neox hızı (yavaş / orta / hızlı), ekran yönü (oto / dikey / yatay), düşmana dönme, ipuçları, ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük; düşükte ekran daha az pikselle çizilir, kod yağmuru önbelleğe alınır, zayıf Android telefonlar otomatikte doğrudan düşükte başlar), dokunmatik tuş boyutu, kontrol yönü (sağ / sol el) ve titreşim. Ayarlar, skorlar ve krediler cihazda saklanır.
 
 **Zorluk ayarı yoktur:** Herkes aynı kampanyayı oynar (3 can). Zorluk binadan binaya yavaşça artar; her binanın düşmanları önceden bellidir.
 
@@ -65,7 +65,7 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 Oyunun hedefi bellidir: Neox sekiz Matrisk binasını sırayla temizleyip sistemi çökertir. Her bina 5 dalgadır; ilk tur 40 seviye. Oyun orada bitmez: Matrisk yeniden kurulur ve her turda zorlaşarak **sınırsız** devam eder.
 
 - **Brifing:** Her binaya girmeden önce bir ekran açılır: 5 dalganın her birinde hangi düşmanların geleceği (ör. "4 Ajan · 1 Koşucu"), binadaki tehlikeler (tren, lazer, asansör...), varsa lanet ve rehine görevi. BAŞLA'ya basınca ilk dalga gelir. Hiçbir şey sürpriz değildir.
-- **Dalgalar:** Bir dalganın düşmanları sabittir ve aynı anda en fazla 2-4'ü sahadadır (binaya göre). Hepsi indirilince "DALGA TEMİZ" yazar, 3 saniye sonra sıradaki dalga gelir. Dalga başlarken gerekirse can çantası ve cephane çıkar.
+- **Dalgalar:** Bir dalganın düşmanları sabittir ve aynı anda en fazla 3-5'i sahadadır (binaya göre), 1,1 saniye arayla iner. Hepsi indirilince "DALGA TEMİZ" yazar, 3 saniye sonra sıradaki dalga gelir. Dalga başlarken gerekirse can çantası ve cephane çıkar.
 - **5. dalga:** Komutan helikopterle iner, yanında birkaç koruma olur. Hepsi indirilince **BİNA TEMİZ**: +1 can, kredi, sonra sıradaki binanın brifingi.
 - **Bina çökerse:** Aynı bina yeniden kurulur ve 1. dalgadan tekrar oynanır (içerideysen bir can gider).
 - **Turlar:** 8. binanın Komutanı düşünce **MATRİSK ÇÖKTÜ!** yazar, ardından "Matrisk yeniden kuruluyor · TUR 2" ve oyun Kule'den 41. seviyeyle devam eder. Her yeni turda dalgalardaki düşman sayısı yaklaşık %35 artar, sahada aynı anda 1 düşman daha olabilir (en fazla +3), Ajanların canı %20 ve vuruşu %10 güçlenir, Komutan da güçlenir. Telsiz, lazer ve kasa Tur 2'den itibaren her binada vardır. Brifing artmış sayıları ve tur etiketini gösterir.

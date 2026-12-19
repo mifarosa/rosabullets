@@ -3,8 +3,19 @@ import { StatusBar } from 'expo-status-bar';
 import { Linking, Share, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import * as Haptics from 'expo-haptics';
+import * as ScreenOrientation from 'expo-screen-orientation';
 import GAME_HTML from './game-html';
 import { createAds } from './ads';
+
+// Screen rotation setting from the game: auto, portrait or landscape
+const ORIENT = {
+  portrait: ScreenOrientation.OrientationLock.PORTRAIT_UP,
+  landscape: ScreenOrientation.OrientationLock.LANDSCAPE,
+};
+function setOrientation(v) {
+  const lock = ORIENT[v];
+  (lock ? ScreenOrientation.lockAsync(lock) : ScreenOrientation.unlockAsync()).catch(() => {});
+}
 
 // Only these pages may be opened from the game (privacy policy)
 const OPEN_OK = /^https:\/\/(mifarosa\.github\.io|(www\.)?mifarosa\.com)\//;
@@ -48,6 +59,7 @@ export default function App() {
     else if (msg.type === 'adPrivacy') ads.current.privacyForm();
     else if (msg.type === 'openUrl' && OPEN_OK.test(String(msg.url))) Linking.openURL(msg.url).catch(() => {});
     // Result card from the game: the system share sheet
+    else if (msg.type === 'orient') setOrientation(String(msg.v));
     else if (msg.type === 'share') Share.share({ message: String(msg.text || '').slice(0, 300) }).catch(() => {});
   }
 
