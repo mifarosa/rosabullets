@@ -1375,25 +1375,25 @@ const WEAPON_SKINS = [
 ];
 // Backdrops behind the buildings (drawn in sky_draw.js). Night City is free; the rest
 // cost more and more. grad: sky top/bottom, body: sun or moon (x, y as screen
-// fractions, r in 1/260 of the screen height), layer: scenery painter, tint: the
+// fractions, kept below the HUD strip; r in 1/260 of the screen height), layer: scenery painter, tint: the
 // building's own sky colour tints the scenery, weather: rain / snow / petals.
 const SKIES = [
   { id: 'night', tr: 'GECE ŞEHRİ', en: 'NIGHT CITY', price: 0, grad: ['#0a0e14', '#1a2129'], layer: 'city', tint: true, stars: 40,
-    body: { x: 0.78, y: 0.16, r: 9, c: '#e9eef2', glow: '233,238,242' } },
+    body: { x: 0.78, y: 0.3, r: 9, c: '#e9eef2', glow: '233,238,242' } },
   { id: 'mountain', tr: 'DAĞ', en: 'MOUNTAINS', price: 300, grad: ['#26345e', '#e38b62'], layer: 'mountains',
     body: { x: 0.3, y: 0.42, r: 16, c: '#ffd08a', glow: '255,208,138' } },
   { id: 'plain', tr: 'OVA', en: 'MEADOW', price: 500, grad: ['#4c9be0', '#cbe8f6'], layer: 'hills', clouds: 5,
-    body: { x: 0.8, y: 0.14, r: 12, c: '#fff6c9', glow: '255,246,201' } },
+    body: { x: 0.8, y: 0.3, r: 12, c: '#fff6c9', glow: '255,246,201' } },
   { id: 'sun', tr: 'GÜNEŞLİ', en: 'SUNSET', price: 800, grad: ['#ff6a3a', '#ffd56e'], layer: 'sea', clouds: 3,
     body: { x: 0.55, y: 0.5, r: 30, c: '#fff0a8', glow: '255,240,168' } },
   { id: 'rain', tr: 'YAĞMURLU', en: 'RAINY', price: 1200, grad: ['#262d33', '#525d66'], layer: 'city', weather: 'rain', clouds: 6, cloudCol: '#3a434b' },
   { id: 'snow', tr: 'KARLI', en: 'SNOWY', price: 1600, grad: ['#71869c', '#dce6ee'], layer: 'snowhills', weather: 'snow' },
   { id: 'sakura', tr: 'JAPON BAHÇESİ', en: 'CHERRY GARDEN', price: 2200, grad: ['#f0a9be', '#fde6ec'], layer: 'sakura', weather: 'petals',
-    body: { x: 0.22, y: 0.2, r: 18, c: '#fff5f8', glow: '255,245,248' } },
+    body: { x: 0.22, y: 0.32, r: 18, c: '#fff5f8', glow: '255,245,248' } },
   { id: 'paris', tr: 'PARİS', en: 'PARIS', price: 2800, grad: ['#1d2150', '#cf7489'], layer: 'paris', stars: 25 },
   { id: 'aurora', tr: 'KUZEY IŞIKLARI', en: 'NORTHERN LIGHTS', price: 3500, grad: ['#03060f', '#0d2630'], layer: 'pines', stars: 70, aurora: true },
   { id: 'newyork', tr: 'NEW YORK', en: 'NEW YORK', price: 4500, grad: ['#0a1330', '#3a2856'], layer: 'nyc', stars: 30,
-    body: { x: 0.15, y: 0.15, r: 8, c: '#f4f1e6', glow: '244,241,230' } },
+    body: { x: 0.15, y: 0.3, r: 8, c: '#f4f1e6', glow: '244,241,230' } },
 ];
 const skyById = id => SKIES.find(s => s.id === id) || SKIES[0];
 // Cards of the colour tab: bullets first, then weapon finishes
@@ -4048,7 +4048,7 @@ function variantPalette(v) {
   if (v === 'runner') { suit('#6b4f8a', '#8a6cab', '#4a3563'); p.trim = '#ffffff'; p.gear = 'band'; p.gearCol = CRIMSON; }
   else if (v === 'gunner') { suit('#3a3f2f', '#555c45', '#25291d'); p.vest = '#1e2119'; p.trim = '#b8c27a'; p.gear = 'helmet'; p.gearCol = '#2b2f24'; }
   else if (v === 'shield') { suit('#1f3349', '#33506e', '#132131'); p.trim = '#8fb3d9'; p.gear = 'visor'; p.gearCol = '#14202e'; }
-  else if (v === 'brute') { suit('#5a3d2b', '#77543d', '#3b281b'); p.vest = '#2a2a2e'; p.trim = '#ffd34d'; p.gear = 'beanie'; p.gearCol = '#2a2a2e'; }
+  else if (v === 'brute') { suit('#5a3d2b', '#77543d', '#3b281b'); p.vest = '#2a2a2e'; p.trim = '#e0803a'; p.gear = 'beanie'; p.gearCol = '#7a2f24'; }
   else if (v === 'sniper') { suit('#2f3a2a', '#465640', '#1c2419'); p.trim = '#5cff9d'; p.gear = 'hood'; p.gearCol = '#26301f'; p.eye = '#ff4f6e'; }
   else if (v === 'boss') { suit('#e3e0d6', '#ffffff', '#a8a49a'); p.trim = '#ffd34d'; p.sash = CRIMSON; p.gear = 'officer'; p.gearCol = '#1b1d1f'; p.pantsDark = '#7f847e'; }
   return p;
@@ -7964,9 +7964,10 @@ const OTTO_PAL = {
   skin: '#e2b896', skinShade: '#b88a6a', hair: '#0b0b0b',
   glasses: '#020202', glint: ROSA, arm: '#101013', armBack: '#08080a',
 };
+// Hostages are civilians: a light shirt and jeans, no badge, belt or gear
 const HOSTAGE_PAL = {
-  suit: '#3f6f7a', suitHi: '#5f98a5', suitDark: '#284850', trim: '#e9ece8', gear: 'none', eye: '#1a1214',
-  arm: '#3f6f7a', armBack: '#284850', pants: '#3a4d6b', pantsDark: '#2a3850', shoe: '#1a1a1a',
+  suit: '#e6dfd2', suitHi: '#fffaf0', suitDark: '#b8ae9c', trim: '#e6dfd2', gear: 'none', eye: '#1a1214', civil: true,
+  arm: '#e6dfd2', armBack: '#b8ae9c', pants: '#3f6fa8', pantsDark: '#2c5282', shoe: '#5a3a22',
   skin: '#d6a985', skinShade: '#a97f60', hair: '#5a3a22',
 };
 const ENEMY_SHOT = { core: '#ffd27a', glow: '255,170,60', hi: '#fff6e0' };
@@ -8853,6 +8854,12 @@ class Renderer {
       g.fillStyle = pal.vest; g.fillRect(-2.7, -12.5, 5.4, 4.9);
       g.fillStyle = pal.suitHi; g.fillRect(-2.7, -12.5, 5.4, 0.4); g.fillRect(-1.6, -10.4, 1.2, 1); g.fillRect(0.6, -10.4, 1.2, 1);
     }
+    if (pal.civil) {
+      // An open collar and two buttons instead of the uniform's badge and belt
+      g.fillStyle = pal.skin; g.fillRect(1.2, -13.2, 1.2, 1);
+      g.fillStyle = pal.suitDark; g.fillRect(1.6, -11.2, 0.4, 0.4); g.fillRect(1.6, -9.4, 0.4, 0.4);
+      return;
+    }
     g.fillStyle = pal.trim; g.fillRect(0.6, -13.2, 2.2, 0.7); g.fillRect(1.7, -11.8, 0.9, 1);
     if (pal.sash) { g.fillStyle = pal.sash; for (let k = 0; k < 12; k++) g.fillRect(-2.7 + k * 0.45, -13 + k * 0.55, 1, 1.1); }
     g.fillStyle = pal.suitDark; g.fillRect(-3.1, -6.6, 6.2, 0.9);
@@ -8879,8 +8886,8 @@ class Renderer {
         else { g.fillStyle = '#111'; g.fillRect(-1.2, -16.2, 0.4, 2); }
         break;
       case 'beanie':
-        g.fillStyle = c; g.fillRect(-2.4, -20.4, 4.9, 2.2);
-        g.fillStyle = pal.trim; g.fillRect(-2.4, -18.6, 4.9, 0.5);
+        g.fillStyle = c; g.fillRect(-2.4, -20.6, 4.9, 2.4); g.fillRect(-0.4, -21.2, 1, 0.6);
+        g.fillStyle = 'rgba(255,255,255,0.14)'; g.fillRect(-2.4, -18.8, 4.9, 0.6);
         break;
       case 'hood':
         g.fillStyle = c; g.fillRect(-2.9, -20.1, 5.3, 2); g.fillRect(-2.9, -19, 1.8, 5.2); g.fillRect(-0.2, -16, 2.6, 1.7);
@@ -9928,7 +9935,7 @@ class Renderer {
     g.font = F(fs);
     g.fillStyle = '#9dffc4'; g.fillText(tx('focus'), left, rows[1]);
     this.bar(g, bx, rows[1] - 4, barW, 8, game.focus / 100, '#2f9e62', full && blink ? '#ffffff' : '#7dffb0', '#12261c');
-    if (full) { g.fillStyle = blink ? '#7dffb0' : '#2f8a58'; g.fillText(game.isTouch ? 'BT' : 'SPACE', bx + barW + 8, rows[1]); }
+    if (full) { g.fillStyle = blink ? '#7dffb0' : '#2f8a58'; g.fillText(game.isTouch ? 'RT' : 'SPACE', bx + barW + 8, rows[1]); }
 
     // What Otto holds
     const held = (x, y1, y2) => {
@@ -10883,7 +10890,7 @@ const wrap = document.getElementById('wrap');
 const game = new Game(canvas);
 window.__rosabullets = game; // handy for debugging in the console
 // Wallet and look data for tests
-game.dev = { WALLET, SKIES, LOOK_PARTS, LOOK_DEFAULT, outfitPalette, outfitById, FLOOR_Y, geo: () => ({ IN_L, IN_R, MAP_W, VIEW_W, VIEW_H, STREET_Y }) };
+game.dev = { WALLET, SKIES, HOSTAGE_PAL, LOOK_PARTS, LOOK_DEFAULT, outfitPalette, outfitById, FLOOR_Y, geo: () => ({ IN_L, IN_R, MAP_W, VIEW_W, VIEW_H, STREET_Y }) };
 // World geometry for tests: getters, since it changes with the map
 game.K = { FLOOR_Y, GRID, slabRow,
   get IN_L() { return IN_L; }, get IN_R() { return IN_R; }, get BL() { return BL; }, get BR() { return BR; },
