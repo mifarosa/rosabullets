@@ -615,7 +615,7 @@ let MAIN;                             // the tallest block (roof scenery, first 
 const slabRow = k => ROOF_ROW + STOREY * k;
 const feetOn = row => row * GRID - 5; // feet y of an actor standing on a solid row
 // Extra yard on both sides and extra ground under the street, so the camera can keep
-// Neox in the middle of the screen even at the edges of the map
+// Otto in the middle of the screen even at the edges of the map
 const YARD = 40, GROUND_ROWS = 22;
 function setMapGeometry(m) {
   const blocks = (m.blocks || [{ bl: m.bl, br: m.br, k0: 0 }]).map(b => ({ ...b, bl: b.bl + YARD, br: b.br + YARD }));
@@ -662,7 +662,7 @@ const TILE_HEAL_DELAY = 100;
 const BODY_W = 14, BODY_H = 38;
 const BODY_HIT_XS = 9, BODY_HIT_YS = 7;
 const PLAYER_HP = 100;
-// Lives: Neox comes back where he fell, shielded for a moment
+// Lives: Otto comes back where he fell, shielded for a moment
 const PLAYER_LIVES = 3, MAX_LIVES = 5, LIFE_EVERY_LEVELS = 5;
 const RESPAWN_DELAY = 2.2, SHIELD_TIME = 2.5;
 const MIN_ENEMY_HP = 10, MIN_ENEMIES = 3, MAX_ENEMIES = 10;
@@ -694,7 +694,7 @@ const HEART = [
   '...X...',
 ];
 
-// Difficulty: damage Neox takes, starting lives, credit multiplier
+// Difficulty: damage Otto takes, starting lives, credit multiplier
 const DIFFICULTY = {
   easy: { dmg: 0.6, lives: 4, coins: 0.75 },
   normal: { dmg: 1, lives: 3, coins: 1 },
@@ -715,10 +715,10 @@ const VARIANTS = {
   boss: { hp: 0, spd: 0.95, power: 1.6, delay: 0.45, coins: 15, score: 500, heavy: true, scale: 1.3 },
 };
 const BOMB_START = 3, BOMB_MAX = 9;
-const HIT_GRACE = 0.6, PLAYER_STUN_MAX = 6;   // Neox: brief invulnerability after a hit, short stuns
-// Neox's walking / running speed by setting (fast = the original feel)
+const HIT_GRACE = 0.6, PLAYER_STUN_MAX = 6;   // Otto: brief invulnerability after a hit, short stuns
+// Otto's walking / running speed by setting (fast = the original feel)
 const SPEED_K = { slow: 0.7, mid: 0.85, fast: 1 };   // hand grenades on the bomb button
-// Building integrity: below COLLAPSE_AT the building comes down and Neox must reach the street
+// Building integrity: below COLLAPSE_AT the building comes down and Otto must reach the street
 const COLLAPSE_AT = 0.7, REPAIR_AT = 0.85, COLLAPSE_TIME = 20;
 const MAP_MOVE_TIME = 5;       // seconds from a Commander's fall to the next building
 const BOSS_EVERY = 5;           // a Commander drops in on every fifth level
@@ -795,7 +795,7 @@ const ITEM_DEFS = {
              dam: { ...NO_DAM, range: 100 } },
   // Supply crate: bombs and a refill for the held weapon
   crate:   { kind: 'supply', name: 'CEPHANE', hp: 5, box: [14, 10] },
-  // Land mine laid by Neox: arms after a moment, goes off under the first enemy
+  // Land mine laid by Otto: arms after a moment, goes off under the first enemy
   mine:    { kind: 'mine', name: 'MAYIN', hp: 3, box: [10, 4] },
   // Box of mines lying around: walking over it fills the mine slot
   car:     { kind: 'fixed', name: 'ARABA', hp: 40, box: [44, 18], die: 'hitMetal' },
@@ -805,9 +805,9 @@ const ITEM_DEFS = {
   // Key card: an Agent drops it, it opens the building's steel vault
   key:     { kind: 'key', name: 'ANAHTAR KART', hp: 5, box: [10, 7] },
   gurney:  { kind: 'carry', name: 'SEDYE', use: 'throw', hp: 30, friction: 0.95, damBody: 6, range: 95, box: [30, 14], die: 'hitMetal' },
-  // Repair kit: makes the floors around Neox whole again and can stop a collapse
+  // Repair kit: makes the floors around Otto whole again and can stop a collapse
   repair:  { kind: 'repair', name: 'TAMİR KİTİ', hp: 5, box: [14, 10] },
-  // Tied-up hostage: freed by Neox, hands over a supply and runs off
+  // Tied-up hostage: freed by Otto, hands over a supply and runs off
   hostage: { kind: 'hostage', name: 'REHİNE', hp: 1, box: [14, 24] },
 };
 // Weapon tiers: level-up drops and armed agents pick from this order
@@ -1167,7 +1167,7 @@ const STRINGS = {
     evoAt: 'Ustalık 3: evrim', masteryMax: 'TAM USTA',
     armsHint: 'Seçtiğin silahla başlarsın. Bir silahla indirdiğin her Ajan o silahın ustalığını artırır: daha çok hasar, daha çok cephane, 3. seviyede evrim.',
     optDiff: 'Zorluk', dEasy: 'KOLAY', dNormal: 'NORMAL', dHard: 'ZOR',
-    speedAsk: 'AL?', speedPoor: 'YETERSİZ', speedGot: 'Yeni hız açıldı!', optSpeed: 'Neox hızı', spSlow: 'YAVAŞ', spMid: 'ORTA', spFast: 'HIZLI',
+    speedAsk: 'AL?', speedPoor: 'YETERSİZ', speedGot: 'Yeni hız açıldı!', optSpeed: 'Otto hızı', spSlow: 'YAVAŞ', spMid: 'ORTA', spFast: 'HIZLI',
     optAim: 'Düşmana dön', optOrient: 'Ekran yönü', orAuto: 'OTO', orPort: 'DİKEY', orLand: 'YATAY', optHints: 'İpuçları', optHand: 'Kontrol yönü', handR: 'SAĞ', handL: 'SOL', optHaptic: 'Titreşim', optCtrl: 'Hareket', ctrlPad: 'YÖN PEDİ', ctrlStick: 'JOYSTICK', optAuto: 'Oto vuruş',
     comboX: 'KOMBO', comboFocus: 'ODAK+', comboHeal: 'CAN+10', comboMax: 'ODAK DOLU',
     bossIn: 'KOMUTAN GELDİ!', bossName: 'KOMUTAN', bossDown: 'KOMUTAN DÜŞTÜ!', zoneClear: 'BÖLGE TEMİZLENDİ', building: 'BİNA', collapse: 'BİNA ÇÖKÜYOR!', collapseSub: 'Sokağa in ya da tamir kiti bul', escaped: 'KURTULDUN!', crushed: 'ENKAZ ALTINDA KALDIN', collapseStop: 'ÇÖKÜŞ DURDU', repaired: 'BİNA ONARILDI', nextZone: 'SIRADAKİ', zoneBonus: 'YENİ BÖLGE · +250',
@@ -1236,7 +1236,7 @@ const STRINGS = {
     evoAt: 'Mastery 3: evolves', masteryMax: 'MASTERED',
     armsHint: 'You start the run with the weapon you pick. Every Agent you take down with a weapon raises its mastery: more damage, more ammo, and it evolves at level 3.',
     optDiff: 'Difficulty', dEasy: 'EASY', dNormal: 'NORMAL', dHard: 'HARD',
-    speedAsk: 'BUY?', speedPoor: 'NEED MORE', speedGot: 'New speed unlocked!', optSpeed: 'Neox speed', spSlow: 'SLOW', spMid: 'MEDIUM', spFast: 'FAST',
+    speedAsk: 'BUY?', speedPoor: 'NEED MORE', speedGot: 'New speed unlocked!', optSpeed: 'Otto speed', spSlow: 'SLOW', spMid: 'MEDIUM', spFast: 'FAST',
     optAim: 'Auto-face', optOrient: 'Screen', orAuto: 'AUTO', orPort: 'PORTRAIT', orLand: 'LANDSCAPE', optHints: 'Tips', optHand: 'Layout', handR: 'RIGHT', handL: 'LEFT', optHaptic: 'Vibration', optCtrl: 'Movement', ctrlPad: 'D-PAD', ctrlStick: 'JOYSTICK', optAuto: 'Auto-hit',
     comboX: 'COMBO', comboFocus: 'FOCUS+', comboHeal: 'HP+10', comboMax: 'FOCUS FULL',
     bossIn: 'COMMANDER INCOMING!', bossName: 'COMMANDER', bossDown: 'COMMANDER DOWN!', zoneClear: 'ZONE CLEARED', building: 'BUILDING', collapse: 'BUILDING COLLAPSING!', collapseSub: 'Get down to the street or find a repair kit', escaped: 'YOU MADE IT OUT!', crushed: 'CAUGHT IN THE RUBBLE', collapseStop: 'COLLAPSE STOPPED', repaired: 'BUILDING REPAIRED', nextZone: 'NEXT', zoneBonus: 'NEW ZONE · +250',
@@ -1279,12 +1279,12 @@ function applyLanguage() {
 }
 
 // =====================================================================
-// Wallet and outfit shop: credits earned in runs buy new looks for Neox
+// Wallet and outfit shop: credits earned in runs buy new looks for Otto
 // =====================================================================
 const WALLET_KEY = 'rosabullets_wallet';
 const COIN = '◆';
 
-// Each outfit overrides parts of Neox's base palette (see NEOX_PAL)
+// Each outfit overrides parts of Otto's base palette (see OTTO_PAL)
 const OUTFITS = [
   { id: 'classic', tr: 'KLASİK', en: 'CLASSIC', price: 0, pal: {} },
   { id: 'navy', tr: 'GECE MAVİSİ', en: 'MIDNIGHT', price: 150, pal: {
@@ -1331,7 +1331,7 @@ const EVOLVED = {
   phazer:  { tr: 'FAZÖR-X', en: 'PHAZER-X', dtr: 'Delip geçer', den: 'Pierces through' },
 };
 
-// Cosmetic colours: Neox's bullets and his weapons' finish
+// Cosmetic colours: Otto's bullets and his weapons' finish
 const BULLET_COLORS = [
   { id: 'pink', tr: 'PEMBE', en: 'PINK', price: 0, core: '#ff4f8b', glow: '255,79,139', hi: '#ffe3ee' },
   { id: 'rose', tr: 'GÜL', en: 'ROSE', price: 0, core: '#ff2a6d', glow: '255,42,109', hi: '#ffc2d4' },
@@ -1379,7 +1379,7 @@ const WALLET = (() => {
     return w;
   } catch (e) { return def; }
 })();
-// Neox starts slow; faster speeds are earned: bought once with credits, then picked in Settings
+// Otto starts slow; faster speeds are earned: bought once with credits, then picked in Settings
 const SPEED_PRICES = { mid: 600, fast: 1500 };
 if (!WALLET.speeds.includes(SETTINGS.speed)) SETTINGS.speed = 'slow';
 function saveWallet() {
@@ -1388,7 +1388,7 @@ function saveWallet() {
 const outfitById = id => OUTFITS.find(o => o.id === id) || OUTFITS[0];
 const outfitName = o => (SETTINGS.lang === 'en' ? o.en : o.tr);
 
-// Neox's current bullet colours (the rainbow one cycles) and weapon finish
+// Otto's current bullet colours (the rainbow one cycles) and weapon finish
 function bulletColor(time = performance.now() / 1000) {
   const c = BULLET_COLORS.find(b => b.id === WALLET.bullet) || BULLET_COLORS[0];
   if (!c.rainbow) return c;
@@ -1426,7 +1426,7 @@ const stars = L => '★'.repeat(L) + '☆'.repeat(MASTERY_MAX - L);
 
 // Full palette for an outfit; the glitch suit cycles its colours over time
 function outfitPalette(o, time = 0, look) {
-  const pal = { ...NEOX_PAL, inner: '#1c1d22', ...o.pal };
+  const pal = { ...OTTO_PAL, inner: '#1c1d22', ...o.pal };
   // An outfit that recolours skin or hair (ghost, snow) wins over the look's colours
   pal.skinFixed = o.pal.skin || null; pal.hairFixed = !!o.pal.hair;
   if (o.glitch) {
@@ -1758,7 +1758,7 @@ class Shop {
     }
   }
 
-  // Colour previews: a tracer streaking across for bullets, Neox posing with a weapon for finishes
+  // Colour previews: a tracer streaking across for bullets, Otto posing with a weapon for finishes
   drawFxPreviews(t) {
     const r = this.game.renderer, pal = outfitPalette(outfitById(WALLET.outfit), t);
     for (const c of this.fxCards) {
@@ -2820,8 +2820,8 @@ function setCarryReactions(a) {
   a.on_hit = 'hit_carry'; a.on_death = 'death_carry';
   a.on_walk = 'walk_carry'; a.on_run = 'walk_carry'; a.on_up = 'jump_carry'; a.on_down = 'jump_down_carry';
 }
-// Neox can chain into the weapon's combo move at the end of an attack; Agents cannot
-const comboControl = a => (a.kind === 'neox' ? 'combo' : 'stand');
+// Otto can chain into the weapon's combo move at the end of an attack; Agents cannot
+const comboControl = a => (a.kind === 'otto' ? 'combo' : 'stand');
 
 // Grounded stun: loops the hit pose for `loop` cycles, then recovers
 function hitLoop(a, name) {
@@ -2945,7 +2945,7 @@ const CHAR_STATES = {
     len: 13,
     enter(a) {
       a.control = null; a.contact_fx = true; a.friction = 0.75;
-      if (a.kind === 'neox') a.dam_tile = 2;
+      if (a.kind === 'otto') a.dam_tile = 2;
       a.weaponUse();
     },
     ev: {
@@ -3020,7 +3020,7 @@ const CHAR_STATES = {
   },
   dead: {
     len: 5, hold: true,
-    ev: { 4: a => { if (a.kind !== 'neox') a.fade = 0.01; } },
+    ev: { 4: a => { if (a.kind !== 'otto') a.fade = 0.01; } },
   },
   // Lifting something overhead
   carry: {
@@ -3258,7 +3258,7 @@ class Actor {
   constructor(game, kind, x, y, face) {
     this.uid = ++ACTOR_SEQ;
     this.game = game;
-    this.kind = kind;               // 'neox' | 'agent' | 'item' | 'bullet' | 'plasma'
+    this.kind = kind;               // 'otto' | 'agent' | 'item' | 'bullet' | 'plasma'
     this.xp = this.last_xp = this.rx = x;
     this.yp = this.last_yp = this.ry = y;
     this.xs = 0; this.ys = 0;
@@ -3295,7 +3295,7 @@ class Actor {
   }
 
   get def() { return ITEM_DEFS[this.itemType] || ITEM_DEFS.none; }
-  get isChar() { return this.kind === 'neox' || this.kind === 'agent'; }
+  get isChar() { return this.kind === 'otto' || this.kind === 'agent'; }
 
   setDam(d) {
     this.dam_type = d.type; this.dam_hp = d.hp; this.dam_tile = d.tile;
@@ -3439,7 +3439,7 @@ class Actor {
       const type = pickup.kind === 'agent' ? 'agent' : pickup.itemType;
       this.setWeapon(type);
       w.ammo = pickup.ammo;
-      // A full weapon in Neox's hands gets his mastery's extra ammo
+      // A full weapon in Otto's hands gets his mastery's extra ammo
       if (mine && ITEM_DEFS[type] && pickup.ammo >= (ITEM_DEFS[type].ammo || 1)) w.ammo = this.game.maxAmmo(type);
       w.hp = pickup.hp;
       w.team = pickup.team;
@@ -3624,7 +3624,7 @@ function controlStand(a) {
 }
 
 // =====================================================================
-// Player input -> keys. A quick tap-release-tap on one direction makes Neox run.
+// Player input -> keys. A quick tap-release-tap on one direction makes Otto run.
 // =====================================================================
 function aiPlayer(a) {
   const game = a.game, input = game.input;
@@ -3649,7 +3649,7 @@ function aiPlayer(a) {
   if (input.isDown('KeyA')) a.key_attack = true;
   else if (input.isDown('KeyS')) a.key_pickup = true;
   else if (SETTINGS.autohit === '1') autoHit(a);
-  // Bomb presses wait a few ticks for Neox to be free to throw
+  // Bomb presses wait a few ticks for Otto to be free to throw
   if (input.consume('KeyF')) a.key_bomb = 8;
 }
 
@@ -3674,7 +3674,7 @@ function autoHit(a) {
 function aiComputer(a) {
   const game = a.game, player = game.player;
   if (player.hp <= 0) return;
-  // Snipers hold their perch until Neox is right next to them
+  // Snipers hold their perch until Otto is right next to them
   if (a.sniper && !(Math.abs(player.xp - a.xp) < SNIPE_CLOSE && Math.abs(player.yp - a.yp) < 20)) { a.face = player.xp < a.xp ? -1 : 1; return; }
   if (a.ai_mode === AI_DELAY) {
     a.ai_delay = Math.round(randInt(AI_MIN_DELAY, game.levelDelay) * (a.aiDelayK || 1));
@@ -4035,7 +4035,7 @@ class Game {
     this.slot = null;          // save slot of the current run
     this.mapIdx = 0;           // which building the run is in (MAPS)
     this.saveT = 0;            // seconds since the last autosave
-    this.hurt = 0;             // red screen-edge flash when Neox takes damage
+    this.hurt = 0;             // red screen-edge flash when Otto takes damage
     this.isTouch = window.matchMedia('(pointer: coarse)').matches;
     if (this.isTouch) {
       document.body.classList.add('touch');
@@ -4424,11 +4424,11 @@ class Game {
     a.states = CHAR_STATES;
     a.is_heavy = true;
     a.can_hue = true;
-    a.hp = a.maxHp = kind === 'neox' ? PLAYER_HP : MIN_ENEMY_HP;
+    a.hp = a.maxHp = kind === 'otto' ? PLAYER_HP : MIN_ENEMY_HP;
     a.weapon = { type: 'none', ammo: 1, hp: 0, team: TEAM_NONE, pal: null };
     a.setDam(FIST_DAM);
-    if (kind === 'neox') {
-      a.type_name = 'neox';
+    if (kind === 'otto') {
+      a.type_name = 'otto';
       a.team = TEAM_PLAYER;
       a.ai = aiPlayer;
     } else {
@@ -4553,7 +4553,7 @@ class Game {
   }
 
   populate() {
-    const p = this.spawnChar('neox', Math.max(VIEW_W / 2 + 4, IN_L - 80), STREET_Y, 1);   // the starting yard, facing the building
+    const p = this.spawnChar('otto', Math.max(VIEW_W / 2 + 4, IN_L - 80), STREET_Y, 1);   // the starting yard, facing the building
     p.bombs = BOMB_START;
     p.bag = { mine: 1 };
     this.player = p;
@@ -4639,7 +4639,7 @@ class Game {
       if (!hit) continue;
       a.check_dam_actor.add(t);
       if (t.type_name === 'hostage') {
-        // Hostages take no damage: any hit of Neox's cuts the ropes
+        // Hostages take no damage: any hit of Otto's cuts the ropes
         if (a.team === player.team) this.freeHostage(t);
         continue;
       }
@@ -4786,7 +4786,7 @@ class Game {
     if (a.kind === 'bullet' || a.kind === 'plasma') a.goto = 'pop';
     else if (a.isChar && !a.is_heavy) a.xs = -dir * 5;
     else if (a.isChar || a.kind === 'item') a.xs = -a.xs * 0.3;
-    if (a.isChar && a.kind === 'neox') a.xs = -dir * 5;
+    if (a.isChar && a.kind === 'otto') a.xs = -dir * 5;
     if (t.shieldHp <= 0) this.breakShield(t);
     return true;
   }
@@ -4871,7 +4871,7 @@ class Game {
     if (t.freed) return;
     if (t.mission) { this.freeMissionHostage(t); return; }
     t.freed = true;
-    const p = this.player, dir = p.xp < t.xp ? -1 : 1;   // gifts fly toward Neox
+    const p = this.player, dir = p.xp < t.xp ? -1 : 1;   // gifts fly toward Otto
     t.face = -dir;
     t.goto = 'freed';
     p.freed = (p.freed || 0) + 1;
@@ -4906,7 +4906,7 @@ class Game {
     a.goto = 'idle';
     return this.addActor(a);
   }
-  // Hovers at head height beside Neox; can pass through floors (it is only code)
+  // Hovers at head height beside Otto; can pass through floors (it is only code)
   droneMove(a) {
     const p = this.player;
     a.last_xp = a.xp; a.last_yp = a.yp;
@@ -4953,7 +4953,7 @@ class Game {
     this.killEnemy(t, a);
   }
 
-  // Which of Neox's weapons dealt a hit: his hands or a shot he fired (null for anything else)
+  // Which of Otto's weapons dealt a hit: his hands or a shot he fired (null for anything else)
   attackWeapon(a) {
     const p = this.player;
     if (!a) return null;
@@ -4978,13 +4978,13 @@ class Game {
     this.audio.comboUp(L);
     this.haptic('success');
   }
-  // True when Neox's current weapon has evolved
+  // True when Otto's current weapon has evolved
   playerEvo(type) {
     const p = this.player;
     return !!p && p.weapon && p.weapon.type === type && isEvolved(type);
   }
 
-  // Damage after the attacker's strength and, against Neox, the difficulty
+  // Damage after the attacker's strength and, against Otto, the difficulty
   damageFor(a, t, base) {
     if (base <= 0) return base;
     const src = a.spawner && a.spawner !== a ? a.spawner : a;
@@ -5239,7 +5239,7 @@ class Game {
   // After a Commander: announce the next building, fade out, rebuild there with the same run
   updateMapMove(dt) {
     const before = this.mapTimer;
-    if (this.respawnTimer > 0 || this.patchDelay > 0) return;   // wait for Neox to be back up
+    if (this.respawnTimer > 0 || this.patchDelay > 0) return;   // wait for Otto to be back up
     this.mapTimer -= dt;
     const next = MAPS[this.planNextMap()];
     if (before > 2.4 && this.mapTimer <= 2.4) this.setBanner(tx('zoneClear'), `${tx('nextZone')}: ${mapName(next)}`, 2.4);
@@ -5337,7 +5337,7 @@ class Game {
     }
   }
 
-  // Neox went down: lose a life, or end the run when none are left
+  // Otto went down: lose a life, or end the run when none are left
   gameEnd() {
     if (this.ended || this.respawnTimer > 0) return;
     const p = this.player;
@@ -5366,7 +5366,7 @@ class Game {
     this.canvas.classList.add('grey');
   }
 
-  // Neox reboots where he fell, shielded, and the blast pushes nearby Agents away
+  // Otto reboots where he fell, shielded, and the blast pushes nearby Agents away
   respawn() {
     const p = this.player;
     this.respawnTimer = 0;
@@ -5552,11 +5552,11 @@ class Game {
     if (doP) this.updateCamera();
   }
 
-  // Dead-zone camera: only moves when Neox leaves the middle of the screen
+  // Dead-zone camera: only moves when Otto leaves the middle of the screen
   updateCamera() {
     const c = this.cam, p = this.player;
     c.px = c.x; c.py = c.y;
-    // Neox stays in the middle: exactly centred sideways, a small dead zone up and down
+    // Otto stays in the middle: exactly centred sideways, a small dead zone up and down
     const y1 = VIEW_H * 0.46, y2 = VIEW_H * 0.56;
     const py = p.yp - 20;
     c.x = p.xp - VIEW_W / 2;
@@ -6297,7 +6297,7 @@ Object.assign(Game.prototype, {
     this.setBanner(tx('timeStop'), null, 1.4);
     this.haptic('heavy');
   },
-  // Frozen in time: enemies, their shots and loose objects; Neox and his own throws move on
+  // Frozen in time: enemies, their shots and loose objects; Otto and his own throws move on
   isFrozen(a) { return this.freezeT > 0 && a !== this.player && a.team !== this.player.team; },
 
   // Every enemy in view goes down; a Commander loses a third of his health instead
@@ -6543,7 +6543,7 @@ Object.assign(Game.prototype, {
   },
 
   // Where the run goes after a Commander
-  // Campaign order; a collapse sends Neox back into the same building
+  // Campaign order; a collapse sends Otto back into the same building
   planNextMap() {
     if (this.plannedMap != null) return this.plannedMap;
     this.plannedMap = this.restartSame ? this.mapIdx : (this.mapIdx + 1) % MAPS.length;
@@ -7156,7 +7156,7 @@ Object.assign(Game.prototype, {
 //  - Sets: three pickups of a kind complete a set with a bonus for the rest of the run
 //  - Curses: a building reached on the tour may come cursed; harder rules, more credits
 //  - Vault: one sealed room per building opens only with a key card an Agent drops
-//  - Heal stations (hospital): wall units that patch Neox up a few times, with a cooldown
+//  - Heal stations (hospital): wall units that patch Otto up a few times, with a cooldown
 // =====================================================================
 const SETS = [
   { id: 'bomber', n: 3, tr: 'BOMBACI', en: 'BOMBER', dtr: '+3 bomba kapasitesi', den: '+3 bomb capacity', col: '#9fd27a' },
@@ -7378,7 +7378,7 @@ Object.assign(Game.prototype, {
     this.addShake(4);
   },
 
-  // Door gun: short aimed bursts at Neox while he is close to the pad
+  // Door gun: short aimed bursts at Otto while he is close to the pad
   heliFire(h, dt) {
     const p = this.player, boss = this.boss;
     if ((h.fireT -= dt) > 0 || !boss) return;
@@ -7409,9 +7409,9 @@ Object.assign(Game.prototype, {
 });
 // =====================================================================
 // Agent operations
-//  - Radio alarm: an Agent who spots Neox may radio for help; finish him
+//  - Radio alarm: an Agent who spots Otto may radio for help; finish him
 //    before the call goes through or reinforcements come in at the doors
-//  - Sniper: a marksman on a rooftop paints Neox with a laser, then fires;
+//  - Sniper: a marksman on a rooftop paints Otto with a laser, then fires;
 //    break the line of sight before the shot
 //  - Rescue mission: tied-up hostages must be carried to the roof helipad
 //    before the clock runs out; failing it curses the next building
@@ -7432,7 +7432,7 @@ Object.assign(Game.prototype, {
     this.missionPending = false;   // the campaign starts missions on fixed waves
   },
 
-  // Per tick for every Agent: spotting Neox, calling it in
+  // Per tick for every Agent: spotting Otto, calling it in
   radioLogic(a) {
     if (a.kind !== 'agent' || a.hp <= 0 || a.variant === 'boss' || a.sniper || a.radioDone || a.materialize > 0 || !this.unlocked('radio')) return;
     const p = this.player, dt = 1 / FPS;
@@ -7494,7 +7494,7 @@ Object.assign(Game.prototype, {
     return a;
   },
 
-  // Clear line from the scope to Neox: walls and floors block it
+  // Clear line from the scope to Otto: walls and floors block it
   lineClear(x0, y0, x1, y1) {
     const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 5);
     for (let i = 2; i < n - 1; i++) {
@@ -7567,7 +7567,7 @@ Object.assign(Game.prototype, {
     this.audio.bossIntro();
   },
 
-  // A mission hostage, once untied, goes straight onto Neox's shoulders
+  // A mission hostage, once untied, goes straight onto Otto's shoulders
   freeMissionHostage(t) {
     t.freed = true;
     this.removeActor(t);
@@ -7805,7 +7805,7 @@ Object.assign(Game.prototype, {
     let n = 0;
     for (const a of this.actors) if ((a.kind === 'agent' || a.kind === 'drone') && a.hp > 0 && !a.removed) n++;
     for (const a of this.toAdd) if ((a.kind === 'agent' || a.kind === 'drone') && a.hp > 0) n++;
-    if (this.player && this.player.weapon.type === 'agent') n++;   // the one Neox is holding up
+    if (this.player && this.player.weapon.type === 'agent') n++;   // the one Otto is holding up
     if (this.heli && !this.heli.dropped) n++;
     return n;
   },
@@ -7900,7 +7900,7 @@ const NATIVE_BRIDGE = () => !!(window.ReactNativeWebView && window.ReactNativeWe
 // pixel art and keeps fill-rate low on phones. Text and HUD are drawn at
 // full canvas resolution on top.
 // =====================================================================
-const NEOX_PAL = {
+const OTTO_PAL = {
   coat: '#0d0d10', coatHi: '#2a2c33', coatDark: '#040406',
   pants: '#111114', pantsDark: '#0a0a0c', shoe: '#030303',
   skin: '#e2b896', skinShade: '#b88a6a', hair: '#0b0b0b',
@@ -8751,7 +8751,7 @@ class Renderer {
 
   // Weapon drawn in the hand's local frame: +y runs along the arm
   heldItem(g, type, len) {
-    // Neox's weapons wear the finish picked in the shop
+    // Otto's weapons wear the finish picked in the shop
     const sk = this.skin && this.skin.main ? this.skin : null;
     const M = c => (sk ? sk.main : c), D = c => (sk ? sk.dark : c), Wd = c => (sk ? sk.wood : c);
     switch (type) {
@@ -8802,8 +8802,8 @@ class Renderer {
     }
   }
 
-  // Neox's upper body: the look picks the cut (coat, jacket, hoodie, tee, waistcoat), the outfit its colours
-  neoxTorso(g, pal, pose) {
+  // Otto's upper body: the look picks the cut (coat, jacket, hoodie, tee, waistcoat), the outfit its colours
+  ottoTorso(g, pal, pose) {
     const L = pal.look, B = pal.body || {}, top = L ? L.top : 'coat';
     const sx = B.slim || B.wide || 1;
     g.save();
@@ -8868,8 +8868,8 @@ class Renderer {
     g.fillStyle = '#0b0b0b'; g.fillRect(1.9, -8.2, 0.45, 0.45); g.fillRect(1.9, -7, 0.45, 0.45);
   }
 
-  // Neox's head from the look: hair style, facial hair, glasses
-  neoxHead(g, pal) {
+  // Otto's head from the look: hair style, facial hair, glasses
+  ottoHead(g, pal) {
     const L = pal.look, hair = L.hair;
     g.fillStyle = pal.skinShade; g.fillRect(-0.7, -14.2, 1.8, 1.2);
     // Hair that falls behind the head
@@ -8934,29 +8934,29 @@ class Renderer {
     }
   }
 
-  head(g, pal, isNeox) {
-    if (isNeox && pal.look) { this.neoxHead(g, pal); return; }
+  head(g, pal, isOtto) {
+    if (isOtto && pal.look) { this.ottoHead(g, pal); return; }
     g.fillStyle = pal.skinShade; g.fillRect(-0.7, -14.2, 1.8, 1.2);
     g.fillStyle = pal.skin; g.fillRect(-2, -18.6, 4.3, 4.6);
     g.fillStyle = pal.skinShade; g.fillRect(-2, -14.4, 4.3, 0.4); g.fillRect(1.3, -15, 1, 0.3);
     g.fillStyle = pal.hair;
-    if (isNeox) { g.fillRect(-2.4, -19.6, 4.9, 1.7); g.fillRect(-2.4, -19, 1.6, 3.6); g.fillRect(1.8, -19.2, 0.7, 0.8); }
+    if (isOtto) { g.fillRect(-2.4, -19.6, 4.9, 1.7); g.fillRect(-2.4, -19, 1.6, 3.6); g.fillRect(1.8, -19.2, 0.7, 0.8); }
     else { g.fillRect(-2.2, -19.3, 4.6, 1.2); g.fillRect(-2.2, -19, 1.1, 2.4); }
     g.fillStyle = pal.skinShade; g.fillRect(-0.7, -16.6, 0.8, 1.3);
     g.fillStyle = pal.glasses; g.fillRect(0.1, -17.4, 2.4, 1.05); g.fillRect(-0.7, -17.2, 0.9, 0.35);
     g.fillStyle = pal.glint; g.fillRect(1.7, -17.3, 0.5, 0.35);
-    if (!isNeox) {
+    if (!isOtto) {
       // Earpiece with coiled wire
       g.fillStyle = pal.ear; g.fillRect(-0.9, -16.3, 0.55, 0.6);
       g.fillStyle = '#bfc5bf'; g.fillRect(-1.1, -15.8, 0.3, 1.8); g.fillRect(-1.3, -14.2, 0.4, 0.35);
     }
   }
 
-  drawFigure(g, pose, pal, isNeox) {
+  drawFigure(g, pose, pal, isOtto) {
     g.save();
     if (pose.rot) { g.translate(0, -10); g.rotate(pose.rot); g.translate(0, 10); }
     if (pose.lying) { g.translate(0, -2.5); g.rotate(-Math.PI / 2); }
-    const L = isNeox ? pal.look : null, B = L ? pal.body : null;
+    const L = isOtto ? pal.look : null, B = L ? pal.body : null;
     if (B && B.k && !pose.lying) g.scale(1, B.k);   // shorter bodies keep their feet on the ground
     g.translate(0, pose.bob);
     if (L && L.bottom === 'shorts') {
@@ -8977,8 +8977,8 @@ class Renderer {
     // Upper body leans around the hip (elders stoop a little)
     g.translate(0, -6); g.rotate(pose.lean + (B && B.stoop && !pose.lying ? B.stoop : 0)); g.translate(0, 6);
     this.limb(g, -0.6, -12.4, pose.armB, 5.6, 1.9, pal.armBack, pal.skinShade, false, pose.twoHand ? null : null);
-    if (isNeox) this.neoxTorso(g, pal, pose); else this.agentTorso(g, pal);
-    this.head(g, pal, isNeox);
+    if (isOtto) this.ottoTorso(g, pal, pose); else this.agentTorso(g, pal);
+    this.head(g, pal, isOtto);
     if (pose.overhead) {
       g.save();
       g.translate(0.4, -20.6);
@@ -9123,8 +9123,8 @@ class Renderer {
 
   drawChar(g, a, x, y) {
     const cg = this.cctx;
-    const isNeox = a.kind === 'neox';
-    const pal = isNeox ? outfitPalette(outfitById(WALLET.outfit), this.time) : a.pal;
+    const isOtto = a.kind === 'otto';
+    const pal = isOtto ? outfitPalette(outfitById(WALLET.outfit), this.time) : a.pal;
     const k = a.drawScale || 1;
     cg.setTransform(1, 0, 0, 1, 0, 0);
     cg.globalCompositeOperation = 'source-over';
@@ -9133,8 +9133,8 @@ class Renderer {
     cg.translate(CCX + (a.shake_size ? a.shake_size * a.shake_dir * 0.6 : 0), CCY);
     cg.scale(a.face * UNIT * k, UNIT * k);
     const pose = this.poseFor(a);
-    this.skin = isNeox ? weaponSkin() : null;
-    this.drawFigure(cg, pose, pal, isNeox);
+    this.skin = isOtto ? weaponSkin() : null;
+    this.drawFigure(cg, pose, pal, isOtto);
     this.skin = null;
     if (a.shieldHp > 0 && a.hp > 0 && !pose.lying) this.drawRiotShield(cg);
     cg.restore();
@@ -9159,7 +9159,7 @@ class Renderer {
     cg.globalCompositeOperation = 'source-over';
     const ox = Math.round(x) - CCX, oy = Math.round(y) - CCY;
     g.globalAlpha = a.alpha;
-    if (isNeox && a.hp > 0) {
+    if (isOtto && a.hp > 0) {
       // Rosa rim so the black coat reads against dark walls
       const og = this.octx;
       og.globalCompositeOperation = 'source-over';
@@ -9416,7 +9416,7 @@ class Renderer {
   // Projectiles, live grenades and blasts
   drawSpecial(g, a, x, y) {
     if (a.kind === 'drone') { this.drawDrone(g, a, x, y); return; }
-    // Neox's shots use his bullet colour; everyone else's stay a warm yellow so they read as danger
+    // Otto's shots use his bullet colour; everyone else's stay a warm yellow so they read as danger
     const col = a.spawner === this.game.player ? bulletColor(this.time) : ENEMY_SHOT;
     if (a.kind === 'bullet') {
       const d = a.xs >= 0 ? 1 : -1, bx = Math.round(x), by = Math.round(y);
@@ -9799,7 +9799,7 @@ class Renderer {
     }
   }
 
-  // Remaining lives as small pixel hearts; the one just lost blinks until Neox is back
+  // Remaining lives as small pixel hearts; the one just lost blinks until Otto is back
   drawLives(g, x, y, blink) {
     const game = this.game;
     const slots = Math.max(difficulty().lives, game.lives);
@@ -9919,7 +9919,7 @@ class Renderer {
     this.bar(g, bx, rows[1] - 4, barW, 8, game.focus / 100, '#2f9e62', full && blink ? '#ffffff' : '#7dffb0', '#12261c');
     if (full) { g.fillStyle = blink ? '#7dffb0' : '#2f8a58'; g.fillText(game.isTouch ? 'BT' : 'SPACE', bx + barW + 8, rows[1]); }
 
-    // What Neox holds
+    // What Otto holds
     const held = (x, y1, y2) => {
       g.font = F(fs);
       g.fillStyle = ROSA_SOFT; g.fillText(tx('held'), x, y1);
@@ -10360,7 +10360,7 @@ Renderer.prototype.drawPresses = function (g, game, cx, cy) {
 // Drawing for run modifiers, the vault, heal stations and the helicopter
 // =====================================================================
 Object.assign(Renderer.prototype, {
-  // Darkness curse: only a pool of light around Neox (screen space, over the world)
+  // Darkness curse: only a pool of light around Otto (screen space, over the world)
   drawDarkness(game) {
     const p = game.player;
     if (game.curse !== 'dark' || !p) return;
@@ -10419,7 +10419,7 @@ Object.assign(Renderer.prototype, {
     for (let ry = y + 4; ry < y + h - 2; ry += 9) { g.fillStyle = '#8d949c'; g.fillRect(x + 1, ry, 1, 1); g.fillRect(x + GRID - 3, ry, 1, 1); }
     g.fillStyle = '#2e3236'; g.fillRect(x + 1, y + h / 2 - 3, GRID - 2, 6);
     g.fillStyle = '#9aa1a8'; g.fillRect(x + 2, y + h / 2 - 1, GRID - 4, 2);
-    // Reader: red while locked, green when Neox carries the card
+    // Reader: red while locked, green when Otto carries the card
     const ok = game.hasKey, blink = Math.floor(this.time * 3) % 2 === 0;
     g.fillStyle = '#16181b'; g.fillRect(x + 1, y + h - 26, GRID - 2, 8);
     g.fillStyle = ok ? (blink ? '#5cff9d' : '#2f9e62') : (blink ? '#ff4f6e' : '#8a2236');

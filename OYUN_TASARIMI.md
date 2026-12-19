@@ -4,7 +4,7 @@ Bu belge oyunun neden böyle kurulduğunu anlatır. Kurallar ve sayılar README'
 
 ## 1. Oyuncu bu oyunu neden oynar?
 
-**Tek cümle:** Neox, Matrisk'in sekiz binasını tek tek temizleyip sistemi çökertir. Her bina bir bölüm, her bölüm beş dalga. Sistem her çöktüğünde daha güçlü kurulur: oyun sınırsızdır.
+**Tek cümle:** Otto, Matrisk'in sekiz binasını tek tek temizleyip sistemi çökertir. Her bina bir bölüm, her bölüm beş dalga. Sistem her çöktüğünde daha güçlü kurulur: oyun sınırsızdır.
 
 Oyuncu üç şey için oynar:
 
@@ -69,7 +69,7 @@ Tur 2'den itibaren telsiz, lazer ve kasa her binada vardır. Lanet ve rehine gö
 
 ## 5. Ekonomi
 
-Kredi (◆) kalıcıdır, mağazada harcanır (kıyafet, başlangıç silahı, Neox hızı).
+Kredi (◆) kalıcıdır, mağazada harcanır (kıyafet, başlangıç silahı, Otto hızı).
 
 | Kaynak | Kredi |
 |---|---|
