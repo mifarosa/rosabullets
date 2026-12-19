@@ -7,7 +7,7 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 ## Oynamak için
 `index.html` dosyasını bir tarayıcıda açın.
 
-**Telefonda:** Oyun hem dik hem yatay oynanır. Dikte kontroller ekranın altındaki panele, yatayda oyunun üstüne yerleşir: solda yalnızca ◀ ▶ (yürü), sağda **A** (vur), **S** (al), bomba (üstünde kalan bomba sayısı yazar) ve **RT** (Rosa Time). Görüntü ekran oranına uyar, siyah boşluk kalmaz. Yukarı (zıpla / üst kat) ve aşağı (alt kata in) için ekranın boş bir yerinde ya da yön tuşlarının üstünde parmağı yukarı veya aşağı hızlıca kaydırmak yeter. Tarayıcı menüsündeki "Ana ekrana ekle" ile uygulama gibi açılabilir.
+**Telefonda:** Oyun hem dik hem yatay oynanır. Dikte kontroller ekranın altındaki panele, yatayda oyunun üstüne yerleşir: solda yön pedi (◀ ▶ yürü, ▲ zıpla, ▼ alt kata in), sağda **A** (vur), **▲** (zıpla), **S** (al), bomba (üstünde kalan bomba sayısı yazar) ve **RT** (Rosa Time). Görüntü ekran oranına uyar, siyah boşluk kalmaz. Tarayıcı menüsündeki "Ana ekrana ekle" ile uygulama gibi açılabilir.
 
 **Menü:** Oyna, Skorlar (en iyi 10 skor, sıra, öldürme, seviye, kombo ve tarih) ve Ayarlar.
 
@@ -56,8 +56,8 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 
 ### Telefonda tuş düzeni (Ayarlar)
 
-- **Hareket: YÖN PEDİ** yalnızca ◀ ▶. Zıplama ve alt kata inme yukarı/aşağı kaydırma hareketiyledir.
-- **Hareket: JOYSTICK** sol tarafın neresine dokunursan çubuk orada belirir. Yalnızca sağa-sola sürer, kenara itmek koşturur. Yukarı/aşağı yine kaydırma hareketiyledir, böylece yürürken yanlışlıkla zıplanmaz.
+- **Hareket: YÖN PEDİ** (varsayılan) klasik düzen: dört yönlü ped ve ▲ zıplama tuşu.
+- **Hareket: KAYDIRMA** pedde yalnızca ◀ ▶ kalır, zıplama tuşu gizlenir. Yukarı kaydırmak zıplatır, aşağı kaydırmak alt kata indirir; ekranın boş bir yerinde ya da pedin üstünde kaydırılabilir. Joystick yoktur.
 - **Silah önceliği:** Üstünden geçince silah yalnızca daha iyiyse alınır. Her ateşli silah her yakın dövüş silahından üstündür (tabanca varken katana ya da boru alınmaz); kendi grubunda güçlü olan kazanır: Sopa < Çelik boru < Katana, Tabanca < Fazör < Pompalı. Mermi bitince her silah alınır. İstersen S ile elle değiştirebilirsin.
 - **Oto vuruş:** açıkken aynı kattaki yakın Ajana (silahlıyken menzildekine) kendiliğinden vurulur; A tuşu yine çalışır.
 - **Düzen SAĞ / SOL** ve **tuş boyutu** solaklar ve büyük ekranlar içindir.
@@ -69,7 +69,7 @@ Oyunun hedefi bellidir: Otto, Rosa'nın telsizle yönlendirmesiyle Rosacity bina
 - **Araba:** Otto her binaya arabayla gelir, girişte iner, araba gider. Bina bitince çıkıştaki araba onu alır ve yol akarak sıradaki binaya geçer; ekran kararmaz.
 - **Brifing:** Araba gelirken ekranın üstünde bir kart çıkar: Rosa'nın telsiz mesajı, 5 dalganın her birinde hangi düşmanların geleceği (ör. "4 Ajan · 1 Koşucu"), binadaki tehlikeler (tren, lazer, asansör...), varsa lanet ve rehine görevi. Otto arabadan inince ilk dalga gelir; GEÇ ile araba yolu atlanır. Hiçbir şey sürpriz değildir.
 - **Dalgalar:** Bir dalganın düşmanları sabittir ve aynı anda en fazla 4-5'i sahadadır (binaya göre). Dalga açılınca ilk grup hemen iner, kalanlar 1,1 saniye arayla gelir. Hepsi indirilince "DALGA TEMİZ" yazar, 3 saniye sonra sıradaki dalga gelir. Dalga başlarken gerekirse can çantası ve cephane çıkar.
-- **5. dalga:** Binanın çıkışına bir araba gelir; **Komutan ve 3 adamı** arabanın başında bekler ve Otto yaklaşınca saldırır. Hepsi indirilince **BİNA TEMİZ**: +1 can, kredi. Otto arabaya yürüyünce biner ve sıradaki binaya gider.
+- **5. dalga:** Binanın çıkışına bir araba gelir; **Komutan ve 3 adamı** arabayı korur: Otto'nun peşinden binaya girmezler, nöbet yerlerinde beklerler. Otto yola çıkınca adamlar saldırır; Komutan adamları ayaktayken onların arkasında durur ve ancak Otto ona dayanınca ya da adamları düşünce dövüşe girer. Hepsi indirilince **BİNA TEMİZ**: +1 can, kredi. Otto arabaya yürüyünce biner ve sıradaki binaya gider.
 - **Bina çökerse:** Aynı bina yeniden kurulur ve 1. dalgadan tekrar oynanır (içerideysen bir can gider).
 - **Turlar:** 8. binanın Komutanı düşünce **ROSACITY ÇÖKTÜ!** yazar, ardından "Rosacity yeniden kuruluyor · TUR 2" ve oyun Kule'den 41. seviyeyle devam eder. Her yeni turda dalgalardaki düşman sayısı yaklaşık %35 artar, sahada aynı anda 1 düşman daha olabilir (en fazla +3), Ajanların canı %20 ve vuruşu %10 güçlenir, Komutan da güçlenir. Telsiz, lazer ve kasa Tur 2'den itibaren her binada vardır. Brifing artmış sayıları ve tur etiketini gösterir.
 - **İlerleme ve paylaşma:** Ulaştığın en yüksek seviye (ör. 18 ya da 63) kaydedilir ve menüde görünür. Oyun bitince sonuç ekranında ulaştığın seviye, en iyi seviyen ve skor yazar; **PAYLAŞ** düğmesi telefonun paylaşma menüsünü açar ("RosaBullets · SEVİYE 63 · TUR 2 · Metro İstasyonu · DALGA 3/5 · 12340 puan").

@@ -331,20 +331,30 @@
   body[data-state="tactic"] #btnTactic { background: rgba(125, 255, 176, 0.45); animation: blink 0.6s steps(2) infinite; }
   #dpad {
     position: fixed; left: calc(env(safe-area-inset-left) + 14px); bottom: calc(env(safe-area-inset-bottom) + 14px);
-    width: 170px; height: 84px; border-radius: 42px;
+    width: 150px; height: 150px; border-radius: 50%;
     background: rgba(255, 79, 139, 0.08); border: 2px solid rgba(255, 79, 139, 0.45);
     transform: scale(var(--cs)); transform-origin: left bottom;
   }
   #dpad .arr { position: absolute; font-size: 26px; color: rgba(255, 156, 191, 0.75); width: 40px; text-align: center; }
   #dpad .arr.on { color: #fff; text-shadow: 0 0 10px var(--rosa); }
-  #dpad .left { left: 10px; top: 24px; }
-  #dpad .right { right: 10px; top: 24px; }
+  #dpad .up { left: 55px; top: 6px; }
+  #dpad .down { left: 55px; bottom: 6px; }
+  #dpad .left { left: 4px; top: 56px; }
+  #dpad .right { right: 4px; top: 56px; }
+  /* Swipe method: a left/right pill; up and down are swipes */
+  body.swipe #dpad { width: 170px; height: 84px; border-radius: 42px; }
+  body.swipe #dpad .up, body.swipe #dpad .down { display: none; }
+  body.swipe #dpad .left { left: 10px; top: 24px; }
+  body.swipe #dpad .right { right: 10px; top: 24px; }
   #actions {
     position: fixed; right: calc(env(safe-area-inset-right) + 14px); bottom: calc(env(safe-area-inset-bottom) + 14px);
     width: 206px; height: 172px; transform: scale(var(--cs)); transform-origin: right bottom;
   }
   #actions .a { right: 0; bottom: 0; width: 84px; height: 84px; font-size: 30px; }
-  #actions .s { right: 92px; bottom: 0; width: 64px; height: 64px; font-size: 22px; }
+  #actions .j { right: 92px; bottom: 0; width: 64px; height: 64px; font-size: 22px; }
+  #actions .s { right: 96px; bottom: 74px; width: 54px; height: 54px; font-size: 20px; }
+  body.swipe #actions .j { display: none; }
+  body.swipe #actions .s { right: 92px; bottom: 0; width: 64px; height: 64px; font-size: 22px; }
   #actions .b { right: 158px; bottom: 50px; width: 46px; height: 46px; font-size: 14px;
     border-color: rgba(255, 211, 77, 0.6); background: rgba(255, 211, 77, 0.1); }
   #actions .b small { color: #ffd34d; font-size: 10px; margin-top: 2px; }
@@ -352,21 +362,12 @@
   #actions .b .bomb { display: block; width: 10px; height: 10px; background: #6b8f4e; box-shadow: 0 -3px 0 -1px #9aa39a; }
   #actions .bt { right: 10px; bottom: 96px; width: 54px; height: 54px; font-size: 17px; border-color: rgba(125, 255, 176, 0.5); background: rgba(125, 255, 176, 0.08); }
   #actions .bt small { color: #9dffc4; font-size: 8px; }
-  /* Floating joystick: appears where the thumb lands in the left part of the screen */
-  #stick { display: none; position: fixed; left: 0; bottom: 0; width: 45vw; height: 70vh; }
-  body.touch.stick[data-state="playing"] #stick { display: block; }
-  body.stick #dpad { display: none !important; }
-  body.touch.portrait #stick { width: 50vw; height: var(--panel); }
-  body.lefty #stick { left: auto; right: 0; }
-  #stick .sbase { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
-    border: 2px solid rgba(255, 79, 139, 0.45); background: rgba(255, 79, 139, 0.08); opacity: 0.45; pointer-events: none;
-    left: calc(env(safe-area-inset-left) + 90px); top: calc(100% - 90px); transform: scale(var(--cs)); }
-  #stick.on .sbase { opacity: 1; }
-  #stick .sknob { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 79, 139, 0.55); border: 2px solid #ff9cbf; }
   body.lefty #dpad { left: auto; right: calc(env(safe-area-inset-right) + 14px); transform-origin: right bottom; }
   body.lefty #actions { right: auto; left: calc(env(safe-area-inset-left) + 14px); transform-origin: left bottom; }
   body.lefty #actions .a { right: auto; left: 0; }
-  body.lefty #actions .s { right: auto; left: 92px; }
+  body.lefty #actions .j { right: auto; left: 92px; }
+  body.lefty #actions .s { right: auto; left: 96px; }
+  body.lefty.swipe #actions .s { left: 92px; }
   body.lefty #actions .b { right: auto; left: 158px; }
   body.lefty #actions .bt { right: auto; left: 10px; }
   body.lefty:not(.portrait) #btnPauseT { left: auto; right: calc(env(safe-area-inset-right) + 8px); }
@@ -540,7 +541,7 @@
     <span class="touchonly" data-t="optHand"></span>
     <div class="seg touchonly" data-opt="hand"><button data-v="r" data-t="handR"></button><button data-v="l" data-t="handL"></button></div>
     <span class="touchonly" data-t="optCtrl"></span>
-    <div class="seg touchonly" data-opt="ctrl"><button data-v="pad" data-t="ctrlPad"></button><button data-v="stick" data-t="ctrlStick"></button></div>
+    <div class="seg touchonly" data-opt="ctrl"><button data-v="pad" data-t="ctrlPad"></button><button data-v="swipe" data-t="ctrlSwipe"></button></div>
     <span data-t="optAuto"></span>
     <div class="seg" data-opt="autohit"><button data-v="1" data-t="on"></button><button data-v="0" data-t="off"></button></div>
     <span class="touchonly" data-t="optHaptic"></span>
@@ -559,12 +560,14 @@
   <button id="btnPauseT" class="tbtn" tabindex="-1" aria-label="Pause"><span class="pico"></span></button>
   <button id="btnTactic" class="tbtn" tabindex="-1" aria-label="Map"><span class="tico"></span></button>
   <div id="dpad" class="pad">
+    <span class="arr up" data-dir="ArrowUp">▲</span>
+    <span class="arr down" data-dir="ArrowDown">▼</span>
     <span class="arr left" data-dir="ArrowLeft">◀</span>
     <span class="arr right" data-dir="ArrowRight">▶</span>
   </div>
-  <div id="stick" class="pad"><div class="sbase"><div class="sknob"></div></div></div>
   <div id="actions" class="pad">
     <div class="tbtn a" data-code="KeyA">A<small data-t="tHit"></small></div>
+    <div class="tbtn j" data-code="KeyD">▲<small data-t="tJump"></small></div>
     <div class="tbtn s" data-code="KeyS">S<small data-t="tGrab"></small></div>
     <div class="tbtn bt" id="btBtn" data-code="Space">RT<small data-t="tSlow"></small></div>
   </div>
@@ -1162,7 +1165,7 @@ const STRINGS = {
     colRank: '#', colScore: 'SKOR', colKills: 'AJAN', colLevel: 'SVY', colDate: 'TARİH', noScores: 'Henüz skor yok. Hadi oyna!',
     optLang: 'Dil', optSfx: 'Ses efektleri', optMusic: 'Müzik', optQuality: 'Grafik', optControls: 'Tuş boyutu',
     on: 'AÇIK', off: 'KAPALI', qAuto: 'OTO', qHigh: 'YÜKSEK', qLow: 'DÜŞÜK', sizeS: 'K', sizeM: 'O', sizeL: 'B',
-    tHit: 'VUR', tGrab: 'AL', tSlow: 'YAVAŞ',
+    tHit: 'VUR', tJump: 'ZIPLA', tGrab: 'AL', tSlow: 'YAVAŞ',
     scanSupply: '+3 BOMBA', noBombs: 'BOMBA YOK', shieldBroken: 'KALKAN KIRILDI', empHit: 'EMP!', tipBombT: 'Bomba tuşu el bombası atar · sandıklar yeniler', tipBombK: 'F el bombası atar · sandıklar yeniler',
     tipShieldT: 'Kalkanlı Ajan önden korunur: arkadan vur, eşya fırlat ya da bomba at', tipShieldK: 'Kalkanlı Ajan önden korunur: arkadan vur, eşya fırlat ya da bomba at',
     tipDroneT: 'Drone yumruğa yetişmez: silah kullan ya da zıplayıp vur', tipDroneK: 'Drone yumruğa yetişmez: silah kullan ya da zıplayıp vur',
@@ -1182,10 +1185,10 @@ const STRINGS = {
     armsHint: 'Seçtiğin silahla başlarsın. Bir silahla indirdiğin her Ajan o silahın ustalığını artırır: daha çok hasar, daha çok cephane, 3. seviyede evrim.',
     optDiff: 'Zorluk', dEasy: 'KOLAY', dNormal: 'NORMAL', dHard: 'ZOR',
     speedAsk: 'AL?', speedPoor: 'YETERSİZ', speedGot: 'Yeni hız açıldı!', optSpeed: 'Otto hızı', spSlow: 'YAVAŞ', spMid: 'ORTA', spFast: 'HIZLI',
-    optAim: 'Düşmana dön', optOrient: 'Ekran yönü', orAuto: 'OTO', orPort: 'DİKEY', orLand: 'YATAY', optHints: 'İpuçları', optHand: 'Kontrol yönü', handR: 'SAĞ', handL: 'SOL', optHaptic: 'Titreşim', optCtrl: 'Hareket', ctrlPad: 'YÖN PEDİ', ctrlStick: 'JOYSTICK', optAuto: 'Oto vuruş',
+    optAim: 'Düşmana dön', optOrient: 'Ekran yönü', orAuto: 'OTO', orPort: 'DİKEY', orLand: 'YATAY', optHints: 'İpuçları', optHand: 'Kontrol yönü', handR: 'SAĞ', handL: 'SOL', optHaptic: 'Titreşim', optCtrl: 'Hareket', ctrlPad: 'YÖN PEDİ', ctrlSwipe: 'KAYDIRMA', optAuto: 'Oto vuruş',
     comboX: 'KOMBO', comboFocus: 'ODAK+', comboHeal: 'CAN+10', comboMax: 'ODAK DOLU',
     bossIn: 'KOMUTAN GELDİ!', bossName: 'KOMUTAN', bossDown: 'KOMUTAN DÜŞTÜ!', building: 'BİNA', collapse: 'BİNA ÇÖKÜYOR!', collapseSub: 'Sokağa in ya da tamir kiti bul', escaped: 'KURTULDUN!', crushed: 'ENKAZ ALTINDA KALDIN', collapseStop: 'ÇÖKÜŞ DURDU', repaired: 'BİNA ONARILDI',
-    tipMoveS: 'Sol tarafta parmağını kaydır · kenara it = koş · yukarı fiske = zıpla · aşağı fiske = alt kat', tipMoveT: 'Pedle sağa sola yürü · yukarı fiske = zıpla · aşağı fiske = alt kat', tipMoveK: '← → yürü · ↑ zıpla · ↓ alt kata in',
+    tipMoveS: 'Pedle sağa sola yürü · yukarı kaydır = zıpla · aşağı kaydır = alt kat', tipMoveT: 'Pedle yürü, kenara it = koş · ▲ zıpla · ▼ alt kata in', tipMoveK: '← → yürü · ↑ zıpla · ↓ alt kata in',
     tipHitT: 'A ile vur · basılı tut: kombo', tipHitK: 'A ile vur · basılı tut: kombo',
     tipGrabT: 'Silah, bomba ve çantalar üstüne yürüyünce alınır · S masa/sandalye kaldırır', tipGrabK: 'Silah, bomba ve çantalar üstüne yürüyünce alınır · S masa/sandalye kaldırır',
     tipThrowT: 'Elindekini A ile fırlat', tipThrowK: 'Elindekini A ile fırlat',
@@ -1233,7 +1236,7 @@ const STRINGS = {
     colRank: '#', colScore: 'SCORE', colKills: 'KILLS', colLevel: 'LVL', colDate: 'DATE', noScores: 'No scores yet. Go play!',
     optLang: 'Language', optSfx: 'Sound effects', optMusic: 'Music', optQuality: 'Graphics', optControls: 'Button size',
     on: 'ON', off: 'OFF', qAuto: 'AUTO', qHigh: 'HIGH', qLow: 'LOW', sizeS: 'S', sizeM: 'M', sizeL: 'L',
-    tHit: 'HIT', tGrab: 'GRAB', tSlow: 'SLOW',
+    tHit: 'HIT', tJump: 'JUMP', tGrab: 'GRAB', tSlow: 'SLOW',
     scanSupply: '+3 BOMBS', noBombs: 'NO BOMBS', shieldBroken: 'SHIELD BROKEN', empHit: 'EMP!', tipBombT: 'The bomb button throws a grenade · crates refill', tipBombK: 'F throws a grenade · crates refill',
     tipShieldT: 'Shield Agents block from the front: hit their back, throw things or bomb them', tipShieldK: 'Shield Agents block from the front: hit their back, throw things or bomb them',
     tipDroneT: 'Fists can\'t reach drones: use a weapon or jump and strike', tipDroneK: 'Fists can\'t reach drones: use a weapon or jump and strike',
@@ -1253,10 +1256,10 @@ const STRINGS = {
     armsHint: 'You start the run with the weapon you pick. Every Agent you take down with a weapon raises its mastery: more damage, more ammo, and it evolves at level 3.',
     optDiff: 'Difficulty', dEasy: 'EASY', dNormal: 'NORMAL', dHard: 'HARD',
     speedAsk: 'BUY?', speedPoor: 'NEED MORE', speedGot: 'New speed unlocked!', optSpeed: 'Otto speed', spSlow: 'SLOW', spMid: 'MEDIUM', spFast: 'FAST',
-    optAim: 'Auto-face', optOrient: 'Screen', orAuto: 'AUTO', orPort: 'PORTRAIT', orLand: 'LANDSCAPE', optHints: 'Tips', optHand: 'Layout', handR: 'RIGHT', handL: 'LEFT', optHaptic: 'Vibration', optCtrl: 'Movement', ctrlPad: 'D-PAD', ctrlStick: 'JOYSTICK', optAuto: 'Auto-hit',
+    optAim: 'Auto-face', optOrient: 'Screen', orAuto: 'AUTO', orPort: 'PORTRAIT', orLand: 'LANDSCAPE', optHints: 'Tips', optHand: 'Layout', handR: 'RIGHT', handL: 'LEFT', optHaptic: 'Vibration', optCtrl: 'Movement', ctrlPad: 'D-PAD', ctrlSwipe: 'SWIPE', optAuto: 'Auto-hit',
     comboX: 'COMBO', comboFocus: 'FOCUS+', comboHeal: 'HP+10', comboMax: 'FOCUS FULL',
     bossIn: 'COMMANDER INCOMING!', bossName: 'COMMANDER', bossDown: 'COMMANDER DOWN!', building: 'BUILDING', collapse: 'BUILDING COLLAPSING!', collapseSub: 'Get down to the street or find a repair kit', escaped: 'YOU MADE IT OUT!', crushed: 'CAUGHT IN THE RUBBLE', collapseStop: 'COLLAPSE STOPPED', repaired: 'BUILDING REPAIRED',
-    tipMoveS: 'Slide your thumb on the left · push to the rim = run · flick up = jump · flick down = drop', tipMoveT: 'Walk left and right with the pad · flick up = jump · flick down = drop a floor', tipMoveK: '← → walk · ↑ jump · ↓ drop a floor',
+    tipMoveS: 'Walk left and right with the pad · swipe up = jump · swipe down = drop a floor', tipMoveT: 'Walk with the pad, push to the rim = run · ▲ jump · ▼ drop a floor', tipMoveK: '← → walk · ↑ jump · ↓ drop a floor',
     tipHitT: 'A to hit · hold for combos', tipHitK: 'A to hit · hold for combos',
     tipGrabT: 'Weapons, bombs and kits are taken as you walk over them · S lifts furniture', tipGrabK: 'Weapons, bombs and kits are taken as you walk over them · S lifts furniture',
     tipThrowT: 'Press A to throw what you hold', tipThrowK: 'Press A to throw what you hold',
@@ -1280,7 +1283,11 @@ const SETTINGS = (() => {
     sfx: '1', music: '1', quality: 'auto', controls: 'm',
     diff: 'normal', aim: '1', hints: '1', hand: 'r', haptic: '1', speed: 'slow', ctrl: 'pad', autohit: '0', orient: 'auto',
   };
-  try { return Object.assign(def, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { return def; }
+  try {
+    const s = Object.assign(def, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
+    if (s.ctrl !== 'swipe') s.ctrl = 'pad';   // the old joystick setting falls back to the pad
+    return s;
+  } catch (e) { return def; }
 })();
 function saveSettings() {
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(SETTINGS)); } catch (e) { /* storage unavailable */ }
@@ -3738,7 +3745,7 @@ function autoHit(a) {
 function aiComputer(a) {
   const game = a.game, player = game.player;
   if (player.hp <= 0 || player.inCar) return;
-  if (carGuardIdle(a, player)) return;
+  if (carGuardHold(a, player)) return;
   // Snipers hold their perch until Otto is right next to them
   if (a.sniper && !(Math.abs(player.xp - a.xp) < SNIPE_CLOSE && Math.abs(player.yp - a.yp) < 20)) { a.face = player.xp < a.xp ? -1 : 1; return; }
   if (a.ai_mode === AI_DELAY) {
@@ -3884,7 +3891,6 @@ class TouchControls {
     this.dpad.querySelectorAll('[data-dir]').forEach(el => { this.arrows[el.dataset.dir] = el; });
     document.querySelectorAll('#actions [data-code]').forEach(el => this.bindButton(el, el.dataset.code));
     this.bindDpad(this.dpad);
-    this.bindStick(document.getElementById('stick'));
     this.swipes = new Map();   // pointerId -> { y0, fired }
     this.bindSwipe(document.getElementById('game'));
     // Safety net: when no finger is on the screen any more, nothing may stay pressed
@@ -3932,6 +3938,12 @@ class TouchControls {
       if (dx < -0.3) codes.push('ArrowLeft');
       else if (dx > 0.3) codes.push('ArrowRight');
       if (Math.abs(dx) > 0.82) codes.push('ShiftLeft'); // thumb pushed to the rim: run
+      if (SETTINGS.ctrl !== 'swipe') {
+        // Classic pad: up and down are directions on the pad itself
+        const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+        if (dy < -0.55 && -dy > Math.abs(dx) * 0.6) codes.push('ArrowUp');
+        else if (dy > 0.55 && dy > Math.abs(dx) * 0.6) codes.push('ArrowDown');
+      }
       return new Set(codes);
     };
     const end = e => {
@@ -3959,70 +3971,10 @@ class TouchControls {
     el.addEventListener('lostpointercapture', end);
   }
 
-  // Floating stick: the base jumps to where the thumb lands. Pushing up does not jump
-  // (the jump button does); a firm push down drops a floor, a push to the rim runs.
-  bindStick(el) {
-    const base = el.querySelector('.sbase'), knob = el.querySelector('.sknob');
-    let origin = null;
-    const R = 50;
-    const calc = e => {
-      const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cs')) || 1;
-      let dx = (e.clientX - origin.x) / (R * k), dy = (e.clientY - origin.y) / (R * k);
-      const m = Math.hypot(dx, dy);
-      if (m > 1) { dx /= m; dy /= m; }
-      knob.style.transform = `translate(${dx * R}px, ${dy * R}px)`;
-      const codes = [];
-      if (dx < -0.3) codes.push('ArrowLeft'); else if (dx > 0.3) codes.push('ArrowRight');
-      if (Math.abs(dx) > 0.85) codes.push('ShiftLeft');
-      return new Set(codes);
-    };
-    let stickId = null;
-    // Put the stick back to rest; also used by releaseAll so a pause cannot leave it stuck
-    this.resetStick = () => {
-      if (stickId !== null) this.active.delete(stickId);
-      stickId = null;
-      origin = null;
-      el.classList.remove('on');
-      knob.style.transform = '';
-      base.style.left = base.style.top = '';
-    };
-    const end = e => {
-      this.swipes.delete(e.pointerId);
-      if (e.pointerId !== stickId) return;
-      this.resetStick();
-      this.sync();
-    };
-    el.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      // A new thumb always takes over: an old touch whose release was lost must not block it
-      if (stickId !== null) this.resetStick();
-      stickId = e.pointerId;
-      this.capture(el, e.pointerId);
-      this.game.audio.init();
-      const r = el.getBoundingClientRect();
-      origin = { x: e.clientX, y: e.clientY };
-      base.style.left = `${e.clientX - r.left}px`;
-      base.style.top = `${e.clientY - r.top}px`;
-      el.classList.add('on');
-      this.active.set(e.pointerId, calc(e));
-      this.swipeStart(e);
-      this.sync();
-    });
-    el.addEventListener('pointermove', e => {
-      if (e.pointerId !== stickId || !origin) return;
-      this.active.set(e.pointerId, calc(e));
-      this.swipeMove(e);
-      this.sync();
-    });
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
-    el.addEventListener('lostpointercapture', end);
-  }
-
-  // Up and down are flicks, on the pad, the stick or any free spot of the screen:
-  // a flick up jumps a floor, a flick down drops one. One flick per stroke; moving
-  // back towards the start arms the next one.
-  swipeStart(e) { this.swipes.set(e.pointerId, { y0: e.clientY, fired: false }); }
+  // Swipe method: up and down are swipes on the pad or any free spot of the screen;
+  // a swipe up jumps a floor, a swipe down drops one. One per stroke; moving back
+  // towards the start arms the next one.
+  swipeStart(e) { if (SETTINGS.ctrl === 'swipe') this.swipes.set(e.pointerId, { y0: e.clientY, fired: false }); }
   swipeMove(e) {
     const s = this.swipes.get(e.pointerId);
     if (!s) return;
@@ -4055,7 +4007,6 @@ class TouchControls {
   }
 
   releaseAll() {
-    if (this.resetStick) this.resetStick();
     this.swipes.clear();
     this.active.clear();
     document.querySelectorAll('#dpad .on').forEach(el => el.classList.remove('on'));
@@ -4243,7 +4194,7 @@ class Game {
     this.audio.musicOn = SETTINGS.music === '1';
     this.applyOrient();
     document.body.classList.toggle('lefty', SETTINGS.hand === 'l');
-    document.body.classList.toggle('stick', SETTINGS.ctrl === 'stick');
+    document.body.classList.toggle('swipe', SETTINGS.ctrl === 'swipe');
     document.documentElement.style.setProperty('--cs', { s: '0.82', m: '1', l: '1.22' }[SETTINGS.controls] || '1');
     document.querySelectorAll('.seg').forEach(seg => {
       const v = SETTINGS[seg.dataset.opt];
@@ -5805,7 +5756,7 @@ class Game {
       if (seen[name] || !ok()) continue;
       seen[name] = 1;
       saveWallet();
-      this.showTip(tx(`tip${name}${this.isTouch ? (name === 'Move' && SETTINGS.ctrl === 'stick' ? 'S' : 'T') : 'K'}`));
+      this.showTip(tx(`tip${name}${this.isTouch ? (name === 'Move' && SETTINGS.ctrl === 'swipe' ? 'S' : 'T') : 'K'}`));
       return;
     }
   }
@@ -7791,14 +7742,16 @@ Object.assign(Game.prototype, {
     if (this.camp.wave === WAVES - 1) { this.spawnAtCar(k); return; }
     this.toughen(this.spawnSkyAgent(false, k));
   },
-  // Wave 5: the Commander and his men step out next to his car and wait there
+  // Wave 5: the Commander and his men step out next to his car and guard it; he comes first,
+  // so he stands nearest the car with his men in front of him
   spawnAtCar(k) {
     const i = this.camp.carN = (this.camp.carN || 0) + 1;
-    const a = this.spawnChar('agent', this.carSpot(i % 6), STREET_Y, -1);
+    const post = this.carSpot(i % 6);
+    const a = this.spawnChar('agent', post, STREET_Y, -1);
     a.hp = a.maxHp = MIN_ENEMY_HP + this.level;
     a.materialize = 1;
     this.applyVariant(a, k);
-    a.carGuard = true;
+    a.carGuard = true; a.carPost = post;   // see carGuardHold
     this.toughen(a);
   },
   // Later rounds: tougher Agents; plain ones may carry a gun
@@ -7884,9 +7837,10 @@ const NATIVE_BRIDGE = () => !!(window.ReactNativeWebView && window.ReactNativeWe
 // Only one building is ever held in memory; the road hides the swap.
 // =====================================================================
 const CAR_SPEED = 170, CAR_ACCEL = 260, CAR_SCALE = 1.6, CAR_ENTER_R = 26;
+const CAR_ZONE = 24;        // the guarded road starts this far inside the building's right wall
+const CAR_BOSS_REACH = 60;  // the Commander steps in when Otto gets this close
 const CAR_DROP_GAP = 110;    // from the building's left wall to where Otto steps out
 const CAR_PARK_GAP = 150;    // from the right wall to the Commander's car
-const CAR_GUARD_R = 240;     // guards hold their post until Otto is this close
 const CAR_SWAP_STEP = 112;   // road pattern period: the street lines stay continuous across a swap
 const CAR_HUE = 3;           // Otto's ride keeps one colour
 
@@ -7979,12 +7933,22 @@ Object.assign(Game.prototype, {
   },
 });
 
-// Guards at the car stay put until Otto comes close or one of them is hurt
-function carGuardIdle(a, player) {
+// The squad at the exit car guards it and never follows Otto into the building (a chase up
+// the floors used to leave the Commander walking back and forth). They fight once Otto is out
+// on the road by the car; the Commander stays behind his men until they are down or Otto
+// reaches him. Returns true while the guard only holds his post.
+function carGuardHold(a, player) {
   if (!a.carGuard) return false;
-  if (Math.abs(player.xp - a.xp) > CAR_GUARD_R && a.hp >= a.maxHp) { a.face = player.xp < a.xp ? -1 : 1; return true; }
-  a.carGuard = false;
-  return false;
+  const onRoad = player.yp >= STREET_Y - 2 && player.xp > IN_R - CAR_ZONE;
+  const shielded = a.variant === 'boss' && Math.abs(player.xp - a.xp) > CAR_BOSS_REACH &&
+    a.game.actors.some(o => o.carGuard && o !== a && o.hp > 0 && !o.removed);
+  if (onRoad && !shielded) return false;
+  // Back to the post, facing Otto
+  const d = a.carPost - a.xp;
+  if (Math.abs(d) > 4) { if (d < 0) a.key_left = true; else a.key_right = true; }
+  else a.face = player.xp < a.xp ? -1 : 1;
+  a.ai_mode = AI_DELAY;
+  return true;
 }
 
 // =====================================================================
