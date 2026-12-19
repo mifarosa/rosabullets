@@ -18,7 +18,7 @@ Oyuncu üç şey için oynar:
 |---|---|---|
 | Oyun çok hızlanıyor | Her 10 öldürmede seviye atlıyordu, seviye arttıkça Ajanlar sıklaşıyordu. Hızlı oynayan kendini cezalandırıyordu. | Seviye öldürmeyle değil dalgayla ilerler. Bir dalganın düşman sayısı sabittir. |
 | Yedek çok geliyor | Telsiz alarmı 2-3 ekstra Ajan ekliyordu. | Alarm yeni düşman eklemez; dalgadaki sıradaki düşmanı hemen getirir. |
-| Çok adam geliyor | Sahada sınırsız Ajan birikebiliyordu. | Aynı anda en fazla 3 (ilk binalar) ile 5 (son iki bina) düşman sahadadır. |
+| Çok adam geliyor | Sahada sınırsız Ajan birikebiliyordu. | Aynı anda en fazla 4 (ilk dört bina) ile 5 (son dört bina) düşman sahadadır. |
 | Çok stun yiyip kalıyorum | Art arda vuruşlar sersemlemeyi sürekli yeniliyordu. | Vurulunca 0,6 saniye dokunulmazlık; sersemleme en fazla 6 kare (~0,15 sn). |
 | Uzaktan vuran sinir ediyor | Nişancı 3. seviyeden sonra her yerde, sık ve sert vuruyordu. | Nişancı yalnızca brifingde yazan 6 dalgada çıkar. Nişan 2,6 sn, hasar 15. |
 | Para çok kolay | Her Ajan kredi veriyordu, ödüller yüksekti. | Sıradan Ajan 0 kredi. Hız fiyatları ◆600 / ◆1500. Tam kampanya ~600-800 kredi. |
@@ -28,7 +28,7 @@ Oyuncu üç şey için oynar:
 ## 3. İlke: zorlamadan heyecan
 
 - **Belirsizlik değil, bilgi.** Oyuncu ne geleceğini bilir, nasıl karşılayacağını planlar. Heyecan sürprizden değil, bilinen tehdidin üstesinden gelmekten doğar.
-- **Az ama anlamlı düşman.** Aynı anda 3-5 düşman, her biri farklı davranır (koşucu hızlı, kalkanlı arkadan vurulur, iri ağır vurur, drone havada). Kalabalık değil, çeşitlilik.
+- **Az ama anlamlı düşman.** Aynı anda 4-5 düşman, her biri farklı davranır (koşucu hızlı, kalkanlı arkadan vurulur, iri ağır vurur, drone havada). Kalabalık değil, çeşitlilik.
 - **Yenilgi pahalı değil.** 3 can, her bina sonunda +1 can (en fazla 5). Bina çökerse yalnızca o bina baştan başlar. Kayıttan devam edince aynı dalgadan dönülür.
 - **Ritim.** Dalga (çatışma) → 3 sn mola + malzeme → sonraki dalga. Her binanın 3. dalgasında kod yaması seçimi, 5. dalgasında Komutan helikopterle iner. Bu tepe noktası her binada aynı yerde, oyuncu onu bekler.
 
@@ -38,16 +38,16 @@ Harfler: A Ajan, R Koşucu, G Silahlı, S Kalkanlı, B İri, D Drone, N Nişanc�
 
 | # | Bina | 1 | 2 | 3 | 4 | 5 | Aynı anda | Özel |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Matrisk Kulesi | 5A | 5A 2R | 5A 2R 1G | 5A 2R 2G | K 3A 1R | 3 | Öğretici, tehlike yok |
-| 2 | Matrisk Plaza | 5A 1G | 5A 2R 1G | 4A 2G 1D 1R | 5A 2R 2G | K 2R 2A | 3 | Telsiz alarmı başlar |
-| 3 | Veri Merkezi | 5A 1S | 4A 2G 1S | 2A 3R 2S 1D | 5A 2G 2S | K 1S 1G 2A | 3 | Lazerler başlar |
+| 1 | Matrisk Kulesi | 6A | 6A 2R | 6A 2R 1G | 6A 2R 2G | K 4A 1R | 4 | Öğretici, tehlike yok |
+| 2 | Matrisk Plaza | 5A 1G | 5A 2R 1G | 4A 2G 1D 1R | 5A 2R 2G | K 2R 2A | 4 | Telsiz alarmı başlar |
+| 3 | Veri Merkezi | 5A 1S | 4A 2G 1S | 2A 3R 2S 1D | 5A 2G 2S | K 1S 1G 2A | 4 | Lazerler başlar |
 | 4 | Şantiye | 5A 1B | 2A 3R 2G 1B | 4A 2S 1B 1D | 4A 2G 2B | K 1B 3A | 4 | Kasa; rehine görevi (3. dalga) |
-| 5 | Metro İstasyonu | 5A 1N | 3R 2G 1S | 3A 2B 1N | 3A 2G 2S 1D | K 2G | 4 | İlk nişancı; trenler |
-| 6 | Otopark | 4A 2R 1G | 3G 2S 1N | 3A 2B 2D | 4R 2G 2S | K 1B 1S | 4 | Lanet: KARANLIK |
+| 5 | Metro İstasyonu | 5A 1N | 3R 2G 1S | 3A 2B 1N | 3A 2G 2S 1D | K 2G | 5 | İlk nişancı; trenler |
+| 6 | Otopark | 4A 2R 1G | 3G 2S 1N | 3A 2B 2D | 4R 2G 2S | K 1B 1S | 5 | Lanet: KARANLIK |
 | 7 | Fabrika | 4A 2G 1B | 3R 2S 1N 1D | 3A 2B 2G | 4A 2S 2G 1N | K 2B | 5 | Bantlar, presler; rehine görevi (2. dalga) |
 | 8 | Hastane | 4A 2G 2S | 3R 2B 1N 1D | 4A 2G 2S 1D | 3B 3G 2S | K 2G 1B | 5 | Lanet: İLAÇSIZ; rehine görevi (3. dalga) |
 
-Bir dalga 3-9 düşmandır, düşmanlar 1,1 saniye arayla iner. İlk tur 269 düşman, 8 Komutan.
+Bir dalga 3-9 düşmandır. Dalga açılınca ilk grup (sahadaki tavan kadar) 0,3 saniye arayla hemen iner, kalanlar 1,1 saniye arayla gelir. İlk tur 274 düşman, 8 Komutan.
 
 ### Turlar (41. seviyeden sonra)
 Tablo aynı kalır, sayılar büyür. Tur numarası t (Tur 1 için t = 0):
@@ -55,7 +55,7 @@ Tablo aynı kalır, sayılar büyür. Tur numarası t (Tur 1 için t = 0):
 | | Tur 1 | Tur 2 | Tur 3 | Tur 4 | Tur 5+ |
 |---|---|---|---|---|---|
 | Dalga düşman sayısı | ×1 | ~×1,35 | ~×1,7 | ~×2,05 | her turda +%35 |
-| Aynı anda sahada | 3-5 | 4-6 | 5-7 | 6-8 | 6-8 (tavan) |
+| Aynı anda sahada | 4-5 | 5-6 | 6-7 | 7-8 | 7-8 (tavan) |
 | Ajan canı | ×1 | ×1,2 | ×1,4 | ×1,6 | her turda +%20 |
 | Ajan vuruşu | ×1 | ×1,1 | ×1,2 | ×1,3 | her turda +%10 |
 
