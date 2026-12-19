@@ -1,19 +1,19 @@
 # RosaBullets
 
-Matrisk evreninde geçen, 2000'lerin Flash beat 'em up oyunlarından ilham alan, tarayıcıda çalışan 2D piksel-art beat 'em up.
+Rosacity şehrinde geçen, 2000'lerin Flash beat 'em up oyunlarından ilham alan, tarayıcıda çalışan 2D piksel-art beat 'em up.
 
 Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici görsel veya ses dosyası yoktur.
 
 ## Oynamak için
 `index.html` dosyasını bir tarayıcıda açın.
 
-**Telefonda:** Oyun hem dik hem yatay oynanır. Dikte kontroller ekranın altındaki panele, yatayda oyunun üstüne yerleşir: solda yalnızca ◀ ▶ (yürü), sağda **A** (vur), **S** (al), bomba (üstünde kalan bomba sayısı yazar) ve **BT** (Bullet-Time). Görüntü ekran oranına uyar, siyah boşluk kalmaz. Yukarı (zıpla / üst kat) ve aşağı (alt kata in) için ekranın boş bir yerinde ya da yön tuşlarının üstünde parmağı yukarı veya aşağı hızlıca kaydırmak yeter. Tarayıcı menüsündeki "Ana ekrana ekle" ile uygulama gibi açılabilir.
+**Telefonda:** Oyun hem dik hem yatay oynanır. Dikte kontroller ekranın altındaki panele, yatayda oyunun üstüne yerleşir: solda yalnızca ◀ ▶ (yürü), sağda **A** (vur), **S** (al), bomba (üstünde kalan bomba sayısı yazar) ve **RT** (Rosa Time). Görüntü ekran oranına uyar, siyah boşluk kalmaz. Yukarı (zıpla / üst kat) ve aşağı (alt kata in) için ekranın boş bir yerinde ya da yön tuşlarının üstünde parmağı yukarı veya aşağı hızlıca kaydırmak yeter. Tarayıcı menüsündeki "Ana ekrana ekle" ile uygulama gibi açılabilir.
 
 **Menü:** Oyna, Skorlar (en iyi 10 skor, sıra, öldürme, seviye, kombo ve tarih) ve Ayarlar.
 
 **Kayıtlar:** OYNA'ya basınca 4 kayıt slotu açılır. Boş bir slotta YENİ'ye basıp kayda isim verirsin. Koşu her dalga başında, duraklatınca, ana menüye dönünce, uygulama arka plana geçince ve her 15 saniyede bir otomatik kaydedilir. Ana menüdeki **DEVAM ET** en son oynanan kaydı açar. Devam edince binanın brifingi açılır ve kalınan dalga baştan başlar; skor, öldürmeler, canlar, bomba, elindeki silah ve mermisi, kod yamaları korunur. Canlar bitince koşu kapanır ve slotta son skor ile seviye kalır. ✎ ismi değiştirir, ✕ iki dokunuşla siler.
 
-**Ayarlar:** Dil (Türkçe / English), Otto hızı (yavaş / orta / hızlı), ekran yönü (oto / dikey / yatay), düşmana dönme, ipuçları, ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük; düşükte ekran daha az pikselle çizilir, kod yağmuru önbelleğe alınır, zayıf Android telefonlar otomatikte doğrudan düşükte başlar), dokunmatik tuş boyutu, kontrol yönü (sağ / sol el) ve titreşim. Ayarlar, skorlar ve krediler cihazda saklanır.
+**Ayarlar:** Dil (Türkçe / English), Otto hızı (yavaş / orta / hızlı), ekran yönü (oto / dikey / yatay), düşmana dönme, ipuçları, ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük; düşükte ekran daha az pikselle çizilir, hava efektleri azalır, zayıf Android telefonlar otomatikte doğrudan düşükte başlar), dokunmatik tuş boyutu, kontrol yönü (sağ / sol el) ve titreşim. Ayarlar, skorlar ve krediler cihazda saklanır.
 
 **Zorluk ayarı yoktur:** Herkes aynı kampanyayı oynar (3 can). Zorluk binadan binaya yavaşça artar; her binanın düşmanları önceden bellidir.
 
@@ -32,9 +32,10 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 - **Alt:** pantolon; kot ◆100, kargo ◆150, şort ◆150, etek ◆150.
 - Kilitli (sarı) parçalar denenebilir, ama satın alınmadan TAMAM'a basılırsa kaydedilmez. RASTGELE yalnızca sahip olunan parçalardan seçer.
 
-**Mağaza:** Oyunda kazanılan krediler (◆) iki sekmede harcanır. Ekran kaydırılmaz: ekrana kaç kart sığıyorsa o kadarı gösterilir, kalanlar ◀ ▶ tuşları, ok tuşları ya da kaydırma hareketiyle gelir. Gerçek parayla satın alma yoktur.
+**Mağaza:** Oyunda kazanılan krediler (◆) dört sekmede harcanır: Kıyafet, Cephanelik, Renk ve Manzara. Ekran kaydırılmaz: ekrana kaç kart sığıyorsa o kadarı gösterilir, kalanlar ◀ ▶ tuşları, ok tuşları ya da kaydırma hareketiyle gelir. Gerçek parayla satın alma yoktur.
 - **Kıyafet:** Gece Mavisi, Rosa, Kızıl Hata, Terminal, Kar Beyaz, Hayalet, Altın ve renk değiştiren Glitch.
 - **Cephanelik:** Koşuya hangi silahla başlayacağını seçersin: Yumruk (ücretsiz), Sopa 200, Tabanca 450, Katana 800, Pompalı 1200, Fazör 1800. Kartlarda o silahın ustalık yıldızları görünür.
+- **Manzara:** Binaların arkasındaki manzara. **Gece Şehri** ücretsizdir; diğerleri bir kez alınır: Dağ ◆300, Ova ◆500, Güneşli ◆800, Yağmurlu ◆1200, Karlı ◆1600, Japon Bahçesi ◆2200, Paris ◆2800, Kuzey Işıkları ◆3500, New York ◆4500. Yağmur, kar, çiçek yaprakları ve kuzey ışıkları hareketlidir. Seçilen manzara ana menünün arka planında da görünür. Bellekte yalnızca seçili manzaranın tek bir şeridi tutulur.
 
 ## Klavye kontrolleri
 
@@ -48,7 +49,7 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 | M / Tab | Taktik harita (oyun durur, ok tuşları ya da sürükleme ile etrafa bakılır) |
 | A | Saldırı · ateş · fırlat (basılı tut: kombo, koşarken: uçan saldırı) |
 | S | Masa, sandalye ya da Ajan kaldır (silah, bomba ve çantalar üstünden geçince kendiliğinden alınır) |
-| Space | Bullet-Time (odak barı dolunca) |
+| Space | Rosa Time (odak barı dolunca) |
 | ESC / P | Duraklat |
 
 Telefonda yön pedini kenara kadar itmek koşturur.
@@ -63,14 +64,14 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 
 ## Kampanya
 
-Oyunun hedefi bellidir: Otto, Rosa'nın telsizle yönlendirmesiyle Matrisk binalarını sırayla temizler; her binada kök anahtarın bir parçası alınır. İlk bina **Matrisk Kulesi**dir; sonraki binaların adları üretilir ve her bina numarası hep aynı adı alır. Her bina 5 dalgadır; ilk tur 40 seviye. Oyun orada bitmez: Matrisk yeniden kurulur ve her turda zorlaşarak **sınırsız** devam eder.
+Oyunun hedefi bellidir: Otto, Rosa'nın telsizle yönlendirmesiyle Rosacity binalarını sırayla temizler; her binada kök anahtarın bir parçası alınır. İlk bina **Rosacity Kulesi**dir; sonraki binaların adları üretilir ve her bina numarası hep aynı adı alır. Her bina 5 dalgadır; ilk tur 40 seviye. Oyun orada bitmez: Rosacity yeniden kurulur ve her turda zorlaşarak **sınırsız** devam eder.
 
 - **Araba:** Otto her binaya arabayla gelir, girişte iner, araba gider. Bina bitince çıkıştaki araba onu alır ve yol akarak sıradaki binaya geçer; ekran kararmaz.
 - **Brifing:** Araba gelirken ekranın üstünde bir kart çıkar: Rosa'nın telsiz mesajı, 5 dalganın her birinde hangi düşmanların geleceği (ör. "4 Ajan · 1 Koşucu"), binadaki tehlikeler (tren, lazer, asansör...), varsa lanet ve rehine görevi. Otto arabadan inince ilk dalga gelir; GEÇ ile araba yolu atlanır. Hiçbir şey sürpriz değildir.
 - **Dalgalar:** Bir dalganın düşmanları sabittir ve aynı anda en fazla 4-5'i sahadadır (binaya göre). Dalga açılınca ilk grup hemen iner, kalanlar 1,1 saniye arayla gelir. Hepsi indirilince "DALGA TEMİZ" yazar, 3 saniye sonra sıradaki dalga gelir. Dalga başlarken gerekirse can çantası ve cephane çıkar.
 - **5. dalga:** Binanın çıkışına bir araba gelir; **Komutan ve 3 adamı** arabanın başında bekler ve Otto yaklaşınca saldırır. Hepsi indirilince **BİNA TEMİZ**: +1 can, kredi. Otto arabaya yürüyünce biner ve sıradaki binaya gider.
 - **Bina çökerse:** Aynı bina yeniden kurulur ve 1. dalgadan tekrar oynanır (içerideysen bir can gider).
-- **Turlar:** 8. binanın Komutanı düşünce **MATRİSK ÇÖKTÜ!** yazar, ardından "Matrisk yeniden kuruluyor · TUR 2" ve oyun Kule'den 41. seviyeyle devam eder. Her yeni turda dalgalardaki düşman sayısı yaklaşık %35 artar, sahada aynı anda 1 düşman daha olabilir (en fazla +3), Ajanların canı %20 ve vuruşu %10 güçlenir, Komutan da güçlenir. Telsiz, lazer ve kasa Tur 2'den itibaren her binada vardır. Brifing artmış sayıları ve tur etiketini gösterir.
+- **Turlar:** 8. binanın Komutanı düşünce **ROSACITY ÇÖKTÜ!** yazar, ardından "Rosacity yeniden kuruluyor · TUR 2" ve oyun Kule'den 41. seviyeyle devam eder. Her yeni turda dalgalardaki düşman sayısı yaklaşık %35 artar, sahada aynı anda 1 düşman daha olabilir (en fazla +3), Ajanların canı %20 ve vuruşu %10 güçlenir, Komutan da güçlenir. Telsiz, lazer ve kasa Tur 2'den itibaren her binada vardır. Brifing artmış sayıları ve tur etiketini gösterir.
 - **İlerleme ve paylaşma:** Ulaştığın en yüksek seviye (ör. 18 ya da 63) kaydedilir ve menüde görünür. Oyun bitince sonuç ekranında ulaştığın seviye, en iyi seviyen ve skor yazar; **PAYLAŞ** düğmesi telefonun paylaşma menüsünü açar ("RosaBullets · SEVİYE 63 · TUR 2 · Metro İstasyonu · DALGA 3/5 · 12340 puan").
 - **Kayıt:** Kayıttan devam edince kaldığın binanın brifingi açılır ve kaldığın dalga baştan başlar.
 
@@ -86,9 +87,9 @@ Tasarım gerekçeleri için [OYUN_TASARIMI.md](OYUN_TASARIMI.md) dosyasına bak.
 - **Ajan türleri:** Normal Ajan, hızlı ve zayıf **Koşucu**, sürekli ateş eden **Silahlı**, sopalı **Kalkanlı Ajan**, kaldırılamayan, zor sendeleyen ve sert vuran **İri Ajan**. Hangi dalgada hangisinin geleceği brifingde yazar. Her binanın 5. dalgasında beyaz takımlı, katanalı **Komutan** çıkıştaki arabanın başında bekler; ekranın üstünde can barı görünür.
 - **Kombo ödülleri:** Her 10 vuruşta kredi kazanılır, sırayla odak (+30), can (+10) ve dolu odak verilir. 10 kombodan sonra puanlar ×2, 25'ten sonra ×3, 50'den sonra ×4 olur. Hasar alınca kombo sıfırlanır.
 - **Krediler:** Kredi azdır ve emekle gelir: sıradan Ajan kredi vermez; Koşucu, Silahlı, Kalkanlı ve drone 1, İri ve Nişancı 2, Komutan 15 verir. Dalga temizlemek 2, bina temizlemek 10 + 5 × bina numarası kredi verir. Kombo, gizli oda (8), kasa (20) ve rehine görevi (25) de kredi getirir. Tam bir kampanya yaklaşık 600-800 kredi eder.
-- **Müzik:** Menü, lobi, ofis, çatı ve Komutan için ayrı parçalar vardır. Bullet-Time sırasında müzik yavaşlar ve kalınlaşır.
+- **Müzik:** Menü, lobi, ofis, çatı ve Komutan için ayrı parçalar vardır. Rosa Time sırasında müzik yavaşlar ve kalınlaşır.
 - **Seviye:** 8 bina × 5 dalga = turda 40 seviye, turlar sınırsız. Ekranın sağ üstünde SEVİYE, DALGA x/5 ve dalgada KALAN düşman sayısı görünür.
-- **Bullet-Time (BT):** Vuruşlar odak barını doldurur. Bar dolunca BT tuşu yanar. Basınca 3 saniye boyunca dünya 0,4 hızda, Otto 0,8 hızda akar: kalabalıktan kaçmak, mermilerden sıyrılmak ve rakipleri tek tek indirmek için kullanılır.
+- **Rosa Time (RT):** Vuruşlar odak barını doldurur. Bar dolunca RT tuşu yanar. Basınca 3 saniye boyunca dünya 0,4 hızda, Otto 0,8 hızda akar: kalabalıktan kaçmak, mermilerden sıyrılmak ve rakipleri tek tek indirmek için kullanılır.
 - **3 can:** HP bitince bir can gider. Otto düştüğü yerde yeniden doğar, yakındaki Ajanları iter ve 2,5 saniye hasar almaz. Her bina temizlendiğinde +1 can (en fazla 5). Vurulunca 0,6 saniye hasar almazsın ve sersemleme kısa sürer: art arda vuruşlarla kilitlenmezsin.
 - **Bomba:** Koşuya 3 bombayla başlarsın (en çok 9). Bomba düz ve uzun atılır, değdiği yerde patlar ve seni yakmaz. Cephane sandıkları +3 bomba verir ve elindeki silahı doldurur.
 - **Şok bombası:** Yerden alınıp fırlatılır. Düştüğü yerde 3 saniye boyunca etrafını elektrikler, menzildeki Ajan ve drone'lara sürekli az hasar verir, seni çarpmaz.
@@ -101,7 +102,7 @@ Tasarım gerekçeleri için [OYUN_TASARIMI.md](OYUN_TASARIMI.md) dosyasına bak.
 - **Renkler (mağazanın 3. sekmesi):** Mermi rengi (pembe ve gül ücretsiz; tozlu gül, altın, kod yeşili, buz, mor, gökkuşağı) ve silah kaplamaları (krom, karbon, rosa, neon, altın) kredilerle alınır. Düşman mermileri sarı kalır, karışmaz.
 - **Kod yamaları:** Her binanın 3. dalgası başlarken oyun durur ve üç yükseltmeden birini seçersin: Tam Onarım, Güç Yaması, Geniş Şarjör, Bomba Çantası ve diğerleri.
 - **Rehineler:** Ara sıra bağlı bir rehine belirir. S ile ya da vurarak çözersin: puan ve kredi kazanırsın, eksik olana göre cephane sandığı, can çantası, EMP ya da silah bırakır.
-- **Binalar:** Kampanya sırası: Matrisk Kulesi, Matrisk Plaza, Veri Merkezi, Şantiye, Metro İstasyonu, Otopark, Fabrika, Hastane.
+- **Binalar:** Kampanya sırası: Rosacity Kulesi, Rosacity Plaza, Veri Merkezi, Şantiye, Metro İstasyonu, Otopark, Fabrika, Hastane.
 - **Fabrika:** Her katta yürüyen bantlar vardır. Üstünde duran her şeyi (Otto, Ajanlar, variller) bandın yönüne taşır; karşı yöne yürümek yavaşlar. Preslerin çoğu bantların ucundadır. Pres tavandan iner: önce titrer ve kırmızı lamba yanıp söner, sonra hızla basar, kısa süre aşağıda kalır ve kalkar. Altında kalan Ajan ölür, Komutan canının dörtte birini kaybeder, Otto 24 hasar alır ve yana itilir. Ajanları bantla prese taşıtabilirsin. Zaman durdurma bantları ve presleri de durdurur.
 - **Otopark:** Katlar zikzak rampalarla bağlıdır, rampanın alt ucuna yürüyen yukarı çıkar. Üst kattaki rampa ağzında bariyer vardır; oradan yürüyen alttaki rampaya düşer. Park halindeki arabalara vurunca alarm çalar, dörtlüler yanar. Yeterince hasar alan araba patlar ve çevresindeki herkesi (Otto dahil) yakar; patlama yandaki arabaları da tetikleyebilir. Zemin katta ve sokakta trafik vardır: korna çalar, "ARABA GELİYOR" uyarısı çıkar, sonra bir araba geçer. Otto 20 hasar alır, Ajanlar 14.
 - **Asansörler:** Her binada bir (Sunucu Merkezi'nde iki) asansör boşluğu vardır. Kabin lobiyle en üst kat arasında gidip gelir, her katta kısa bir süre durur ve "ding" sesi çıkarır. Kabine binen herkes taşınır: hızlıca kat atlamak ya da kaçmak için kullanılır. Kabin başka kattayken boşluk açıktır, kenarında sarı-siyah şerit görünür; içine yürüyen aşağı düşer. İnen kabin boşlukta duranları kenara savurur: Otto 18, Ajanlar 12 hasar alır.

@@ -4,11 +4,11 @@ Bu belge oyunun neden böyle kurulduğunu anlatır. Kurallar ve sayılar README'
 
 ## 1. Oyuncu bu oyunu neden oynar?
 
-**Tek cümle:** Otto, Rosa'nın telsiz yönlendirmesiyle Matrisk binalarını tek tek temizler ve her binada kök anahtarın bir parçasını alır. Her bina bir bölüm, her bölüm beş dalga. Binalar arasında araba Otto'yu yoldan bir sonrakine taşır; ekran kararmaz, dünya akar. İlk bina Matrisk Kulesi'dir, sonrakilerin adları üretilir (ör. Nodion Veri Merkezi). Oyun sınırsızdır.
+**Tek cümle:** Otto, Rosa'nın telsiz yönlendirmesiyle Rosacity binalarını tek tek temizler ve her binada kök anahtarın bir parçasını alır. Her bina bir bölüm, her bölüm beş dalga. Binalar arasında araba Otto'yu yoldan bir sonrakine taşır; ekran kararmaz, dünya akar. İlk bina Rosacity Kulesi'dir, sonrakilerin adları üretilir (ör. Nodion Veri Merkezi). Oyun sınırsızdır.
 
 Oyuncu üç şey için oynar:
 
-1. **Net bir hedef.** Ekranda hep "SEVİYE 12" ve dalga yazar. İlk hedef 40. seviye (Matrisk çöker); ondan sonrası "ne kadar uzağa gidebilirim" yarışıdır.
+1. **Net bir hedef.** Ekranda hep "SEVİYE 12" ve dalga yazar. İlk hedef 40. seviye (Rosacity çöker); ondan sonrası "ne kadar uzağa gidebilirim" yarışıdır.
 2. **Kısa, temiz zaferler.** Bir dalga 30-60 saniye sürer. Her dalga sonunda "DALGA TEMİZ", her bina sonunda "BİNA TEMİZ" ve bir can. Oyuncu kısa aralıklarla ödül alır.
 3. **Gösterilebilir ilerleme.** En iyi seviye kaydedilir. Oyun bitince PAYLAŞ düğmesi "RosaBullets · SEVİYE 63 · TUR 2" yazısını arkadaşına gönderir. Sınır olmadığı için "ben 63'e geldim, sen?" karşılaştırması hiç bitmez; bu oyunun kendi reklamıdır.
 
@@ -38,8 +38,8 @@ Harfler: A Ajan, R Koşucu, G Silahlı, S Kalkanlı, B İri, D Drone, N Nişanc�
 
 | # | Bina | 1 | 2 | 3 | 4 | 5 | Aynı anda | Özel |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Matrisk Kulesi | 6A | 6A 2R | 6A 2R 1G | 6A 2R 2G | K 3A | 4 | Öğretici, tehlike yok |
-| 2 | Matrisk Plaza | 5A 1G | 5A 2R 1G | 4A 2G 1D 1R | 5A 2R 2G | K 2R 1G | 4 | Telsiz alarmı başlar |
+| 1 | Rosacity Kulesi | 6A | 6A 2R | 6A 2R 1G | 6A 2R 2G | K 3A | 4 | Öğretici, tehlike yok |
+| 2 | Rosacity Plaza | 5A 1G | 5A 2R 1G | 4A 2G 1D 1R | 5A 2R 2G | K 2R 1G | 4 | Telsiz alarmı başlar |
 | 3 | Veri Merkezi | 5A 1S | 4A 2G 1S | 2A 3R 2S 1D | 5A 2G 2S | K 2S 1G | 4 | Lazerler başlar |
 | 4 | Şantiye | 5A 1B | 2A 3R 2G 1B | 4A 2S 1B 1D | 4A 2G 2B | K 1B 2G | 4 | Kasa; rehine görevi (3. dalga) |
 | 5 | Metro İstasyonu | 5A 1N | 3R 2G 1S | 3A 2B 1N | 3A 2G 2S 1D | K 2G 1S | 5 | İlk nişancı; trenler |
@@ -95,7 +95,7 @@ Hedef: ilk tur ~600-800 kredi; sonraki turlarda düşman çoğaldığı için bi
 - **En iyi seviye** (ör. 63) cihazda saklanır, ana menüde "EN İYİ: SEVİYE 63" görünür.
 - Yeni koşu, ulaşılan herhangi bir binadan başlayabilir. Bu sayede 6. binaya gelen oyuncu her seferinde Kule'den başlamak zorunda kalmaz. Tur 2'ye ise ancak tek koşuda sekiz binayı geçerek ulaşılır.
 - Sonuç ekranı: ulaşılan seviye, bina, dalga, skor, en iyi seviye ve PAYLAŞ. Telefonda paylaşma menüsü açılır; tarayıcıda panoya kopyalanır.
-- 40. seviyede "MATRİSK ÇÖKTÜ!", ardından "Matrisk yeniden kuruluyor · TUR 2".
+- 40. seviyede "ROSACITY ÇÖKTÜ!", ardından "Rosacity yeniden kuruluyor · TUR 2".
 
 ## 7. Bilinçli olarak yapılmayanlar
 

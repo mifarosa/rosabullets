@@ -216,10 +216,10 @@
   @media (hover: hover) { button.gold:hover { background: #ffe38a; } }
   #runCoins { font-size: clamp(15px, 3.4vmin, 20px); }
   #shopCoins { font-size: clamp(18px, 4vmin, 24px); }
-  #shopGrid, #armsGrid, #fxGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; width: min(94vw, 760px); }
+  #shopGrid, #armsGrid, #fxGrid, #skyGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; width: min(94vw, 760px); }
   #armsGrid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
   #shop { overflow: hidden; }
-  #shopGrid, #armsGrid, #fxGrid { touch-action: pan-y; }
+  #shopGrid, #armsGrid, #fxGrid, #skyGrid { touch-action: pan-y; }
   .card .ccap { font-size: 10px; letter-spacing: 2px; color: #8f8187; }
   @media (max-width: 430px) { .tab { padding: 8px 10px; letter-spacing: 1px; font-size: 13px; } }
   .pager { display: flex; align-items: center; gap: 14px; }
@@ -507,10 +507,11 @@
   <h2 data-t="shop"></h2>
   <p id="shopCoins" class="coins"></p>
   <button id="btnAdCoins" class="adsm gold hidden"></button>
-  <div class="tabs"><button id="tabOutfits" class="tab on" data-t="tabOutfits"></button><button id="tabArms" class="tab" data-t="tabArms"></button><button id="tabFx" class="tab" data-t="tabFx"></button></div>
+  <div class="tabs"><button id="tabOutfits" class="tab on" data-t="tabOutfits"></button><button id="tabArms" class="tab" data-t="tabArms"></button><button id="tabFx" class="tab" data-t="tabFx"></button><button id="tabSky" class="tab" data-t="tabSky"></button></div>
   <div id="shopGrid"></div>
   <div id="armsGrid" class="hidden"></div>
   <div id="fxGrid" class="hidden"></div>
+  <div id="skyGrid" class="hidden"></div>
   <div id="shopPager" class="pager"><button id="pgPrev" class="pgb">◀</button><span id="pgInfo"></span><button id="pgNext" class="pgb">▶</button></div>
   <p id="shopHint" class="hint"></p>
   <button id="btnShopBack" class="mid" data-t="back"></button>
@@ -565,7 +566,7 @@
   <div id="actions" class="pad">
     <div class="tbtn a" data-code="KeyA">A<small data-t="tHit"></small></div>
     <div class="tbtn s" data-code="KeyS">S<small data-t="tGrab"></small></div>
-    <div class="tbtn bt" id="btBtn" data-code="Space">BT<small data-t="tSlow"></small></div>
+    <div class="tbtn bt" id="btBtn" data-code="Space">RT<small data-t="tSlow"></small></div>
   </div>
 </div>
 <script>
@@ -675,7 +676,7 @@ const RAMP_GOAL = 31, RAMP_DEVIATE = 5, RAMP_SAMPLE = 150; // adaptive quality
 
 const HS_KEY = 'rosabullets_highscore';
 const ROSA = '#ff4f8b', ROSA_SOFT = '#ff9cbf', CRIMSON = '#d3123f';
-const GLYPHS = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789:=*+<>'.split('');
+const GLYPHS = '✦✧◆◇♥+×*';   // symbols of the glyph particles
 
 // =====================================================================
 // Utilities
@@ -867,7 +868,7 @@ const LOGO_FONT = {
 // =====================================================================
 const MAPS = [
   {
-    id: 'tower', tr: 'MATRİSK KULESİ', en: 'MATRISK TOWER', kind: ['KULESİ', 'TOWER'],
+    id: 'tower', tr: 'ROSACITY KULESİ', en: 'ROSACITY TOWER', kind: ['KULESİ', 'TOWER'],
     bl: 10, br: 71, slabs: 11, roofRow: 22,
     shafts: [{ i: 4 }],
     carries: ['desk', 'chair', 'chair2', 'trash', 'plant'],
@@ -900,7 +901,7 @@ const MAPS = [
   },
   {
     // Three blocks of different heights joined by glass sky bridges
-    id: 'plaza', tr: 'MATRİSK PLAZA', en: 'MATRISK PLAZA', kind: ['PLAZA', 'PLAZA'],
+    id: 'plaza', tr: 'ROSACITY PLAZA', en: 'ROSACITY PLAZA', kind: ['PLAZA', 'PLAZA'],
     slabs: 12, roofRow: 22,
     blocks: [{ bl: 8, br: 33, k0: 4 }, { bl: 40, br: 71, k0: 0 }, { bl: 78, br: 97, k0: 7 }],
     shafts: [{ b: 1, i: 2 }],
@@ -1105,7 +1106,7 @@ const MAPS = [
 ];
 const mapName = m => (SETTINGS.lang === 'en' ? m.en : m.tr);
 
-// Every building of a run has its own name: the first is Matrisk's own tower, the rest
+// Every building of a run has its own name: the first is Rosacity's own tower, the rest
 // are made up from syllables. The same building number always gets the same name.
 const NAME_HEAD = ['VEX', 'NOD', 'KAR', 'ZEN', 'TAL', 'MER', 'SYN', 'QUA', 'DRA', 'LUM', 'VOR', 'KEL', 'ORN', 'PRI', 'SOL', 'TEK'];
 const NAME_TAIL = ['ORA', 'RIX', 'ENT', 'ION', 'AKS', 'ELL', 'URA', 'ONIX', 'ETA', 'IST', 'AN', 'OS'];
@@ -1123,19 +1124,19 @@ setMapGeometry(MAPS[0]);
 // =====================================================================
 const STRINGS = {
   tr: {
-    story0: 'Rosa: Otto, Matrisk\'in ilk kalesi bu. Komutanın cebinde kök anahtarın bir parçası var. Onu al, arabasıyla çık.', story1: 'Rosa: Köprülerle bağlı üç blok. Ajanlar bloklar arasında koşar, yukarıdan gelene dikkat et.', story2: 'Rosa: Matrisk burada düşünüyor. Lazerler sönükken geç; kasanın anahtarı bir Ajanda.', story3: 'Rosa: Yarım kalmış bir kule. İskelede rehineler var, onları çatıdaki helipada taşı.', story4: 'Rosa: Trenler durmaz. Raylardan uzak dur; peronun üstünde bir nişancı bekliyor.', story5: 'Rosa: Işıkları kestiler. Karanlıkta sadece çevreni görürsün, sesleri takip et.', story6: 'Rosa: Bantlar seni preslerin altına taşır. Rehineleri bantlardan uzak tut.', story7: 'Rosa: Son parça burada. İlaç yok, duvardaki istasyonlara güven. Bunu da al, Matrisk çöker.', storyTour: 'Rosa: Matrisk kendini yedekten kurdu: daha çok Ajan, daha sert. Parçaları yeniden toplamamız gerek.', shards: 'Kök anahtar',
+    story0: 'Rosa: Otto, Rosacity\'nin ilk kalesi bu. Komutanın cebinde kök anahtarın bir parçası var. Onu al, arabasıyla çık.', story1: 'Rosa: Köprülerle bağlı üç blok. Ajanlar bloklar arasında koşar, yukarıdan gelene dikkat et.', story2: 'Rosa: Rosacity burada düşünüyor. Lazerler sönükken geç; kasanın anahtarı bir Ajanda.', story3: 'Rosa: Yarım kalmış bir kule. İskelede rehineler var, onları çatıdaki helipada taşı.', story4: 'Rosa: Trenler durmaz. Raylardan uzak dur; peronun üstünde bir nişancı bekliyor.', story5: 'Rosa: Işıkları kestiler. Karanlıkta sadece çevreni görürsün, sesleri takip et.', story6: 'Rosa: Bantlar seni preslerin altına taşır. Rehineleri bantlardan uzak tut.', story7: 'Rosa: Son parça burada. İlaç yok, duvardaki istasyonlara güven. Bunu da al, Rosacity çöker.', storyTour: 'Rosa: Rosacity kendini yedekten kurdu: daha çok Ajan, daha sert. Parçaları yeniden toplamamız gerek.', shards: 'Kök anahtar',
     stage: 'SEVİYE', wave: 'DALGA', building: 'BİNA', briefGo: 'GEÇ ▸', briefResume: 'Kaldığın yer: Dalga', briefMission: 'Rehine görevi: 3 rehineyi 2 dakikada çatıdaki helipada taşı',
     hzTrain: 'Trenler: sinyal yanınca raydan çekil', hzCar: 'Sokakta trafik: uyarıda kaldırıma çık', hzBelt: 'Bantlar seni taşır', hzPress: 'Presler: inmeden geç',
     hzLift: 'Asansörler: inen kabin ezer', hzBridge: 'Köprüler binaları bağlar', hzStation: 'Can istasyonları: +30 can, 3 kullanım',
     hzRadio: 'Telsizci Ajanlar: çağrı bitmeden indir, yoksa dalga hızlanır', hzLaser: 'Lazer kapıları: kapalıyken geç', hzVault: 'Çelik kasa: anahtar kartı bir Ajan düşürür',
     hzSniper: 'Nişancı: lazeri görünce duvar arkasına geç',
-    waveClear: 'DALGA TEMİZ', buildingClear: 'BİNA TEMİZ!', winTitle: 'MATRİSK ÇÖKTÜ!', tour: 'TUR', tourNext: 'Matrisk yeniden kuruluyor · TUR', tourTag: 'daha çok ve daha güçlü Ajan',
+    waveClear: 'DALGA TEMİZ', buildingClear: 'BİNA TEMİZ!', winTitle: 'ROSACITY ÇÖKTÜ!', tour: 'TUR', tourNext: 'Rosacity yeniden kuruluyor · TUR', tourTag: 'daha çok ve daha güçlü Ajan',
     stStageL: 'ULAŞILAN SEVİYE', stBestL: 'EN İYİ SEVİYE', share: 'PAYLAŞ', copied: 'KOPYALANDI', sharePts: 'puan',
     mapLocked: 'Bu binaya ulaşınca açılır', mapPickNote: 'Ulaştığın herhangi bir binadan başlayabilirsin. Binalar sırayla gelir.', alarmNone: 'Gelecek kimse kalmadı',
     newUnlock: 'YENİ TEHLİKELER', news1: 'Lazerler · çelik kasa · keskin nişancı · lanetli binalar', news2: 'Rehine kurtarma görevleri',
     radioHint: 'Telsizle çağırıyor! Bitmeden indir', alarm: 'ALARM!', alarmSub: 'Takviye geliyor', radioCut: 'TELSİZ KESİLDİ!', sniperHint: 'Keskin nişancı! Görüş hattından çık', missionIn: 'REHİNE GÖREVİ', missionSub: '3 rehineyi çatıdaki helipada taşı · 2:00', missionTag: 'REHİNE', carryHostage: 'Helipada götür!', rescued: 'KURTARILDI', missionDone: 'GÖREV TAMAM!', missionDoneSub: 'Kurtarma helikopteri geliyor', missionFail: 'GÖREV BAŞARISIZ', missionFailSub: 'Görev ödülü kaçtı',
-    setDone: 'SET TAMAM', cursed: 'LANETLİ BİNA', keyDrop: 'ANAHTAR KART düştü!', keyGot: 'ANAHTAR KART', keyWhere: 'Çelik kasa kapısına götür', keyHeld: 'KART', vaultHint: 'Çelik kasa… anahtar kart lazım', vaultOpen: 'KASA AÇILDI!', stationUse: 'CAN İSTASYONU', bossCar: 'Arabasının başında bekliyor', carGo: 'Arabaya bin →', signHospital: 'MATRİSK HASTANESİ',
-    pressHit: 'Prese girdin!', pressKill: 'PRES!', signFactory: 'MATRİSK FABRİKA', beltHint: 'Bantlar taşır · pres inmeden geç',
+    setDone: 'SET TAMAM', cursed: 'LANETLİ BİNA', keyDrop: 'ANAHTAR KART düştü!', keyGot: 'ANAHTAR KART', keyWhere: 'Çelik kasa kapısına götür', keyHeld: 'KART', vaultHint: 'Çelik kasa… anahtar kart lazım', vaultOpen: 'KASA AÇILDI!', stationUse: 'CAN İSTASYONU', bossCar: 'Arabasının başında bekliyor', carGo: 'Arabaya bin →', signHospital: 'ROSACITY HASTANESİ',
+    pressHit: 'Prese girdin!', pressKill: 'PRES!', signFactory: 'ROSACITY FABRİKA', beltHint: 'Bantlar taşır · pres inmeden geç',
     carWarn: '⚠ ARABA GELİYOR!', carKill: 'ARABA ÇARPTI!', signGarage: 'OTOPARK', garageExit: 'ÇIKIŞ',
     liftCrush: 'Asansör ezdi!', liftHint: 'Asansör: kabine bin, katlar arasında taşır · boşluğa dikkat',
     secretHint: 'Çatlak duvar… bomba lazım', secretFound: 'GİZLİ ODA!', laserHint: 'Lazer! Kapalıyken geç · EMP söndürür',
@@ -1169,12 +1170,13 @@ const STRINGS = {
     patchTitle: 'KOD YAMASI', patchHint: 'Bu koşu için bir yükseltme seç', hostageFreed: 'REHİNE KURTARILDI', freed: 'KURTARILAN',
     hp: 'CAN', focus: 'ODAK', held: 'ELDE', level: 'SEVİYE', kills: 'AJAN', score: 'SKOR', next: 'KALAN',
     combo: 'KOMBO', record: 'REKOR', ammo: 'MERMİ', dura: 'DAYANIK', throwIt: 'A: FIRLAT', liftedAgent: 'AJAN',
-    btReady: '▶ YAVAŞLAT', btActive: '◉ BULLET-TIME ◉', survive: 'HAYATTA KAL', levelUp: 'SEVİYE',
-    scanHeal: 'CAN+15', scanAgent: 'AJAN!', lobby: 'LOBİ', floor: 'KAT', sign: 'MATRİSK A.Ş.', signDc: 'VERİ MERKEZİ', signSite: 'ŞANTİYE', signPlaza: 'MATRİSK PLAZA',
+    btReady: '▶ YAVAŞLAT', btActive: '◉ ROSA TIME ◉', survive: 'HAYATTA KAL', levelUp: 'SEVİYE',
+    scanHeal: 'CAN+15', scanAgent: 'AJAN!', lobby: 'LOBİ', floor: 'KAT', sign: 'ROSACITY A.Ş.', signDc: 'VERİ MERKEZİ', signSite: 'ŞANTİYE', signPlaza: 'ROSACITY PLAZA',
     qMedium: '> ORTA KALİTE <', qLowMsg: '> DÜŞÜK KALİTE <',
     shop: 'MAĞAZA', shopHint: 'Krediler Ajanları indirerek, seviye atlayarak ve kombo yaparak kazanılır.',
     wear: 'GİY', worn: 'GİYİLİ ✓', runCoins: 'KAZANILAN KREDİ', credits: 'KREDİ',
-    tabOutfits: 'KIYAFET', tabArms: 'CEPHANELİK', tabFx: 'RENK', fxBullet: 'MERMİ', fxSkin: 'KAPLAMA',
+    tabOutfits: 'KIYAFET', tabArms: 'CEPHANELİK', tabFx: 'RENK', tabSky: 'MANZARA', fxBullet: 'MERMİ', fxSkin: 'KAPLAMA', fxSky: 'MANZARA',
+    skyHint: 'Binaların arkasındaki manzarayı seç. Gece Şehri ücretsiz; diğerleri pahalı ama bir kez alınır, hep senindir.',
     fxHint: 'Mermilerinin ve silahlarının rengini seç. Düşman mermileri sarı kalır, seninkiler hep seçtiğin renkte.', equip: 'SEÇ', equipped: 'SEÇİLİ ✓', evolved: 'EVRİM', mastery: 'USTALIK',
     evoAt: 'Ustalık 3: evrim', masteryMax: 'TAM USTA',
     armsHint: 'Seçtiğin silahla başlarsın. Bir silahla indirdiğin her Ajan o silahın ustalığını artırır: daha çok hasar, daha çok cephane, 3. seviyede evrim.',
@@ -1187,25 +1189,25 @@ const STRINGS = {
     tipHitT: 'A ile vur · basılı tut: kombo', tipHitK: 'A ile vur · basılı tut: kombo',
     tipGrabT: 'Silah, bomba ve çantalar üstüne yürüyünce alınır · S masa/sandalye kaldırır', tipGrabK: 'Silah, bomba ve çantalar üstüne yürüyünce alınır · S masa/sandalye kaldırır',
     tipThrowT: 'Elindekini A ile fırlat', tipThrowK: 'Elindekini A ile fırlat',
-    tipBtT: 'Odak doldu! BT tuşu zamanı yavaşlatır', tipBtK: 'Odak doldu! SPACE zamanı yavaşlatır',
+    tipBtT: 'Odak doldu! RT tuşu zamanı yavaşlatır', tipBtK: 'Odak doldu! SPACE zamanı yavaşlatır',
     tipRunT: 'Pedi kenara kadar it: koş', tipRunK: 'Aynı yöne iki kez bas ya da SHIFT: koş',
     tipRepairT: 'Bina yıprandı: sarı tamir kiti katları onarır (üstünden geç)', tipRepairK: 'Bina yıprandı: sarı tamir kiti katları onarır (üstünden geç)',
     tipHealT: 'Yeşil çantalar can verir: üstünden geç', tipHealK: 'Yeşil çantalar can verir: üstünden geç',
   },
   en: {
-    story0: 'Rosa: Otto, this is Matrisk\'s first stronghold. The Commander carries a piece of the root key. Take it and leave in his car.', story1: 'Rosa: Three blocks joined by bridges. Agents run between them, watch what comes from above.', story2: 'Rosa: This is where Matrisk thinks. Cross the lasers while they\'re off; an Agent has the vault key.', story3: 'Rosa: A half-built tower. Hostages on the scaffolding, carry them to the roof helipad.', story4: 'Rosa: The trains never stop. Keep off the rails; a sniper waits above the platform.', story5: 'Rosa: They cut the lights. In the dark you only see around you, follow the sounds.', story6: 'Rosa: The belts carry you under the presses. Keep the hostages off the belts.', story7: 'Rosa: The last piece is here. No medkits, trust the wall stations. Take it and Matrisk falls.', storyTour: 'Rosa: Matrisk rebuilt itself from a backup: more Agents, harder ones. We need the pieces again.', shards: 'Root key',
+    story0: 'Rosa: Otto, this is Rosacity\'s first stronghold. The Commander carries a piece of the root key. Take it and leave in his car.', story1: 'Rosa: Three blocks joined by bridges. Agents run between them, watch what comes from above.', story2: 'Rosa: This is where Rosacity thinks. Cross the lasers while they\'re off; an Agent has the vault key.', story3: 'Rosa: A half-built tower. Hostages on the scaffolding, carry them to the roof helipad.', story4: 'Rosa: The trains never stop. Keep off the rails; a sniper waits above the platform.', story5: 'Rosa: They cut the lights. In the dark you only see around you, follow the sounds.', story6: 'Rosa: The belts carry you under the presses. Keep the hostages off the belts.', story7: 'Rosa: The last piece is here. No medkits, trust the wall stations. Take it and Rosacity falls.', storyTour: 'Rosa: Rosacity rebuilt itself from a backup: more Agents, harder ones. We need the pieces again.', shards: 'Root key',
     stage: 'LEVEL', wave: 'WAVE', building: 'BUILDING', briefGo: 'SKIP ▸', briefResume: 'Resuming at wave', briefMission: 'Rescue mission: carry 3 hostages to the roof helipad in 2 minutes',
     hzTrain: 'Trains: step off the rails when the signal lights', hzCar: 'Street traffic: get on the pavement at the warning', hzBelt: 'Belts carry you', hzPress: 'Presses: cross before they drop',
     hzLift: 'Lifts: a car coming down crushes', hzBridge: 'Bridges link the blocks', hzStation: 'Heal stations: +30 HP, 3 uses',
     hzRadio: 'Radio Agents: drop them before the call ends, or the wave speeds up', hzLaser: 'Laser gates: cross while off', hzVault: 'Steel vault: an Agent drops the key card',
     hzSniper: 'Sniper: when you see the laser, get behind a wall',
-    waveClear: 'WAVE CLEAR', buildingClear: 'BUILDING CLEAR!', winTitle: 'MATRISK IS DOWN!', tour: 'ROUND', tourNext: 'Matrisk is rebuilding · ROUND', tourTag: 'more and stronger Agents',
+    waveClear: 'WAVE CLEAR', buildingClear: 'BUILDING CLEAR!', winTitle: 'ROSACITY IS DOWN!', tour: 'ROUND', tourNext: 'Rosacity is rebuilding · ROUND', tourTag: 'more and stronger Agents',
     stStageL: 'LEVEL REACHED', stBestL: 'BEST LEVEL', share: 'SHARE', copied: 'COPIED', sharePts: 'points',
     mapLocked: 'Opens once you reach this building', mapPickNote: 'Start in any building you have reached. Buildings come in order.', alarmNone: 'Nobody left to come',
     newUnlock: 'NEW THREATS', news1: 'Lasers · steel vault · sniper · cursed buildings', news2: 'Hostage rescue missions',
     radioHint: 'Radioing for help! Drop him first', alarm: 'ALARM!', alarmSub: 'Reinforcements inbound', radioCut: 'RADIO CUT!', sniperHint: 'Sniper! Break his line of sight', missionIn: 'RESCUE MISSION', missionSub: 'Carry 3 hostages to the roof helipad · 2:00', missionTag: 'HOSTAGES', carryHostage: 'Take them to the helipad!', rescued: 'RESCUED', missionDone: 'MISSION COMPLETE!', missionDoneSub: 'Rescue chopper inbound', missionFail: 'MISSION FAILED', missionFailSub: 'The reward is lost',
-    setDone: 'SET COMPLETE', cursed: 'CURSED BUILDING', keyDrop: 'KEY CARD dropped!', keyGot: 'KEY CARD', keyWhere: 'Take it to the steel vault door', keyHeld: 'CARD', vaultHint: 'Steel vault… needs a key card', vaultOpen: 'VAULT OPEN!', stationUse: 'HEAL STATION', bossCar: 'Waiting by his car', carGo: 'Get in the car →', signHospital: 'MATRISK HOSPITAL',
-    pressHit: 'Caught in the press!', pressKill: 'PRESSED!', signFactory: 'MATRISK WORKS', beltHint: 'Belts carry you · cross before the press drops',
+    setDone: 'SET COMPLETE', cursed: 'CURSED BUILDING', keyDrop: 'KEY CARD dropped!', keyGot: 'KEY CARD', keyWhere: 'Take it to the steel vault door', keyHeld: 'CARD', vaultHint: 'Steel vault… needs a key card', vaultOpen: 'VAULT OPEN!', stationUse: 'HEAL STATION', bossCar: 'Waiting by his car', carGo: 'Get in the car →', signHospital: 'ROSACITY HOSPITAL',
+    pressHit: 'Caught in the press!', pressKill: 'PRESSED!', signFactory: 'ROSACITY WORKS', beltHint: 'Belts carry you · cross before the press drops',
     carWarn: '⚠ CAR COMING!', carKill: 'RUN OVER!', signGarage: 'PARKING', garageExit: 'EXIT',
     liftCrush: 'Crushed by the lift!', liftHint: 'Lift: step in and ride between floors · mind the open shaft',
     secretHint: 'Cracked wall… needs a bomb', secretFound: 'SECRET ROOM!', laserHint: 'Laser! Cross when it is off · EMP kills it',
@@ -1239,12 +1241,13 @@ const STRINGS = {
     patchTitle: 'CODE PATCH', patchHint: 'Pick one upgrade for this run', hostageFreed: 'HOSTAGE FREED', freed: 'FREED',
     hp: 'HP', focus: 'FOCUS', held: 'HELD', level: 'LEVEL', kills: 'KILLS', score: 'SCORE', next: 'LEFT',
     combo: 'COMBO', record: 'BEST', ammo: 'AMMO', dura: 'DURAB', throwIt: 'A: THROW', liftedAgent: 'AGENT',
-    btReady: '▶ SLOW-MO', btActive: '◉ BULLET-TIME ◉', survive: 'SURVIVE', levelUp: 'LEVEL',
-    scanHeal: 'HP+15', scanAgent: 'AGENT!', lobby: 'LOBBY', floor: 'FLOOR', sign: 'MATRISK INC.', signDc: 'DATA CENTER', signSite: 'SITE OFFICE', signPlaza: 'MATRISK PLAZA',
+    btReady: '▶ SLOW-MO', btActive: '◉ ROSA TIME ◉', survive: 'SURVIVE', levelUp: 'LEVEL',
+    scanHeal: 'HP+15', scanAgent: 'AGENT!', lobby: 'LOBBY', floor: 'FLOOR', sign: 'ROSACITY INC.', signDc: 'DATA CENTER', signSite: 'SITE OFFICE', signPlaza: 'ROSACITY PLAZA',
     qMedium: '> MEDIUM QUALITY <', qLowMsg: '> LOW QUALITY <',
     shop: 'SHOP', shopHint: 'Earn credits by taking down Agents, levelling up and chaining combos.',
     wear: 'WEAR', worn: 'WORN ✓', runCoins: 'CREDITS EARNED', credits: 'CREDITS',
-    tabOutfits: 'OUTFITS', tabArms: 'ARMORY', tabFx: 'COLOURS', fxBullet: 'BULLETS', fxSkin: 'FINISH',
+    tabOutfits: 'OUTFITS', tabArms: 'ARMORY', tabFx: 'COLOURS', tabSky: 'SCENERY', fxBullet: 'BULLETS', fxSkin: 'FINISH', fxSky: 'SCENERY',
+    skyHint: 'Pick the scenery behind the buildings. Night City is free; the others cost a lot but are yours for good.',
     fxHint: 'Pick the colour of your bullets and weapons. Enemy bullets stay yellow; yours always use your colour.', equip: 'EQUIP', equipped: 'EQUIPPED ✓', evolved: 'EVOLVED', mastery: 'MASTERY',
     evoAt: 'Mastery 3: evolves', masteryMax: 'MASTERED',
     armsHint: 'You start the run with the weapon you pick. Every Agent you take down with a weapon raises its mastery: more damage, more ammo, and it evolves at level 3.',
@@ -1257,7 +1260,7 @@ const STRINGS = {
     tipHitT: 'A to hit · hold for combos', tipHitK: 'A to hit · hold for combos',
     tipGrabT: 'Weapons, bombs and kits are taken as you walk over them · S lifts furniture', tipGrabK: 'Weapons, bombs and kits are taken as you walk over them · S lifts furniture',
     tipThrowT: 'Press A to throw what you hold', tipThrowK: 'Press A to throw what you hold',
-    tipBtT: 'Focus full! BT slows down time', tipBtK: 'Focus full! SPACE slows down time',
+    tipBtT: 'Focus full! RT slows down time', tipBtK: 'Focus full! SPACE slows down time',
     tipRunT: 'Push the pad to its edge to run', tipRunK: 'Double-tap a direction or hold SHIFT to run',
     tipRepairT: 'The building is worn: the yellow repair kit mends floors (walk over it)', tipRepairK: 'The building is worn: the yellow repair kit mends floors (walk over it)',
     tipHealT: 'Green kits heal: walk over one', tipHealK: 'Green kits heal: walk over one',
@@ -1363,15 +1366,43 @@ const WEAPON_SKINS = [
   { id: 'neon', tr: 'NEON', en: 'NEON', price: 900, main: '#7dffb0', dark: '#1f7a4a', wood: '#3fbf7a', blade: '#e6fff0' },
   { id: 'gold', tr: 'ALTIN', en: 'GOLD', price: 1200, main: '#e3b341', dark: '#7a5a12', wood: '#b8892a', blade: '#fff4c2' },
 ];
+// Backdrops behind the buildings (drawn in sky_draw.js). Night City is free; the rest
+// cost more and more. grad: sky top/bottom, body: sun or moon (x, y as screen
+// fractions, r in 1/260 of the screen height), layer: scenery painter, tint: the
+// building's own sky colour tints the scenery, weather: rain / snow / petals.
+const SKIES = [
+  { id: 'night', tr: 'GECE ŞEHRİ', en: 'NIGHT CITY', price: 0, grad: ['#0a0e14', '#1a2129'], layer: 'city', tint: true, stars: 40,
+    body: { x: 0.78, y: 0.16, r: 9, c: '#e9eef2', glow: '233,238,242' } },
+  { id: 'mountain', tr: 'DAĞ', en: 'MOUNTAINS', price: 300, grad: ['#26345e', '#e38b62'], layer: 'mountains',
+    body: { x: 0.3, y: 0.42, r: 16, c: '#ffd08a', glow: '255,208,138' } },
+  { id: 'plain', tr: 'OVA', en: 'MEADOW', price: 500, grad: ['#4c9be0', '#cbe8f6'], layer: 'hills', clouds: 5,
+    body: { x: 0.8, y: 0.14, r: 12, c: '#fff6c9', glow: '255,246,201' } },
+  { id: 'sun', tr: 'GÜNEŞLİ', en: 'SUNSET', price: 800, grad: ['#ff6a3a', '#ffd56e'], layer: 'sea', clouds: 3,
+    body: { x: 0.55, y: 0.5, r: 30, c: '#fff0a8', glow: '255,240,168' } },
+  { id: 'rain', tr: 'YAĞMURLU', en: 'RAINY', price: 1200, grad: ['#262d33', '#525d66'], layer: 'city', weather: 'rain', clouds: 6, cloudCol: '#3a434b' },
+  { id: 'snow', tr: 'KARLI', en: 'SNOWY', price: 1600, grad: ['#71869c', '#dce6ee'], layer: 'snowhills', weather: 'snow' },
+  { id: 'sakura', tr: 'JAPON BAHÇESİ', en: 'CHERRY GARDEN', price: 2200, grad: ['#f0a9be', '#fde6ec'], layer: 'sakura', weather: 'petals',
+    body: { x: 0.22, y: 0.2, r: 18, c: '#fff5f8', glow: '255,245,248' } },
+  { id: 'paris', tr: 'PARİS', en: 'PARIS', price: 2800, grad: ['#1d2150', '#cf7489'], layer: 'paris', stars: 25 },
+  { id: 'aurora', tr: 'KUZEY IŞIKLARI', en: 'NORTHERN LIGHTS', price: 3500, grad: ['#03060f', '#0d2630'], layer: 'pines', stars: 70, aurora: true },
+  { id: 'newyork', tr: 'NEW YORK', en: 'NEW YORK', price: 4500, grad: ['#0a1330', '#3a2856'], layer: 'nyc', stars: 30,
+    body: { x: 0.15, y: 0.15, r: 8, c: '#f4f1e6', glow: '244,241,230' } },
+];
+const skyById = id => SKIES.find(s => s.id === id) || SKIES[0];
 // Cards of the colour tab: bullets first, then weapon finishes
 const FX_ITEMS = [
   ...BULLET_COLORS.map(c => ({ kind: 'bullet', key: 'b_' + c.id, def: c })),
   ...WEAPON_SKINS.map(c => ({ kind: 'skin', key: 's_' + c.id, def: c })),
 ];
+// Cards of the scenery tab; owned the same way as colours (WALLET.fx)
+const SKY_ITEMS = SKIES.map(c => ({ kind: 'sky', key: 'k_' + c.id, def: c }));
+const FX_FIELD = { bullet: 'bullet', skin: 'skin', sky: 'sky' };      // the WALLET field each kind sets
+const FX_CAPS = { bullet: 'fxBullet', skin: 'fxSkin', sky: 'fxSky' };
+const SHOP_TABS = { tabOutfits: 'outfits', tabArms: 'arms', tabFx: 'colors', tabSky: 'sky' };
 
 const WALLET = (() => {
   const def = { coins: 0, owned: ['classic'], outfit: 'classic', hints: {}, arms: ['none'], loadout: 'none', mastery: {},
-    fx: ['b_pink', 'b_rose', 's_std'], bullet: 'pink', skin: 'std', speeds: ['slow'] };
+    fx: ['b_pink', 'b_rose', 's_std', 'k_night'], bullet: 'pink', skin: 'std', sky: 'night', speeds: ['slow'] };
   try {
     const w = Object.assign(def, JSON.parse(localStorage.getItem(WALLET_KEY) || '{}'));
     if (!Array.isArray(w.owned)) w.owned = ['classic'];
@@ -1384,9 +1415,10 @@ const WALLET = (() => {
     if (!w.arms.includes(w.loadout)) w.loadout = 'none';
     if (!w.mastery || typeof w.mastery !== 'object') w.mastery = {};
     if (!Array.isArray(w.fx)) w.fx = [];
-    for (const k of ['b_pink', 'b_rose', 's_std']) if (!w.fx.includes(k)) w.fx.push(k);
+    for (const k of ['b_pink', 'b_rose', 's_std', 'k_night']) if (!w.fx.includes(k)) w.fx.push(k);
     if (!BULLET_COLORS.some(c => c.id === w.bullet) || !w.fx.includes('b_' + w.bullet)) w.bullet = 'pink';
     if (!WEAPON_SKINS.some(c => c.id === w.skin) || !w.fx.includes('s_' + w.skin)) w.skin = 'std';
+    if (!SKIES.some(c => c.id === w.sky) || !w.fx.includes('k_' + w.sky)) w.sky = 'night';
     if (!Array.isArray(w.speeds)) w.speeds = ['slow'];
     if (!w.speeds.includes('slow')) w.speeds.push('slow');
     return w;
@@ -1496,10 +1528,11 @@ class Shop {
       this.armsGrid.appendChild(card);
       this.armCards.push({ arm, card, cv, name, st, info, btn });
     }
-    // Colour tab: bullet colours and weapon finishes
+    // Colour tab (bullet colours, weapon finishes) and scenery tab share one kind of card
     this.fxGrid = document.getElementById('fxGrid');
+    this.skyGrid = document.getElementById('skyGrid');
     this.fxCards = [];
-    for (const it of FX_ITEMS) {
+    for (const it of [...FX_ITEMS, ...SKY_ITEMS]) {
       const card = document.createElement('div');
       card.className = 'card fx';
       const cv = document.createElement('canvas');
@@ -1512,12 +1545,14 @@ class Shop {
       btn.className = 'cbtn';
       btn.addEventListener('click', e => { e.currentTarget.blur(); if (performance.now() - this.swipedAt > 350) this.actFx(it); });
       card.append(cv, cap, name, btn);
-      this.fxGrid.appendChild(card);
+      (it.kind === 'sky' ? this.skyGrid : this.fxGrid).appendChild(card);
       this.fxCards.push({ it, card, cv, cap, name, btn });
     }
+    this.colorCards = this.fxCards.filter(c => c.it.kind !== 'sky');
+    this.skyCards = this.fxCards.filter(c => c.it.kind === 'sky');
     this.tab = 'outfits';
     // Paging instead of scrolling: as many cards as fit, ◀ ▶ (or a swipe) for the rest
-    this.page = { outfits: 0, arms: 0, colors: 0 };
+    this.page = { outfits: 0, arms: 0, colors: 0, sky: 0 };
     this.per = 1; this.pages = 1;
     this.pager = document.getElementById('shopPager');
     this.pgInfo = document.getElementById('pgInfo');
@@ -1526,7 +1561,7 @@ class Shop {
     this.pgPrev.addEventListener('click', e => { e.currentTarget.blur(); this.turn(-1); });
     this.pgNext.addEventListener('click', e => { e.currentTarget.blur(); this.turn(1); });
     this.swipedAt = 0;
-    for (const grid of [this.grid, this.armsGrid, this.fxGrid]) {
+    for (const grid of [this.grid, this.armsGrid, this.fxGrid, this.skyGrid]) {
       let sx = null, sy = 0;
       grid.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
       grid.addEventListener('pointerup', e => {
@@ -1538,32 +1573,36 @@ class Shop {
       grid.addEventListener('pointercancel', () => { sx = null; });
     }
     window.addEventListener('resize', () => { if (this.raf) this.layout(); });
-    const TABS = { tabOutfits: 'outfits', tabArms: 'arms', tabFx: 'colors' };
-    for (const id in TABS) {
+    for (const id in SHOP_TABS) {
       document.getElementById(id).addEventListener('click', e => {
         e.currentTarget.blur();
         this.game.audio.init(); this.game.audio.pickup();
-        this.setTab(TABS[id]);
+        this.setTab(SHOP_TABS[id]);
       });
     }
   }
 
   setTab(tab) {
     this.tab = tab;
-    document.getElementById('tabOutfits').classList.toggle('on', tab === 'outfits');
-    document.getElementById('tabArms').classList.toggle('on', tab === 'arms');
-    document.getElementById('tabFx').classList.toggle('on', tab === 'colors');
-    this.grid.classList.toggle('hidden', tab !== 'outfits');
-    this.armsGrid.classList.toggle('hidden', tab !== 'arms');
-    this.fxGrid.classList.toggle('hidden', tab !== 'colors');
-    document.getElementById('shopHint').textContent = tx(tab === 'arms' ? 'armsHint' : tab === 'colors' ? 'fxHint' : 'shopHint');
+    for (const id in SHOP_TABS) document.getElementById(id).classList.toggle('on', SHOP_TABS[id] === tab);
+    for (const t in this.tabs()) this.tabs()[t].grid.classList.toggle('hidden', t !== tab);
+    document.getElementById('shopHint').textContent = tx(this.tabs()[tab].hint);
     this.refresh();
     this.layout(true);
   }
 
   // Cards of the current tab and its grid
-  tabCards() { return this.tab === 'arms' ? this.armCards : this.tab === 'colors' ? this.fxCards : this.cards; }
-  tabGrid() { return this.tab === 'arms' ? this.armsGrid : this.tab === 'colors' ? this.fxGrid : this.grid; }
+  // Every tab: its cards, its grid, its hint and the index of what is in use (the page to open on)
+  tabs() {
+    return {
+      outfits: { cards: this.cards, grid: this.grid, hint: 'shopHint', at: () => OUTFITS.findIndex(o => o.id === WALLET.outfit) },
+      arms: { cards: this.armCards, grid: this.armsGrid, hint: 'armsHint', at: () => ARMS.findIndex(a => a.id === WALLET.loadout) },
+      colors: { cards: this.colorCards, grid: this.fxGrid, hint: 'fxHint', at: () => FX_ITEMS.findIndex(it => it.key === 'b_' + WALLET.bullet) },
+      sky: { cards: this.skyCards, grid: this.skyGrid, hint: 'skyHint', at: () => SKIES.findIndex(s => s.id === WALLET.sky) },
+    };
+  }
+  tabCards() { return this.tabs()[this.tab].cards; }
+  tabGrid() { return this.tabs()[this.tab].grid; }
 
   // Work out how many cards fit on screen without scrolling
   layout(jumpToSelected) {
@@ -1584,10 +1623,7 @@ class Shop {
     this.per = Math.ceil(cards.length / this.pages);   // spread cards evenly over the pages
     if (jumpToSelected) {
       // Open on the page that holds the outfit worn / weapon equipped
-      const idx = this.tab === 'arms' ? ARMS.findIndex(a => a.id === WALLET.loadout)
-        : this.tab === 'colors' ? FX_ITEMS.findIndex(it => it.key === 'b_' + WALLET.bullet)
-        : OUTFITS.findIndex(o => o.id === WALLET.outfit);
-      this.page[this.tab] = Math.max(0, Math.floor(idx / this.per));
+      this.page[this.tab] = Math.max(0, Math.floor(this.tabs()[this.tab].at() / this.per));
     }
     this.page[this.tab] = clamp(this.page[this.tab], 0, this.pages - 1);
     this.showPage();
@@ -1617,7 +1653,10 @@ class Shop {
     cancelAnimationFrame(this.raf);
     loop();
   }
-  close() { cancelAnimationFrame(this.raf); this.raf = 0; }
+  close() {
+    cancelAnimationFrame(this.raf); this.raf = 0;
+    for (const c of this.skyCards) c.layer = null;   // thumbnails are rebuilt when the shop opens again
+  }
 
   refresh() {
     this.coinsEl.textContent = `${COIN} ${WALLET.coins}`;
@@ -1636,7 +1675,7 @@ class Shop {
     }
     for (const c of this.fxCards) {
       const owned = WALLET.fx.includes(c.it.key), on = this.fxOn(c.it);
-      c.cap.textContent = tx(c.it.kind === 'bullet' ? 'fxBullet' : 'fxSkin');
+      c.cap.textContent = tx(FX_CAPS[c.it.kind]);
       c.name.textContent = fxName(c.it);
       c.card.classList.toggle('worn', on);
       c.btn.className = 'cbtn';
@@ -1669,7 +1708,7 @@ class Shop {
     }
   }
 
-  fxOn(it) { return it.kind === 'bullet' ? WALLET.bullet === it.def.id : WALLET.skin === it.def.id; }
+  fxOn(it) { return WALLET[FX_FIELD[it.kind]] === it.def.id; }
   actFx(it) {
     const game = this.game;
     game.audio.init();
@@ -1687,7 +1726,7 @@ class Shop {
     } else {
       game.audio.pickup();
     }
-    if (it.kind === 'bullet') WALLET.bullet = it.def.id; else WALLET.skin = it.def.id;
+    WALLET[FX_FIELD[it.kind]] = it.def.id;
     saveWallet();
     game.updateMenuBest();
     this.refresh();
@@ -1753,6 +1792,7 @@ class Shop {
       r.drawFigure(g, pose, outfitPalette(c.o, t), true);
     }
     if (this.tab === 'colors') { this.drawFxPreviews(t); return; }
+    if (this.tab === 'sky') { this.drawSkyPreviews(t); return; }
     if (this.tab !== 'arms') return;
     const pal = outfitPalette(outfitById(WALLET.outfit), t);
     for (const c of this.armCards) {
@@ -1774,7 +1814,7 @@ class Shop {
   // Colour previews: a tracer streaking across for bullets, Otto posing with a weapon for finishes
   drawFxPreviews(t) {
     const r = this.game.renderer, pal = outfitPalette(outfitById(WALLET.outfit), t);
-    for (const c of this.fxCards) {
+    for (const c of this.colorCards) {
       const g = c.cv.getContext('2d');
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, c.cv.width, c.cv.height);
@@ -1798,6 +1838,16 @@ class Shop {
       }
     }
   }
+
+  // Scenery previews: each card keeps a small copy of its scenery while the shop is open
+  drawSkyPreviews(t) {
+    for (const c of this.skyCards) {
+      const g = c.cv.getContext('2d'), w = c.cv.width, h = c.cv.height, k = (h * 0.6) / SKY_H;
+      if (!c.layer) c.layer = buildSkyLayer(c.it.def, null, k);
+      paintBackdrop(g, w, h, c.it.def, t, { layer: c.layer, scroll: t * 6, y: h - c.layer.height, k: 1, low: false });
+    }
+  }
+
 }
 
 // =====================================================================
@@ -5448,7 +5498,7 @@ class Game {
     this.hitStopFor(0.04);
   }
 
-  tryBulletTime() {
+  tryRosaTime() {
     if (this.focus < 100 || this.bt.active || this.ended || this.respawnTimer > 0) return;
     this.bt.active = true;
     this.bt.timer = 3;
@@ -5641,7 +5691,7 @@ class Game {
     const live = this.state === 'playing' || this.state === 'gameover';
     if (!live) { input.clearPressed(); return; }
 
-    if (this.state === 'playing' && input.consume('Space')) this.tryBulletTime();
+    if (this.state === 'playing' && input.consume('Space')) this.tryRosaTime();
     if (this.state === 'playing' && !this.ended) {
       this.runTime += dt; this.updateTips(dt);
       if ((this.saveT += dt) >= 15) { this.saveT = 0; this.autosave(); }
@@ -7974,9 +8024,7 @@ class Renderer {
     this.wg = this.wb.getContext('2d');
     this.us = 1;      // canvas pixels per CSS pixel: HUD and text are laid out in CSS pixels
     this.hudH = 60;   // height of the HUD strip in CSS pixels
-    this.buildGlyphAtlas();
     this.resize();
-    this.skyline = this.buildSkyline();
     this.bg = this.buildBuilding();
     this.cc = document.createElement('canvas');
     this.cc.width = CC; this.cc.height = CC;
@@ -7994,7 +8042,6 @@ class Renderer {
     this.vignette = this.buildVignette();
     this.scan = this.buildScanlines();
     this.hurtEdge = this.buildHurtEdge();
-    this.initRain();
     const lay = this.game.lay;
     this.us = lay ? Math.max(0.5, W / lay.cssW) : 1;
   }
@@ -8037,93 +8084,11 @@ class Renderer {
     return c;
   }
 
-  // Pre-render every rain glyph once so the rain is cheap drawImage calls
-  buildGlyphAtlas() {
-    const n = GLYPHS.length, size = 16;
-    this.atlasSize = size;
-    const make = color => {
-      const c = document.createElement('canvas');
-      c.width = n * size; c.height = size;
-      const g = c.getContext('2d');
-      g.font = 'bold 14px "MS Gothic", "Osaka", "Courier New", monospace';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillStyle = color;
-      GLYPHS.forEach((ch, i) => g.fillText(ch, i * size + size / 2, size / 2 + 1));
-      return c;
-    };
-    this.atlasRosa = make(ROSA);
-    this.atlasCrimson = make(CRIMSON);
-    this.atlasHead = make('#ffe3ee');
-  }
-
-  initRain() {
-    const size = 16;
-    this.rain = [];
-    for (let i = 0; i < W / size; i++) {
-      this.rain.push({ x: i * size, y: rand(-40, 45), speed: rand(6, 16), len: randInt(8, 22), seed: randInt(0, 9999) });
-    }
-  }
-
-  updateRain(dt) {
-    const rows = H / 16;
-    for (const c of this.rain) {
-      c.y += c.speed * dt;
-      if (c.y - c.len > rows) {
-        c.y = rand(-12, 0); c.speed = rand(6, 16); c.len = randInt(8, 22); c.seed = randInt(0, 9999);
-      }
-    }
-  }
-
-  drawRain(g, alpha, step = 1) {
-    const size = this.atlasSize, n = GLYPHS.length;
-    const tick = Math.floor(this.time * 3);
-    for (let ci = 0; ci < this.rain.length; ci += step) {
-      const c = this.rain[ci];
-      const head = Math.floor(c.y);
-      for (let k = 0; k < c.len; k++) {
-        const row = head - k;
-        if (row < 0) continue;
-        const y = row * size;
-        if (y > H) continue;
-        const gi = k === 0 ? Math.floor(Math.random() * n) : (c.seed + row * 7 + ((tick + row) % 5 === 0 ? tick : 0)) % n;
-        const atlas = k === 0 ? this.atlasHead : (k % 4 === 3 ? this.atlasCrimson : this.atlasRosa);
-        g.globalAlpha = alpha * (1 - k / c.len);
-        g.drawImage(atlas, gi * size, 0, size, size, c.x, y, size, size);
-      }
-    }
-    g.globalAlpha = 1;
-  }
-
-  // Distant towers, drawn behind the building with parallax
-  buildSkyline(sky = [18, 22, 22]) {
-    const c = document.createElement('canvas');
-    c.width = 900; c.height = 260;
-    const g = c.getContext('2d');
-    const r = prng(77);
-    let x = 0;
-    while (x < c.width) {
-      const w = 30 + Math.floor(r() * 50), h = 70 + Math.floor(r() * 170);
-      const lift = r() < 0.5 ? 0 : 6;
-      g.fillStyle = `rgba(${sky[0] + lift},${sky[1] + lift},${sky[2] + lift},0.92)`;
-      g.fillRect(x, c.height - h, w, h);
-      if (r() < 0.35) { g.fillRect(x + w / 2 - 1, c.height - h - 14, 2, 14); g.fillStyle = 'rgba(255,79,139,0.7)'; g.fillRect(x + w / 2 - 1, c.height - h - 15, 2, 2); }
-      for (let wy = c.height - h + 6; wy < c.height - 6; wy += 7) {
-        for (let wx = x + 4; wx < x + w - 4; wx += 6) {
-          if (r() < 0.16) { g.fillStyle = r() < 0.2 ? 'rgba(255,120,170,0.35)' : 'rgba(170,255,210,0.18)'; g.fillRect(wx, wy, 3, 3); }
-        }
-      }
-      x += w + Math.floor(r() * 8);
-    }
-    return c;
-  }
-
   // The whole building's static backdrop in world pixels (transparent sky), styled by the map
   buildBuilding() {
     const def = this.game.mapDef ? this.game.mapDef() : MAPS[0], th = def.theme;
     this.bgMap = def.id;
     this.theme = th;
-    if (this.skyTint !== th.sky.join()) { this.skyTint = th.sky.join(); this.skyline = this.buildSkyline(th.sky); }
     // Only the building is cached; the roads on both sides are painted each frame,
     // so a longer road costs no memory
     const c = document.createElement('canvas');
@@ -8154,7 +8119,7 @@ class Renderer {
       g.fillRect(x0, top, iw, hh);
       if (lobby) this.drawLobby(g, main ? def : null, x0, x1, top, bottom);
       else if (th.back === 'windows') {
-        // Back windows show the code rain outside: panes are cut out, then tinted glass
+        // Back windows show the scenery outside: panes are cut out, then tinted glass
         for (let wx = x0 + 22; wx + 44 < x1 - 10; wx += 74) {
           const wy = top + 10, ww = 44, wh = hh - 30;
           g.clearRect(wx, wy, ww, wh);
@@ -8471,7 +8436,7 @@ class Renderer {
       g.fillStyle = '#2d3532'; g.fillRect(x1 - 122, roofTop - 60, 38, 6);
       g.fillStyle = '#1a1f1e'; g.fillRect(x1 - 118, roofTop - 10, 4, 10); g.fillRect(x1 - 92, roofTop - 10, 4, 10);
       g.fillStyle = 'rgba(255,79,139,0.55)'; g.font = 'bold 9px monospace'; g.textBaseline = 'top';
-      g.fillText('MATRİSK', x1 - 120, roofTop - 44);
+      g.fillText('ROSACITY', x1 - 120, roofTop - 44);
     } else if (kind === 'hospital') {
       // Rooftop plant: air handlers and a lit cross on a frame
       for (const ax of [x0 + 30, x0 + 84]) {
@@ -8525,7 +8490,7 @@ class Renderer {
         }
       }
       g.fillStyle = 'rgba(120,200,255,0.6)'; g.font = 'bold 9px monospace'; g.textBaseline = 'top';
-      g.fillText('MATRİSK DATA', x1 - 92, roofTop - 40);
+      g.fillText('ROSACITY DATA', x1 - 92, roofTop - 40);
     } else {
       // Tower crane: mast from the roof, jib out over the street, a hook on a cable
       const mx = x0 + 60;
@@ -9627,7 +9592,6 @@ class Renderer {
   // ---------- frame composition ----------
   render(game, dt) {
     this.time += dt;
-    this.updateRain(dt);
     if (this.qualityMsg) { this.qualityMsg.life -= dt; if (this.qualityMsg.life <= 0) this.qualityMsg = null; }
     if (game.state === 'menu') { this.drawMenu(); return; }
     this.drawWorld(game);
@@ -9660,28 +9624,11 @@ class Renderer {
     this.camX = cx; this.camY = cy;
     const low = this.quality === 'low';
 
-    // Screen-space backdrop: dark sky, code rain, distant city
-    g.fillStyle = '#0d1011';
-    g.fillRect(0, 0, W, H);
-    if (this.quality === 'high') this.drawRain(g, game.bt.active ? 0.7 : 0.5, 1);
-    else {
-      // Hundreds of small alpha blits are the costliest part of a frame on weak phones:
-      // redraw the rain into a cache every few frames and blit it once
-      const every = low ? 4 : 2;
-      if (!this.rc || this.rc.width !== W || this.rc.height !== H) {
-        this.rc = document.createElement('canvas'); this.rc.width = W; this.rc.height = H; this.rcAge = 99;
-      }
-      if (++this.rcAge >= every) {
-        const rg = this.rc.getContext('2d');
-        rg.clearRect(0, 0, W, H);
-        this.drawRain(rg, game.bt.active ? 0.7 : 0.5, low ? 2 : 1);
-        this.rcAge = 0;
-      }
-      g.drawImage(this.rc, 0, 0);
-    }
+    // Screen-space backdrop: the scenery picked in the shop, with parallax
     g.imageSmoothingEnabled = false;
-    const sx = -(((cx + (game.travel || 0)) * 0.35) % 300) - 150, sy = H - 260 * S + (MAP_H - GROUND_ROWS * GRID - VIEW_H - cy) * 0.35 * S + 120;
-    g.drawImage(this.skyline, 0, 0, 900, 260, sx, sy, 900 * S, 260 * S);
+    // the scenery's foot sits near the street when Otto is down there and sinks as he climbs
+    const skyFoot = H * 0.8 + (MAP_H - GROUND_ROWS * GRID - VIEW_H - cy) * 0.35 * S;
+    this.drawBackdrop(g, (cx + (game.travel || 0)) * 0.35 * S, skyFoot - SKY_H * S * SKY_SCALE);
 
     // World buffer
     wg.setTransform(1, 0, 0, 1, 0, 0);
@@ -10104,17 +10051,12 @@ class Renderer {
     }
   }
 
-  // Title screen: code rain behind the DOM menu; the logo goes into its own small canvas
+  // Title screen: the chosen scenery drifts behind the DOM menu; the logo goes into its own small canvas
   drawMenu() {
     const g = this.ctx;
-    g.fillStyle = '#141617';
-    g.fillRect(0, 0, W, H);
-    g.strokeStyle = 'rgba(255,79,139,0.05)';
-    g.lineWidth = 1;
-    const step = 40 * this.us;
-    for (let x = 0; x < W; x += step) { g.beginPath(); g.moveTo(Math.round(x) + 0.5, 0); g.lineTo(Math.round(x) + 0.5, H); g.stroke(); }
-    for (let y = 0; y < H; y += step) { g.beginPath(); g.moveTo(0, Math.round(y) + 0.5); g.lineTo(W, Math.round(y) + 0.5); g.stroke(); }
-    this.drawRain(g, 0.5, 1);
+    g.imageSmoothingEnabled = false;
+    this.drawBackdrop(g, this.time * 12 * S, H - SKY_H * S * SKY_SCALE);
+    g.fillStyle = 'rgba(8,10,14,0.35)'; g.fillRect(0, 0, W, H);   // keeps the menu text readable
     g.drawImage(this.scan, 0, 0);
     g.drawImage(this.vignette, 0, 0);
     const logo = this.game.ui && this.game.ui.logo;
@@ -10652,6 +10594,282 @@ Object.assign(Renderer.prototype, {
 });
 
 // =====================================================================
+// Backdrops (SKIES in shop.js): a sky gradient, sun or moon, stars, clouds,
+// northern lights and weather are drawn every frame straight onto the screen;
+// only the scenery strip (mountains, a skyline...) is cached, and only for the
+// backdrop in use. The strip is SKY_W wide and tiles horizontally.
+// =====================================================================
+const SKY_W = 900, SKY_H = 260;
+const SKY_SCALE = 0.8;   // the scenery strip on screen, in world pixels per strip pixel
+
+// Repeatable pseudo-random number for item i (stars, drops, clouds need no state)
+const skyHash = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// A skyline that repeats every SKY_W: integer waves only. sharp gives pointed peaks.
+function skyRidge(r, base, amp, waves, sharp) {
+  const parts = waves.map(k => ({ k, a: 0.4 + r() * 0.6, p: r() * Math.PI }));
+  const sum = parts.reduce((s, q) => s + q.a, 0);
+  return x => {
+    let v = 0;
+    for (const q of parts) {
+      const s = Math.sin((Math.PI * q.k * x) / SKY_W + q.p);
+      v += q.a * (sharp ? 1 - Math.abs(s) : (s + 1) / 2);
+    }
+    return base - (amp * v) / sum;
+  };
+}
+function fillRidge(g, f, col) {
+  g.fillStyle = col;
+  g.beginPath();
+  g.moveTo(0, SKY_H);
+  for (let x = 0; x <= SKY_W; x += 3) g.lineTo(x, Math.round(f(x)));
+  g.lineTo(SKY_W, SKY_H);
+  g.fill();
+}
+// Snow on everything of a ridge that rises above the line
+function capRidge(g, f, line, col) {
+  g.fillStyle = col;
+  for (let x = 0; x < SKY_W; x += 3) {
+    const y = Math.round(f(x));
+    if (y < line) g.fillRect(x, y, 3, Math.min(line - y, 9));
+  }
+}
+
+// ---------- small scenery pieces ----------
+function skyPine(g, x, base, h, col, snow) {
+  g.fillStyle = col;
+  g.fillRect(x - 1, base - 4, 2, 4);
+  for (let k = 0; k < 3; k++) {
+    const top = base - 4 - h + k * (h / 3), w = (h / 3) * (1.2 + k * 0.5);
+    g.beginPath(); g.moveTo(x, top); g.lineTo(x + w / 2, top + h / 2.2); g.lineTo(x - w / 2, top + h / 2.2); g.fill();
+    if (snow) { g.fillStyle = snow; g.fillRect(x - 1, top, 2, 2); g.fillStyle = col; }
+  }
+}
+function skyTree(g, x, base, h, trunk, leaves, r) {
+  g.fillStyle = trunk;
+  g.fillRect(x - 1, base - h * 0.45, 2, h * 0.45);
+  g.fillStyle = leaves;
+  for (let k = 0; k < 4; k++) {
+    g.beginPath();
+    g.arc(x + (r() - 0.5) * h * 0.5, base - h * 0.6 - r() * h * 0.3, h * (0.18 + r() * 0.12), 0, Math.PI * 2);
+    g.fill();
+  }
+}
+// Towers with lit windows; crowns adds setbacks and spires for a taller downtown
+function skyTowers(g, r, col, minH, maxH, crowns) {
+  let x = 0;
+  while (x < SKY_W - 30) {
+    const w = Math.min(30 + Math.floor(r() * 50), SKY_W - x), h = minH + Math.floor(r() * (maxH - minH));
+    const lift = r() < 0.5 ? 0 : 6, top = SKY_H - h;
+    g.fillStyle = `rgb(${col[0] + lift},${col[1] + lift},${col[2] + lift})`;
+    g.fillRect(x, top, w, h);
+    if (crowns && h > maxH * 0.6) {
+      g.fillRect(x + w * 0.2, top - 14, w * 0.6, 14);
+      g.fillRect(x + w * 0.35, top - 26, w * 0.3, 12);
+      g.fillRect(x + w / 2 - 1, top - 48, 2, 22);
+    } else if (r() < 0.35) {
+      g.fillRect(x + w / 2 - 1, top - 14, 2, 14);
+      g.fillStyle = 'rgba(255,79,139,0.7)'; g.fillRect(x + w / 2 - 1, top - 15, 2, 2);
+    }
+    for (let wy = top + 6; wy < SKY_H - 6; wy += 7) {
+      for (let wx = x + 4; wx < x + w - 4; wx += 6) {
+        if (r() < 0.16) { g.fillStyle = r() < 0.25 ? 'rgba(255,120,170,0.35)' : 'rgba(255,224,160,0.28)'; g.fillRect(wx, wy, 3, 3); }
+      }
+    }
+    x += w + Math.floor(r() * 8);
+  }
+}
+
+// Each painter draws one scenery strip and returns the colour of the ground under it
+const SKY_LAYERS = {
+  city: (g, r, tint) => { const c = tint || [18, 22, 30]; skyTowers(g, r, c, 70, 240, false); return `rgb(${c.join(',')})`; },
+  nyc: (g, r) => { skyTowers(g, r, [24, 28, 48], 60, 120, false); skyTowers(g, r, [14, 17, 34], 110, 230, true); return '#0e1122'; },
+  mountains(g, r) {
+    const far = skyRidge(r, 120, 110, [2, 3, 5, 7], true);
+    fillRidge(g, far, '#7a6f9e'); capRidge(g, far, 70, '#f1e6f0');
+    fillRidge(g, skyRidge(r, 190, 80, [3, 4, 6, 9], true), '#4f4a77');
+    fillRidge(g, skyRidge(r, 235, 26, [4, 7, 11], false), '#2f2c4e');
+    return '#2f2c4e';
+  },
+  hills(g, r) {
+    fillRidge(g, skyRidge(r, 170, 50, [1, 2, 3], false), '#8cc278');
+    const near = skyRidge(r, 215, 40, [2, 3, 5], false);
+    fillRidge(g, near, '#5f9e4f');
+    for (let k = 0; k < 14; k++) { const x = 20 + r() * (SKY_W - 40); skyTree(g, x, near(x) + 4, 18 + r() * 14, '#4a3626', '#3f7d39', r); }
+    fillRidge(g, skyRidge(r, 248, 10, [3, 5], false), '#467f3b');
+    return '#467f3b';
+  },
+  sea(g, r) {
+    fillRidge(g, skyRidge(r, 205, 40, [2, 3, 7], true), '#8a3e55');
+    g.fillStyle = '#d7704f'; g.fillRect(0, 205, SKY_W, SKY_H - 205);
+    g.fillStyle = 'rgba(255,230,160,0.55)';
+    for (let k = 0; k < 70; k++) g.fillRect(Math.floor(r() * SKY_W), 208 + Math.floor(r() * 50), 6 + Math.floor(r() * 18), 1);
+    return '#c4613f';
+  },
+  snowhills(g, r) {
+    const far = skyRidge(r, 140, 90, [2, 3, 5], true);
+    fillRidge(g, far, '#9fb2c6'); capRidge(g, far, 90, '#ffffff');
+    const mid = skyRidge(r, 210, 40, [2, 4, 5], false);
+    fillRidge(g, mid, '#dfe8f0');
+    for (let k = 0; k < 22; k++) { const x = 10 + r() * (SKY_W - 20); skyPine(g, x, mid(x) + 6, 16 + r() * 16, '#3a5163', '#ffffff'); }
+    fillRidge(g, skyRidge(r, 246, 10, [3, 6], false), '#f4f8fb');
+    return '#f4f8fb';
+  },
+  sakura(g, r) {
+    // A lone peak with snow, a pagoda and blossoming trees
+    const peak = x => { const d = Math.abs(x - 620); return d < 160 ? 90 + d * 0.75 : 210; };
+    fillRidge(g, peak, '#b59bc4'); capRidge(g, peak, 120, '#fff7fb');
+    const near = skyRidge(r, 222, 26, [2, 3, 5], false);
+    fillRidge(g, near, '#c88aa0');
+    const px = 250, pb = Math.round(near(px)) + 2;
+    for (let k = 0; k < 4; k++) {
+      const y = pb - 18 - k * 20, w = 46 - k * 8;
+      g.fillStyle = '#5a2b3c'; g.fillRect(px - w / 2 + 6, y + 4, w - 12, 16);
+      g.beginPath(); g.moveTo(px - w / 2 - 6, y + 6); g.lineTo(px + w / 2 + 6, y + 6); g.lineTo(px + w / 2 - 4, y); g.lineTo(px - w / 2 + 4, y); g.fill();
+    }
+    g.fillRect(px - 1, pb - 108, 2, 16);
+    for (let k = 0; k < 12; k++) { const x = 20 + r() * (SKY_W - 40); if (Math.abs(x - px) > 34) skyTree(g, x, near(x) + 4, 22 + r() * 14, '#4d2a30', '#ffb3c9', r); }
+    fillRidge(g, skyRidge(r, 250, 8, [3, 5], false), '#a86f86');
+    return '#a86f86';
+  },
+  paris(g, r) {
+    // An iron tower, then rows of houses with slate roofs and warm windows
+    const tx = 560, base = SKY_H - 10;
+    g.fillStyle = '#1c1834';
+    g.beginPath();
+    g.moveTo(tx - 46, base);
+    for (const [dx, y] of [[-30, 200], [-16, 140], [-7, 80], [-3, 40], [0, 18], [3, 40], [7, 80], [16, 140], [30, 200], [46, base]]) g.lineTo(tx + dx, y);
+    g.fill();
+    g.save(); g.globalCompositeOperation = 'destination-out';
+    g.beginPath(); g.ellipse(tx, base, 22, 30, 0, Math.PI, 0); g.fill();
+    g.restore();
+    g.fillRect(tx - 34, 196, 68, 5); g.fillRect(tx - 20, 138, 40, 4); g.fillRect(tx - 8, 80, 16, 3);
+    g.fillStyle = '#ffd98a';
+    for (let y = 30; y < base - 30; y += 14) { g.fillRect(tx - 1, y, 2, 2); }
+    let x = 0;
+    while (x < SKY_W - 30) {
+      const w = Math.min(36 + Math.floor(r() * 34), SKY_W - x), h = 38 + Math.floor(r() * 30), top = SKY_H - h;
+      g.fillStyle = '#2b2442'; g.fillRect(x, top, w, h);
+      g.fillStyle = '#3d3d63';
+      g.beginPath(); g.moveTo(x - 2, top); g.lineTo(x + w + 2, top); g.lineTo(x + w - 5, top - 10); g.lineTo(x + 5, top - 10); g.fill();
+      g.fillRect(x + 6 + Math.floor(r() * (w - 14)), top - 15, 4, 6);
+      for (let wy = top + 5; wy < SKY_H - 8; wy += 9) {
+        for (let wx = x + 4; wx < x + w - 5; wx += 7) if (r() < 0.4) { g.fillStyle = 'rgba(255,205,130,0.55)'; g.fillRect(wx, wy, 3, 5); }
+      }
+      x += w + Math.floor(r() * 4);
+    }
+    return '#2b2442';
+  },
+  pines(g, r) {
+    fillRidge(g, skyRidge(r, 190, 60, [2, 3, 5], true), '#0c1a22');
+    const near = skyRidge(r, 232, 18, [2, 3, 6], false);
+    fillRidge(g, near, '#b9c9d3');
+    for (let k = 0; k < 30; k++) { const x = 8 + r() * (SKY_W - 16); skyPine(g, x, near(x) + 4, 20 + r() * 22, '#06100f', '#cfe0e8'); }
+    return '#b9c9d3';
+  },
+};
+
+// The scenery strip of a backdrop; scale < 1 keeps only a small copy (shop thumbnails)
+function buildSkyLayer(def, tint, scale = 1) {
+  const c = document.createElement('canvas');
+  c.width = SKY_W; c.height = SKY_H;
+  const g = c.getContext('2d');
+  const ground = SKY_LAYERS[def.layer](g, prng(77), def.tint ? tint : null);
+  if (scale >= 1) { c.ground = ground; return c; }
+  const s = document.createElement('canvas');
+  s.width = Math.max(1, Math.round(SKY_W * scale)); s.height = Math.max(1, Math.round(SKY_H * scale));
+  s.getContext('2d').drawImage(c, 0, 0, s.width, s.height);
+  s.ground = ground;
+  return s;
+}
+
+// Draw a whole backdrop into a w x h area.
+// o.layer: the scenery strip, o.k: its scale, o.scroll: parallax offset, o.y: its top, o.low: fewer details
+function paintBackdrop(g, w, h, def, t, o) {
+  const sky = g.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, def.grad[0]); sky.addColorStop(1, def.grad[1]);
+  g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  const u = h / SKY_H;   // one sky unit in pixels
+  if (def.stars) {
+    const s = Math.max(1, Math.round(u * 0.6));
+    for (let i = 0; i < def.stars; i++) {
+      g.globalAlpha = o.low ? 0.7 : 0.35 + 0.65 * Math.abs(Math.sin(t * (0.6 + skyHash(i + 50)) + i));
+      g.fillStyle = '#ffffff';
+      g.fillRect(Math.floor(skyHash(i) * w), Math.floor(skyHash(i + 99) * h * 0.55), s, s);
+    }
+    g.globalAlpha = 1;
+  }
+  if (def.aurora) {
+    const step = Math.max(2, Math.round(w / (o.low ? 45 : 90)));
+    const bands = [['125,255,176', 0], ['178,125,255', 2.1], ['92,255,220', 4.2]];
+    for (const [col, ph] of bands) {
+      for (let x = 0; x < w; x += step) {
+        const y = h * (0.1 + 0.07 * Math.sin((x / w) * 8 + t * 0.25 + ph)), len = h * (0.14 + 0.07 * Math.sin((x / w) * 13 + t * 0.6 + ph));
+        g.fillStyle = `rgba(${col},0.16)`; g.fillRect(x, y, step, len);
+        g.fillStyle = `rgba(${col},0.10)`; g.fillRect(x, y + len, step, len * 0.6);
+      }
+    }
+  }
+  if (def.body) {
+    const b = def.body, x = b.x * w, y = b.y * h, r = b.r * u;
+    g.fillStyle = `rgba(${b.glow},0.18)`; g.beginPath(); g.arc(x, y, r * 1.8, 0, Math.PI * 2); g.fill();
+    g.fillStyle = b.c; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  if (def.clouds) {
+    g.fillStyle = def.cloudCol || 'rgba(255,255,255,0.8)';
+    for (let i = 0; i < def.clouds; i++) {
+      const s = h * (0.04 + skyHash(i + 5) * 0.04);
+      const x = ((((skyHash(i + 7) + t * 0.006 * (1 + skyHash(i))) % 1.3) + 1.3) % 1.3 - 0.15) * w, y = h * (0.06 + skyHash(i + 3) * 0.3);
+      g.fillRect(x, y, s * 3, s); g.fillRect(x + s * 0.5, y - s * 0.5, s * 1.6, s * 0.6); g.fillRect(x + s * 1.6, y - s * 0.3, s, s * 0.4);
+    }
+  }
+  // The scenery strip, tiled, and its ground colour down to the bottom edge
+  const L = o.layer, lw = L.width * o.k, lh = L.height * o.k;
+  const x0 = -((((o.scroll || 0) % lw) + lw) % lw);
+  for (let x = x0; x < w; x += lw) g.drawImage(L, 0, 0, L.width, L.height, Math.floor(x), Math.round(o.y), Math.ceil(lw) + 1, Math.round(lh));
+  if (o.y + lh < h) { g.fillStyle = L.ground; g.fillRect(0, Math.round(o.y + lh), w, h); }
+  if (def.weather) paintWeather(g, w, h, def.weather, t, o.low);
+}
+
+// Rain, snow and petals: every particle's place follows from the time alone
+function paintWeather(g, w, h, kind, t, low) {
+  const n = { rain: 100, snow: 80, petals: 40 }[kind] >> (low ? 1 : 0), u = h / SKY_H;
+  if (kind === 'rain') {
+    g.strokeStyle = 'rgba(190,210,230,0.45)';
+    g.lineWidth = Math.max(1, u * 0.4);
+    g.beginPath();
+    for (let i = 0; i < n; i++) {
+      const y = ((skyHash(i + 1) + t * (0.9 + skyHash(i) * 0.6)) % 1) * h * 1.1 - h * 0.05;
+      const x = ((skyHash(i + 2) + y / h * 0.08) % 1) * w;
+      g.moveTo(x, y); g.lineTo(x - u * 3, y + u * 10);
+    }
+    g.stroke();
+    return;
+  }
+  const petal = kind === 'petals';
+  g.fillStyle = petal ? '#ffc3d6' : 'rgba(255,255,255,0.85)';
+  for (let i = 0; i < n; i++) {
+    const s = Math.max(1, Math.round(u * (0.7 + (i % 2) * 0.7)));
+    const y = ((skyHash(i + 1) + t * (0.04 + skyHash(i) * 0.06)) % 1) * h;
+    const x = ((((skyHash(i + 2) + Math.sin(t * 0.8 + i) * 0.01 + t * (petal ? 0.03 : 0.008)) % 1) + 1) % 1) * w;
+    g.fillRect(x, y, petal ? s * 2 : s, s);
+  }
+}
+
+Object.assign(Renderer.prototype, {
+  // The chosen backdrop's scenery strip: rebuilt only when the choice (or Night City's tint) changes
+  skyLayer(def) {
+    const tint = def.tint && this.theme ? this.theme.sky : null, key = def.id + (tint ? tint.join() : '');
+    if (this.skyKey !== key) { this.skyKey = key; this.skyCanvas = buildSkyLayer(def, tint); }
+    return this.skyCanvas;
+  },
+  drawBackdrop(g, scroll, y) {
+    const def = skyById(WALLET.sky);
+    paintBackdrop(g, W, H, def, this.time, { layer: this.skyLayer(def), scroll, y, k: S * SKY_SCALE, low: this.quality === 'low' });
+  },
+});
+
+// =====================================================================
 // Bootstrap
 // =====================================================================
 const canvas = document.getElementById('game');
@@ -10659,7 +10877,7 @@ const wrap = document.getElementById('wrap');
 const game = new Game(canvas);
 window.__rosabullets = game; // handy for debugging in the console
 // Wallet and look data for tests
-game.dev = { WALLET, LOOK_PARTS, LOOK_DEFAULT, outfitPalette, outfitById, FLOOR_Y, geo: () => ({ IN_L, IN_R, MAP_W, VIEW_W, VIEW_H, STREET_Y }) };
+game.dev = { WALLET, SKIES, LOOK_PARTS, LOOK_DEFAULT, outfitPalette, outfitById, FLOOR_Y, geo: () => ({ IN_L, IN_R, MAP_W, VIEW_W, VIEW_H, STREET_Y }) };
 // World geometry for tests: getters, since it changes with the map
 game.K = { FLOOR_Y, GRID, slabRow,
   get IN_L() { return IN_L; }, get IN_R() { return IN_R; }, get BL() { return BL; }, get BR() { return BR; },
