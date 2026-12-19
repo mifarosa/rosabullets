@@ -354,10 +354,7 @@
     width: 206px; height: 172px; transform: scale(var(--cs)); transform-origin: right bottom;
   }
   #actions .a { right: 0; bottom: 0; width: 84px; height: 84px; font-size: 30px; }
-  #actions .j { right: 92px; bottom: 0; width: 64px; height: 64px; font-size: 22px; }
-  #actions .s { right: 96px; bottom: 74px; width: 54px; height: 54px; font-size: 20px; }
-  body.swipe #actions .j { display: none; }
-  body.swipe #actions .s { right: 92px; bottom: 0; width: 64px; height: 64px; font-size: 22px; }
+  #actions .s { right: 92px; bottom: 0; width: 64px; height: 64px; font-size: 22px; }
   #actions .b { right: 158px; bottom: 50px; width: 46px; height: 46px; font-size: 14px;
     border-color: rgba(255, 211, 77, 0.6); background: rgba(255, 211, 77, 0.1); }
   #actions .b small { color: #ffd34d; font-size: 10px; margin-top: 2px; }
@@ -368,9 +365,7 @@
   body.lefty #dpad { left: auto; right: calc(env(safe-area-inset-right) + 14px); transform-origin: right bottom; }
   body.lefty #actions { right: auto; left: calc(env(safe-area-inset-left) + 14px); transform-origin: left bottom; }
   body.lefty #actions .a { right: auto; left: 0; }
-  body.lefty #actions .j { right: auto; left: 92px; }
-  body.lefty #actions .s { right: auto; left: 96px; }
-  body.lefty.swipe #actions .s { left: 92px; }
+  body.lefty #actions .s { right: auto; left: 92px; }
   body.lefty #actions .b { right: auto; left: 158px; }
   body.lefty #actions .bt { right: auto; left: 10px; }
   body.lefty:not(.portrait) #btnPauseT { left: auto; right: calc(env(safe-area-inset-right) + 8px); }
@@ -571,7 +566,6 @@
   </div>
   <div id="actions" class="pad">
     <div class="tbtn a" data-code="KeyA">A<small data-t="tHit"></small></div>
-    <div class="tbtn j" data-code="KeyD">▲<small data-t="tJump"></small></div>
     <div class="tbtn s" data-code="KeyS">S<small data-t="tGrab"></small></div>
     <div class="tbtn bt" id="btBtn" data-code="Space">RT<small data-t="tSlow"></small></div>
   </div>
@@ -1169,7 +1163,7 @@ const STRINGS = {
     colRank: '#', colScore: 'SKOR', colKills: 'AJAN', colLevel: 'SVY', colDate: 'TARİH', noScores: 'Henüz skor yok. Hadi oyna!',
     optLang: 'Dil', optSfx: 'Ses efektleri', optMusic: 'Müzik', optQuality: 'Grafik', optControls: 'Tuş boyutu',
     on: 'AÇIK', off: 'KAPALI', qAuto: 'OTO', qHigh: 'YÜKSEK', qLow: 'DÜŞÜK', sizeS: 'K', sizeM: 'O', sizeL: 'B',
-    tHit: 'VUR', tJump: 'ZIPLA', tGrab: 'AL', tSlow: 'YAVAŞ',
+    tHit: 'VUR', tGrab: 'AL', tSlow: 'YAVAŞ',
     scanSupply: '+3 BOMBA', noBombs: 'BOMBA YOK', shieldBroken: 'KALKAN KIRILDI', empHit: 'EMP!', tipBombT: 'Bomba tuşu el bombası atar · sandıklar yeniler', tipBombK: 'F el bombası atar · sandıklar yeniler',
     tipShieldT: 'Kalkanlı Ajan önden korunur: arkadan vur, eşya fırlat ya da bomba at', tipShieldK: 'Kalkanlı Ajan önden korunur: arkadan vur, eşya fırlat ya da bomba at',
     tipDroneT: 'Drone yumruğa yetişmez: silah kullan ya da zıplayıp vur', tipDroneK: 'Drone yumruğa yetişmez: silah kullan ya da zıplayıp vur',
@@ -1240,7 +1234,7 @@ const STRINGS = {
     colRank: '#', colScore: 'SCORE', colKills: 'KILLS', colLevel: 'LVL', colDate: 'DATE', noScores: 'No scores yet. Go play!',
     optLang: 'Language', optSfx: 'Sound effects', optMusic: 'Music', optQuality: 'Graphics', optControls: 'Button size',
     on: 'ON', off: 'OFF', qAuto: 'AUTO', qHigh: 'HIGH', qLow: 'LOW', sizeS: 'S', sizeM: 'M', sizeL: 'L',
-    tHit: 'HIT', tJump: 'JUMP', tGrab: 'GRAB', tSlow: 'SLOW',
+    tHit: 'HIT', tGrab: 'GRAB', tSlow: 'SLOW',
     scanSupply: '+3 BOMBS', noBombs: 'NO BOMBS', shieldBroken: 'SHIELD BROKEN', empHit: 'EMP!', tipBombT: 'The bomb button throws a grenade · crates refill', tipBombK: 'F throws a grenade · crates refill',
     tipShieldT: 'Shield Agents block from the front: hit their back, throw things or bomb them', tipShieldK: 'Shield Agents block from the front: hit their back, throw things or bomb them',
     tipDroneT: 'Fists can\'t reach drones: use a weapon or jump and strike', tipDroneK: 'Fists can\'t reach drones: use a weapon or jump and strike',

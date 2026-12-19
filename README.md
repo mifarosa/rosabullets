@@ -7,7 +7,7 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 ## Oynamak için
 `index.html` dosyasını bir tarayıcıda açın.
 
-**Telefonda:** Oyun hem dik hem yatay oynanır. Dikte kontroller ekranın altındaki panele, yatayda oyunun üstüne yerleşir: solda yön pedi (◀ ▶ yürü, ▲ zıpla, ▼ alt kata in), sağda **A** (vur), **▲** (zıpla), **S** (al), bomba (üstünde kalan bomba sayısı yazar) ve **RT** (Rosa Time). Görüntü ekran oranına uyar, siyah boşluk kalmaz. Tarayıcı menüsündeki "Ana ekrana ekle" ile uygulama gibi açılabilir.
+**Telefonda:** Oyun hem dik hem yatay oynanır. Dikte kontroller ekranın altındaki panele, yatayda oyunun üstüne yerleşir: solda yön pedi (◀ ▶ yürü, ▲ zıpla, ▼ alt kata in), sağda **A** (vur), **S** (al), bomba (üstünde kalan bomba sayısı yazar) ve **RT** (Rosa Time). Görüntü ekran oranına uyar, siyah boşluk kalmaz. Tarayıcı menüsündeki "Ana ekrana ekle" ile uygulama gibi açılabilir.
 
 **Menü:** Oyna, Skorlar (en iyi 10 skor, sıra, öldürme, seviye, kombo ve tarih) ve Ayarlar.
 
@@ -56,8 +56,8 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 
 ### Telefonda tuş düzeni (Ayarlar)
 
-- **Hareket: YÖN PEDİ** (varsayılan) klasik düzen: dört yönlü ped ve ▲ zıplama tuşu.
-- **Hareket: KAYDIRMA** pedde yalnızca ◀ ▶ kalır, zıplama tuşu gizlenir. Yukarı kaydırmak zıplatır, aşağı kaydırmak alt kata indirir; ekranın boş bir yerinde ya da pedin üstünde kaydırılabilir. Joystick yoktur.
+- **Hareket: YÖN PEDİ** (varsayılan) klasik düzen: dört yönlü ped; ▲ zıplatır, ▼ alt kata indirir. Ayrı bir zıplama tuşu yoktur.
+- **Hareket: KAYDIRMA** pedde yalnızca ◀ ▶ kalır. Yukarı kaydırmak zıplatır, aşağı kaydırmak alt kata indirir; ekranın boş bir yerinde ya da pedin üstünde kaydırılabilir. Joystick yoktur.
 - **Silah önceliği:** Üstünden geçince silah yalnızca daha iyiyse alınır. Her ateşli silah her yakın dövüş silahından üstündür (tabanca varken katana ya da boru alınmaz); kendi grubunda güçlü olan kazanır: Sopa < Çelik boru < Katana, Tabanca < Fazör < Pompalı. Mermi bitince her silah alınır. İstersen S ile elle değiştirebilirsin.
 - **Oto vuruş:** açıkken aynı kattaki yakın Ajana (silahlıyken menzildekine) kendiliğinden vurulur; A tuşu yine çalışır.
 - **Düzen SAĞ / SOL** ve **tuş boyutu** solaklar ve büyük ekranlar içindir.
