@@ -24,12 +24,12 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 **Karakter:** Ana menüdeki KARAKTER tuşu Otto'nun görünüşünü değiştirir. Her satırda ◀ ▶ ile seçilir, önizleme döner ve yürür. Kıyafetin renklerini mağazadaki kıyafet belirler, kesimini bu ekran.
 - **Gövde:** Erkek, Kadın, Amca (göbekli), Dede ve Nine (hafif kambur). Gövde değişince uygun bir saç da gelir (kadına uzun saç, nineye topuz, yaşlılara gri saç).
 - **Ten:** beş ton.
-- **Saç:** kısa, uzun, topuz, kıvırcık, kel; mohikan ◆200.
-- **Saç rengi:** siyah, kahve, sarı, kızıl, gri, beyaz; pembe ◆150.
+- **Saç:** kısa, uzun, topuz, kıvırcık, kel; mohikan ◆40.
+- **Saç rengi:** siyah, kahve, sarı, kızıl, gri, beyaz; pembe ◆30.
 - **Sakal:** yok, kirli sakal, bıyık, keçi sakalı, sakal.
-- **Gözlük:** klasik, yuvarlak, yok; vizör ◆300.
-- **Üst:** palto; ceket ◆250, kapüşonlu ◆300, tişört ◆150, yelek ◆200.
-- **Alt:** pantolon; kot ◆100, kargo ◆150, şort ◆150, etek ◆150.
+- **Gözlük:** klasik, yuvarlak, yok; vizör ◆50.
+- **Üst:** palto; ceket ◆40, kapüşonlu ◆50, tişört ◆25, yelek ◆30.
+- **Alt:** pantolon; kot ◆20, kargo ◆25, şort ◆25, etek ◆25.
 - Kilitli (sarı) parçalar denenebilir, ama satın alınmadan TAMAM'a basılırsa kaydedilmez. RASTGELE yalnızca sahip olunan parçalardan seçer.
 
 **Mağaza:** Oyunda kazanılan krediler (◆) dört sekmede harcanır: Kıyafet, Cephanelik, Renk ve Manzara. Ekran kaydırılmaz: ekrana kaç kart sığıyorsa o kadarı gösterilir, kalanlar ◀ ▶ tuşları, ok tuşları ya da kaydırma hareketiyle gelir. Gerçek parayla satın alma yoktur.

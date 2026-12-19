@@ -88,6 +88,10 @@ Kredi (◆) kalıcıdır, mağazada harcanır (kıyafet, başlangıç silahı, O
 | Gizli oda / kasa | 8 / 20 |
 | Rehine görevi | 25 |
 
+**Kredinin amacı oyuncuyu oyuna bağlamaktır, zorlamak değil.** Bu yüzden fiyatlar iki katmanlıdır:
+- **Hemen ödül (◆20-50):** Karakterin yüzü, saçı, gözlüğü, üstü, altı. İlk bina ~30-50 kredi getirir, yani oyuncu daha ilk binalarda Otto'yu kendine benzetmeye başlar ve "bir bina daha oynayayım, şunu da alayım" der.
+- **Uzun hedef (◆300-4500):** Manzaralar, kıyafet renkleri, hız ve başlangıç silahları. Bunlar birkaç turluk hedeftir; oyuncunun geri gelme sebebidir.
+
 Hedef: ilk tur ~600-800 kredi; sonraki turlarda düşman çoğaldığı için biraz daha fazla. Bu ORTA hızı alır ama HIZLI'yı ve pahalı silahları almaz; onlar ikinci ve üçüncü oyunun hedefidir.
 
 ## 6. İlerleme ve paylaşma
