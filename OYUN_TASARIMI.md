@@ -4,7 +4,7 @@ Bu belge oyunun neden böyle kurulduğunu anlatır. Kurallar ve sayılar README'
 
 ## 1. Oyuncu bu oyunu neden oynar?
 
-**Tek cümle:** Otto, Matrisk'in sekiz binasını tek tek temizleyip sistemi çökertir. Her bina bir bölüm, her bölüm beş dalga. Sistem her çöktüğünde daha güçlü kurulur: oyun sınırsızdır.
+**Tek cümle:** Otto, Rosa'nın telsiz yönlendirmesiyle Matrisk binalarını tek tek temizler ve her binada kök anahtarın bir parçasını alır. Her bina bir bölüm, her bölüm beş dalga. Binalar arasında araba Otto'yu yoldan bir sonrakine taşır; ekran kararmaz, dünya akar. İlk bina Matrisk Kulesi'dir, sonrakilerin adları üretilir (ör. Nodion Veri Merkezi). Oyun sınırsızdır.
 
 Oyuncu üç şey için oynar:
 
@@ -30,7 +30,7 @@ Oyuncu üç şey için oynar:
 - **Belirsizlik değil, bilgi.** Oyuncu ne geleceğini bilir, nasıl karşılayacağını planlar. Heyecan sürprizden değil, bilinen tehdidin üstesinden gelmekten doğar.
 - **Az ama anlamlı düşman.** Aynı anda 4-5 düşman, her biri farklı davranır (koşucu hızlı, kalkanlı arkadan vurulur, iri ağır vurur, drone havada). Kalabalık değil, çeşitlilik.
 - **Yenilgi pahalı değil.** 3 can, her bina sonunda +1 can (en fazla 5). Bina çökerse yalnızca o bina baştan başlar. Kayıttan devam edince aynı dalgadan dönülür.
-- **Ritim.** Dalga (çatışma) → 3 sn mola + malzeme → sonraki dalga. Her binanın 3. dalgasında kod yaması seçimi, 5. dalgasında Komutan helikopterle iner. Bu tepe noktası her binada aynı yerde, oyuncu onu bekler.
+- **Ritim.** Dalga (çatışma) → 3 sn mola + malzeme → sonraki dalga. Her binanın 3. dalgasında kod yaması seçimi, 5. dalgasında Komutan ve 3 adamı binanın çıkışındaki arabanın başında bekler. Bu tepe noktası her binada aynı yerde, oyuncu onu bekler. Hepsi düşünce Otto arabaya biner ve yolculuk sıradaki binaya akar.
 
 ## 4. Kampanya: 8 bina × 5 dalga, sınırsız tur
 
@@ -38,13 +38,13 @@ Harfler: A Ajan, R Koşucu, G Silahlı, S Kalkanlı, B İri, D Drone, N Nişanc�
 
 | # | Bina | 1 | 2 | 3 | 4 | 5 | Aynı anda | Özel |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Matrisk Kulesi | 6A | 6A 2R | 6A 2R 1G | 6A 2R 2G | K 4A 1R | 4 | Öğretici, tehlike yok |
-| 2 | Matrisk Plaza | 5A 1G | 5A 2R 1G | 4A 2G 1D 1R | 5A 2R 2G | K 2R 2A | 4 | Telsiz alarmı başlar |
-| 3 | Veri Merkezi | 5A 1S | 4A 2G 1S | 2A 3R 2S 1D | 5A 2G 2S | K 1S 1G 2A | 4 | Lazerler başlar |
-| 4 | Şantiye | 5A 1B | 2A 3R 2G 1B | 4A 2S 1B 1D | 4A 2G 2B | K 1B 3A | 4 | Kasa; rehine görevi (3. dalga) |
-| 5 | Metro İstasyonu | 5A 1N | 3R 2G 1S | 3A 2B 1N | 3A 2G 2S 1D | K 2G | 5 | İlk nişancı; trenler |
-| 6 | Otopark | 4A 2R 1G | 3G 2S 1N | 3A 2B 2D | 4R 2G 2S | K 1B 1S | 5 | Lanet: KARANLIK |
-| 7 | Fabrika | 4A 2G 1B | 3R 2S 1N 1D | 3A 2B 2G | 4A 2S 2G 1N | K 2B | 5 | Bantlar, presler; rehine görevi (2. dalga) |
+| 1 | Matrisk Kulesi | 6A | 6A 2R | 6A 2R 1G | 6A 2R 2G | K 3A | 4 | Öğretici, tehlike yok |
+| 2 | Matrisk Plaza | 5A 1G | 5A 2R 1G | 4A 2G 1D 1R | 5A 2R 2G | K 2R 1G | 4 | Telsiz alarmı başlar |
+| 3 | Veri Merkezi | 5A 1S | 4A 2G 1S | 2A 3R 2S 1D | 5A 2G 2S | K 2S 1G | 4 | Lazerler başlar |
+| 4 | Şantiye | 5A 1B | 2A 3R 2G 1B | 4A 2S 1B 1D | 4A 2G 2B | K 1B 2G | 4 | Kasa; rehine görevi (3. dalga) |
+| 5 | Metro İstasyonu | 5A 1N | 3R 2G 1S | 3A 2B 1N | 3A 2G 2S 1D | K 2G 1S | 5 | İlk nişancı; trenler |
+| 6 | Otopark | 4A 2R 1G | 3G 2S 1N | 3A 2B 2D | 4R 2G 2S | K 1B 1S 1G | 5 | Lanet: KARANLIK |
+| 7 | Fabrika | 4A 2G 1B | 3R 2S 1N 1D | 3A 2B 2G | 4A 2S 2G 1N | K 2B 1G | 5 | Bantlar, presler; rehine görevi (2. dalga) |
 | 8 | Hastane | 4A 2G 2S | 3R 2B 1N 1D | 4A 2G 2S 1D | 3B 3G 2S | K 2G 1B | 5 | Lanet: İLAÇSIZ; rehine görevi (3. dalga) |
 
 Bir dalga 3-9 düşmandır. Dalga açılınca ilk grup (sahadaki tavan kadar) 0,3 saniye arayla hemen iner, kalanlar 1,1 saniye arayla gelir. İlk tur 274 düşman, 8 Komutan.
@@ -66,6 +66,12 @@ Tur 2'den itibaren telsiz, lazer ve kasa her binada vardır. Lanet ve rehine gö
 - Bomba 4'ten azsa cephane sandığı.
 - 2. ve 4. dalgada binaya göre bir silah.
 - 3. dalgada kod yaması seçimi ve zaman durdurma; 5. dalgada temizleme gücü.
+
+### Binalar arası akış
+- **Varış:** Otto arabayla gelir, binanın girişinde iner, araba geri gider. Ekranın üstünde Rosa'nın telsiz mesajı (hikâye) ve 5 dalganın listesi görünür; yol ekranda kalır. Ekran kararmaz.
+- **Çıkış:** 5. dalgada çıkıştaki yola bir araba gelir, Komutan ve 3 adamı yanında bekler. Otto yaklaşana kadar yerlerinden ayrılmazlar. Hepsi düşünce arabanın üstünde yeşil ok çıkar; Otto arabaya yürüyünce biner ve araba yola çıkar.
+- **Bellek:** Aynı anda yalnızca bir bina ve iki yanındaki yol bellektedir. Araba yolda giderken eski bina bırakılır, yenisi kurulur; ekranda o an yalnızca yol görünür. Bina görüntüsü yalnızca bina genişliğinde önbelleğe alınır, yol her karede yalnızca görünen kısmı için çizilir.
+- **İsimler:** Her binanın numarasından sabit bir isim üretilir (aynı numara hep aynı isim). Kayıt, paylaşma ve brifing bu ismi kullanır.
 
 ## 5. Ekonomi
 

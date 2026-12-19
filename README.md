@@ -7,7 +7,7 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 ## Oynamak için
 `index.html` dosyasını bir tarayıcıda açın.
 
-**Telefonda:** Oyun hem dik hem yatay oynanır. Dikte kontroller ekranın altındaki panele, yatayda oyunun üstüne yerleşir: solda yön pedi, sağda **A** (vur), **▲** (zıpla), **S** (al), bomba (üstünde kalan bomba sayısı yazar) ve **BT** (Bullet-Time). Görüntü ekran oranına uyar, siyah boşluk kalmaz. Tarayıcı menüsündeki "Ana ekrana ekle" ile uygulama gibi açılabilir.
+**Telefonda:** Oyun hem dik hem yatay oynanır. Dikte kontroller ekranın altındaki panele, yatayda oyunun üstüne yerleşir: solda yalnızca ◀ ▶ (yürü), sağda **A** (vur), **▲** (zıpla), **S** (al), bomba (üstünde kalan bomba sayısı yazar) ve **BT** (Bullet-Time). Görüntü ekran oranına uyar, siyah boşluk kalmaz. Yukarı (zıpla / üst kat) ve aşağı (alt kata in) için ekranın boş bir yerinde ya da yön tuşlarının üstünde parmağı yukarı veya aşağı hızlıca kaydırmak yeter. Tarayıcı menüsündeki "Ana ekrana ekle" ile uygulama gibi açılabilir.
 
 **Menü:** Oyna, Skorlar (en iyi 10 skor, sıra, öldürme, seviye, kombo ve tarih) ve Ayarlar.
 
@@ -19,7 +19,7 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 
 **Otto hızı kazanılır:** Otto YAVAŞ başlar. ORTA (◆600) ve HIZLI (◆1500) Ayarlar'daki hız satırından bir kez kredilerle açılır: kilitli düğmeye ilk dokunuş fiyatı sorar, ikinci dokunuş satın alır; kredi yetmezse YETERSİZ yazar.
 
-**Kamera:** Otto ekranın hep ortasındadır. Haritaların iki yanında geniş bir bahçe vardır; koşu sol bahçede, binaya bakarak başlar.
+**Kamera ve yol:** Otto ekranın hep ortasındadır. Binaların iki yanında uzun bir yol vardır. Koşu, Otto'nun arabayla binanın önüne gelmesiyle başlar.
 
 **Karakter:** Ana menüdeki KARAKTER tuşu Otto'nun görünüşünü değiştirir. Her satırda ◀ ▶ ile seçilir, önizleme döner ve yürür. Kıyafetin renklerini mağazadaki kıyafet belirler, kesimini bu ekran.
 - **Gövde:** Erkek, Kadın, Amca (göbekli), Dede ve Nine (hafif kambur). Gövde değişince uygun bir saç da gelir (kadına uzun saç, nineye topuz, yaşlılara gri saç).
@@ -55,18 +55,19 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 
 ### Telefonda tuş düzeni (Ayarlar)
 
-- **Hareket: YÖN PEDİ** klasik düzen. ▲ zıplatır, ▼ alt kata indirir.
-- **Hareket: JOYSTICK** sol tarafın neresine dokunursan çubuk orada belirir. Kenara itmek koşturur, sertçe aşağı itmek alt kata indirir. Yukarı itmek zıplatmaz; zıplama yalnızca ▲ tuşundadır, böylece yürürken yanlışlıkla zıplanmaz.
+- **Hareket: YÖN PEDİ** yalnızca ◀ ▶. Zıplama ve alt kata inme yukarı/aşağı kaydırma hareketiyledir.
+- **Hareket: JOYSTICK** sol tarafın neresine dokunursan çubuk orada belirir. Yalnızca sağa-sola sürer, kenara itmek koşturur. Yukarı/aşağı yine kaydırma hareketiyledir, böylece yürürken yanlışlıkla zıplanmaz.
 - **Oto vuruş:** açıkken aynı kattaki yakın Ajana (silahlıyken menzildekine) kendiliğinden vurulur; A tuşu yine çalışır.
 - **Düzen SAĞ / SOL** ve **tuş boyutu** solaklar ve büyük ekranlar içindir.
 
 ## Kampanya
 
-Oyunun hedefi bellidir: Otto sekiz Matrisk binasını sırayla temizleyip sistemi çökertir. Her bina 5 dalgadır; ilk tur 40 seviye. Oyun orada bitmez: Matrisk yeniden kurulur ve her turda zorlaşarak **sınırsız** devam eder.
+Oyunun hedefi bellidir: Otto, Rosa'nın telsizle yönlendirmesiyle Matrisk binalarını sırayla temizler; her binada kök anahtarın bir parçası alınır. İlk bina **Matrisk Kulesi**dir; sonraki binaların adları üretilir ve her bina numarası hep aynı adı alır. Her bina 5 dalgadır; ilk tur 40 seviye. Oyun orada bitmez: Matrisk yeniden kurulur ve her turda zorlaşarak **sınırsız** devam eder.
 
-- **Brifing:** Her binaya girmeden önce bir ekran açılır: 5 dalganın her birinde hangi düşmanların geleceği (ör. "4 Ajan · 1 Koşucu"), binadaki tehlikeler (tren, lazer, asansör...), varsa lanet ve rehine görevi. BAŞLA'ya basınca ilk dalga gelir. Hiçbir şey sürpriz değildir.
+- **Araba:** Otto her binaya arabayla gelir, girişte iner, araba gider. Bina bitince çıkıştaki araba onu alır ve yol akarak sıradaki binaya geçer; ekran kararmaz.
+- **Brifing:** Araba gelirken ekranın üstünde bir kart çıkar: Rosa'nın telsiz mesajı, 5 dalganın her birinde hangi düşmanların geleceği (ör. "4 Ajan · 1 Koşucu"), binadaki tehlikeler (tren, lazer, asansör...), varsa lanet ve rehine görevi. Otto arabadan inince ilk dalga gelir; GEÇ ile araba yolu atlanır. Hiçbir şey sürpriz değildir.
 - **Dalgalar:** Bir dalganın düşmanları sabittir ve aynı anda en fazla 4-5'i sahadadır (binaya göre). Dalga açılınca ilk grup hemen iner, kalanlar 1,1 saniye arayla gelir. Hepsi indirilince "DALGA TEMİZ" yazar, 3 saniye sonra sıradaki dalga gelir. Dalga başlarken gerekirse can çantası ve cephane çıkar.
-- **5. dalga:** Komutan helikopterle iner, yanında birkaç koruma olur. Hepsi indirilince **BİNA TEMİZ**: +1 can, kredi, sonra sıradaki binanın brifingi.
+- **5. dalga:** Binanın çıkışına bir araba gelir; **Komutan ve 3 adamı** arabanın başında bekler ve Otto yaklaşınca saldırır. Hepsi indirilince **BİNA TEMİZ**: +1 can, kredi. Otto arabaya yürüyünce biner ve sıradaki binaya gider.
 - **Bina çökerse:** Aynı bina yeniden kurulur ve 1. dalgadan tekrar oynanır (içerideysen bir can gider).
 - **Turlar:** 8. binanın Komutanı düşünce **MATRİSK ÇÖKTÜ!** yazar, ardından "Matrisk yeniden kuruluyor · TUR 2" ve oyun Kule'den 41. seviyeyle devam eder. Her yeni turda dalgalardaki düşman sayısı yaklaşık %35 artar, sahada aynı anda 1 düşman daha olabilir (en fazla +3), Ajanların canı %20 ve vuruşu %10 güçlenir, Komutan da güçlenir. Telsiz, lazer ve kasa Tur 2'den itibaren her binada vardır. Brifing artmış sayıları ve tur etiketini gösterir.
 - **İlerleme ve paylaşma:** Ulaştığın en yüksek seviye (ör. 18 ya da 63) kaydedilir ve menüde görünür. Oyun bitince sonuç ekranında ulaştığın seviye, en iyi seviyen ve skor yazar; **PAYLAŞ** düğmesi telefonun paylaşma menüsünü açar ("RosaBullets · SEVİYE 63 · TUR 2 · Metro İstasyonu · DALGA 3/5 · 12340 puan").
@@ -81,7 +82,7 @@ Tasarım gerekçeleri için [OYUN_TASARIMI.md](OYUN_TASARIMI.md) dosyasına bak.
 - **Silahlar:** Sopa, katana, çelik boru, lamba direği (dayanıklılık), tabanca, fazör, pompalı (mermi) ve el bombası. Antenleri kırınca çelik boru, sokak lambalarını kırınca lamba direği düşer.
 - **Kaldır-fırlat:** Masa, sandalye, koltuk, saksı, çöp kutusu ve sersemlemiş olmayan Ajanlar kaldırılıp fırlatılır. Kaldırılan Ajan silahını düşürür.
 - **Ajanlar:** Bekle → hedef seç → yürü / zıpla / in → saldır döngüsüyle çalışır. Silahsızken yakındaki silah ve eşyalara gider, sokaktaysa lobi kapılarından içeri girer.
-- **Ajan türleri:** Normal Ajan, hızlı ve zayıf **Koşucu**, sürekli ateş eden **Silahlı**, sopalı **Kalkanlı Ajan**, kaldırılamayan, zor sendeleyen ve sert vuran **İri Ajan**. Hangi dalgada hangisinin geleceği brifingde yazar. Her binanın 5. dalgasında beyaz takımlı, katanalı **Komutan** helikopterle iner; ekranın üstünde can barı görünür.
+- **Ajan türleri:** Normal Ajan, hızlı ve zayıf **Koşucu**, sürekli ateş eden **Silahlı**, sopalı **Kalkanlı Ajan**, kaldırılamayan, zor sendeleyen ve sert vuran **İri Ajan**. Hangi dalgada hangisinin geleceği brifingde yazar. Her binanın 5. dalgasında beyaz takımlı, katanalı **Komutan** çıkıştaki arabanın başında bekler; ekranın üstünde can barı görünür.
 - **Kombo ödülleri:** Her 10 vuruşta kredi kazanılır, sırayla odak (+30), can (+10) ve dolu odak verilir. 10 kombodan sonra puanlar ×2, 25'ten sonra ×3, 50'den sonra ×4 olur. Hasar alınca kombo sıfırlanır.
 - **Krediler:** Kredi azdır ve emekle gelir: sıradan Ajan kredi vermez; Koşucu, Silahlı, Kalkanlı ve drone 1, İri ve Nişancı 2, Komutan 15 verir. Dalga temizlemek 2, bina temizlemek 10 + 5 × bina numarası kredi verir. Kombo, gizli oda (8), kasa (20) ve rehine görevi (25) de kredi getirir. Tam bir kampanya yaklaşık 600-800 kredi eder.
 - **Müzik:** Menü, lobi, ofis, çatı ve Komutan için ayrı parçalar vardır. Bullet-Time sırasında müzik yavaşlar ve kalınlaşır.
@@ -120,7 +121,6 @@ Tasarım gerekçeleri için [OYUN_TASARIMI.md](OYUN_TASARIMI.md) dosyasına bak.
 - **Set bonusları:** Aynı türden 3 şey toplayınca koşu boyunca kalıcı bonus açılır. **BOMBACI** (3 cephane/bomba/mayın): +3 bomba kapasitesi, bombalar dolar. **SİLAHŞÖR** (3 farklı silah): +%25 hasar. **HAYATTA KALAN** (3 ilk yardım/tamir kiti): +1 can ve yavaş iyileşme. **ZAMAN BÜKÜCÜ** (3 güç çipi): zaman durdurma 9 saniye, odak ×1.5. İlerleme Otto'nun üstünde "BOMBACI 2/3" gibi görünür; tamamlanan setler HUD'un altında rozet olur.
 - **Lanetli binalar:** Lanetler sabittir ve brifingde yazar: Otopark **KARANLIK** (yalnız Otto'nun çevresi aydınlık), Hastane **İLAÇSIZ** (ilk yardım çıkmaz, can istasyonları çalışır). Lanetli binada kazanılan kredi ×1.5.
 - **Çelik kasa:** Her binada gizli odalardan biri çelik kapılı kasadır; bomba açmaz. Ajanlardan biri **anahtar kart** düşürür (en geç 6. öldürmede). Kartla kapıya yürüyünce kasa açılır: iki güç çipi, güçlü bir silah, cephane, +20 kredi ve +400 puan.
-- **Komutan helikopterle gelir:** Ana binanın çatısındaki helipada bir helikopter iner, Komutan'ı bırakır, birkaç saniye kapı silahıyla ateş eder ve gider. Pervane rüzgârı pistteki herkesi iter. Zaman durdurma helikopteri de dondurur.
 - **Hastane haritası:** Koğuşlar, yataklar, monitörler. Duvarlardaki **can istasyonları** üstüne gelince +30 can verir; her biri 3 kez kullanılır, kullanımlar arasında 20 saniye dolması gerekir. **Sedyeler** kaldırılıp fırlatılabilir.
 - **Telsiz alarmı:** 2. binadan itibaren seni gören bir Ajan bazen telsizle yardım çağırır; başının üstünde telsiz ve dolan bir çubuk çıkar (3 saniye). Çağrı bitmeden onu indirirsen telsiz kesilir (+50 puan). Çağrı tamamlanırsa alarm çalar ve dalganın sıradaki düşmanı hemen gelir, aynı anda bir kişi fazla olur. Alarm yeni düşman eklemez, dalgadakileri öne çeker. Alarmdan sonra 25 saniye yeni çağrı olmaz.
 - **Keskin nişancı:** Yalnızca brifingde yazan dalgalarda (5. binadan itibaren) bir çatıya yerleşir. Seni görünce kırmızı lazerle 2,6 saniye nişan alır, sonra ateş eder (15 hasar). Duvar ya da kat arkasına geçip görüş hattını kesersen nişanı bozulur. Dalga bitmesi için onun da indirilmesi gerekir.
