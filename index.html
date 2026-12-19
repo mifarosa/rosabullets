@@ -2898,19 +2898,13 @@ function setCarryReactions(a) {
 const comboControl = a => (a.kind === 'otto' ? 'combo' : 'stand');
 
 // Grounded stun: loops the hit pose for `loop` cycles, then recovers
+// Stun countdown: replay the hit animation until loop runs out, then recover.
+// A count of 0 or less recovers at once, so a flinch can never repeat forever.
 function hitLoop(a, name) {
-  if (a.loop > 0) {
-    a.loop--;
-    if (a.loop <= 0) {
-      a.goto = a.on_ground ? 'stand' : 'jump_air';
-      a.body_type = 1;
-      a.loop = 0;
-    } else {
-      a.goto = name;
-    }
-  } else {
-    a.goto = name;
-  }
+  if (--a.loop > 0) { a.goto = name; return; }
+  a.loop = 0;
+  a.goto = a.on_ground ? 'stand' : 'jump_air';
+  a.body_type = 1;
 }
 
 const FIST_DAM = ITEM_DEFS.none.dam;
@@ -4746,7 +4740,7 @@ class Game {
         stun = stun * 2 + 4;
         this.particles.sparks(t.xp, t.yp - 24, dir, 8, '#9fe8ff', 130);
       } else if (t.heavyBody && Math.random() < 0.5) return;
-      t.loop = t.heavyBody ? 0 : stun;
+      t.loop = t.heavyBody ? 1 : stun;   // heavy bodies only flinch once
       t.goto = t.on_hit;
     } else if (t.hp <= 0 && t.on_death) {
       t.goto = t.on_death;
