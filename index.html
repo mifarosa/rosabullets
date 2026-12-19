@@ -329,6 +329,9 @@
   body.lefty:not(.portrait) #btnTactic { left: auto; right: calc(env(safe-area-inset-right) + 58px); }
   body.touch:not([data-state="playing"]):not([data-state="tactic"]) #btnTactic { display: none; }
   body[data-state="tactic"] #btnTactic { background: rgba(125, 255, 176, 0.45); animation: blink 0.6s steps(2) infinite; }
+  #errNote { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 64px); transform: translateX(-50%); z-index: 50;
+    max-width: 92vw; padding: 4px 8px; background: rgba(40, 6, 14, 0.92); border: 1px solid #ff4f6e; color: #ffd3dc;
+    font: 11px "Courier New", monospace; pointer-events: none; }
   #dpad {
     position: fixed; left: calc(env(safe-area-inset-left) + 14px); bottom: calc(env(safe-area-inset-bottom) + 14px);
     width: 150px; height: 150px; border-radius: 50%;
@@ -555,6 +558,7 @@
 </div>
 
 <div id="tip" class="off"></div>
+<div id="errNote" class="hidden"></div>
 <div id="hotbar"></div>
 <div id="touch">
   <button id="btnPauseT" class="tbtn" tabindex="-1" aria-label="Pause"><span class="pico"></span></button>
@@ -10928,14 +10932,34 @@ window.addEventListener('resize', layout);
 window.addEventListener('orientationchange', () => setTimeout(layout, 120));
 layout();
 
+// A bad frame must never freeze the game: the error is shown once on screen (so a
+// screenshot tells what broke), kept in storage, and the loop goes on
+const errNote = document.getElementById('errNote'), errSeen = new Set();
+function noteError(e) {
+  const where = game.mapDef ? `${game.state} ${game.mapDef().id} ${game.camp ? game.camp.wave + 1 : '-'}` : game.state;
+  const line = `${(e && e.message) || e} @ ${((e && e.stack) || '').split('\n')[1] || ''}`.replace(/\s+/g, ' ').slice(0, 160);
+  console.error(e);
+  if (errSeen.has(line)) return;
+  errSeen.add(line);
+  try { localStorage.setItem('rosabullets_lasterror', JSON.stringify({ t: Date.now(), where, line })); } catch (x) { /* storage unavailable */ }
+  errNote.textContent = `⚠ ${where} · ${line}`;
+  errNote.classList.remove('hidden');
+  clearTimeout(noteError.t);
+  noteError.t = setTimeout(() => errNote.classList.add('hidden'), 12000);
+}
+window.addEventListener('error', ev => noteError(ev.error || ev.message));
+window.addEventListener('unhandledrejection', ev => noteError(ev.reason));
+
 let last = performance.now();
 function frame(now) {
   const raw = (now - last) / 1000;
   const dt = Math.min(raw, 0.05); // clamp to 50 ms so a stalled tab doesn't fast-forward the fight
   last = now;
-  game.sampleFps(raw);
-  game.update(dt);
-  game.renderer.render(game, dt);
+  try {
+    game.sampleFps(raw);
+    game.update(dt);
+    game.renderer.render(game, dt);
+  } catch (e) { noteError(e); }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
