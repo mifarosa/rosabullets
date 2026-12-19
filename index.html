@@ -4072,32 +4072,34 @@ class TouchControls {
 // =====================================================================
 // Game - fixed-step simulation, collisions, spawning, camera and UI states
 // =====================================================================
+// Agents are Rosacity security: a uniform, a badge and a belt; each kind wears its own gear
+// (gear: cap, band, helmet, visor, beanie, hood, officer; vest and sash are optional)
 const AGENT_SUITS = [
-  { suit: '#3b4240', suitHi: '#4d5552', suitDark: '#2a302e' },
-  { suit: '#2f3437', suitHi: '#41474b', suitDark: '#1f2326' },
-  { suit: '#454a48', suitHi: '#585e5b', suitDark: '#323634' },
+  { suit: '#2d3f5c', suitHi: '#41587d', suitDark: '#1d2a3f' },
+  { suit: '#34465f', suitHi: '#4a5f7e', suitDark: '#222f40' },
+  { suit: '#29394f', suitHi: '#3c516e', suitDark: '#1a2535' },
 ];
-const AGENT_SKINS = [['#d9b391', '#b48d6d'], ['#c99d7a', '#a37b5b'], ['#e3bf9e', '#bf9a79']];
+const AGENT_SKINS = [['#d9b391', '#b48d6d'], ['#c99d7a', '#a37b5b'], ['#e3bf9e', '#bf9a79'], ['#8d5f43', '#6c4631']];
 function agentPalette() {
   const suit = choose(AGENT_SUITS), skin = choose(AGENT_SKINS);
   return {
-    ...suit, pants: suit.suitDark, pantsDark: '#1a1d1f', shoe: '#070707',
-    shirt: '#e9ece8', tie: '#141618', skin: skin[0], skinShade: skin[1],
-    hair: choose(['#2a211b', '#151515', '#3b2e24']), glasses: '#050505', glint: '#ffffff', ear: '#dfe4df',
+    ...suit, pants: suit.suitDark, pantsDark: '#141a24', shoe: '#0b0b0d',
+    trim: '#d9b44a', gear: 'cap', gearCol: '#1a2433', eye: '#1a1214',
+    skin: skin[0], skinShade: skin[1], hair: choose(['#2a211b', '#151515', '#3b2e24']),
     arm: suit.suit, armBack: suit.suitDark,
   };
 }
 
-// Recolour an Agent palette for a variant: suit colours, tie, glasses glint
+// Recolour an Agent palette for a variant: uniform, trim and gear
 function variantPalette(v) {
   const p = agentPalette();
   const suit = (s, hi, dark) => { p.suit = s; p.suitHi = hi; p.suitDark = dark; p.arm = s; p.armBack = dark; p.pants = dark; };
-  if (v === 'runner') { suit('#5d646b', '#7c848b', '#3e4449'); p.tie = CRIMSON; }
-  else if (v === 'gunner') { suit('#2b2230', '#433849', '#19131c'); p.tie = ROSA; p.glint = ROSA; }
-  else if (v === 'shield') { suit('#1d2a3a', '#33465e', '#121b26'); p.tie = '#8fb3d9'; }
-  else if (v === 'brute') { suit('#2e3238', '#454a52', '#1b1e22'); p.tie = '#ffd34d'; p.hair = p.skinShade; }
-  else if (v === 'sniper') { suit('#2f3a2a', '#465640', '#1c2419'); p.tie = '#5cff9d'; p.glint = '#ff4f6e'; }
-  else if (v === 'boss') { suit('#d9dcd6', '#ffffff', '#9ea39c'); p.tie = CRIMSON; p.shirt = '#1b1d1f'; p.glint = ROSA; p.pantsDark = '#7f847e'; }
+  if (v === 'runner') { suit('#6b4f8a', '#8a6cab', '#4a3563'); p.trim = '#ffffff'; p.gear = 'band'; p.gearCol = CRIMSON; }
+  else if (v === 'gunner') { suit('#3a3f2f', '#555c45', '#25291d'); p.vest = '#1e2119'; p.trim = '#b8c27a'; p.gear = 'helmet'; p.gearCol = '#2b2f24'; }
+  else if (v === 'shield') { suit('#1f3349', '#33506e', '#132131'); p.trim = '#8fb3d9'; p.gear = 'visor'; p.gearCol = '#14202e'; }
+  else if (v === 'brute') { suit('#5a3d2b', '#77543d', '#3b281b'); p.vest = '#2a2a2e'; p.trim = '#ffd34d'; p.gear = 'beanie'; p.gearCol = '#2a2a2e'; }
+  else if (v === 'sniper') { suit('#2f3a2a', '#465640', '#1c2419'); p.trim = '#5cff9d'; p.gear = 'hood'; p.gearCol = '#26301f'; p.eye = '#ff4f6e'; }
+  else if (v === 'boss') { suit('#e3e0d6', '#ffffff', '#a8a49a'); p.trim = '#ffd34d'; p.sash = CRIMSON; p.gear = 'officer'; p.gearCol = '#1b1d1f'; p.pantsDark = '#7f847e'; }
   return p;
 }
 
@@ -7999,9 +8001,9 @@ const OTTO_PAL = {
   glasses: '#020202', glint: ROSA, arm: '#101013', armBack: '#08080a',
 };
 const HOSTAGE_PAL = {
-  suit: '#3f6f7a', suitHi: '#5f98a5', suitDark: '#284850', shirt: '#3f6f7a', tie: '#3f6f7a',
+  suit: '#3f6f7a', suitHi: '#5f98a5', suitDark: '#284850', trim: '#e9ece8', gear: 'none', eye: '#1a1214',
   arm: '#3f6f7a', armBack: '#284850', pants: '#3a4d6b', pantsDark: '#2a3850', shoe: '#1a1a1a',
-  skin: '#d6a985', skinShade: '#a97f60', hair: '#5a3a22', glasses: '#d6a985', glint: '#d6a985', ear: '#d6a985',
+  skin: '#d6a985', skinShade: '#a97f60', hair: '#5a3a22',
 };
 const ENEMY_SHOT = { core: '#ffd27a', glow: '255,170,60', hi: '#fff6e0' };
 const UNIT = 1.95;   // world px per figure unit (figures are ~20 units tall)
@@ -8879,13 +8881,53 @@ class Renderer {
     g.fillStyle = pal.coat; g.fillRect(-1.9, -14.2, 1.5, 1.2);
   }
 
+  // Security uniform: shoulders, zip, collar, badge and belt; a vest or a sash on top for some kinds
   agentTorso(g, pal) {
     g.fillStyle = pal.suit; g.fillRect(-3, -13.2, 6, 7.6);
-    g.fillStyle = pal.suitDark; g.fillRect(-3.1, -6.2, 6.2, 0.9);
-    g.fillStyle = pal.shirt; g.fillRect(0.9, -13.2, 1.9, 4.6);
-    g.fillStyle = pal.tie; g.fillRect(1.45, -12.4, 0.85, 4.2); g.fillRect(1.25, -13.2, 1.2, 0.8);
-    g.fillStyle = pal.suitHi; g.fillRect(0.3, -13.2, 0.7, 3.6); g.fillRect(-3, -13.2, 6, 0.6);
-    g.fillStyle = '#0b0b0b'; g.fillRect(1.9, -8.2, 0.45, 0.45); g.fillRect(1.9, -7, 0.45, 0.45);
+    g.fillStyle = pal.suitHi; g.fillRect(-3, -13.2, 6, 0.6); g.fillRect(-0.2, -12.6, 0.5, 6);
+    if (pal.vest) {
+      g.fillStyle = pal.vest; g.fillRect(-2.7, -12.5, 5.4, 4.9);
+      g.fillStyle = pal.suitHi; g.fillRect(-2.7, -12.5, 5.4, 0.4); g.fillRect(-1.6, -10.4, 1.2, 1); g.fillRect(0.6, -10.4, 1.2, 1);
+    }
+    g.fillStyle = pal.trim; g.fillRect(0.6, -13.2, 2.2, 0.7); g.fillRect(1.7, -11.8, 0.9, 1);
+    if (pal.sash) { g.fillStyle = pal.sash; for (let k = 0; k < 12; k++) g.fillRect(-2.7 + k * 0.45, -13 + k * 0.55, 1, 1.1); }
+    g.fillStyle = pal.suitDark; g.fillRect(-3.1, -6.6, 6.2, 0.9);
+    g.fillStyle = pal.trim; g.fillRect(0.9, -6.5, 0.8, 0.7);
+  }
+
+  // What an Agent wears on the head (see variantPalette)
+  agentGear(g, pal) {
+    const c = pal.gearCol;
+    switch (pal.gear) {
+      case 'cap':
+        g.fillStyle = c; g.fillRect(-2.4, -20, 4.8, 1.7); g.fillRect(1.4, -18.6, 2.3, 0.5);
+        g.fillStyle = pal.trim; g.fillRect(0.2, -19.6, 0.8, 0.7);
+        break;
+      case 'band':
+        g.fillStyle = pal.hair; g.fillRect(-2.2, -19.5, 4.6, 1.4);
+        g.fillStyle = c; g.fillRect(-2.3, -18.5, 4.7, 0.6);
+        break;
+      case 'helmet':
+      case 'visor':
+        g.fillStyle = c; g.fillRect(-2.6, -20.3, 5.2, 2.3); g.fillRect(-2.6, -19, 1.3, 2.8);
+        g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(-1.6, -20, 2, 0.4);
+        if (pal.gear === 'visor') { g.fillStyle = 'rgba(150,205,255,0.45)'; g.fillRect(0.3, -18.2, 2.4, 3); g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(1.9, -17.9, 0.4, 1.2); }
+        else { g.fillStyle = '#111'; g.fillRect(-1.2, -16.2, 0.4, 2); }
+        break;
+      case 'beanie':
+        g.fillStyle = c; g.fillRect(-2.4, -20.4, 4.9, 2.2);
+        g.fillStyle = pal.trim; g.fillRect(-2.4, -18.6, 4.9, 0.5);
+        break;
+      case 'hood':
+        g.fillStyle = c; g.fillRect(-2.9, -20.1, 5.3, 2); g.fillRect(-2.9, -19, 1.8, 5.2); g.fillRect(-0.2, -16, 2.6, 1.7);
+        break;
+      case 'officer':
+        g.fillStyle = c; g.fillRect(-2.6, -20.6, 5.4, 1.6); g.fillRect(1.6, -18.7, 2.4, 0.5);
+        g.fillStyle = pal.trim; g.fillRect(-2.4, -19.2, 5, 0.5); g.fillRect(0.4, -20.2, 0.9, 0.8);
+        break;
+      default:
+        g.fillStyle = pal.hair; g.fillRect(-2.2, -19.3, 4.6, 1.2); g.fillRect(-2.2, -19, 1.1, 2.4);
+    }
   }
 
   // Otto's head from the look: hair style, facial hair, glasses
@@ -8959,17 +9001,17 @@ class Renderer {
     g.fillStyle = pal.skinShade; g.fillRect(-0.7, -14.2, 1.8, 1.2);
     g.fillStyle = pal.skin; g.fillRect(-2, -18.6, 4.3, 4.6);
     g.fillStyle = pal.skinShade; g.fillRect(-2, -14.4, 4.3, 0.4); g.fillRect(1.3, -15, 1, 0.3);
-    g.fillStyle = pal.hair;
-    if (isOtto) { g.fillRect(-2.4, -19.6, 4.9, 1.7); g.fillRect(-2.4, -19, 1.6, 3.6); g.fillRect(1.8, -19.2, 0.7, 0.8); }
-    else { g.fillRect(-2.2, -19.3, 4.6, 1.2); g.fillRect(-2.2, -19, 1.1, 2.4); }
     g.fillStyle = pal.skinShade; g.fillRect(-0.7, -16.6, 0.8, 1.3);
+    if (!isOtto) {
+      // Agents show their eyes: a brow and an eye, then the gear
+      g.fillStyle = pal.hair; g.fillRect(1.1, -17.9, 1.3, 0.3);
+      g.fillStyle = pal.eye; g.fillRect(1.5, -17.3, 0.55, 0.65);
+      this.agentGear(g, pal);
+      return;
+    }
+    g.fillStyle = pal.hair; g.fillRect(-2.4, -19.6, 4.9, 1.7); g.fillRect(-2.4, -19, 1.6, 3.6); g.fillRect(1.8, -19.2, 0.7, 0.8);
     g.fillStyle = pal.glasses; g.fillRect(0.1, -17.4, 2.4, 1.05); g.fillRect(-0.7, -17.2, 0.9, 0.35);
     g.fillStyle = pal.glint; g.fillRect(1.7, -17.3, 0.5, 0.35);
-    if (!isOtto) {
-      // Earpiece with coiled wire
-      g.fillStyle = pal.ear; g.fillRect(-0.9, -16.3, 0.55, 0.6);
-      g.fillStyle = '#bfc5bf'; g.fillRect(-1.1, -15.8, 0.3, 1.8); g.fillRect(-1.3, -14.2, 0.4, 0.35);
-    }
   }
 
   drawFigure(g, pose, pal, isOtto) {
