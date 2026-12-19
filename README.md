@@ -7,7 +7,7 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 ## Oynamak için
 `index.html` dosyasını bir tarayıcıda açın.
 
-**Telefonda:** Oyun hem dik hem yatay oynanır. Dikte kontroller ekranın altındaki panele, yatayda oyunun üstüne yerleşir: solda yalnızca ◀ ▶ (yürü), sağda **A** (vur), **▲** (zıpla), **S** (al), bomba (üstünde kalan bomba sayısı yazar) ve **BT** (Bullet-Time). Görüntü ekran oranına uyar, siyah boşluk kalmaz. Yukarı (zıpla / üst kat) ve aşağı (alt kata in) için ekranın boş bir yerinde ya da yön tuşlarının üstünde parmağı yukarı veya aşağı hızlıca kaydırmak yeter. Tarayıcı menüsündeki "Ana ekrana ekle" ile uygulama gibi açılabilir.
+**Telefonda:** Oyun hem dik hem yatay oynanır. Dikte kontroller ekranın altındaki panele, yatayda oyunun üstüne yerleşir: solda yalnızca ◀ ▶ (yürü), sağda **A** (vur), **S** (al), bomba (üstünde kalan bomba sayısı yazar) ve **BT** (Bullet-Time). Görüntü ekran oranına uyar, siyah boşluk kalmaz. Yukarı (zıpla / üst kat) ve aşağı (alt kata in) için ekranın boş bir yerinde ya da yön tuşlarının üstünde parmağı yukarı veya aşağı hızlıca kaydırmak yeter. Tarayıcı menüsündeki "Ana ekrana ekle" ile uygulama gibi açılabilir.
 
 **Menü:** Oyna, Skorlar (en iyi 10 skor, sıra, öldürme, seviye, kombo ve tarih) ve Ayarlar.
 
@@ -57,6 +57,7 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 
 - **Hareket: YÖN PEDİ** yalnızca ◀ ▶. Zıplama ve alt kata inme yukarı/aşağı kaydırma hareketiyledir.
 - **Hareket: JOYSTICK** sol tarafın neresine dokunursan çubuk orada belirir. Yalnızca sağa-sola sürer, kenara itmek koşturur. Yukarı/aşağı yine kaydırma hareketiyledir, böylece yürürken yanlışlıkla zıplanmaz.
+- **Silah önceliği:** Üstünden geçince silah yalnızca daha iyiyse alınır. Her ateşli silah her yakın dövüş silahından üstündür (tabanca varken katana ya da boru alınmaz); kendi grubunda güçlü olan kazanır: Sopa < Çelik boru < Katana, Tabanca < Fazör < Pompalı. Mermi bitince her silah alınır. İstersen S ile elle değiştirebilirsin.
 - **Oto vuruş:** açıkken aynı kattaki yakın Ajana (silahlıyken menzildekine) kendiliğinden vurulur; A tuşu yine çalışır.
 - **Düzen SAĞ / SOL** ve **tuş boyutu** solaklar ve büyük ekranlar içindir.
 

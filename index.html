@@ -344,8 +344,7 @@
     width: 206px; height: 172px; transform: scale(var(--cs)); transform-origin: right bottom;
   }
   #actions .a { right: 0; bottom: 0; width: 84px; height: 84px; font-size: 30px; }
-  #actions .j { right: 92px; bottom: 0; width: 64px; height: 64px; font-size: 22px; }
-  #actions .s { right: 96px; bottom: 74px; width: 54px; height: 54px; font-size: 20px; }
+  #actions .s { right: 92px; bottom: 0; width: 64px; height: 64px; font-size: 22px; }
   #actions .b { right: 158px; bottom: 50px; width: 46px; height: 46px; font-size: 14px;
     border-color: rgba(255, 211, 77, 0.6); background: rgba(255, 211, 77, 0.1); }
   #actions .b small { color: #ffd34d; font-size: 10px; margin-top: 2px; }
@@ -367,8 +366,7 @@
   body.lefty #dpad { left: auto; right: calc(env(safe-area-inset-right) + 14px); transform-origin: right bottom; }
   body.lefty #actions { right: auto; left: calc(env(safe-area-inset-left) + 14px); transform-origin: left bottom; }
   body.lefty #actions .a { right: auto; left: 0; }
-  body.lefty #actions .j { right: auto; left: 92px; }
-  body.lefty #actions .s { right: auto; left: 96px; }
+  body.lefty #actions .s { right: auto; left: 92px; }
   body.lefty #actions .b { right: auto; left: 158px; }
   body.lefty #actions .bt { right: auto; left: 10px; }
   body.lefty:not(.portrait) #btnPauseT { left: auto; right: calc(env(safe-area-inset-right) + 8px); }
@@ -566,7 +564,6 @@
   <div id="stick" class="pad"><div class="sbase"><div class="sknob"></div></div></div>
   <div id="actions" class="pad">
     <div class="tbtn a" data-code="KeyA">A<small data-t="tHit"></small></div>
-    <div class="tbtn j" data-code="KeyD">▲<small data-t="tJump"></small></div>
     <div class="tbtn s" data-code="KeyS">S<small data-t="tGrab"></small></div>
     <div class="tbtn bt" id="btBtn" data-code="Space">BT<small data-t="tSlow"></small></div>
   </div>
@@ -757,21 +754,21 @@ const NO_DAM = { type: 0, hp: 0, tile: 0, xs: 0, ys: 0, range: 35, contact: null
 const ITEM_DEFS = {
   none:    { kind: 'none', name: 'YUMRUK', use: 'punch', combo: 'kick', ammo: 1,
              dam: { type: 1, hp: 2, tile: 1, xs: -1, ys: 0, range: 35, contact: null, sound: 'hitFist' } },
-  staff:   { kind: 'weapon', name: 'SOPA', use: 'sword', combo: 'stab', ammo: 90, hp: 20, swing: 'swish', box: [18, 4],
+  staff:   { kind: 'weapon', rank: 1, name: 'SOPA', use: 'sword', combo: 'stab', ammo: 90, hp: 20, swing: 'swish', box: [18, 4],
              dam: { type: 1, hp: 4, tile: 2, xs: -4, ys: -3.5, range: 50, contact: '_ammo', sound: 'hitFist' } },
-  pistol:  { kind: 'weapon', name: 'TABANCA', use: 'shoot', ammo: 60, hp: 20, shot: 'bullet', box: [12, 6],
+  pistol:  { kind: 'weapon', rank: 10, name: 'TABANCA', use: 'shoot', ammo: 60, hp: 20, shot: 'bullet', box: [12, 6],
              dam: { ...NO_DAM, range: 400 } },
-  sword:   { kind: 'weapon', name: 'KATANA', use: 'sword', combo: 'stab', ammo: 70, hp: 30, swing: 'slice', box: [20, 4],
+  sword:   { kind: 'weapon', rank: 3, name: 'KATANA', use: 'sword', combo: 'stab', ammo: 70, hp: 30, swing: 'slice', box: [20, 4],
              dam: { type: 1, hp: 5, tile: 2, xs: -5, ys: -3.3, range: 44, contact: '_ammo', sound: 'hitSlice' } },
-  phazer:  { kind: 'weapon', name: 'FAZÖR', use: 'shoot', ammo: 30, hp: 25, shot: 'plasma', box: [14, 7],
+  phazer:  { kind: 'weapon', rank: 11, name: 'FAZÖR', use: 'shoot', ammo: 30, hp: 25, shot: 'plasma', box: [14, 7],
              dam: { ...NO_DAM, range: 380 } },
-  shotgun: { kind: 'weapon', name: 'POMPALI', use: 'shotgun', ammo: 20, hp: 22, box: [20, 6],
+  shotgun: { kind: 'weapon', rank: 12, name: 'POMPALI', use: 'shotgun', ammo: 20, hp: 22, box: [20, 6],
              dam: { type: 1, hp: 6, tile: 2, xs: -7, ys: -3.7, range: 80, contact: null, sound: 'hitMagic' } },
   grenade: { kind: 'weapon', name: 'EL BOMBASI', use: 'toss', ammo: 1, hp: 1, box: [7, 7],
              dam: { ...NO_DAM, range: 100 } },
-  steel:   { kind: 'weapon', name: 'ÇELİK BORU', use: 'sword', combo: 'stab', ammo: 20, hp: 25, swing: 'swish', box: [22, 4],
+  steel:   { kind: 'weapon', rank: 2, name: 'ÇELİK BORU', use: 'sword', combo: 'stab', ammo: 20, hp: 25, swing: 'swish', box: [22, 4],
              dam: { type: 1, hp: 5, tile: 2, xs: -4, ys: -3.5, range: 50, contact: '_ammo', sound: 'hitSlice' } },
-  post:    { kind: 'weapon', name: 'LAMBA DİREĞİ', use: 'sword', combo: 'stab', ammo: 15, hp: 15, swing: 'swish', box: [24, 4],
+  post:    { kind: 'weapon', rank: 1, name: 'LAMBA DİREĞİ', use: 'sword', combo: 'stab', ammo: 15, hp: 15, swing: 'swish', box: [24, 4],
              dam: { type: 1, hp: 5, tile: 2, xs: -4, ys: -4.5, range: 50, contact: '_ammo', sound: 'hitFist' } },
   // Carriables: lifted overhead and thrown; heavy bodies crush whoever they fly into
   desk:    { kind: 'carry', name: 'MASA', use: 'throw', hp: 50, friction: 0.8, damBody: 7, range: 95, box: [34, 16], die: 'hitWood' },
@@ -810,6 +807,9 @@ const ITEM_DEFS = {
   hostage: { kind: 'hostage', name: 'REHİNE', hp: 1, box: [14, 24] },
 };
 // Weapon tiers: level-up drops and armed agents pick from this order
+// Pickup priority (rank in ITEM_DEFS): any gun beats any melee weapon,
+// and inside each group the stronger one wins
+const weaponRank = type => (ITEM_DEFS[type] && ITEM_DEFS[type].rank) || 0;
 const WEAPONS = ['none', 'staff', 'pistol', 'sword', 'phazer', 'shotgun', 'grenade', 'steel'];
 const CARRIES = ['desk', 'chair', 'chair2', 'trash', 'plant'];
 
@@ -1161,7 +1161,7 @@ const STRINGS = {
     colRank: '#', colScore: 'SKOR', colKills: 'AJAN', colLevel: 'SVY', colDate: 'TARİH', noScores: 'Henüz skor yok. Hadi oyna!',
     optLang: 'Dil', optSfx: 'Ses efektleri', optMusic: 'Müzik', optQuality: 'Grafik', optControls: 'Tuş boyutu',
     on: 'AÇIK', off: 'KAPALI', qAuto: 'OTO', qHigh: 'YÜKSEK', qLow: 'DÜŞÜK', sizeS: 'K', sizeM: 'O', sizeL: 'B',
-    tHit: 'VUR', tGrab: 'AL', tSlow: 'YAVAŞ', tJump: 'ZIPLA',
+    tHit: 'VUR', tGrab: 'AL', tSlow: 'YAVAŞ',
     scanSupply: '+3 BOMBA', noBombs: 'BOMBA YOK', shieldBroken: 'KALKAN KIRILDI', empHit: 'EMP!', tipBombT: 'Bomba tuşu el bombası atar · sandıklar yeniler', tipBombK: 'F el bombası atar · sandıklar yeniler',
     tipShieldT: 'Kalkanlı Ajan önden korunur: arkadan vur, eşya fırlat ya da bomba at', tipShieldK: 'Kalkanlı Ajan önden korunur: arkadan vur, eşya fırlat ya da bomba at',
     tipDroneT: 'Drone yumruğa yetişmez: silah kullan ya da zıplayıp vur', tipDroneK: 'Drone yumruğa yetişmez: silah kullan ya da zıplayıp vur',
@@ -1231,7 +1231,7 @@ const STRINGS = {
     colRank: '#', colScore: 'SCORE', colKills: 'KILLS', colLevel: 'LVL', colDate: 'DATE', noScores: 'No scores yet. Go play!',
     optLang: 'Language', optSfx: 'Sound effects', optMusic: 'Music', optQuality: 'Graphics', optControls: 'Button size',
     on: 'ON', off: 'OFF', qAuto: 'AUTO', qHigh: 'HIGH', qLow: 'LOW', sizeS: 'S', sizeM: 'M', sizeL: 'L',
-    tHit: 'HIT', tGrab: 'GRAB', tSlow: 'SLOW', tJump: 'JUMP',
+    tHit: 'HIT', tGrab: 'GRAB', tSlow: 'SLOW',
     scanSupply: '+3 BOMBS', noBombs: 'NO BOMBS', shieldBroken: 'SHIELD BROKEN', empHit: 'EMP!', tipBombT: 'The bomb button throws a grenade · crates refill', tipBombK: 'F throws a grenade · crates refill',
     tipShieldT: 'Shield Agents block from the front: hit their back, throw things or bomb them', tipShieldK: 'Shield Agents block from the front: hit their back, throw things or bomb them',
     tipDroneT: 'Fists can\'t reach drones: use a weapon or jump and strike', tipDroneK: 'Fists can\'t reach drones: use a weapon or jump and strike',
@@ -6422,9 +6422,9 @@ Object.assign(Game.prototype, {
       return done(`+1 ${tx('slot_' + slot)}`);
     }
     // Weapons: only when it is clearly what the player wants
-    const cur = p.weapon.type, tier = WEAPONS.indexOf(type), curTier = WEAPONS.indexOf(cur);
+    const cur = p.weapon.type;
     const same = cur === type && p.weapon.ammo < this.maxAmmo(type);
-    const better = cur === 'none' || (tier > curTier && t.ammo > 0) || (p.weapon.ammo <= 0);
+    const better = cur === 'none' || p.weapon.ammo <= 0 || (weaponRank(type) > weaponRank(cur) && t.ammo > 0);
     if (!same && !better) return false;
     p.pendingWeapon = null;
     p.weaponSwitch(t);
