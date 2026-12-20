@@ -1395,12 +1395,15 @@ const OUTFITS = [
 // weapon you like keeps asking for credits, and credits keep asking for play or ads.
 const ARMS = [
   { id: 'none', price: 0, runs: 0 },
-  { id: 'staff', price: 90, runs: 3, ad: true },
-  { id: 'pistol', price: 240, runs: 3, ad: true },
-  { id: 'sword', price: 360, runs: 3, ad: true },
-  { id: 'shotgun', price: 400, runs: 2 },
-  { id: 'phazer', price: 600, runs: 2 },
+  { id: 'staff', price: 150, runs: 3, ad: true },
+  { id: 'pistol', price: 450, runs: 3, ad: true },
+  { id: 'sword', price: 600, runs: 2, ad: true },
+  { id: 'shotgun', price: 900, runs: 2 },
+  { id: 'phazer', price: 1500, runs: 2 },
 ];
+// Priced against what a run pays: a building brings about 45-95 credits, a good
+// four-building run 350-450 (twice that with the double-credits ad). One run with
+// a pistol costs about two buildings, with the phazer a whole good run doubled.
 const RENT_GIFT = 'pistol';   // a first-time player gets one run of it, to feel the difference
 const MASTERY_KILLS = [0, 8, 25, 60, 120, 220];   // kills needed for mastery levels 0..5
 const MASTERY_MAX = 5, EVOLVE_AT = 3;
