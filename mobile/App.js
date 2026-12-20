@@ -83,7 +83,6 @@ export default function App() {
         setSupportMultipleWindows={false}
         allowsBackForwardNavigationGestures={false}
         allowsLinkPreview={false}
-        textInteractionEnabled={false}
         onMessage={onGameMessage}
         // Draw the WebView on the GPU: the canvas game is much smoother on weak Android phones
         androidLayerType="hardware"
