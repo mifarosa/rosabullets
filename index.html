@@ -1361,6 +1361,8 @@ function applyLanguage() {
 // =====================================================================
 const WALLET_KEY = 'rosabullets_wallet';
 const COIN = '◆';
+// Share of every reward that reaches the wallet: shop goals should take about ten runs, not one
+const PAY_RATE = 0.45;
 
 // Each outfit overrides parts of Otto's base palette (see OTTO_PAL)
 const OUTFITS = [
@@ -1401,9 +1403,9 @@ const ARMS = [
   { id: 'shotgun', price: 900, runs: 2 },
   { id: 'phazer', price: 1500, runs: 2 },
 ];
-// Priced against what a run pays: a building brings about 45-95 credits, a good
-// four-building run 350-450 (twice that with the double-credits ad). One run with
-// a pistol costs about two buildings, with the phazer a whole good run doubled.
+// Priced against what a run pays (at PAY_RATE): a building brings about 20-40 credits,
+// a good four-building run 150-200 (twice that with the double-credits ad). One run
+// with a pistol costs about a good run; the heavy ones are goals over several runs.
 const RENT_GIFT = 'pistol';   // a first-time player gets one run of it, to feel the difference
 const MASTERY_KILLS = [0, 8, 25, 60, 120, 220];   // kills needed for mastery levels 0..5
 const MASTERY_MAX = 5, EVOLVE_AT = 3;
@@ -4597,7 +4599,7 @@ class Game {
     this.mapTimer = 0; this.fade = 0;   // rebuild countdown after a collapse
     this.integrity = 1; this.integT = 0; this.repairT = 0; this.collapse = null;
     this.lives = difficulty().lives; this.respawnTimer = 0; this.lifeLostAt = -1;
-    this.runCoins = 0; this.coinFlash = 0; this.boss = null; this.runTime = 0;
+    this.runCoins = 0; this.coinFrac = 0; this.coinFlash = 0; this.boss = null; this.runTime = 0;
     this.sets = this.freshSets(); this.hasKey = false; this.keyKills = 0; this.setRegenT = 0;
     this.rollCurse();
     this.resetOps();
@@ -5223,8 +5225,12 @@ class Game {
   }
 
   // Credits go straight to the wallet so quitting mid-run keeps them
+  // Every source pays through here at PAY_RATE; fractions add up, so small rewards still count
   earn(n, x, y) {
-    n = Math.max(1, Math.round(n * difficulty().coins * (1 + 0.25 * this.patchN('greed')) * this.payK()));
+    const v = n * PAY_RATE * difficulty().coins * (1 + 0.25 * this.patchN('greed')) * this.payK() + (this.coinFrac || 0);
+    n = Math.floor(v);
+    this.coinFrac = v - n;
+    if (n <= 0) return;
     WALLET.coins += n;
     this.runCoins += n;
     this.coinFlash = 1;

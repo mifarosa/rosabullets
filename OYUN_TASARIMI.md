@@ -83,7 +83,7 @@ Kampanya oturup yatay oynanır. Metro modu ise yolda, telefon dik ve tek elde, b
 
 ## 5. Ekonomi
 
-Kredi (◆) kalıcıdır, mağazada harcanır (kıyafet, başlangıç silahı, Otto hızı).
+Kredi (◆) kalıcıdır, mağazada harcanır (kıyafet, kiralık silah, Otto hızı). Her ödül cüzdana %45 oranında (PAY_RATE) geçer, küsurat birikir. Amaç tek oyunda zengin olmak değil, bir mağaza hedefine yaklaşık on oyunda ulaşmaktır; oyun akıcı olduğu için on oyun kısa sürer.
 
 | Kaynak | Kredi |
 |---|---|
@@ -99,7 +99,7 @@ Kredi (◆) kalıcıdır, mağazada harcanır (kıyafet, başlangıç silahı, O
 **Kredinin amacı oyuncuyu oyuna bağlamaktır, zorlamak değil.** Bu yüzden fiyatlar iki katmanlıdır:
 - **Hemen ödül (◆20-50):** Karakterin yüzü, saçı, gözlüğü, üstü, altı. İlk bina ~30-50 kredi getirir, yani oyuncu daha ilk binalarda Otto'yu kendine benzetmeye başlar ve "bir bina daha oynayayım, şunu da alayım" der.
 - **Uzun hedef (◆300-4500):** Manzaralar, kıyafet renkleri ve hız. Bunlar birkaç turluk hedeftir; oyuncunun geri gelme sebebidir.
-- **Kiralık silahlar (sürekli gider):** Başlangıç silahı satın alınmaz, 2-3 ellik paketlerle kiralanır (◆150-1500). Fiyat kazanca göre konur: bir bina ◆45-95, iyi bir 4 binalık oyun ◆350-450 getirir (2 kat kredi reklamıyla iki katı). Tabancayla bir el ~2 binalık kazanç, fazörle bir el iyi bir oyunun iki katlanmış kazancı kadardır. Kalıcı bir silah bir kez alınınca oyunu kolaylaştırıp krediyi anlamsız kılıyordu. Kirada kredi hep bir işe yarar: iyi bir silahla başlamak her seferinde ya kredi ya reklam ister.
+- **Kiralık silahlar (sürekli gider):** Başlangıç silahı satın alınmaz, 2-3 ellik paketlerle kiralanır (◆150-1500). Fiyat kazanca göre konur: bir bina ◆20-40, iyi bir 4 binalık oyun ◆150-200 getirir (2 kat kredi reklamıyla iki katı). Tabancayla bir el aşağı yukarı iyi bir oyunun kazancı kadardır; pompalı ve fazör birkaç oyunluk hedeftir, en kısa yol reklamdır. Kalıcı bir silah bir kez alınınca oyunu kolaylaştırıp krediyi anlamsız kılıyordu. Kirada kredi hep bir işe yarar: iyi bir silahla başlamak her seferinde ya kredi ya reklam ister.
   - *Tadımlık:* Yeni oyuncu bir el tabancayla başlar; yumruğa dönünce farkı hisseder (kayıptan kaçınma).
   - *Doğru anda teklif:* Kiralık silahı biten oyuncuya, kaybettiği anda oyun sonu ekranında "reklam izle, sonraki oyuna tabancayla başla" çıkar. Reklam, oyuncunun zaten istediği bir şeyi verdiği için izlenir.
   - *Ağır silahlar reklamla kiralanmaz:* Pompalı ve fazör yalnızca krediyle kiralanır; bunlar biriktirme hedefidir ve 2 kat kredi reklamını anlamlı kılar.
