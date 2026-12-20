@@ -7,13 +7,13 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 ## Oynamak için
 `index.html` dosyasını bir tarayıcıda açın.
 
-**Telefonda:** Oyun hem dik hem yatay oynanır. Dikte kontroller ekranın altındaki panele, yatayda oyunun üstüne yerleşir: solda yön pedi (◀ ▶ yürü, ▲ zıpla, ▼ alt kata in), sağda **A** (vur), **S** (al), bomba (üstünde kalan bomba sayısı yazar) ve **RT** (Rosa Time). Görüntü ekran oranına uyar, siyah boşluk kalmaz. Tarayıcı menüsündeki "Ana ekrana ekle" ile uygulama gibi açılabilir.
+**Telefonda:** Kampanya yatay, Metro modu dik oynanır; ekran oyuna girerken kendiliğinden döner, menüler iki yönde de açılır. Kampanyada kontroller oyunun üstüne yerleşir: solda yön pedi (◀ ▶ yürü, ▲ zıpla, ▼ alt kata in), sağda **A** (vur), **S** (al), bomba (üstünde kalan bomba sayısı yazar) ve **RT** (Rosa Time). Görüntü ekran oranına uyar, siyah boşluk kalmaz. Tarayıcı menüsündeki "Ana ekrana ekle" ile uygulama gibi açılabilir.
 
 **Menü:** Oyna, Skorlar (en iyi 10 skor, sıra, öldürme, seviye, kombo ve tarih) ve Ayarlar.
 
 **Kayıtlar:** OYNA'ya basınca 4 kayıt slotu açılır. Boş bir slotta YENİ'ye basıp kayda isim verirsin. Koşu her dalga başında, duraklatınca, ana menüye dönünce, uygulama arka plana geçince ve her 15 saniyede bir otomatik kaydedilir. Ana menüdeki **DEVAM ET** en son oynanan kaydı açar. Devam edince binanın brifingi açılır ve kalınan dalga baştan başlar; skor, öldürmeler, canlar, bomba, elindeki silah ve mermisi, kod yamaları korunur. Canlar bitince koşu kapanır ve slotta son skor ile seviye kalır. ✎ ismi değiştirir, ✕ iki dokunuşla siler.
 
-**Ayarlar:** Dil (Türkçe / English), Otto hızı (yavaş / orta / hızlı), ekran yönü (oto / dikey / yatay), düşmana dönme, ipuçları, ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük; düşükte ekran daha az pikselle çizilir, hava efektleri azalır, zayıf Android telefonlar otomatikte doğrudan düşükte başlar), dokunmatik tuş boyutu, kontrol yönü (sağ / sol el) ve titreşim. Ayarlar, skorlar ve krediler cihazda saklanır.
+**Ayarlar:** Dil (Türkçe / English), Otto hızı (yavaş / orta / hızlı), düşmana dönme, ipuçları, ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük; düşükte ekran daha az pikselle çizilir, hava efektleri azalır, zayıf Android telefonlar otomatikte doğrudan düşükte başlar), dokunmatik tuş boyutu, kontrol yönü (sağ / sol el) ve titreşim. Ayarlar, skorlar ve krediler cihazda saklanır.
 
 **Zorluk ayarı yoktur:** Herkes aynı kampanyayı oynar (3 can). Zorluk binadan binaya yavaşça artar; her binanın düşmanları önceden bellidir.
 
@@ -61,6 +61,18 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 - **Silah önceliği:** Üstünden geçince silah yalnızca daha iyiyse alınır. Her ateşli silah her yakın dövüş silahından üstündür (tabanca varken katana ya da boru alınmaz); kendi grubunda güçlü olan kazanır: Sopa < Çelik boru < Katana, Tabanca < Fazör < Pompalı. Mermi bitince her silah alınır. İstersen S ile elle değiştirebilirsin.
 - **Oto vuruş:** açıkken aynı kattaki yakın Ajana (silahlıyken menzildekine) kendiliğinden vurulur; A tuşu yine çalışır.
 - **Düzen SAĞ / SOL** ve **tuş boyutu** solaklar ve büyük ekranlar içindir.
+
+## Metro modu
+
+Ana menüdeki **METRO MODU**, telefon dik tutulup tek elle, yolda oynansın diye yapıldı. Tek bina vardır: Metro İstasyonu. Dalgalar bitmez, her dalga bir öncekinden kalabalık ve serttir; amaç en yüksek skoru yapmaktır.
+
+- **Kontrol (tek başparmak):** Ekranın herhangi bir yerinde sağa ya da sola kaydırınca Otto o yöne yürür ve durmadan yürümeye devam eder; aynı yöne bir daha kaydırınca koşar. Yukarı kaydırmak üst kata zıplatır, aşağı kaydırmak alt kata indirir. Ekrana dokunmak Otto'yu durdurur.
+- **Vuruş otomatiktir:** Menzile giren Ajana Otto kendiliğinden vurur, vur tuşu yoktur.
+- **S (al):** Yerdeki eşyayı kaldırır ya da elindeki silahı yerdekiyle değiştirir. Yanında **RT** (Rosa Time) durur.
+- **Bombalar yanda:** Çanta (bomba, mayın, EMP, şok, zaman durdurma, temizleme) ekranın sağ kenarında dikey sıradır; sol el düzeninde sola geçer.
+- **Dalgalar:** 1. dalgada 5 Ajan vardır, her dalga yaklaşık 1,6 düşman ekler. Koşucu 2., silahlı 3., kalkanlı 4., drone 5., iri 6., nişancı 8. dalgadan itibaren gelir. Her 10. dalgada Komutan da gelir. 9. dalgadan sonra her dalga Ajanların canını %6 artırır.
+- **Ödüller:** Dalga temizlemek 100 × dalga puan ve kredi verir, her 5 dalgada bir can geri gelir. Dalga başlarında ilk yardım, bomba sandığı, silah ve güç eşyaları düşer; her 5 dalgada bir kod yaması seçilir.
+- **Rekor:** Metro skorları kampanya tablosundan ayrı tutulur. En iyi skor ve ulaşılan en yüksek dalga, menüdeki METRO MODU düğmesinde ve oyun sonu kartında görünür.
 
 ## Kampanya
 

@@ -73,6 +73,14 @@ Tur 2'den itibaren telsiz, lazer ve kasa her binada vardır. Lanet ve rehine gö
 - **Bellek:** Aynı anda yalnızca bir bina ve iki yanındaki yol bellektedir. Araba yolda giderken eski bina bırakılır, yenisi kurulur; ekranda o an yalnızca yol görünür. Bina görüntüsü yalnızca bina genişliğinde önbelleğe alınır, yol her karede yalnızca görünen kısmı için çizilir.
 - **İsimler:** Her binanın numarasından sabit bir isim üretilir (aynı numara hep aynı isim). Kayıt, paylaşma ve brifing bu ismi kullanır.
 
+## 4b. Metro modu: dik ekran, tek el, sonsuz dalga
+
+Kampanya oturup yatay oynanır. Metro modu ise yolda, telefon dik ve tek elde, birkaç dakikalık oyunlar içindir. Bu yüzden:
+
+- **Tek bina, tek hedef:** Araba yolculuğu, brifing ve kayıt slotu yoktur. Metro İstasyonu'nda dalgalar bitene kadar değil, Otto düşene kadar gelir. Ölçü yalnızca skordur; en iyisi saklanır ve menüde görünür, oyuncu kendi rekorunu kovalar.
+- **Başparmağa göre kontrol:** Kaydırmak yön verir ve Otto o yönde yürümeye devam eder, dokunmak durdurur. Böylece parmak ekranda tutulmak zorunda kalmaz. Vuruş otomatik olduğu için oyuncunun kararı yalnızca nereye gideceği, neyi alacağı (S) ve ne zaman bomba ya da RT kullanacağıdır.
+- **Zorluk düz artar:** Her dalgada düşman sayısı biraz artar, yeni düşman türleri birer birer katılır, 9. dalgadan sonra can da artar. Her 10. dalgada Komutan gelir, her 5 dalgada bir can geri gelir: uzun koşu hem zorlaşır hem ara ara nefes aldırır.
+
 ## 5. Ekonomi
 
 Kredi (◆) kalıcıdır, mağazada harcanır (kıyafet, başlangıç silahı, Otto hızı).

@@ -135,9 +135,9 @@
     #look h2 { margin: 0; }
   }
   /* Save slots */
-  #btnContinue { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  #btnContinue, #btnMetro { display: flex; flex-direction: column; align-items: center; gap: 2px; }
   #btnContinue.hidden { display: none; }
-  #btnContinue .cname { font-size: 0.55em; opacity: 0.85; letter-spacing: 0; max-width: 70vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #btnContinue .cname, #btnMetro .cname { font-size: 0.55em; opacity: 0.85; letter-spacing: 0; max-width: 70vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #slotList { display: flex; flex-direction: column; gap: 8px; width: min(92vw, 460px); }
   .slot { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #24282a; border: 2px solid #3a3f42; border-radius: 6px; }
   .slot.live { border-color: var(--rosa); }
@@ -330,6 +330,24 @@
   body.lefty:not(.portrait) #btnTactic { left: auto; right: calc(env(safe-area-inset-right) + 58px); }
   body.touch:not([data-state="playing"]):not([data-state="tactic"]) #btnTactic { display: none; }
   body[data-state="tactic"] #btnTactic { background: rgba(125, 255, 176, 0.45); animation: blink 0.6s steps(2) infinite; }
+  /* Metro mode, upright and one-handed: no pad and no hit button (hits are automatic);
+     S grabs or swaps, the bag runs down the side within the thumb's reach */
+  #mmPad { display: none; }
+  body.touch.metro[data-state="playing"] #mmPad { display: block; position: fixed; left: calc(env(safe-area-inset-left) + 14px);
+    bottom: calc(env(safe-area-inset-bottom) + 18px); max-width: 46vw; color: rgba(255, 156, 191, 0.75);
+    font: bold 12px "Courier New", monospace; letter-spacing: 1px; pointer-events: none; }
+  body.metro #dpad, body.metro #actions .a { display: none; }
+  body.metro #actions .s { right: 0; bottom: 0; width: 84px; height: 84px; font-size: 30px; }
+  body.metro #actions .bt { right: 94px; bottom: 6px; }
+  body.metro #hotbar { left: auto; right: calc(env(safe-area-inset-right) + 8px); transform: none; flex-direction: column; }
+  body.touch.metro #hotbar { bottom: calc(var(--panel) + 8px); }
+  body.touch.metro:not(.portrait) #hotbar { bottom: calc(env(safe-area-inset-bottom) + 120px); }
+  body.lefty.metro #hotbar { right: auto; left: calc(env(safe-area-inset-left) + 8px); }
+  body.lefty.metro #actions .s { left: 0; right: auto; }
+  body.lefty.metro #actions .bt { left: 94px; right: auto; }
+  body.lefty.touch.metro[data-state="playing"] #mmPad { left: auto; right: calc(env(safe-area-inset-right) + 14px); text-align: right; }
+  #btnMetro { background: #1d6b4c; border-color: #7dffb0; color: #e6fff1; box-shadow: 0 4px 0 #0f3d2b; }
+  #btnMetro .cname:empty { display: none; }
   #errNote { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 64px); transform: translateX(-50%); z-index: 50;
     max-width: 92vw; padding: 4px 8px; background: rgba(40, 6, 14, 0.92); border: 1px solid #ff4f6e; color: #ffd3dc;
     font: 11px "Courier New", monospace; pointer-events: none; }
@@ -383,6 +401,7 @@
   <canvas id="logo" width="536" height="72"></canvas>
   <button id="btnContinue" class="big hidden"><span data-t="resume"></span><span class="cname"></span></button>
   <button id="btnStart" class="big" data-t="play"></button>
+  <button id="btnMetro" class="big metro"><span data-t="metroMode"></span><span class="cname" id="metroBest"></span></button>
   <div class="row">
     <button id="btnShop" class="mid gold"><span data-t="shop"></span> <span id="menuCoins"></span></button>
     <button id="btnLook" class="mid rosa2" data-t="character"></button>
@@ -411,8 +430,8 @@
   <h2 id="overTitle" data-t="crash"></h2>
   <p id="stWhere" class="where"></p>
   <div class="stats">
-    <span data-t="stStageL"></span><span id="stStage">1</span>
-    <span data-t="stBestL"></span><span id="stBest">1</span>
+    <span id="stStageLbl" data-t="stStageL"></span><span id="stStage">1</span>
+    <span id="stBestLbl" data-t="stBestL"></span><span id="stBest">1</span>
     <span data-t="stScore"></span><span id="stScore">0</span>
     <span data-t="stKills"></span><span id="stKills">0</span>
     <span data-t="stCombo"></span><span id="stCombo">0</span>
@@ -521,8 +540,6 @@
   <div class="opts">
     <span data-t="optLang"></span>
     <div class="seg" data-opt="lang"><button data-v="tr">TR</button><button data-v="en">EN</button></div>
-    <span class="touchonly" data-t="optOrient"></span>
-    <div class="seg touchonly" data-opt="orient"><button data-v="auto" data-t="orAuto"></button><button data-v="portrait" data-t="orPort"></button><button data-v="landscape" data-t="orLand"></button></div>
     <span data-t="optSpeed"></span>
     <div class="seg" data-opt="speed"><button data-v="slow" data-t="spSlow"></button><button data-v="mid" data-t="spMid"></button><button data-v="fast" data-t="spFast"></button></div>
     <span data-t="optAim"></span>
@@ -570,6 +587,7 @@
     <div class="tbtn s" data-code="KeyS">S<small data-t="tGrab"></small></div>
     <div class="tbtn bt" id="btBtn" data-code="Space">RT<small data-t="tSlow"></small></div>
   </div>
+  <div id="mmPad" data-t="mmPad"></div>
 </div>
 <script>
 (() => {
@@ -1127,6 +1145,7 @@ setMapGeometry(MAPS[0]);
 const STRINGS = {
   tr: {
     story0: 'Rosa: Otto, Rosacity\'nin ilk kalesi bu. Komutanın cebinde kök anahtarın bir parçası var. Onu al, arabasıyla çık.', story1: 'Rosa: Köprülerle bağlı üç blok. Ajanlar bloklar arasında koşar, yukarıdan gelene dikkat et.', story2: 'Rosa: Rosacity burada düşünüyor. Lazerler sönükken geç; kasanın anahtarı bir Ajanda.', story3: 'Rosa: Yarım kalmış bir kule. İskelede rehineler var, onları çatıdaki helipada taşı.', story4: 'Rosa: Trenler durmaz. Raylardan uzak dur; peronun üstünde bir nişancı bekliyor.', story5: 'Rosa: Işıkları kestiler. Karanlıkta sadece çevreni görürsün, sesleri takip et.', story6: 'Rosa: Bantlar seni preslerin altına taşır. Rehineleri bantlardan uzak tut.', story7: 'Rosa: Son parça burada. İlaç yok, duvardaki istasyonlara güven. Bunu da al, Rosacity çöker.', storyTour: 'Rosa: Rosacity kendini yedekten kurdu: daha çok Ajan, daha sert. Parçaları yeniden toplamamız gerek.', shards: 'Kök anahtar',
+    metroMode: 'METRO MODU', metroHint: 'Kaydır: yürü / kat değiştir · Dokun: dur', metroWaveL: 'ULAŞILAN DALGA', metroBestL: 'METRO REKORU', mmPad: 'KAYDIR ◀ ▶ ▲ ▼ · DOKUN: DUR',
     stage: 'SEVİYE', wave: 'DALGA', building: 'BİNA', briefGo: 'GEÇ ▸', briefResume: 'Kaldığın yer: Dalga', briefMission: 'Rehine görevi: 3 rehineyi 2 dakikada çatıdaki helipada taşı',
     hzTrain: 'Trenler: sinyal yanınca raydan çekil', hzCar: 'Sokakta trafik: uyarıda kaldırıma çık', hzBelt: 'Bantlar seni taşır', hzPress: 'Presler: inmeden geç',
     hzLift: 'Asansörler: inen kabin ezer', hzBridge: 'Köprüler binaları bağlar', hzStation: 'Can istasyonları: +30 can, 3 kullanım',
@@ -1184,7 +1203,7 @@ const STRINGS = {
     armsHint: 'Seçtiğin silahla başlarsın. Bir silahla indirdiğin her Ajan o silahın ustalığını artırır: daha çok hasar, daha çok cephane, 3. seviyede evrim.',
     optDiff: 'Zorluk', dEasy: 'KOLAY', dNormal: 'NORMAL', dHard: 'ZOR',
     speedAsk: 'AL?', speedPoor: 'YETERSİZ', speedGot: 'Yeni hız açıldı!', optSpeed: 'Otto hızı', spSlow: 'YAVAŞ', spMid: 'ORTA', spFast: 'HIZLI',
-    optAim: 'Düşmana dön', optOrient: 'Ekran yönü', orAuto: 'OTO', orPort: 'DİKEY', orLand: 'YATAY', optHints: 'İpuçları', optHand: 'Kontrol yönü', handR: 'SAĞ', handL: 'SOL', optHaptic: 'Titreşim', optCtrl: 'Hareket', ctrlPad: 'YÖN PEDİ', ctrlSwipe: 'KAYDIRMA', optAuto: 'Oto vuruş',
+    optAim: 'Düşmana dön', optHints: 'İpuçları', optHand: 'Kontrol yönü', handR: 'SAĞ', handL: 'SOL', optHaptic: 'Titreşim', optCtrl: 'Hareket', ctrlPad: 'YÖN PEDİ', ctrlSwipe: 'KAYDIRMA', optAuto: 'Oto vuruş',
     comboX: 'KOMBO', comboFocus: 'ODAK+', comboHeal: 'CAN+10', comboMax: 'ODAK DOLU',
     bossIn: 'KOMUTAN GELDİ!', bossName: 'KOMUTAN', bossDown: 'KOMUTAN DÜŞTÜ!', building: 'BİNA', collapse: 'BİNA ÇÖKÜYOR!', collapseSub: 'Sokağa in ya da tamir kiti bul', escaped: 'KURTULDUN!', crushed: 'ENKAZ ALTINDA KALDIN', collapseStop: 'ÇÖKÜŞ DURDU', repaired: 'BİNA ONARILDI',
     tipMoveS: 'Pedle sağa sola yürü · yukarı kaydır = zıpla · aşağı kaydır = alt kat', tipMoveT: 'Pedle yürü, kenara it = koş · ▲ zıpla · ▼ alt kata in', tipMoveK: '← → yürü · ↑ zıpla · ↓ alt kata in',
@@ -1198,6 +1217,7 @@ const STRINGS = {
   },
   en: {
     story0: 'Rosa: Otto, this is Rosacity\'s first stronghold. The Commander carries a piece of the root key. Take it and leave in his car.', story1: 'Rosa: Three blocks joined by bridges. Agents run between them, watch what comes from above.', story2: 'Rosa: This is where Rosacity thinks. Cross the lasers while they\'re off; an Agent has the vault key.', story3: 'Rosa: A half-built tower. Hostages on the scaffolding, carry them to the roof helipad.', story4: 'Rosa: The trains never stop. Keep off the rails; a sniper waits above the platform.', story5: 'Rosa: They cut the lights. In the dark you only see around you, follow the sounds.', story6: 'Rosa: The belts carry you under the presses. Keep the hostages off the belts.', story7: 'Rosa: The last piece is here. No medkits, trust the wall stations. Take it and Rosacity falls.', storyTour: 'Rosa: Rosacity rebuilt itself from a backup: more Agents, harder ones. We need the pieces again.', shards: 'Root key',
+    metroMode: 'METRO MODE', metroHint: 'Swipe: walk / change floor · Tap: stop', metroWaveL: 'WAVE REACHED', metroBestL: 'METRO BEST', mmPad: 'SWIPE ◀ ▶ ▲ ▼ · TAP: STOP',
     stage: 'LEVEL', wave: 'WAVE', building: 'BUILDING', briefGo: 'SKIP ▸', briefResume: 'Resuming at wave', briefMission: 'Rescue mission: carry 3 hostages to the roof helipad in 2 minutes',
     hzTrain: 'Trains: step off the rails when the signal lights', hzCar: 'Street traffic: get on the pavement at the warning', hzBelt: 'Belts carry you', hzPress: 'Presses: cross before they drop',
     hzLift: 'Lifts: a car coming down crushes', hzBridge: 'Bridges link the blocks', hzStation: 'Heal stations: +30 HP, 3 uses',
@@ -1255,7 +1275,7 @@ const STRINGS = {
     armsHint: 'You start the run with the weapon you pick. Every Agent you take down with a weapon raises its mastery: more damage, more ammo, and it evolves at level 3.',
     optDiff: 'Difficulty', dEasy: 'EASY', dNormal: 'NORMAL', dHard: 'HARD',
     speedAsk: 'BUY?', speedPoor: 'NEED MORE', speedGot: 'New speed unlocked!', optSpeed: 'Otto speed', spSlow: 'SLOW', spMid: 'MEDIUM', spFast: 'FAST',
-    optAim: 'Auto-face', optOrient: 'Screen', orAuto: 'AUTO', orPort: 'PORTRAIT', orLand: 'LANDSCAPE', optHints: 'Tips', optHand: 'Layout', handR: 'RIGHT', handL: 'LEFT', optHaptic: 'Vibration', optCtrl: 'Movement', ctrlPad: 'D-PAD', ctrlSwipe: 'SWIPE', optAuto: 'Auto-hit',
+    optAim: 'Auto-face', optHints: 'Tips', optHand: 'Layout', handR: 'RIGHT', handL: 'LEFT', optHaptic: 'Vibration', optCtrl: 'Movement', ctrlPad: 'D-PAD', ctrlSwipe: 'SWIPE', optAuto: 'Auto-hit',
     comboX: 'COMBO', comboFocus: 'FOCUS+', comboHeal: 'HP+10', comboMax: 'FOCUS FULL',
     bossIn: 'COMMANDER INCOMING!', bossName: 'COMMANDER', bossDown: 'COMMANDER DOWN!', building: 'BUILDING', collapse: 'BUILDING COLLAPSING!', collapseSub: 'Get down to the street or find a repair kit', escaped: 'YOU MADE IT OUT!', crushed: 'CAUGHT IN THE RUBBLE', collapseStop: 'COLLAPSE STOPPED', repaired: 'BUILDING REPAIRED',
     tipMoveS: 'Walk left and right with the pad · swipe up = jump · swipe down = drop a floor', tipMoveT: 'Walk with the pad, push to the rim = run · ▲ jump · ▼ drop a floor', tipMoveK: '← → walk · ↑ jump · ↓ drop a floor',
@@ -1280,7 +1300,7 @@ const SETTINGS = (() => {
   const def = {
     lang: (navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en',
     sfx: '1', music: '1', quality: 'auto', controls: 'm',
-    diff: 'normal', aim: '1', hints: '1', hand: 'r', haptic: '1', speed: 'slow', ctrl: 'pad', autohit: '0', orient: 'auto',
+    diff: 'normal', aim: '1', hints: '1', hand: 'r', haptic: '1', speed: 'slow', ctrl: 'pad', autohit: '0',
   };
   try {
     const s = Object.assign(def, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
@@ -1427,6 +1447,7 @@ const WALLET = (() => {
     if (!SKIES.some(c => c.id === w.sky) || !w.fx.includes('k_' + w.sky)) w.sky = 'night';
     if (!Array.isArray(w.speeds)) w.speeds = ['slow'];
     if (!w.speeds.includes('slow')) w.speeds.push('slow');
+    if (!w.metro || typeof w.metro !== 'object' || typeof w.metro.s !== 'number') w.metro = { s: 0, w: 0 };   // Metro best: score, wave
     return w;
   } catch (e) { return def; }
 })();
@@ -3712,7 +3733,7 @@ function aiPlayer(a) {
   if ((input.isDown('ShiftLeft') || input.isDown('ShiftRight')) && (a.key_left || a.key_right)) a.do_run = true;
   if (input.isDown('KeyA')) a.key_attack = true;
   else if (input.isDown('KeyS')) a.key_pickup = true;
-  else if (SETTINGS.autohit === '1') autoHit(a);
+  else if (SETTINGS.autohit === '1' || game.metroMode) autoHit(a);   // Metro is played with one thumb: hits are always automatic
   // Bomb presses wait a few ticks for Otto to be free to throw
   if (input.consume('KeyF')) a.key_bomb = 8;
 }
@@ -3886,9 +3907,12 @@ class TouchControls {
     this.bindDpad(this.dpad);
     this.swipes = new Map();   // pointerId -> { y0, fired }
     this.bindSwipe(document.getElementById('game'));
+    this.lane = null; this.laneRun = false;   // Metro: the way Otto keeps walking
+    this.flicks = new Map();                  // Metro: pointerId -> { x0, y0, fired }
+    this.bindMetro();
     // Safety net: when no finger is on the screen any more, nothing may stay pressed
-    document.addEventListener('touchend', e => { if (e.touches.length === 0 && this.active.size) this.releaseAll(); }, true);
-    document.addEventListener('touchcancel', e => { if (e.touches.length === 0 && this.active.size) this.releaseAll(); }, true);
+    document.addEventListener('touchend', e => { if (e.touches.length === 0 && this.active.size) this.releaseHeld(); }, true);
+    document.addEventListener('touchcancel', e => { if (e.touches.length === 0 && this.active.size) this.releaseHeld(); }, true);
     window.addEventListener('blur', () => this.releaseAll());
     const pauseBtn = document.getElementById('btnPauseT');
     pauseBtn.addEventListener('pointerdown', e => {
@@ -3967,7 +3991,7 @@ class TouchControls {
   // Swipe method: up and down are swipes on the pad or any free spot of the screen;
   // a swipe up jumps a floor, a swipe down drops one. One per stroke; moving back
   // towards the start arms the next one.
-  swipeStart(e) { if (SETTINGS.ctrl === 'swipe') this.swipes.set(e.pointerId, { y0: e.clientY, fired: false }); }
+  swipeStart(e) { if (SETTINGS.ctrl === 'swipe' && !this.game.metroMode) this.swipes.set(e.pointerId, { y0: e.clientY, fired: false }); }
   swipeMove(e) {
     const s = this.swipes.get(e.pointerId);
     if (!s) return;
@@ -3989,6 +4013,43 @@ class TouchControls {
     el.addEventListener('pointercancel', end);
   }
 
+  // Metro mode, one thumb anywhere on the screen: a sideways flick sets Otto walking
+  // that way and he keeps going (the same flick again makes him run); a flick up or
+  // down changes floor; a tap stops him. Buttons and bag slots keep their own touches.
+  bindMetro() {
+    const own = e => this.game.metroMode && this.game.state === 'playing' && !(e.target.closest && e.target.closest('.tbtn, .hslot'));
+    document.addEventListener('pointerdown', e => {
+      if (!own(e)) return;
+      this.game.audio.init();
+      this.flicks.set(e.pointerId, { x0: e.clientX, y0: e.clientY, fired: false });
+    });
+    document.addEventListener('pointermove', e => {
+      const f = this.flicks.get(e.pointerId);
+      if (!f || f.fired) return;
+      const dx = e.clientX - f.x0, dy = e.clientY - f.y0;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_DY) return;
+      f.fired = true;
+      if (Math.abs(dx) > Math.abs(dy)) this.setLane(dx < 0 ? 'ArrowLeft' : 'ArrowRight');
+      else this.pulse(dy < 0 ? 'ArrowUp' : 'ArrowDown');
+    });
+    const end = e => {
+      const f = this.flicks.get(e.pointerId);
+      if (!f) return;
+      this.flicks.delete(e.pointerId);
+      if (!f.fired && e.type === 'pointerup') this.setLane(null);
+    };
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
+  }
+  setLane(code) {
+    const run = !!code && code === this.lane;
+    if (this.lane) this.input.virtualUp(this.lane);
+    if (this.laneRun) this.input.virtualUp('ShiftLeft');
+    this.lane = code; this.laneRun = run;
+    if (code) this.input.virtualDown(code);
+    if (run) this.input.virtualDown('ShiftLeft');
+  }
+
   // Diff the union of all touches against what is currently held
   sync() {
     const now = new Set();
@@ -3999,12 +4060,18 @@ class TouchControls {
     for (const [dir, el] of Object.entries(this.arrows)) el.classList.toggle('on', now.has(dir));
   }
 
-  releaseAll() {
+  // Every finger is off the buttons: nothing they pressed may stay down (Metro's walk goes on)
+  releaseHeld() {
     this.swipes.clear();
     this.active.clear();
     document.querySelectorAll('#dpad .on').forEach(el => el.classList.remove('on'));
     document.querySelectorAll('#actions .on').forEach(el => el.classList.remove('on'));
     this.sync();
+  }
+  releaseAll() {
+    this.releaseHeld();
+    this.flicks.clear();
+    this.setLane(null);
   }
 
   update() {
@@ -4149,6 +4216,7 @@ class Game {
     return i;
   }
   updateMenuBest() {
+    this.updateMetroBtn();
     this.ui.menuBest.textContent = this.highScore > 0 ? `${tx('best')}: ${tx('stage')} ${WALLET.bestStage | 0} · ${this.highScore}` : '';
     this.ui.menuCoins.textContent = `${COIN} ${WALLET.coins}`;
   }
@@ -4185,7 +4253,6 @@ class Game {
     this.setQuality(r.quality);
     this.audio.sfxOn = SETTINGS.sfx === '1';
     this.audio.musicOn = SETTINGS.music === '1';
-    this.applyOrient();
     document.body.classList.toggle('lefty', SETTINGS.hand === 'l');
     document.body.classList.toggle('swipe', SETTINGS.ctrl === 'swipe');
     document.documentElement.style.setProperty('--cs', { s: '0.82', m: '1', l: '1.22' }[SETTINGS.controls] || '1');
@@ -4242,9 +4309,16 @@ class Game {
     if (opt === 'music' && v === '1') { this.audio.init(); this.audio.startMusic(); }
   }
 
-  // Screen rotation: the app locks it natively; a browser can lock only in fullscreen
-  applyOrient() {
-    const v = SETTINGS.orient || 'auto';
+  // Screen rotation follows the mode: the campaign is played sideways, Metro upright,
+  // menus turn freely. The app locks it natively; a browser can lock only in fullscreen.
+  // Metro has its own control layout and a thinner panel
+  setMetroLayout(on) {
+    const was = !!this.metroMode;
+    this.metroMode = on;
+    document.body.classList.toggle('metro', on);
+    if (was !== on && this.relayout) this.relayout();
+  }
+  lockOrient(v) {
     if (this.lastOrient === v) return;
     this.lastOrient = v;
     if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
@@ -4280,6 +4354,7 @@ class Game {
       fn();
     });
     click('btnStart', () => this.openSub('saves'));
+    click('btnMetro', () => this.startMetro());
     click('btnRetry', () => this.restartRun());
     click('btnResume', () => this.resume());
     click('btnRestart', () => this.restartRun());
@@ -4318,7 +4393,9 @@ class Game {
   }
   show(el, on) { el.classList.toggle('hidden', !on); }
 
-  start(mapIdx = 0) {
+  start(mapIdx = 0, metro = false) {
+    this.setMetroLayout(metro);
+    this.lockOrient(metro ? 'portrait' : 'landscape');
     this.zones = this.loadingRun ? this.loadZones || 0 : 0;   // buildings cleared this run
     if (!this.loadingRun) this.tour = 0;
     this.lapNext = false;
@@ -4331,7 +4408,8 @@ class Game {
     this.reset();
     this.audio.switchNow(this.runTrack());
     this.setUIState('playing');
-    if (!this.loadingRun) this.enterBuilding(0);   // a loaded run enters once its save is applied
+    if (metro) this.enterMetro();
+    else if (!this.loadingRun) this.enterBuilding(0);   // a loaded run enters once its save is applied
   }
   pause() {
     if (this.state !== 'playing') return;
@@ -4351,6 +4429,8 @@ class Game {
     this.autosave();
     this.audio.musicOff = false;
     this.audio.switchNow('menu');
+    this.setMetroLayout(false);
+    this.lockOrient('auto');
     this.reset();
     this.setUIState('menu');
     this.showScreen('menu');
@@ -4361,6 +4441,8 @@ class Game {
   gameOver() {
     this.setUIState('gameover');
     const p = this.player;
+    if (this.metroMode) { this.metroOver(); return; }
+    this.overLabels(tx('stStageL'), tx('stBestL'));
     const isRecord = p.score > this.highScore;
     this.noteBestStage(this.stage + 1);
     this.lastRank = this.recordScore({ s: p.score, k: p.kills, l: this.stage + 1, c: this.bestCombo, d: Date.now() });
@@ -5295,11 +5377,12 @@ class Game {
     this.zones = run.zones = (this.zones || 0) + 1;
     run.boss = false;
     run.hp = Math.max(run.hp, PLAYER_HP);       // a breather between buildings
-    this.mapIdx = this.planNextMap();
+    const metroWave = this.metroMode && this.camp ? Math.max(0, this.camp.wave) : 0;
+    if (!this.metroMode) this.mapIdx = this.planNextMap();   // Metro rebuilds its one station
     this.reset();
     this.applyRun(run);
     this.fade = arriveX === undefined ? 1 : 0;
-    this.enterBuilding(0, arriveX);
+    if (this.metroMode) { this.stage = metroWave; this.enterMetro(metroWave); } else this.enterBuilding(0, arriveX);
     this.saveT = 15;
   }
 
@@ -5600,7 +5683,9 @@ class Game {
     c.x = p.xp - VIEW_W / 2;
     if (py < c.y + y1) c.y = py - y1; else if (py > c.y + y2) c.y = py - y2;
     c.x = clamp(c.x, 0, MAP_W - VIEW_W);
-    c.y = clamp(c.y, 0, MAP_H - VIEW_H);
+    // Metro is tall and upright: nothing under the street is worth the screen
+    const bottom = this.metroMode ? Math.min(MAP_H, STREET_Y + METRO_GROUND) : MAP_H;
+    c.y = clamp(c.y, 0, Math.max(0, bottom - VIEW_H));
   }
 
   // ---------- main update (real time) ----------
@@ -5719,7 +5804,7 @@ class Game {
 
   // ---------- first-run tips: each shows once, when it becomes relevant ----------
   updateTips(dt) {
-    if (SETTINGS.hints !== '1') return;
+    if (SETTINGS.hints !== '1' || this.metroMode) return;   // Metro's flick hint stays in its panel
     if (this.tipTimer > 0) {
       this.tipTimer -= dt;
       if (this.tipTimer <= 0) { this.hideTip(); this.tipGap = 2.5; }
@@ -5932,6 +6017,7 @@ Object.assign(Game.prototype, {
   },
   // Retry from the game-over or pause screen: a fresh run in the same slot
   restartRun() {
+    if (this.metroMode) { this.startMetro(); return; }
     if (this.slot != null && SAVES[this.slot]) this.startInSlot(this.slot, SAVES[this.slot].name, false);
     else this.start(this.mapPick().idx);
   },
@@ -7690,7 +7776,7 @@ Object.assign(Game.prototype, {
     for (let i = rest.length - 1; i > 0; i--) { const j = randInt(0, i); [rest[i], rest[j]] = [rest[j], rest[i]]; }
     c.queue = boss.concat(rest);
     c.total = c.queue.length;
-    c.burst = this.waveCap(b);
+    c.cap = c.burst = this.waveCap(b);
     this.stage = this.stageOf(b, n);
     const t = this.tour | 0;
     this.level = Math.round(b * 1.3 + n * 0.3) + t * TOUR_LEVEL;
@@ -7732,8 +7818,9 @@ Object.assign(Game.prototype, {
   spawnWaveEnemy(k) {
     if (k === 'drone') { this.spawnDrone(); return; }
     if (k === 'sniper') { this.spawnSniper(); return; }
-    if (this.camp.wave === WAVES - 1) { this.spawnAtCar(k); return; }
-    this.toughen(this.spawnSkyAgent(false, k));
+    if (!this.metroMode && this.camp.wave === WAVES - 1) { this.spawnAtCar(k); return; }
+    const a = this.spawnSkyAgent(false, k);
+    if (this.metroMode) this.metroToughen(a); else this.toughen(a);
   },
   // Wave 5: the Commander and his men step out next to his car and guard it; he comes first,
   // so he stands nearest the car with his men in front of him
@@ -7759,17 +7846,17 @@ Object.assign(Game.prototype, {
     if (!c || this.ended || this.mapTimer > 0 || this.collapse) return;
     if (this.car && this.car.mode === 'in') return;   // the clock starts once Otto is out of the car
     if (c.delay > 0) {
-      if ((c.delay -= dt) <= 0) { c.delay = 0; this.startWave(c.next); }
+      if ((c.delay -= dt) <= 0) { c.delay = 0; if (this.metroMode) this.metroWave(c.next); else this.startWave(c.next); }
       return;
     }
     if (c.wave < 0 || c.cleared) return;
-    const alive = this.waveAlive(), cap = this.waveCap(this.building()) + c.extra;
+    const alive = this.waveAlive(), cap = c.cap + c.extra;
     if (c.queue.length && alive < cap && (c.spawnT -= dt) <= 0) {
       this.spawnWaveEnemy(c.queue.shift());
       c.spawnT = c.burst-- > 1 ? BURST_GAP : SPAWN_GAP;
     }
     // count again: the enemy spawned just now must keep the wave open
-    if (!c.queue.length && this.waveAlive() === 0) this.waveCleared();
+    if (!c.queue.length && this.waveAlive() === 0) { if (this.metroMode) this.metroCleared(); else this.waveCleared(); }
   },
 
   waveCleared() {
@@ -7805,9 +7892,18 @@ Object.assign(Game.prototype, {
 
   shareText() {
     const p = this.player, s = (this.stage | 0) + 1;
+    if (this.metroMode) return `RosaBullets · ${this.whereText()} · ${p.score} ${tx('sharePts')}`;
     return `RosaBullets · ${tx('stage')} ${s} · ${this.whereText()} · ${p.score} ${tx('sharePts')}`;
   },
+  // HUD: where the run is
+  stageLabel() { return this.metroMode ? tx('metroMode') : `${tx('stage')} ${this.stage + 1}`; },
+  waveLabel() {
+    const c = this.camp;
+    if (!c || c.wave < 0) return '';
+    return this.metroMode ? `${tx('wave')} ${c.wave + 1}` : `${tx('wave')} ${c.wave + 1}/${WAVES}`;
+  },
   whereText() {
+    if (this.metroMode) return `${tx('metroMode')} · ${this.waveLabel()}`;
     return `${this.tour ? `${tx('tour')} ${this.tour + 1} · ` : ''}${siteName(this.siteNo())} · ${tx('wave')} ${(this.camp ? Math.max(0, this.camp.wave) : 0) + 1}/${WAVES}`;
   },
   shareRun() {
@@ -7819,6 +7915,129 @@ Object.assign(Game.prototype, {
   },
 });
 const NATIVE_BRIDGE = () => !!(window.ReactNativeWebView && window.ReactNativeWebView.postMessage);
+// =====================================================================
+// Metro mode: one building (the Metro Station), endless waves, one hand.
+//  Played upright: flicks move Otto (sideways = keep walking, up/down =
+//  change floor, tap = stop), hits land on their own, S grabs or swaps.
+//  Every wave brings more and tougher Agents; the best score is kept.
+// =====================================================================
+const MM_MAP = 'metro';
+// Enemy kinds and the wave (0-based) each one starts to show up on
+const MM_KINDS = [['runner', 1], ['gunner', 2], ['shield', 3], ['drone', 4], ['brute', 5], ['sniper', 7]];
+const MM_BOSS_EVERY = 10;              // the Commander joins every tenth wave
+const MM_LIFE_EVERY = 5;               // a life back every fifth wave cleared
+const MM_CAP0 = 4, MM_CAP_MAX = 9;     // Agents on their feet at once
+const MM_HP_FROM = 8, MM_HP_STEP = 0.06;   // from this wave on every wave adds HP
+const METRO_GROUND = 36;               // world px of street shown under Otto's feet
+
+// Enemies of wave n, as [kind, count] like a campaign roster line
+function metroSpec(n) {
+  const total = 5 + Math.floor(n * 1.6), out = [];
+  if ((n + 1) % MM_BOSS_EVERY === 0) out.push(['boss', 1]);
+  let left = total;
+  for (const [k, from] of MM_KINDS) {
+    if (n < from) continue;
+    const cap = k === 'sniper' ? 1 : k === 'drone' ? 1 + Math.floor(n / 6) : Infinity;
+    const c = Math.min(cap, 1 + Math.floor((n - from) / 3), Math.max(0, left - 3));
+    if (c > 0) { out.push([k, c]); left -= c; }
+  }
+  out.push(['agent', left]);
+  return out;
+}
+
+Object.assign(Game.prototype, {
+  startMetro() {
+    this.slot = null;            // a Metro run is not kept in a save slot, only its best score
+    this.start(Math.max(0, MAPS.findIndex(m => m.id === MM_MAP)), true);
+  },
+  // Otto starts inside on the ground floor; the first wave comes at once
+  enterMetro(wave = 0) {
+    this.camp = { wave: -1, next: wave, delay: 1.2, queue: [], spawnT: 0, extra: 0, cleared: false };
+    this.showScreen(null);
+    this.setBanner(tx('metroMode'), tx('metroHint'), 2.6);
+  },
+  metroWave(n) {
+    const c = this.camp, p = this.player;
+    c.wave = n; c.cleared = false; c.extra = 0; c.spawnT = 0.4;
+    c.queue = [];
+    for (const [k, cnt] of metroSpec(n)) for (let i = 0; i < cnt; i++) c.queue.push(k);
+    const boss = c.queue.filter(k => k === 'boss'), rest = c.queue.filter(k => k !== 'boss');
+    for (let i = rest.length - 1; i > 0; i--) { const j = randInt(0, i); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+    c.queue = boss.concat(rest);
+    c.total = c.queue.length;
+    c.cap = Math.min(MM_CAP0 + Math.floor(n / 3), MM_CAP_MAX);
+    c.burst = c.cap;
+    this.stage = n;
+    this.level = Math.min(12, Math.round(n * 0.6));
+    this.levelDelay = clamp(74 - n * 3, 20, 74);
+    this.setBanner(`${tx('wave')} ${n + 1}`, specText(metroSpec(n)), 2.4);
+    this.audio.levelUp();
+    if (n > 0) {
+      if (p.hp < 80) this.appearItem('heal');
+      if (n % 2 === 0 && p.bombs < 4) this.appearItem('crate');
+      if (n % 3 === 0) this.appearItem(WEAPONS[Math.min(2 + Math.floor(n / 4), WEAPONS.length - 1)]);
+      if (n % 4 === 0) this.grantPower(n / 4);
+      if (n % 5 === 2) this.patchDelay = 1.4;
+    }
+    if (boss.length) { this.setBanner(tx('bossIn'), specText(metroSpec(n)), 2.6); this.audio.bossIntro(); this.haptic('heavy'); }
+    this.audio.setTrack(boss.length ? 'boss' : this.runTrack());
+  },
+  // Later waves: more HP and harder hits, plain Agents carry guns more often
+  metroToughen(a) {
+    const n = this.camp.wave, k = Math.max(0, n - MM_HP_FROM) * MM_HP_STEP;
+    if (k) { a.hp = a.maxHp = Math.round(a.maxHp * (1 + k)); a.power = (a.power || 1) * (1 + k / 2); }
+    if (a.variant === 'agent' && Math.random() < Math.min(0.6, 0.1 + 0.04 * n)) a.pendingWeapon = WEAPONS[randInt(1, clamp(1 + Math.floor(n / 4), 1, 4))];
+  },
+  metroCleared() {
+    const c = this.camp, p = this.player, n = c.wave;
+    c.cleared = true;
+    p.score += 100 * (n + 1);
+    this.earn(2 + Math.floor(n / 3), p.xp, p.yp - 30);
+    if ((n + 1) % MM_LIFE_EVERY === 0) this.lives = Math.min(MAX_LIVES, this.lives + 1);
+    this.setBanner(tx('waveClear'), `${tx('wave')} ${n + 2}`, WAVE_GAP);
+    c.next = n + 1;
+    c.delay = WAVE_GAP;
+    this.audio.comboUp(2);
+  },
+
+  // ---------- best score ----------
+  metroBest() { return WALLET.metro; },
+  // Returns true when this run beat the kept best
+  noteMetroBest() {
+    const b = WALLET.metro, s = this.player.score, w = this.stage + 1;
+    const rec = s > b.s;
+    if (rec) b.s = s;
+    if (w > b.w) b.w = w;
+    saveWallet();
+    return rec;
+  },
+  // Result card of a Metro run: waves and the kept best instead of campaign levels
+  metroOver() {
+    const p = this.player, rec = this.noteMetroBest(), b = this.metroBest();
+    this.overLabels(tx('metroWaveL'), tx('metroBestL'));
+    document.getElementById('overTitle').textContent = tx('crash');
+    document.getElementById('stWhere').textContent = this.whereText();
+    document.getElementById('stStage').textContent = `${this.stage + 1}`;
+    document.getElementById('stBest').textContent = `${b.s} · ${tx('wave')} ${b.w}`;
+    document.getElementById('stScore').textContent = p.score;
+    document.getElementById('stKills').textContent = p.kills;
+    document.getElementById('stCombo').textContent = this.bestCombo;
+    document.getElementById('stRank').textContent = '-';
+    this.show(this.ui.newRecord, rec);
+    this.ui.runCoins.textContent = `${tx('runCoins')}: +${this.runCoins} ${COIN}   (${WALLET.coins})`;
+    saveWallet();
+    this.showScreen('over');
+    this.updateMenuBest();
+  },
+  overLabels(stage, best) {
+    document.getElementById('stStageLbl').textContent = stage;
+    document.getElementById('stBestLbl').textContent = best;
+  },
+  updateMetroBtn() {
+    const b = this.metroBest();
+    document.getElementById('metroBest').textContent = b.s > 0 ? `${tx('best')}: ${b.s} · ${tx('wave')} ${b.w}` : '';
+  },
+});
 // =====================================================================
 // The car: how Otto gets from one building to the next without a cut
 //  in    the car brings Otto along the left road and drops him at the door
@@ -9890,7 +10109,7 @@ class Renderer {
     if (mL > 0) info = `${'★'.repeat(mL)} ${info}`;
     const full = game.focus >= 100 && !game.bt.active;
     const toNext = game.waveLeft();
-    const waveTxt = game.camp && game.camp.wave >= 0 ? `${tx('wave')} ${game.camp.wave + 1}/${WAVES}` : '';
+    const waveTxt = game.waveLabel();
 
     g.save();
     g.scale(us, us);
@@ -9952,14 +10171,14 @@ class Renderer {
       g.font = F(15); g.fillStyle = '#ffffff';
       g.fillText(`${tx('score')} ${String(p.score).padStart(7, '0')}`, right, rows[0]);
       g.font = F(13); g.fillStyle = '#d8c9cf';
-      g.fillText(`${tx('stage')} ${game.stage + 1}   ${waveTxt}`, right - 170, rows[0]);
+      g.fillText(`${game.stageLabel()}   ${waveTxt}`, right - 170, rows[0]);
       g.fillStyle = '#8f8187'; g.fillText(`${tx('next')}: ${toNext}`, right - 170, rows[1]);
       this.comboOrBest(g, game, right, rows[1], 13);
     } else {
       g.font = F(13); g.fillStyle = '#ffffff';
       g.fillText(`${tx('score')} ${p.score}`, right, rows[0]);
       g.font = F(fs); g.fillStyle = '#d8c9cf';
-      g.fillText(`${tx('stage')} ${game.stage + 1} · ${waveTxt} · ${tx('next')} ${toNext}`, right, rows[1]);
+      g.fillText(`${game.stageLabel()} · ${waveTxt} · ${tx('next')} ${toNext}`, right, rows[1]);
       if (game.combo > 1) this.comboOrBest(g, game, right, rows[2], fs);
       g.textAlign = 'left';
       held(left, rows[2], rows[2]);
@@ -10898,7 +11117,8 @@ function layout() {
   document.body.classList.toggle('portrait', portrait);
   const ps = getComputedStyle(probe);
   const inset = side => parseFloat(ps['padding' + side]) || 0;
-  const panel = portrait ? Math.round(clamp(vh * 0.3, 190, 260) + inset('Bottom')) : 0;
+  // Metro needs only a thumb strip: one button and the flick hint
+  const panel = !portrait ? 0 : Math.round((game.metroMode ? clamp(vh * 0.16, 110, 150) : clamp(vh * 0.3, 190, 260)) + inset('Bottom'));
   document.documentElement.style.setProperty('--panel', panel + 'px');
   const gw = vw, gh = Math.max(120, vh - panel);
   const k = Math.min(gw, gh) / VIEW_SHORT;   // CSS px per world px
