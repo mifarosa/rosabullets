@@ -34,7 +34,7 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 
 **Mağaza:** Oyunda kazanılan krediler (◆) dört sekmede harcanır: Kıyafet, Cephanelik, Renk ve Manzara. Ekran kaydırılmaz: ekrana kaç kart sığıyorsa o kadarı gösterilir, kalanlar ◀ ▶ tuşları, ok tuşları ya da kaydırma hareketiyle gelir. Gerçek parayla satın alma yoktur.
 - **Kıyafet:** Gece Mavisi, Rosa, Kızıl Hata, Terminal, Kar Beyaz, Hayalet, Altın ve renk değiştiren Glitch.
-- **Cephanelik:** Koşuya hangi silahla başlayacağını seçersin: Yumruk (ücretsiz), Sopa 200, Tabanca 450, Katana 800, Pompalı 1200, Fazör 1800. Kartlarda o silahın ustalık yıldızları görünür.
+- **Cephanelik:** Başlangıç silahları satın alınmaz, **kiralanır**. Her paket birkaç el (oyun) sürer; seçili silahla başlayan her yeni oyun bir el yer, el bitince Otto yumrukla başlar. Fiyatlar: Sopa ◆90 / 3 el, Tabanca ◆240 / 3 el, Katana ◆360 / 3 el, Pompalı ◆400 / 2 el, Fazör ◆600 / 2 el. Sopa, Tabanca ve Katana reklamla da 1 el kiralanır. Seçili silahın kartındaki düğme aynı silahtan bir paket daha kiralar. Kaydedilmiş bir oyuna devam etmek el yemez. Yeni oyuncu bir el tabancayla başlar; önceden satın alınmış silahlar 3'er ele çevrildi. Kartlarda kalan el ve ustalık yıldızları görünür.
 - **Manzara:** Binaların arkasındaki manzara. **Gece Şehri** ücretsizdir; diğerleri bir kez alınır: Dağ ◆300, Ova ◆500, Güneşli ◆800, Yağmurlu ◆1200, Karlı ◆1600, Japon Bahçesi ◆2200, Paris ◆2800, Kuzey Işıkları ◆3500, New York ◆4500. Yağmur, kar, çiçek yaprakları ve kuzey ışıkları hareketlidir. Seçilen manzara ana menünün arka planında da görünür. Bellekte yalnızca seçili manzaranın tek bir şeridi tutulur.
 
 ## Klavye kontrolleri
@@ -66,7 +66,8 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 
 Ana menüdeki **METRO MODU**, telefon dik tutulup tek elle, yolda oynansın diye yapıldı. Tek bina vardır: Metro İstasyonu. Dalgalar bitmez, her dalga bir öncekinden kalabalık ve serttir; amaç en yüksek skoru yapmaktır.
 
-- **Kontrol (tek başparmak):** Ekranın herhangi bir yerinde sağa ya da sola kaydırınca Otto o yöne yürür ve durmadan yürümeye devam eder; aynı yöne bir daha kaydırınca koşar. Yukarı kaydırmak üst kata zıplatır, aşağı kaydırmak alt kata indirir. Ekrana dokunmak Otto'yu durdurur.
+- **Tanıtım:** Mod başlamadan önce bir kart, modun yolda tek elle oynamak için olduğunu, haritayı (raylı katlar, tren uyarısı, asansör) ve asıl akışlı oyunun OYNA'daki kampanya olduğunu anlatır.
+- **Kontrol (tek başparmak):** Başparmağını ekranın herhangi bir yerine koyunca orada joystick açılır. Sağa sola sürmek yürütür, kenara kadar itmek koşturur, yukarı zıplatır, aşağı alt kata indirir. Parmağı kaldırınca Otto durur. Tuşların üstünde joystick açılmaz.
 - **Vuruş otomatiktir:** Menzile giren Ajana Otto kendiliğinden vurur, vur tuşu yoktur.
 - **S (al):** Yerdeki eşyayı kaldırır ya da elindeki silahı yerdekiyle değiştirir. Yanında **RT** (Rosa Time) durur.
 - **Bombalar yanda:** Çanta (bomba, mayın, EMP, şok, zaman durdurma, temizleme) ekranın sağ kenarında dikey sıradır; sol el düzeninde sola geçer.
@@ -104,7 +105,7 @@ Tasarım gerekçeleri için [OYUN_TASARIMI.md](OYUN_TASARIMI.md) dosyasına bak.
 - **Seviye:** 8 bina × 5 dalga = turda 40 seviye, turlar sınırsız. Ekranın sağ üstünde SEVİYE, DALGA x/5 ve dalgada KALAN düşman sayısı görünür.
 - **Rosa Time (RT):** Vuruşlar odak barını doldurur. Bar dolunca RT tuşu yanar. Basınca 3 saniye boyunca dünya 0,4 hızda, Otto 0,8 hızda akar: kalabalıktan kaçmak, mermilerden sıyrılmak ve rakipleri tek tek indirmek için kullanılır.
 - **3 can:** HP bitince bir can gider. Otto düştüğü yerde yeniden doğar, yakındaki Ajanları iter ve 2,5 saniye hasar almaz. Her bina temizlendiğinde +1 can (en fazla 5). Vurulunca 0,6 saniye hasar almazsın ve sersemleme kısa sürer: art arda vuruşlarla kilitlenmezsin.
-- **Bomba:** Koşuya 3 bombayla başlarsın (en çok 9). Bomba düz ve uzun atılır, değdiği yerde patlar ve seni yakmaz. Cephane sandıkları +3 bomba verir ve elindeki silahı doldurur.
+- **Bomba:** Koşuya 1 bombayla başlarsın (en çok 9); başlangıçta mayın yoktur. Bomba düz ve uzun atılır, değdiği yerde patlar ve seni yakmaz. Cephane sandıkları +2 bomba verir ve elindeki silahı doldurur. Daha çok bomba için setler, güç paketi reklamı ve sandıklar vardır.
 - **Şok bombası:** Yerden alınıp fırlatılır. Düştüğü yerde 3 saniye boyunca etrafını elektrikler, menzildeki Ajan ve drone'lara sürekli az hasar verir, seni çarpmaz.
 - **Bomba bitince:** Bomban kalmadıysa ve haritada cephane sandığı yoksa 12 saniye içinde yere bir sandık düşer.
 - **EMP:** Yerden alınıp fırlatılır. Hasar vermez ama çevresindeki drone'ları düşürür, kalkanları kırar ve Ajanları sersemletir.
@@ -152,6 +153,7 @@ Reklamlar yalnızca iOS ve Android uygulamasında ve yalnızca oyuncu isterse g�
 - **2 kat kredi:** Oyun sonu ekranında, o koşuda kazanılan krediler bir kez ikiye katlanır.
 - **Güç paketi:** Duraklatma ekranında, her binada bir kez: +2 bomba, 1 zaman durdurma, 1 dalga temizleme.
 - **Ücretsiz kredi:** Mağazada reklam başına ◆40, günde en çok 5 kez.
+- **Silah kirala:** Cephanelikte Sopa, Tabanca ve Katana kartlarında reklam başına 1 el. Kiralık silahı bitmiş oyuncuya oyun sonu ekranında "sonraki oyuna TABANCA ile başla" teklifi çıkar.
 - **Gizlilik:** Ayarlar'da GİZLİLİK düğmesi politika sayfasını açar. Avrupa'da onay gerekiyorsa REKLAM İZİNLERİ düğmesi de görünür. iPhone'da reklamlardan önce App Tracking Transparency izni sorulur.
 
 Gizlilik politikası `docs/privacy.html` dosyasındadır. Yayın adresi: https://mifarosa.github.io/rosabullets/privacy.html. Bu adres, depoda Settings → Pages → Source: *Deploy from a branch*, Branch: `main`, klasör `/docs` seçilince çalışır.

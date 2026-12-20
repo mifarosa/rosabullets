@@ -78,7 +78,7 @@ Tur 2'den itibaren telsiz, lazer ve kasa her binada vardır. Lanet ve rehine gö
 Kampanya oturup yatay oynanır. Metro modu ise yolda, telefon dik ve tek elde, birkaç dakikalık oyunlar içindir. Bu yüzden:
 
 - **Tek bina, tek hedef:** Araba yolculuğu, brifing ve kayıt slotu yoktur. Metro İstasyonu'nda dalgalar bitene kadar değil, Otto düşene kadar gelir. Ölçü yalnızca skordur; en iyisi saklanır ve menüde görünür, oyuncu kendi rekorunu kovalar.
-- **Başparmağa göre kontrol:** Kaydırmak yön verir ve Otto o yönde yürümeye devam eder, dokunmak durdurur. Böylece parmak ekranda tutulmak zorunda kalmaz. Vuruş otomatik olduğu için oyuncunun kararı yalnızca nereye gideceği, neyi alacağı (S) ve ne zaman bomba ya da RT kullanacağıdır.
+- **Başparmağa göre kontrol:** Parmağın değdiği yerde joystick açılır, bırakınca Otto durur. Sabit bir ped aramaya gerek kalmaz, telefon nasıl tutulursa tutulsun başparmak nereye düşerse orası kumandadır. Vuruş otomatik olduğu için oyuncunun kararı yalnızca nereye gideceği, neyi alacağı (S) ve ne zaman bomba ya da RT kullanacağıdır.
 - **Zorluk düz artar:** Her dalgada düşman sayısı biraz artar, yeni düşman türleri birer birer katılır, 9. dalgadan sonra can da artar. Her 10. dalgada Komutan gelir, her 5 dalgada bir can geri gelir: uzun koşu hem zorlaşır hem ara ara nefes aldırır.
 
 ## 5. Ekonomi
@@ -98,7 +98,12 @@ Kredi (◆) kalıcıdır, mağazada harcanır (kıyafet, başlangıç silahı, O
 
 **Kredinin amacı oyuncuyu oyuna bağlamaktır, zorlamak değil.** Bu yüzden fiyatlar iki katmanlıdır:
 - **Hemen ödül (◆20-50):** Karakterin yüzü, saçı, gözlüğü, üstü, altı. İlk bina ~30-50 kredi getirir, yani oyuncu daha ilk binalarda Otto'yu kendine benzetmeye başlar ve "bir bina daha oynayayım, şunu da alayım" der.
-- **Uzun hedef (◆300-4500):** Manzaralar, kıyafet renkleri, hız ve başlangıç silahları. Bunlar birkaç turluk hedeftir; oyuncunun geri gelme sebebidir.
+- **Uzun hedef (◆300-4500):** Manzaralar, kıyafet renkleri ve hız. Bunlar birkaç turluk hedeftir; oyuncunun geri gelme sebebidir.
+- **Kiralık silahlar (sürekli gider):** Başlangıç silahı satın alınmaz, 2-3 ellik paketlerle kiralanır (◆90-600). Kalıcı bir silah bir kez alınınca oyunu kolaylaştırıp krediyi anlamsız kılıyordu. Kirada kredi hep bir işe yarar: iyi bir silahla başlamak her seferinde ya kredi ya reklam ister.
+  - *Tadımlık:* Yeni oyuncu bir el tabancayla başlar; yumruğa dönünce farkı hisseder (kayıptan kaçınma).
+  - *Doğru anda teklif:* Kiralık silahı biten oyuncuya, kaybettiği anda oyun sonu ekranında "reklam izle, sonraki oyuna tabancayla başla" çıkar. Reklam, oyuncunun zaten istediği bir şeyi verdiği için izlenir.
+  - *Ağır silahlar reklamla kiralanmaz:* Pompalı ve fazör yalnızca krediyle kiralanır; bunlar biriktirme hedefidir ve 2 kat kredi reklamını anlamlı kılar.
+- **Zorluk ve reklam:** Koşu 1 bombayla başlar (önceden 3 ve bir mayın), sandıklar +2 bomba verir, Ajanlar biraz daha dayanıklı ve hızlı karar verir. Bomba kıt olunca güç paketi reklamı (+2 bomba) da bir anlam kazanır.
 
 Hedef: ilk tur ~600-800 kredi; sonraki turlarda düşman çoğaldığı için biraz daha fazla. Bu ORTA hızı alır ama HIZLI'yı ve pahalı silahları almaz; onlar ikinci ve üçüncü oyunun hedefidir.
 
