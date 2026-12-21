@@ -190,6 +190,7 @@
   /* High scores */
   #scoreTable { border-collapse: collapse; font-size: clamp(13px, 3vmin, 18px); min-width: min(92vw, 480px);
     background: rgba(20, 22, 24, 0.9); border: 2px solid rgba(255, 79, 139, 0.45); }
+  #scoreTable td.metroRec { text-align: center; color: #9dffc4; font-weight: bold; padding: 6px 10px 10px; }
   #scoreTable th { color: var(--rosa-soft); font-size: 0.8em; letter-spacing: 1px; padding: 8px 10px 4px; text-align: right; }
   #scoreTable td { padding: 4px 10px; text-align: right; color: #e8dce1; }
   #scoreTable th:first-child, #scoreTable td:first-child { text-align: left; color: #8f8187; }
@@ -1217,14 +1218,14 @@ const STRINGS = {
     colRank: '#', colScore: 'SKOR', colKills: 'AJAN', colLevel: 'SVY', colDate: 'TARİH', noScores: 'Henüz skor yok. Hadi oyna!',
     optLang: 'Dil', optSfx: 'Ses efektleri', optMusic: 'Müzik', optQuality: 'Grafik', optControls: 'Tuş boyutu',
     on: 'AÇIK', off: 'KAPALI', qAuto: 'OTO', qHigh: 'YÜKSEK', qLow: 'DÜŞÜK', sizeS: 'K', sizeM: 'O', sizeL: 'B',
-    tHit: 'VUR', tGrab: 'AL', tSlow: 'YAVAŞ',
+    tHit: 'VUR', tGrab: 'AL', tThrow: 'FIRLAT', tSlow: 'YAVAŞ',
     scanSupply: '+3 BOMBA', noBombs: 'BOMBA YOK', shieldBroken: 'KALKAN KIRILDI', empHit: 'EMP!', tipBombT: 'Bomba tuşu el bombası atar · sandıklar yeniler', tipBombK: 'F el bombası atar · sandıklar yeniler',
     tipShieldT: 'Kalkanlı Ajan önden korunur: arkadan vur, eşya fırlat ya da bomba at', tipShieldK: 'Kalkanlı Ajan önden korunur: arkadan vur, eşya fırlat ya da bomba at',
     tipDroneT: 'Drone yumruğa yetişmez: silah kullan ya da zıplayıp vur', tipDroneK: 'Drone yumruğa yetişmez: silah kullan ya da zıplayıp vur',
     tipHostageT: 'Bağlı rehine: S ile ya da vurarak çöz, sana malzeme bırakır', tipHostageK: 'Bağlı rehine: S ile ya da vurarak çöz, sana malzeme bırakır',
     patchTitle: 'KOD YAMASI', patchHint: 'Bu koşu için bir yükseltme seç', hostageFreed: 'REHİNE KURTARILDI', freed: 'KURTARILAN',
     hp: 'CAN', focus: 'ODAK', held: 'ELDE', level: 'SEVİYE', kills: 'AJAN', score: 'SKOR', next: 'KALAN',
-    combo: 'KOMBO', record: 'REKOR', ammo: 'MERMİ', dura: 'DAYANIK', throwIt: 'A: FIRLAT', liftedAgent: 'AJAN',
+    combo: 'KOMBO', record: 'REKOR', ammo: 'MERMİ', dura: 'DAYANIK', throwIt: 'A / S: FIRLAT', liftedAgent: 'AJAN',
     btReady: '▶ YAVAŞLAT', btActive: '◉ ROSA TIME ◉', survive: 'HAYATTA KAL', levelUp: 'SEVİYE',
     scanHeal: 'CAN+15', scanAgent: 'AJAN!', lobby: 'LOBİ', floor: 'KAT', sign: 'ROSACITY A.Ş.', signDc: 'VERİ MERKEZİ', signSite: 'ŞANTİYE', signPlaza: 'ROSACITY PLAZA',
     qMedium: '> ORTA KALİTE <', qLowMsg: '> DÜŞÜK KALİTE <',
@@ -1291,14 +1292,14 @@ const STRINGS = {
     colRank: '#', colScore: 'SCORE', colKills: 'KILLS', colLevel: 'LVL', colDate: 'DATE', noScores: 'No scores yet. Go play!',
     optLang: 'Language', optSfx: 'Sound effects', optMusic: 'Music', optQuality: 'Graphics', optControls: 'Button size',
     on: 'ON', off: 'OFF', qAuto: 'AUTO', qHigh: 'HIGH', qLow: 'LOW', sizeS: 'S', sizeM: 'M', sizeL: 'L',
-    tHit: 'HIT', tGrab: 'GRAB', tSlow: 'SLOW',
+    tHit: 'HIT', tGrab: 'GRAB', tThrow: 'THROW', tSlow: 'SLOW',
     scanSupply: '+3 BOMBS', noBombs: 'NO BOMBS', shieldBroken: 'SHIELD BROKEN', empHit: 'EMP!', tipBombT: 'The bomb button throws a grenade · crates refill', tipBombK: 'F throws a grenade · crates refill',
     tipShieldT: 'Shield Agents block from the front: hit their back, throw things or bomb them', tipShieldK: 'Shield Agents block from the front: hit their back, throw things or bomb them',
     tipDroneT: 'Fists can\'t reach drones: use a weapon or jump and strike', tipDroneK: 'Fists can\'t reach drones: use a weapon or jump and strike',
     tipHostageT: 'Tied-up hostage: free them with S or a hit and they drop supplies', tipHostageK: 'Tied-up hostage: free them with S or a hit and they drop supplies',
     patchTitle: 'CODE PATCH', patchHint: 'Pick one upgrade for this run', hostageFreed: 'HOSTAGE FREED', freed: 'FREED',
     hp: 'HP', focus: 'FOCUS', held: 'HELD', level: 'LEVEL', kills: 'KILLS', score: 'SCORE', next: 'LEFT',
-    combo: 'COMBO', record: 'BEST', ammo: 'AMMO', dura: 'DURAB', throwIt: 'A: THROW', liftedAgent: 'AGENT',
+    combo: 'COMBO', record: 'BEST', ammo: 'AMMO', dura: 'DURAB', throwIt: 'A / S: THROW', liftedAgent: 'AGENT',
     btReady: '▶ SLOW-MO', btActive: '◉ ROSA TIME ◉', survive: 'SURVIVE', levelUp: 'LEVEL',
     scanHeal: 'HP+15', scanAgent: 'AGENT!', lobby: 'LOBBY', floor: 'FLOOR', sign: 'ROSACITY INC.', signDc: 'DATA CENTER', signSite: 'SITE OFFICE', signPlaza: 'ROSACITY PLAZA',
     qMedium: '> MEDIUM QUALITY <', qLowMsg: '> LOW QUALITY <',
@@ -3809,7 +3810,10 @@ function aiPlayer(a) {
   }
   if ((input.isDown('ShiftLeft') || input.isDown('ShiftRight')) && (a.key_left || a.key_right)) a.do_run = true;
   if (input.isDown('KeyA')) a.key_attack = true;
-  else if (input.isDown('KeyS')) a.key_pickup = true;
+  else if (input.isDown('KeyS')) {
+    // With something lifted, S throws it: Metro has no hit button
+    if (ITEM_DEFS[a.weapon.type].kind === 'carry') a.key_attack = true; else a.key_pickup = true;
+  }
   else if (SETTINGS.autohit === '1' || game.metroMode) autoHit(a);   // Metro is played with one thumb: hits are always automatic
   // Bomb presses wait a few ticks for Otto to be free to throw
   if (input.consume('KeyF')) a.key_bomb = 8;
@@ -3979,6 +3983,8 @@ class TouchControls {
     this.held = new Set();
     this.dpad = document.getElementById('dpad');
     this.btBtn = document.getElementById('btBtn');
+    this.grabLbl = document.querySelector('#actions .s small');
+    this.carrying = false;
     this.arrows = {};
     this.dpad.querySelectorAll('[data-dir]').forEach(el => { this.arrows[el.dataset.dir] = el; });
     document.querySelectorAll('#actions [data-code]').forEach(el => this.bindButton(el, el.dataset.code));
@@ -4159,6 +4165,12 @@ class TouchControls {
   update() {
     const g = this.game;
     this.btBtn.classList.toggle('ready', g.focus >= 100 && !g.bt.active && g.state === 'playing');
+    // S says what it will do now: grab, or throw what Otto is holding
+    const carrying = !!g.player && ITEM_DEFS[g.player.weapon.type].kind === 'carry';
+    if (carrying !== this.carrying) {
+      this.carrying = carrying;
+      this.grabLbl.textContent = tx(carrying ? 'tThrow' : 'tGrab');
+    }
   }
 }
 
@@ -4306,6 +4318,11 @@ class Game {
   renderScores() {
     const tb = this.ui.scoreTable;
     tb.textContent = '';
+    const mb = WALLET.metro;
+    if (mb.s > 0) {   // the Metro record sits above the campaign table
+      const tr = tb.insertRow(), td = tr.insertCell();
+      td.colSpan = 5; td.className = 'metroRec'; td.textContent = `${tx('metroMode')}: ${mb.s} · ${tx('wave')} ${mb.w}`;
+    }
     if (!this.scores.length) {
       const tr = tb.insertRow(), td = tr.insertCell();
       td.colSpan = 5; td.className = 'empty'; td.textContent = tx('noScores');
@@ -4498,6 +4515,7 @@ class Game {
   }
   pause() {
     if (this.state !== 'playing') return;
+    if (this.metroMode) this.noteMetroBest();
     this.setUIState('paused');
     this.audio.musicOff = true;
     this.showScreen('pause');
@@ -4511,6 +4529,7 @@ class Game {
     this.input.clearPressed();
   }
   toMenu() {
+    if (this.metroMode) this.noteMetroBest();   // leaving mid-run keeps the record
     this.autosave();
     this.audio.musicOff = false;
     this.audio.switchNow('menu');
@@ -8002,7 +8021,7 @@ Object.assign(Game.prototype, {
     return `RosaBullets · ${tx('stage')} ${s} · ${this.whereText()} · ${p.score} ${tx('sharePts')}`;
   },
   // HUD: where the run is
-  stageLabel() { return this.metroMode ? tx('metroMode') : `${tx('stage')} ${this.stage + 1}`; },
+  stageLabel() { return this.metroMode ? `${tx('metroMode')} · ${tx('record')} ${Math.max(WALLET.metro.s, this.player.score)}` : `${tx('stage')} ${this.stage + 1}`; },
   waveLabel() {
     const c = this.camp;
     if (!c || c.wave < 0) return '';
@@ -8060,6 +8079,7 @@ Object.assign(Game.prototype, {
   },
   startMetro() {
     this.slot = null;            // a Metro run is not kept in a save slot, only its best score
+    this.metroStartBest = { ...WALLET.metro };
     this.start(Math.max(0, MAPS.findIndex(m => m.id === MM_MAP)), true);
   },
   // Otto starts inside on the ground floor; the first wave comes at once
@@ -8103,6 +8123,7 @@ Object.assign(Game.prototype, {
   metroCleared() {
     const c = this.camp, p = this.player, n = c.wave;
     c.cleared = true;
+    this.noteMetroBest();
     p.score += 100 * (n + 1);
     this.earn(2 + Math.floor(n / 3), p.xp, p.yp - 30);
     if ((n + 1) % MM_LIFE_EVERY === 0) this.lives = Math.min(MAX_LIVES, this.lives + 1);
@@ -8114,14 +8135,14 @@ Object.assign(Game.prototype, {
 
   // ---------- best score ----------
   metroBest() { return WALLET.metro; },
-  // Returns true when this run beat the kept best
+  // Keeps the best so far (also when a run is left half-way); true when this run beat the
+  // best it started with
   noteMetroBest() {
     const b = WALLET.metro, s = this.player.score, w = this.stage + 1;
-    const rec = s > b.s;
-    if (rec) b.s = s;
+    if (s > b.s) b.s = s;
     if (w > b.w) b.w = w;
     saveWallet();
-    return rec;
+    return b.s > this.metroStartBest.s && s >= b.s;
   },
   // Result card of a Metro run: waves and the kept best instead of campaign levels
   metroOver() {

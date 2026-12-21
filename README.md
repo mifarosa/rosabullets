@@ -69,11 +69,11 @@ Ana menüdeki **METRO MODU**, telefon dik tutulup tek elle, yolda oynansın diye
 - **Tanıtım:** Mod başlamadan önce bir kart, modun yolda tek elle oynamak için olduğunu, haritayı (raylı katlar, tren uyarısı, asansör) ve asıl akışlı oyunun OYNA'daki kampanya olduğunu anlatır.
 - **Kontrol (tek başparmak):** Başparmağını ekranın herhangi bir yerine koyunca orada joystick açılır. Sağa sola sürmek yürütür, kenara kadar itmek koşturur, yukarı zıplatır, aşağı alt kata indirir. Parmağı kaldırınca Otto durur. Tuşların üstünde joystick açılmaz.
 - **Vuruş otomatiktir:** Menzile giren Ajana Otto kendiliğinden vurur, vur tuşu yoktur.
-- **S (al):** Yerdeki eşyayı kaldırır ya da elindeki silahı yerdekiyle değiştirir. Yanında **RT** (Rosa Time) durur.
+- **S (al / fırlat):** Yerdeki eşyayı kaldırır ya da elindeki silahı yerdekiyle değiştirir. Otto bir şey kaldırmışsa (masa, sandalye, Ajan) düğmenin yazısı FIRLAT olur ve S onu fırlatır. Yanında **RT** (Rosa Time) durur.
 - **Bombalar yanda:** Çanta (bomba, mayın, EMP, şok, zaman durdurma, temizleme) ekranın sağ kenarında dikey sıradır; sol el düzeninde sola geçer.
 - **Dalgalar:** 1. dalgada 5 Ajan vardır, her dalga yaklaşık 1,6 düşman ekler. Koşucu 2., silahlı 3., kalkanlı 4., drone 5., iri 6., nişancı 8. dalgadan itibaren gelir. Her 10. dalgada Komutan da gelir. 9. dalgadan sonra her dalga Ajanların canını %6 artırır.
 - **Ödüller:** Dalga temizlemek 100 × dalga puan ve kredi verir, her 5 dalgada bir can geri gelir. Dalga başlarında ilk yardım, bomba sandığı, silah ve güç eşyaları düşer; her 5 dalgada bir kod yaması seçilir.
-- **Rekor:** Metro skorları kampanya tablosundan ayrı tutulur. En iyi skor ve ulaşılan en yüksek dalga, menüdeki METRO MODU düğmesinde ve oyun sonu kartında görünür.
+- **Rekor:** Metro skorları kampanya tablosundan ayrı tutulur. Rekor oyun içinde üst köşede, menüdeki METRO MODU düğmesinde, tanıtım kartında ve SKORLAR ekranının tepesinde görünür. Oyun bitmeden menüye dönsen ya da duraklatsan da o ana kadarki skor kaydedilir. En iyi skor ve ulaşılan en yüksek dalga, menüdeki METRO MODU düğmesinde ve oyun sonu kartında görünür.
 
 ## Kampanya
 
