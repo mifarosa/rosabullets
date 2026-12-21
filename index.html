@@ -712,6 +712,7 @@ const TILE_HEAL_DELAY = 100;
 const BODY_W = 14, BODY_H = 38;
 const BODY_HIT_XS = 9, BODY_HIT_YS = 7;
 const PLAYER_HP = 100;
+const ENEMY_DMG = 1.7;   // what Agents' hits are multiplied by against Otto: positioning and HP management matter
 // Lives: Otto comes back where he fell, shielded for a moment
 const PLAYER_LIVES = 3, MAX_LIVES = 5;
 const RESPAWN_DELAY = 2.2, SHIELD_TIME = 2.5;
@@ -765,7 +766,7 @@ const VARIANTS = {
   boss: { hp: 0, spd: 0.95, power: 1.6, delay: 0.45, coins: 15, score: 500, heavy: true, scale: 1.3 },
 };
 const BOMB_START = 1, BOMB_MAX = 9, SUPPLY_BOMBS = 2;   // one bomb to start: more come from crates, sets and ads
-const HIT_GRACE = 0.45, PLAYER_STUN_MAX = 6;   // Otto: brief invulnerability after a hit, short stuns
+const HIT_GRACE = 0.35, PLAYER_STUN_MAX = 6;   // Otto: brief invulnerability after a hit, short stuns
 // Otto's walking / running speed by setting (fast = the original feel)
 const SPEED_K = { slow: 0.7, mid: 0.85, fast: 1 };   // hand grenades on the bomb button
 // Building integrity: below COLLAPSE_AT the building comes down and Otto must reach the street
@@ -5199,7 +5200,7 @@ class Game {
     if (base <= 0) return base;
     const src = a.spawner && a.spawner !== a ? a.spawner : a;
     let d = base * (src.power || 1);
-    if (t === this.player && src !== t) d *= difficulty().dmg;
+    if (t === this.player && src !== t) d *= ENEMY_DMG * difficulty().dmg;
     if (src === this.player && t !== src) d *= (masteryDamageK(this.attackWeapon(a)) + 0.15 * this.patchN('power')) * (this.setDone('gunner') ? 1.25 : 1);
     return Math.max(1, Math.round(d));
   }
@@ -7785,7 +7786,7 @@ const ROSTER = [
   ['A4 G2 S2', 'R3 B2 N1 D1', 'A4 G2 S2 D1', 'B3 G3 S2', 'K G2 B1'],
 ];
 const ROSTER_KIND = { A: 'agent', R: 'runner', G: 'gunner', S: 'shield', B: 'brute', D: 'drone', N: 'sniper', K: 'boss' };
-const WAVE_CAP = [4, 4, 4, 4, 5, 5, 5, 5];          // Agents on their feet at once, per building
+const WAVE_CAP = [5, 5, 5, 5, 6, 6, 6, 6];          // Agents on their feet at once, per building
 const CAMP_CURSE = { 5: 'dark', 7: 'nomeds' };       // fixed, announced on the briefing
 const CAMP_MISSION = { 3: 2, 6: 1, 7: 2 };           // building -> wave the rescue mission starts on
 const WAVE_GAP = 3, SPAWN_GAP = 1.1, BURST_GAP = 0.3;   // a wave opens with a group, then one by one
@@ -7891,7 +7892,7 @@ Object.assign(Game.prototype, {
     this.audio.levelUp();
     // Supplies at the start of each wave, all fixed
     if (n > 0) {
-      if (p.hp < 80) this.appearItem('heal');
+      if (p.hp < 45 || (n % 2 === 1 && p.hp < 70)) this.appearItem('heal');   // first aid is scarce: spend HP wisely
       if (p.bombs < 4) this.appearItem('crate');
       if (n === 1 || n === 3) this.appearItem(WEAPONS[Math.min(2 + b, WEAPONS.length - 1)]);
       if (n === 1 && CAMP_MISSION[b] === undefined) this.appearItem('hostage');
@@ -11213,7 +11214,7 @@ const wrap = document.getElementById('wrap');
 const game = new Game(canvas);
 window.__rosabullets = game; // handy for debugging in the console
 // Wallet and look data for tests
-game.dev = { WALLET, SKIES, HOSTAGE_PAL, LOOK_PARTS, LOOK_DEFAULT, outfitPalette, outfitById, FLOOR_Y, geo: () => ({ IN_L, IN_R, MAP_W, VIEW_W, VIEW_H, STREET_Y }) };
+game.dev = { SETTINGS, WALLET, SKIES, HOSTAGE_PAL, LOOK_PARTS, LOOK_DEFAULT, outfitPalette, outfitById, FLOOR_Y, geo: () => ({ IN_L, IN_R, MAP_W, VIEW_W, VIEW_H, STREET_Y }) };
 // World geometry for tests: getters, since it changes with the map
 game.K = { FLOOR_Y, GRID, slabRow,
   get IN_L() { return IN_L; }, get IN_R() { return IN_R; }, get BL() { return BL; }, get BR() { return BR; },

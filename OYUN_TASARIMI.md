@@ -103,6 +103,7 @@ Kredi (◆) kalıcıdır, mağazada harcanır (kıyafet, kiralık silah, Otto h�
   - *Tadımlık:* Yeni oyuncu bir el tabancayla başlar; yumruğa dönünce farkı hisseder (kayıptan kaçınma).
   - *Doğru anda teklif:* Kiralık silahı biten oyuncuya, kaybettiği anda oyun sonu ekranında "reklam izle, sonraki oyuna tabancayla başla" çıkar. Reklam, oyuncunun zaten istediği bir şeyi verdiği için izlenir.
   - *Ağır silahlar reklamla kiralanmaz:* Pompalı ve fazör yalnızca krediyle kiralanır; bunlar biriktirme hedefidir ve 2 kat kredi reklamını anlamlı kılar.
+- **Teknik oyun:** Ajan yumruğu 2 hasar verirken Otto'nun 100 canı vardı: yaklaşık 50 vuruş, yani kalabalığın içine dalmak cezasızdı. Ajan hasarı artık 1,7 kat (`ENEMY_DMG`), vurulma sonrası dokunulmazlık 0,35 sn, aynı anda sahadaki Ajan 1 fazla ve ilk yardım kıt (yalnızca can 45'in altındaysa ya da tek numaralı dalgada 70'in altındaysa düşer). Güç sıralaması doğru: kalabalığı bombayla ya da Rosa Time ile böl, silahını koru, hasar almadan vurmak için mesafeyi kullan. Ölçüm: yalnızca yürüyüp vuran bir bot artık 1. binada can kaybediyor, önceden geçiyordu.
 - **Zorluk ve reklam:** Koşu 1 bombayla başlar (önceden 3 ve bir mayın), sandıklar +2 bomba verir, Ajanlar biraz daha dayanıklı ve hızlı karar verir. Bomba kıt olunca güç paketi reklamı (+2 bomba) da bir anlam kazanır.
 
 Hedef: ilk tur ~600-800 kredi; sonraki turlarda düşman çoğaldığı için biraz daha fazla. Bu ORTA hızı alır ama HIZLI'yı ve pahalı silahları almaz; onlar ikinci ve üçüncü oyunun hedefidir.

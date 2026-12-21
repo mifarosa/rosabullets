@@ -104,7 +104,7 @@ Tasarım gerekçeleri için [OYUN_TASARIMI.md](OYUN_TASARIMI.md) dosyasına bak.
 - **Müzik:** Menü, lobi, ofis, çatı ve Komutan için ayrı parçalar vardır. Rosa Time sırasında müzik yavaşlar ve kalınlaşır.
 - **Seviye:** 8 bina × 5 dalga = turda 40 seviye, turlar sınırsız. Ekranın sağ üstünde SEVİYE, DALGA x/5 ve dalgada KALAN düşman sayısı görünür.
 - **Rosa Time (RT):** Vuruşlar odak barını doldurur. Bar dolunca RT tuşu yanar. Basınca 3 saniye boyunca dünya 0,4 hızda, Otto 0,8 hızda akar: kalabalıktan kaçmak, mermilerden sıyrılmak ve rakipleri tek tek indirmek için kullanılır.
-- **3 can:** HP bitince bir can gider. Otto düştüğü yerde yeniden doğar, yakındaki Ajanları iter ve 2,5 saniye hasar almaz. Her bina temizlendiğinde +1 can (en fazla 5). Vurulunca 0,6 saniye hasar almazsın ve sersemleme kısa sürer: art arda vuruşlarla kilitlenmezsin.
+- **3 can:** HP bitince bir can gider. Otto düştüğü yerde yeniden doğar, yakındaki Ajanları iter ve 2,5 saniye hasar almaz. Her bina temizlendiğinde +1 can (en fazla 5). Vurulunca 0,35 saniye hasar almazsın ve sersemleme kısa sürer: art arda vuruşlarla kilitlenmezsin.
 - **Bomba:** Koşuya 1 bombayla başlarsın (en çok 9); başlangıçta mayın yoktur. Bomba düz ve uzun atılır, değdiği yerde patlar ve seni yakmaz. Cephane sandıkları +2 bomba verir ve elindeki silahı doldurur. Daha çok bomba için setler, güç paketi reklamı ve sandıklar vardır.
 - **Şok bombası:** Yerden alınıp fırlatılır. Düştüğü yerde 3 saniye boyunca etrafını elektrikler, menzildeki Ajan ve drone'lara sürekli az hasar verir, seni çarpmaz.
 - **Bomba bitince:** Bomban kalmadıysa ve haritada cephane sandığı yoksa 12 saniye içinde yere bir sandık düşer.
