@@ -9,7 +9,7 @@ Soru: Oyun tasarımı kaynaklarından RosaBullets'a ne alabiliriz, RAM'i şişir
 Oyunun içeriği bol, eksik olan **okunabilirlik ve doruk anları**. Yeni düşman ya da silah eklemekten önce şu üçü yapılmalı:
 
 1. **Saldırı uyarısı ve saldırı sırası:** oyuncu darbeyi önceden görsün, aynı anda en çok 2 Ajan vursun.
-2. **Komutan'a evreler:** şu an sıradan bir Ajan gibi düşünüyor, yalnızca canı fazla.
+2. **Komutan'a evreler (yapıldı):** sıradan bir Ajan gibi düşünüyordu, yalnızca canı fazlaydı.
 3. **Metro dalgalarına tempo:** şu an düz çıkıyor, nefes ve doruk yok.
 
 Üçü de yalnızca kural değişikliğidir. Yeni resim, ses dosyası ya da kalıcı bellek istemez.
@@ -19,7 +19,7 @@ Oyunun içeriği bol, eksik olan **okunabilirlik ve doruk anları**. Yeni düşm
 | # | Ne yapılır | Oyunda bugün | Neden | RAM | İş |
 |---|---|---|---|---|---|
 | 1 | Ajan vurmadan önce kısa süre parlar ve silahını geri çeker. Aynı anda en çok 2 Ajan saldırır, diğerleri çevreler | Menzile giren her Ajan rastgele vurur; sınır yok. Yalnızca keskin nişancının uyarısı var | Kaynaklar adaleti uyarıya, ani hasar patlamasını sınırsız saldırıya bağlıyor | Yok | Orta |
-| 2 | Komutan üç evreli: kılıç, hücum, destek çağırma. Her evre önceki hareketi geliştirir | Komutan diğer Ajanlarla aynı yapay zekayı kullanıyor | Can artırmak dövüşü yalnızca uzatır, yeni hareket zorlaştırır | Yok | Orta |
+| 2 | **Yapıldı.** Komutan üç evreli: kılıç, hücum, destek çağırma. Her evre önceki hareketi geliştirir | Komutan diğer Ajanlarla aynı yapay zekayı kullanıyordu | Can artırmak dövüşü yalnızca uzatır, yeni hareket zorlaştırır | Yok | Orta |
 | 3 | Metro'da 5'li tempo: ısınma, karışık, kalabalık, zor, nefes. Bazı dalgaların tek bir teması olur | Ajan sayısı her dalgada düzenli artıyor, 10 dalgada bir Komutan geliyor | Hep aynı artış tahmin edilir ve yorucu olur | Yok | Küçük |
 | 4 | Vuruş ve zıplama basışı kısa süre hatırlanır (yaklaşık 0,12 sn) | Yalnızca bomba tuşu hatırlanıyor; hareket sırasında basılan kısa dokunuş kaybolabilir | Dokunmatikte erken basış çok olur, kaybolan basış "tuş çalışmıyor" hissi verir | Yok | Küçük |
 | 5 | Seviye sonu notu (S, A, B, C): az hasar, uzun kombo, farklı silah kullanma | Kombo ve skor var, not yok | Aynı seviyeyi yeniden oynatır, tek silaha yaslanmayı azaltır | Her seviye için bir harf | Küçük |

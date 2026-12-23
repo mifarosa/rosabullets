@@ -1318,6 +1318,10 @@ const STRINGS = {
     speedAsk: 'AL?', speedPoor: 'YETERSİZ', speedGot: 'Yeni hız açıldı!', optSpeed: 'Otto hızı', spSlow: 'YAVAŞ', spMid: 'ORTA', spFast: 'HIZLI',
     optAim: 'Düşmana dön', optHints: 'İpuçları', optHand: 'Kontrol yönü', handR: 'SAĞ', handL: 'SOL', optHaptic: 'Titreşim', optCtrl: 'Hareket', ctrlPad: 'YÖN PEDİ', ctrlSwipe: 'KAYDIRMA', optAuto: 'Oto vuruş',
     comboX: 'KOMBO', comboFocus: 'ODAK+', comboHeal: 'CAN+10', comboMax: 'ODAK DOLU',
+    cmdName1: 'KILIÇ', cmdName2: 'HÜCUM', cmdName3: 'TELSİZ',
+    cmdPhase2: 'KOMUTAN KIZDI!', cmdHint2: 'Koşunca zıpla ya da kat değiştir, yorulunca vur',
+    cmdPhase3: 'KOMUTAN KÖŞEYE SIKIŞTI!', cmdHint3: 'Telsizle adam çağırırken vur, çağrı kesilir',
+    tipBossT: 'Komutan kılıcını kaldırınca geri çekil ya da arkasına geç, sonra vur', tipBossK: 'Komutan kılıcını kaldırınca geri çekil ya da arkasına geç, sonra vur',
     bossIn: 'KOMUTAN GELDİ!', bossName: 'KOMUTAN', bossDown: 'KOMUTAN DÜŞTÜ!', building: 'BİNA', collapse: 'BİNA ÇÖKÜYOR!', collapseSub: 'Sokağa in ya da tamir kiti bul', escaped: 'KURTULDUN!', crushed: 'ENKAZ ALTINDA KALDIN', collapseStop: 'ÇÖKÜŞ DURDU', repaired: 'BİNA ONARILDI',
     tipMoveS: 'Pedle sağa sola yürü · yukarı kaydır = zıpla · aşağı kaydır = alt kat', tipMoveT: 'Pedle yürü, kenara it = koş · ▲ zıpla · ▼ alt kata in', tipMoveK: '← → yürü · ↑ zıpla · ↓ alt kata in',
     tipHitT: 'A ile vur · basılı tut: kombo', tipHitK: 'A ile vur · basılı tut: kombo',
@@ -1392,6 +1396,10 @@ const STRINGS = {
     speedAsk: 'BUY?', speedPoor: 'NEED MORE', speedGot: 'New speed unlocked!', optSpeed: 'Otto speed', spSlow: 'SLOW', spMid: 'MEDIUM', spFast: 'FAST',
     optAim: 'Auto-face', optHints: 'Tips', optHand: 'Layout', handR: 'RIGHT', handL: 'LEFT', optHaptic: 'Vibration', optCtrl: 'Movement', ctrlPad: 'D-PAD', ctrlSwipe: 'SWIPE', optAuto: 'Auto-hit',
     comboX: 'COMBO', comboFocus: 'FOCUS+', comboHeal: 'HP+10', comboMax: 'FOCUS FULL',
+    cmdName1: 'SWORD', cmdName2: 'CHARGE', cmdName3: 'RADIO',
+    cmdPhase2: 'THE COMMANDER IS ANGRY!', cmdHint2: 'Jump or change floor when he runs, hit him when he tires',
+    cmdPhase3: 'THE COMMANDER IS CORNERED!', cmdHint3: 'Hit him while he is on the radio to cut the call',
+    tipBossT: 'When the Commander raises his sword, step back or get behind him, then strike', tipBossK: 'When the Commander raises his sword, step back or get behind him, then strike',
     bossIn: 'COMMANDER INCOMING!', bossName: 'COMMANDER', bossDown: 'COMMANDER DOWN!', building: 'BUILDING', collapse: 'BUILDING COLLAPSING!', collapseSub: 'Get down to the street or find a repair kit', escaped: 'YOU MADE IT OUT!', crushed: 'CAUGHT IN THE RUBBLE', collapseStop: 'COLLAPSE STOPPED', repaired: 'BUILDING REPAIRED',
     tipMoveS: 'Walk left and right with the pad · swipe up = jump · swipe down = drop a floor', tipMoveT: 'Walk with the pad, push to the rim = run · ▲ jump · ▼ drop a floor', tipMoveK: '← → walk · ↑ jump · ↓ drop a floor',
     tipHitT: 'A to hit · hold for combos', tipHitK: 'A to hit · hold for combos',
@@ -4049,7 +4057,9 @@ function autoHit(a) {
 function aiComputer(a) {
   const game = a.game, player = game.player;
   if (player.hp <= 0 || player.inCar) return;
+  if (a.variant === 'boss' && commanderBusy(a)) return;
   if (carGuardHold(a, player)) return;
+  if (a.variant === 'boss' && commanderAct(a, player)) return;
   // Snipers hold their perch until Otto is right next to them
   if (a.sniper && !(Math.abs(player.xp - a.xp) < SNIPE_CLOSE && Math.abs(player.yp - a.yp) < 20)) { a.face = player.xp < a.xp ? -1 : 1; return; }
   if (a.ai_mode === AI_DELAY) {
@@ -5138,7 +5148,7 @@ class Game {
       t.hp -= this.damageFor(a, t, a.dam_hp);
       t.hitEffect(dir);
       t.was_hit = true;
-      if (t.type_name !== 'fixed') {
+      if (t.type_name !== 'fixed' && !(t.cmd && t.on_hit === null && t.hp > 0)) {   // a braced Commander is not pushed back
         t.xs = a.dam_xs * dir * -1;
         t.ys = a.dam_ys;
         if (a.type_name !== 'fixed') {
@@ -5147,7 +5157,7 @@ class Game {
           if (Math.abs(t.xs) >= BODY_HIT_XS / 2) { t.hp -= Math.floor(Math.abs(t.xs / 2)); t.ys--; }
         }
       }
-      if (t.heavyBody) { t.xs *= 0.45; t.ys *= 0.5; }
+      if (t.heavyBody && t.on_hit !== null) { t.xs *= 0.45; t.ys *= 0.5; }
       if (a.dam_ys < 0 && !t.heavyBody) t.on_ground = false;
       this.resolveDamage(t, a, a.dam_stun, dir);
       const owner = a.spawner || a;
@@ -5482,6 +5492,7 @@ class Game {
     let d = base * (src.power || 1);
     if (t === this.player && src !== t) d *= ENEMY_DMG * difficulty().dmg;
     if (src === this.player && t !== src) d *= (masteryDamageK(this.attackWeapon(a)) + 0.15 * this.patchN('power')) * (this.setDone('gunner') ? 1.25 : 1);
+    if (t.cmd && t.cmd.open > 0) d *= CMD_OPEN_DMG;
     return Math.max(1, Math.round(d));
   }
 
@@ -6199,6 +6210,7 @@ class Game {
       ['Heal', () => p.hp < 70 && this.actors.some(t => t.type_name === 'heal' && !t.removed && t.hp > 0)],
       ['Bomb', () => this.runTime > 15],
       ['Shield', () => this.actors.some(t => t.shieldHp > 0 && t.hp > 0 && Math.abs(t.xp - p.xp) < 140 && Math.abs(t.yp - p.yp) < 20)],
+      ['Boss', () => this.boss && this.boss.anim === 'cmd_wind'],
       ['Drone', () => this.actors.some(t => t.kind === 'drone' && !t.removed && Math.abs(t.xp - p.xp) < 150)],
       ['Hostage', () => this.actors.some(t => t.type_name === 'hostage' && !t.freed && !t.removed && Math.abs(t.xp - p.xp) < 160 && Math.abs(t.yp - p.yp) < 20)],
       ['Repair', () => this.integrity < REPAIR_AT && this.actors.some(t => t.type_name === 'repair' && !t.removed && t.hp > 0)],
@@ -8657,9 +8669,11 @@ Object.assign(Game.prototype, {
 // reaches him. Returns true while the guard only holds his post.
 function carGuardHold(a, player) {
   if (!a.carGuard) return false;
-  const onRoad = player.yp >= STREET_Y - 2 && player.xp > IN_R - CAR_ZONE;
   const shielded = a.variant === 'boss' && Math.abs(player.xp - a.xp) > CAR_BOSS_REACH &&
     a.game.actors.some(o => o.carGuard && o !== a && o.hp > 0 && !o.removed);
+  // Shot at from the doorway, the Commander comes for Otto as long as he stays at street level
+  const provoked = a.variant === 'boss' && a.hp < a.maxHp;
+  const onRoad = player.yp >= STREET_Y - 2 && (provoked || player.xp > IN_R - CAR_ZONE);
   if (onRoad && !shielded) return false;
   // Back to the post, facing Otto
   const d = a.carPost - a.xp;
@@ -8668,6 +8682,174 @@ function carGuardHold(a, player) {
   a.ai_mode = AI_DELAY;
   return true;
 }
+// =====================================================================
+// The Commander: a fight in three phases, one for each third of his health
+//  1 sword   every swing is announced: he raises the blade first; a miss
+//            leaves him off balance for a moment
+//  2 charge  he also rushes along the floor; past Otto he is out of breath,
+//            at a wall he is dizzy. Off balance, tired or dizzy he takes extra damage
+//  3 backup  he also calls two men over the radio; any hit cuts the call
+// His wind-ups cannot be interrupted, so mashing the hit button is punished:
+// step back, get behind him, jump or change floor.
+// Times are in ticks (FPS per second).
+// =====================================================================
+const CMD_REACH = 52;                                  // he swings when Otto is this close
+const CMD_REST = [0, 36, 28, 22];                      // pause after a swing, by phase
+const CMD_CHARGE_REST = [0, 0, 170, 130];              // pause after a charge, by phase
+const CMD_CHARGE_MIN = 70, CMD_CHARGE_MAX = 230, CMD_CHARGE_V = 11;
+const CMD_CHARGE_TICKS = 24;
+const CMD_WIND = 28;                                   // warning before a swing
+const CMD_MISSED = 24, CMD_TIRED = 50, CMD_DIZZY = 74; // open after a missed swing / a charge / hitting a wall
+const CMD_PAST = 45;                                   // he stops this far behind Otto
+const CMD_OPEN_DMG = 1.5;                              // extra damage while he is open
+const CMD_CALL_TICKS = 46, CMD_CALL_REST = 380, CMD_CALLS = 2, CMD_CALL_CROWD = 3;
+const CMD_POISE = 4;                                   // hits he takes before he swings back
+const CMD_CHARGE_DAM = { type: 1, hp: 7, tile: 1, xs: -11, ys: -5, range: 35, contact: null, sound: 'hitKick' };
+
+ATTACK_BOXES.cmd_charge = [0, 99, -6, -30, 24, 26];   // low enough to jump over
+
+// Uninterruptible until he is back on his feet: 'stand' restores the normal reactions
+const cmdBrace = a => { a.control = null; a.on_hit = null; a.friction = 0.5; };
+
+Object.assign(CHAR_STATES, {
+  cmd_roar: {
+    len: 26, next: 'stand',
+    enter(a) { cmdBrace(a); a.shield = 26; },
+  },
+  cmd_wind: {
+    len: CMD_WIND,
+    enter(a) { cmdBrace(a); a.sound('reload'); },
+    ev: { [CMD_WIND - 1]: a => { a.xs = 4 * a.face; a.goto = 'sword'; } },
+  },
+  cmd_tell: {
+    len: 28, next: 'cmd_charge',
+    enter(a) { cmdBrace(a); a.sound('grunt'); },
+    ev: (() => {
+      const ev = {};
+      for (const f of [4, 10, 16, 22]) ev[f] = a => { a.game.particles.dust(a.xp - a.face * 8, a.yp, 3); a.sound('foot'); };
+      return ev;
+    })(),
+  },
+  cmd_charge: {
+    len: CMD_CHARGE_TICKS,
+    enter(a) { cmdBrace(a); a.friction = 1; a.xs = CMD_CHARGE_V * a.face; a.setDam(CMD_CHARGE_DAM); a.sound('swish'); },
+    ev: { [CMD_CHARGE_TICKS - 1]: a => a.game.cmdOpen(a, CMD_TIRED) },
+  },
+  cmd_open: {
+    len: 10,
+    enter(a) { a.control = null; a.friction = 0.6; setNormalReactions(a); a.setDam(ITEM_DEFS[a.weapon.type].dam); },
+    ev: { 9: a => { a.goto = a.cmd.open > 0 ? 'cmd_open' : 'stand'; } },
+  },
+  cmd_call: {
+    len: CMD_CALL_TICKS, next: 'stand',
+    enter(a) { a.control = null; a.friction = 0.5; a.cmd.callHp = a.hp; },
+    ev: { [CMD_CALL_TICKS - 1]: a => a.game.cmdBackup(a) },
+  },
+});
+
+// Runs every tick before anything else; true while he is in the middle of a move
+function commanderBusy(a) {
+  const c = a.cmd || (a.cmd = { phase: 1, rest: 0, charge: 40, call: 0, calls: 0, callHp: 0, open: 0, hurt: 0, chain: false, missed: false, show: false });
+  const game = a.game;
+  if (c.rest > 0) c.rest--;
+  if (c.charge > 0) c.charge--;
+  if (c.call > 0) c.call--;
+  if (a.was_hit) { a.was_hit = false; if (c.open <= 0) c.hurt++; }
+  if (a.weapon.type === 'sword') a.weapon.ammo = ITEM_DEFS.sword.ammo;   // his blade never breaks
+  if (a.hp <= 0 || a.goto !== null) return true;
+  if ((a.anim === 'sword' || a.anim === 'stab') && a.f === 9) c.missed = !a.check_dam_actor.has(game.player);
+  if (a.anim === 'cmd_charge') {
+    if (a.f > 0 && Math.abs(a.xs) < 1) {   // the wall wins
+      a.sound('rocks');
+      game.addShake(6);
+      game.cmdOpen(a, CMD_DIZZY);
+    } else if ((a.xp - game.player.xp) * a.face > CMD_PAST) game.cmdOpen(a, CMD_TIRED);
+    return true;
+  }
+  if (a.anim === 'cmd_call') {
+    if (a.hp < c.callHp) game.cmdCallCut(a);
+    return true;
+  }
+  if (c.open > 0) {
+    c.open--;
+    if (a.control && a.on_ground) a.goto = 'cmd_open';   // back to panting after a flinch
+    return true;
+  }
+  return !a.control || !a.on_ground;
+}
+
+// Free to act: picks the next move. False = nothing special, walk like any Agent
+function commanderAct(a, player) {
+  const c = a.cmd, game = a.game, frac = a.hp / a.maxHp;
+  if (a.materialize > 0) return false;
+  const due = frac <= 1 / 3 ? 3 : frac <= 2 / 3 ? 2 : 1;
+  if (c.phase < due) { game.cmdPhase(a, c.phase + 1); return true; }
+  const dx = player.xp - a.xp, dist = Math.abs(dx), dy = Math.abs(player.yp - a.yp);
+  const turn = () => { a.face = dx < 0 ? -1 : 1; };
+  if (c.chain) {   // from phase 2 on the swing is followed by a lunge
+    c.chain = false;
+    if (dy < 35 && dist < CMD_REACH) { turn(); a.goto = 'stab'; return true; }
+  }
+  if (c.missed) { c.missed = false; game.cmdOpen(a, CMD_MISSED); return true; }
+  const near = dist < CMD_REACH && dy < 35;
+  if (near && (c.rest <= 0 || c.hurt >= CMD_POISE)) {
+    turn();
+    c.hurt = 0; c.rest = CMD_REST[c.phase] + CMD_WIND;
+    c.chain = c.phase >= 2;
+    a.goto = 'cmd_wind';
+    return true;
+  }
+  const seen = a.calc_body && game.inView(a.calc_body, 0);
+  if (c.phase >= 3 && c.call <= 0 && c.calls < CMD_CALLS && seen && game.waveAlive() <= CMD_CALL_CROWD) {
+    c.calls++; c.call = CMD_CALL_REST;
+    game.audio.tone({ type: 'square', freq: 900, freqEnd: 1200, dur: 0.08, gain: 0.05 });
+    a.goto = 'cmd_call';
+    return true;
+  }
+  if (c.phase >= 2 && (c.charge <= 0 || c.show) && seen && dy < 6 && dist > CMD_CHARGE_MIN && dist < CMD_CHARGE_MAX) {
+    turn();
+    if (c.charge > 0) return true;   // a new phase opens with the charge: he waits for it instead of walking up
+    c.show = false;
+    c.charge = CMD_CHARGE_REST[c.phase];
+    a.goto = 'cmd_tell';
+    return true;
+  }
+  if (near) turn();
+  return near;   // between swings he holds his ground
+}
+
+Object.assign(Game.prototype, {
+  cmdPhase(a, n) {
+    a.cmd.phase = n; a.cmd.show = n === 2; a.cmd.hurt = 0; a.cmd.rest = 46; a.cmd.charge = 60;   // time to read the banner
+    a.face = this.player.xp < a.xp ? -1 : 1;
+    a.goto = 'cmd_roar';
+    this.setBanner(tx(`cmdPhase${n}`), tx(`cmdHint${n}`), 1.8);
+    this.particles.ring(a.xp, a.yp - 24, 70, '255,79,139', 0.5);
+    this.addShake(5);
+    this.audio.bossIntro();
+    this.haptic('heavy');
+  },
+  // Out of breath or dizzy: the moment to hit him
+  cmdOpen(a, ticks) { a.cmd.open = ticks; a.goto = 'cmd_open'; },
+  cmdCallCut(a) {
+    const p = this.player;
+    this.cmdOpen(a, CMD_TIRED);
+    p.score += 50;
+    p.actorScan(tx('radioCut'));
+  },
+  cmdBackup(a) {
+    this.alarmFlash = 1;
+    this.audio.tone({ type: 'sawtooth', freq: 620, freqEnd: 900, dur: 0.3, gain: 0.05, lowpass: 2200 });
+    for (const [side, kind] of [[-1, 'runner'], [1, 'agent']]) {
+      const b = blockAt(a.xp), lo = b ? b.inL + 16 : 24, hi = b ? b.inR - 16 : MAP_W - 24;
+      const m = this.spawnChar('agent', clamp(a.xp + side * 44, lo, hi), a.yp, a.face);
+      m.hp = m.maxHp = MIN_ENEMY_HP + this.level;
+      m.materialize = 1;
+      this.applyVariant(m, kind);
+      if (this.metroMode) this.metroToughen(m); else if (this.camp) this.toughen(m);
+    }
+  },
+});
 
 // =====================================================================
 // Renderer - every sprite is drawn procedurally (no image files).
@@ -9880,6 +10062,13 @@ class Renderer {
         if (f >= 1 && f <= 10 && def.kind === 'weapon') p.slash = { a0: Math.PI * 1.4, a1: p.armF };
         break;
       }
+      // The Commander: blade up, coiled to run, running, out of breath, on the radio
+      case 'cmd_wind': { const k = easeOut(clamp(f / 6, 0, 1)); p.armF = lerp(0.6, Math.PI * 1.15, k); p.armB = 0.8; p.lean = -0.22 * k; p.legF = 0.35 * k; p.legB = -0.3 * k; break; }
+      case 'cmd_tell': crouch(0.6); p.lean = 0.45; p.armF = -0.7; p.armB = 0.9; p.legB = -0.8 + 0.3 * Math.sin(f * 1.05); break;
+      case 'cmd_charge': cycle(5, 1); p.lean = 0.5; p.armF = Math.PI / 2; break;
+      case 'cmd_open': crouch(0.55); p.lean = 0.42 + 0.06 * Math.sin(a.age * 0.3); p.armF = 0.5; p.armB = 0.6; break;
+      case 'cmd_roar': { const k = easeOut(clamp(f / 7, 0, 1)); p.armF = 2.5 * k; p.armB = -2.5 * k; p.lean = -0.15 * k; p.legF = 0.35; p.legB = -0.35; break; }
+      case 'cmd_call': p.armB = 2.4; p.armF = 0.3; p.lean = -0.05; break;
       case 'stab':
         if (f < 4) { p.armF = 1.0; p.lean = -0.1; }
         else { p.armF = Math.PI / 2; p.lean = 0.3; p.legF = 0.7; p.legB = -0.5; p.bob = 0.8; }
@@ -10496,8 +10685,8 @@ class Renderer {
           } else {
             this.drawChar(wg, a, x, y);
           }
-          // Agent health: a small bar over the head once it has been hurt
-          if (a.kind === 'agent' && a.hp > 0 && a.alpha > 0.5 && a.maxHp && a.hp < a.maxHp) {
+          // Agent health: a small bar over the head once it has been hurt (the Commander's is at the top)
+          if (a.kind === 'agent' && a !== game.boss && a.hp > 0 && a.alpha > 0.5 && a.maxHp && a.hp < a.maxHp) {
             const bx = Math.round(x) - 8, by = Math.round(y) - Math.round(46 * (a.drawScale || 1));
             wg.fillStyle = 'rgba(0,0,0,0.7)'; wg.fillRect(bx - 1, by - 1, 18, 4);
             wg.fillStyle = '#3a1219'; wg.fillRect(bx, by, 16, 2);
@@ -10524,6 +10713,7 @@ class Renderer {
     this.drawHeli(wg, game);
     this.drawCar(wg, game);
     this.drawOps(wg, game);
+    this.drawCommander(wg, game);
     this.drawParticles(wg, game.particles.list);
     this.drawHints(wg, game);
     wg.setTransform(1, 0, 0, 1, 0, 0);
@@ -10779,7 +10969,10 @@ class Renderer {
       g.font = F(13); g.fillStyle = '#ffffff';
       g.fillText(`${tx('score')} ${p.score}`, right, rows[0]);
       g.font = F(fs); g.fillStyle = '#d8c9cf';
-      g.fillText(`${game.stageLabel()} · ${waveTxt} · ${tx('next')} ${toNext}`, right, rows[1]);
+      // The level or record label only where it does not run into the focus bar
+      const short = `${waveTxt} · ${tx('next')} ${toNext}`, long = `${game.stageLabel()} · ${short}`;
+      const free = right - (bx + barW + 8 + (full ? g.measureText(game.isTouch ? 'RT ' : 'SPACE ').width : 0));
+      g.fillText(g.measureText(long).width <= free ? long : short, right, rows[1]);
       if (game.combo > 1) this.comboOrBest(g, game, right, rows[2], fs);
       g.textAlign = 'left';
       held(left, rows[2], rows[2]);
@@ -10805,8 +10998,10 @@ class Renderer {
       const bw = Math.min(cw * 0.6, 420), bxx = (cw - bw) / 2, by = this.hudH + 12;
       g.textAlign = 'center';
       g.font = `bold ${fs}px "Courier New", monospace`;
-      g.fillStyle = '#ffffff'; g.fillText(tx('bossName'), cw / 2, by + 3);
-      this.bar(g, bxx, by + 12, bw, 9, boss.hp / boss.maxHp, CRIMSON, ROSA, '#2a1419');
+      g.fillStyle = '#ffffff'; g.fillText(`${tx('bossName')} · ${tx(`cmdName${boss.cmd ? boss.cmd.phase : 1}`)}`, cw / 2, by + 3);
+      this.bar(g, bxx, by + 12, bw, 9, boss.hp / boss.maxHp, CRIMSON, boss.cmd && boss.cmd.open > 0 ? '#ffd34d' : ROSA, '#2a1419');
+      g.fillStyle = '#050506';   // where the next phase starts
+      for (const k of [1 / 3, 2 / 3]) g.fillRect(Math.round(bxx + bw * k) - 1, by + 12, 2, 9);
     }
     // Building integrity: shown once the building is hurt; a countdown while it collapses
     const integ = game.integrity, col = game.collapse;
@@ -11413,6 +11608,43 @@ Object.assign(Renderer.prototype, {
       g.fillStyle = '#5cff9d';
       g.beginPath(); g.moveTo(c.x - 6, y); g.lineTo(c.x + 6, y); g.lineTo(c.x, y + 8); g.closePath(); g.fill();
       g.fillRect(c.x - 2, y - 8, 4, 8);
+    }
+  },
+});
+// =====================================================================
+// Drawing for the Commander's moves: what he is about to do, and when he is open
+// =====================================================================
+const CMD_WARN = { cmd_wind: 1, cmd_tell: 1, cmd_charge: 1 };
+
+Object.assign(Renderer.prototype, {
+  // World space, after the actors
+  drawCommander(g, game) {
+    const a = game.boss;
+    if (!a || !a.cmd || a.hp <= 0 || a.removed) return;
+    const [px, py] = this.lerpPos(a, game), x = Math.round(px), y = Math.round(py), top = y - 68;
+    const blink = Math.floor(this.time * 10) % 2 === 0;
+    if (CMD_WARN[a.anim]) {
+      g.fillStyle = '#1a0a10'; g.fillRect(x - 3, top - 1, 6, 13);
+      g.fillStyle = blink ? '#ffffff' : '#ff3c5a';
+      g.fillRect(x - 2, top, 4, 7); g.fillRect(x - 2, top + 8, 4, 3);
+    }
+    if (a.anim === 'cmd_tell') {
+      // The stretch of floor he is about to run over
+      const len = CMD_CHARGE_V * CMD_CHARGE_TICKS, k = a.f / CHAR_STATES.cmd_tell.len;
+      for (let i = 14; i < len * k; i += 12) {
+        g.fillStyle = `rgba(255,60,90,${0.75 - 0.45 * i / len})`;
+        g.fillRect(a.face > 0 ? x + i : x - i - 8, y - 2, 8, 2);
+      }
+    } else if (a.anim === 'cmd_call') {
+      const k = a.f / CMD_CALL_TICKS;
+      g.fillStyle = 'rgba(13,14,16,0.85)'; g.fillRect(x - 15, top + 2, 30, 7);
+      g.fillStyle = '#3a1f27'; g.fillRect(x - 13, top + 4, 26, 3);
+      g.fillStyle = blink ? '#ffffff' : '#ff4f6e'; g.fillRect(x - 13, top + 4, Math.round(26 * k), 3);
+    } else if (a.cmd.open > 0) {
+      for (let i = 0; i < 3; i++) {
+        const t = this.time * 5 + i * 2.1;
+        g.fillStyle = '#ffd34d'; g.fillRect(Math.round(x + Math.cos(t) * 11) - 1, Math.round(top + 10 + Math.sin(t) * 3) - 1, 3, 3);
+      }
     }
   },
 });
