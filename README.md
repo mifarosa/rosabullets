@@ -67,6 +67,7 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 Ana menüdeki **METRO MODU**, telefon dik tutulup tek elle, yolda oynansın diye yapıldı. Tek bina vardır: Metro İstasyonu. Dalgalar bitmez, her dalga bir öncekinden kalabalık ve serttir; amaç en yüksek skoru yapmaktır.
 
 - **Tanıtım:** Mod başlamadan önce bir kart, modun yolda tek elle oynamak için olduğunu, haritayı (raylı katlar, tren uyarısı, asansör) ve asıl akışlı oyunun OYNA'daki kampanya olduğunu anlatır.
+- **Kaldığın yerden devam:** Yarım kalan oyun saklanır (duraklatınca, menüye dönünce, uygulama kapanınca). METRO MODU'na tekrar basınca kart, kaldığın yerden devam etmek isteyip istemediğini sorar: **DEVAM ET** o dalganın başından, aynı skor, can, silah ve yamalarla sürdürür; **YENİ OYUN** 1. dalgadan başlar. Bu kayıt kampanyanın slotlarından ayrıdır ve Otto'nun son canı gidince silinir.
 - **Kontrol (tek başparmak):** Başparmağını ekranın herhangi bir yerine koyunca orada joystick açılır. Sağa sola sürmek yürütür, kenara kadar itmek koşturur, yukarı zıplatır, aşağı alt kata indirir. Parmağı kaldırınca Otto durur. Tuşların üstünde joystick açılmaz.
 - **Vuruş otomatiktir:** Menzile giren Ajana Otto kendiliğinden vurur, vur tuşu yoktur.
 - **S (al / fırlat):** Yerdeki eşyayı kaldırır ya da elindeki silahı yerdekiyle değiştirir. Otto bir şey kaldırmışsa (masa, sandalye, Ajan) düğmenin yazısı FIRLAT olur ve S onu fırlatır. Yanında **RT** (Rosa Time) durur.

@@ -63,6 +63,7 @@
   /* Briefing: the five waves on the left, what else waits in the building on the right */
   /* The briefing rides along with the car: the road stays visible below it */
   #metroIntro { gap: 8px; }
+  #metroIntro.ask .mmExpl, #metroIntro:not(.ask) .mmAsk { display: none; }
   #metroIntro h2 { margin: 0; color: #9dffc4; }
   .mmLead { margin: 0; max-width: min(92vw, 560px); text-align: center; color: #e6fff1; font-size: clamp(13px, 3vmin, 16px); }
   .mmList { display: flex; flex-direction: column; gap: 4px; max-width: min(92vw, 560px); }
@@ -481,16 +482,19 @@
 
 <div id="metroIntro" class="overlay dim hidden">
   <h2 data-t="metroMode"></h2>
-  <p class="mmLead" data-t="mmLead"></p>
-  <div class="mmList">
+  <p class="mmLead mmAsk" data-t="mmAsk"></p>
+  <p class="best mmAsk" id="mmRun"></p>
+  <p class="mmLead mmExpl" data-t="mmLead"></p>
+  <div class="mmList mmExpl">
     <div class="bw"><b>▣</b><span data-t="mmMap"></span></div>
     <div class="bw"><b>✋</b><span data-t="mmCtrl"></span></div>
     <div class="bw"><b>★</b><span data-t="mmGoal"></span></div>
   </div>
-  <p class="hint" data-t="mmMain"></p>
+  <p class="hint mmExpl" data-t="mmMain"></p>
   <p class="best" id="mmRecord"></p>
   <div class="row">
-    <button id="btnMetroGo" class="big" data-t="mmGo"></button>
+    <button id="btnMetroCont" class="big mmAsk" data-t="resume"></button>
+    <button id="btnMetroGo" class="big"></button>
     <button id="btnMetroBack" class="mid alt" data-t="back"></button>
   </div>
 </div>
@@ -1179,7 +1183,7 @@ setMapGeometry(MAPS[0]);
 const STRINGS = {
   tr: {
     story0: 'Rosa: Otto, Rosacity\'nin ilk kalesi bu. Komutanın cebinde kök anahtarın bir parçası var. Onu al, arabasıyla çık.', story1: 'Rosa: Köprülerle bağlı üç blok. Ajanlar bloklar arasında koşar, yukarıdan gelene dikkat et.', story2: 'Rosa: Rosacity burada düşünüyor. Lazerler sönükken geç; kasanın anahtarı bir Ajanda.', story3: 'Rosa: Yarım kalmış bir kule. İskelede rehineler var, onları çatıdaki helipada taşı.', story4: 'Rosa: Trenler durmaz. Raylardan uzak dur; peronun üstünde bir nişancı bekliyor.', story5: 'Rosa: Işıkları kestiler. Karanlıkta sadece çevreni görürsün, sesleri takip et.', story6: 'Rosa: Bantlar seni preslerin altına taşır. Rehineleri bantlardan uzak tut.', story7: 'Rosa: Son parça burada. İlaç yok, duvardaki istasyonlara güven. Bunu da al, Rosacity çöker.', storyTour: 'Rosa: Rosacity kendini yedekten kurdu: daha çok Ajan, daha sert. Parçaları yeniden toplamamız gerek.', shards: 'Kök anahtar',
-    mmLead: 'Yolda, telefon dik ve tek elde oynamak için kısa bir mod.', mmMap: 'Harita: Metro İstasyonu. Katlarında raylar var; tren geliyor uyarısı çıkınca o kattan zıpla ya da in. Asansör boşluğundaki kabin de seni katlar arasında taşır.', mmCtrl: 'Başparmağını ekranın herhangi bir yerine koy, joystick orada açılır: sağa sola yürür, iyice itersen koşar, yukarı zıplar, aşağı iner. Bırakınca durursun. Vuruş otomatik; S yerdekini alır ya da silahını değiştirir.', mmGoal: 'Dalgalar bitmez, her dalga daha kalabalık ve sert. Amaç rekor kırmak.', mmMain: 'Hikâyeli, akışlı asıl oyun OYNA\'da: 8 bina, araba yolculuğu, Komutan. Onu yatay oyna.', mmGo: 'BAŞLA',
+    mmLead: 'Yolda, telefon dik ve tek elde oynamak için kısa bir mod.', mmMap: 'Harita: Metro İstasyonu. Katlarında raylar var; tren geliyor uyarısı çıkınca o kattan zıpla ya da in. Asansör boşluğundaki kabin de seni katlar arasında taşır.', mmCtrl: 'Başparmağını ekranın herhangi bir yerine koy, joystick orada açılır: sağa sola yürür, iyice itersen koşar, yukarı zıplar, aşağı iner. Bırakınca durursun. Vuruş otomatik; S yerdekini alır ya da silahını değiştirir.', mmGoal: 'Dalgalar bitmez, her dalga daha kalabalık ve sert. Amaç rekor kırmak.', mmMain: 'Hikâyeli, akışlı asıl oyun OYNA\'da: 8 bina, araba yolculuğu, Komutan. Onu yatay oyna.', mmGo: 'BAŞLA', mmNew: 'YENİ OYUN', mmAsk: 'Yarım kalan oyunun var. Kaldığın yerden devam edelim mi?',
     metroMode: 'METRO MODU', metroHint: 'Başparmağını koy, joystick orada açılır', metroWaveL: 'ULAŞILAN DALGA', metroBestL: 'METRO REKORU', mmPad: 'PARMAĞINI KOY · SÜR · BIRAK: DUR',
     stage: 'SEVİYE', wave: 'DALGA', building: 'BİNA', briefGo: 'GEÇ ▸', briefResume: 'Kaldığın yer: Dalga', briefMission: 'Rehine görevi: 3 rehineyi 2 dakikada çatıdaki helipada taşı',
     hzTrain: 'Trenler: sinyal yanınca raydan çekil', hzCar: 'Sokakta trafik: uyarıda kaldırıma çık', hzBelt: 'Bantlar seni taşır', hzPress: 'Presler: inmeden geç',
@@ -1253,7 +1257,7 @@ const STRINGS = {
   },
   en: {
     story0: 'Rosa: Otto, this is Rosacity\'s first stronghold. The Commander carries a piece of the root key. Take it and leave in his car.', story1: 'Rosa: Three blocks joined by bridges. Agents run between them, watch what comes from above.', story2: 'Rosa: This is where Rosacity thinks. Cross the lasers while they\'re off; an Agent has the vault key.', story3: 'Rosa: A half-built tower. Hostages on the scaffolding, carry them to the roof helipad.', story4: 'Rosa: The trains never stop. Keep off the rails; a sniper waits above the platform.', story5: 'Rosa: They cut the lights. In the dark you only see around you, follow the sounds.', story6: 'Rosa: The belts carry you under the presses. Keep the hostages off the belts.', story7: 'Rosa: The last piece is here. No medkits, trust the wall stations. Take it and Rosacity falls.', storyTour: 'Rosa: Rosacity rebuilt itself from a backup: more Agents, harder ones. We need the pieces again.', shards: 'Root key',
-    mmLead: 'A short mode for playing on the go, phone upright, one hand.', mmMap: 'Map: the Metro Station. Some floors have rails; when the train warning shows, jump off that floor or drop below. The lift in its shaft carries you between floors too.', mmCtrl: 'Put your thumb anywhere: the stick opens there. Sideways walks, pushed far runs, up jumps, down drops. Lift your thumb to stop. Hits are automatic; S picks up or swaps your weapon.', mmGoal: 'The waves never end, each one bigger and tougher. Go for the record.', mmMain: 'The real game, with the story and the flow, is PLAY: 8 buildings, the car rides, the Commander. Play it sideways.', mmGo: 'START',
+    mmLead: 'A short mode for playing on the go, phone upright, one hand.', mmMap: 'Map: the Metro Station. Some floors have rails; when the train warning shows, jump off that floor or drop below. The lift in its shaft carries you between floors too.', mmCtrl: 'Put your thumb anywhere: the stick opens there. Sideways walks, pushed far runs, up jumps, down drops. Lift your thumb to stop. Hits are automatic; S picks up or swaps your weapon.', mmGoal: 'The waves never end, each one bigger and tougher. Go for the record.', mmMain: 'The real game, with the story and the flow, is PLAY: 8 buildings, the car rides, the Commander. Play it sideways.', mmGo: 'START', mmNew: 'NEW GAME', mmAsk: 'You have an unfinished run. Pick up where you left off?',
     metroMode: 'METRO MODE', metroHint: 'Put your thumb down: the stick opens there', metroWaveL: 'WAVE REACHED', metroBestL: 'METRO BEST', mmPad: 'THUMB DOWN · DRAG · LIFT: STOP',
     stage: 'LEVEL', wave: 'WAVE', building: 'BUILDING', briefGo: 'SKIP ▸', briefResume: 'Resuming at wave', briefMission: 'Rescue mission: carry 3 hostages to the roof helipad in 2 minutes',
     hzTrain: 'Trains: step off the rails when the signal lights', hzCar: 'Street traffic: get on the pavement at the warning', hzBelt: 'Belts carry you', hzPress: 'Presses: cross before they drop',
@@ -4455,6 +4459,7 @@ class Game {
     click('btnStart', () => this.openSub('saves'));
     click('btnMetro', () => this.openMetroIntro());
     click('btnMetroGo', () => this.startMetro());
+    click('btnMetroCont', () => this.continueMetro());
     click('btnMetroBack', () => this.showScreen('menu'));
     click('btnRetry', () => this.restartRun());
     click('btnResume', () => this.resume());
@@ -4510,8 +4515,9 @@ class Game {
     this.reset();
     this.audio.switchNow(this.runTrack());
     this.setUIState('playing');
+    if (this.loadingRun) return;   // a loaded run enters once its save is applied
     if (metro) this.enterMetro();
-    else if (!this.loadingRun) this.enterBuilding(0);   // a loaded run enters once its save is applied
+    else this.enterBuilding(0);
   }
   pause() {
     if (this.state !== 'playing') return;
@@ -5485,12 +5491,12 @@ class Game {
     this.zones = run.zones = (this.zones || 0) + 1;
     run.boss = false;
     run.hp = Math.max(run.hp, PLAYER_HP);       // a breather between buildings
-    const metroWave = this.metroMode && this.camp ? Math.max(0, this.camp.wave) : 0;
+    const metroWave = this.metroMode ? this.metroNextWave() : 0;
     if (!this.metroMode) this.mapIdx = this.planNextMap();   // Metro rebuilds its one station
     this.reset();
     this.applyRun(run);
     this.fade = arriveX === undefined ? 1 : 0;
-    if (this.metroMode) { this.stage = metroWave; this.enterMetro(metroWave); } else this.enterBuilding(0, arriveX);
+    if (this.metroMode) this.enterMetro(metroWave); else this.enterBuilding(0, arriveX);
     this.saveT = 15;
   }
 
@@ -6001,13 +6007,19 @@ function loadSaves() {
   return out;
 }
 const SAVES = loadSaves();
+// Metro has one unfinished run of its own, outside the named slots
+const METRO_KEY = 'rosabullets_metro', METRO_SAVE = { run: null, t: 0 };
+try {
+  const m = JSON.parse(localStorage.getItem(METRO_KEY) || 'null');
+  if (m && m.run && typeof m.run.kills === 'number') { METRO_SAVE.run = m.run; METRO_SAVE.t = m.t | 0; }
+} catch (e) { /* corrupt: no run to continue */ }
 // Saves store the map's id; the first release stored its index in [tower, datacenter, site]
 function mapIndexOf(v) {
   const id = typeof v === 'number' ? ['tower', 'datacenter', 'site'][v] : v;
   return Math.max(0, MAPS.findIndex(m => m.id === id));
 }
 function storeSaves() {
-  try { localStorage.setItem(SAVES_KEY, JSON.stringify(SAVES)); } catch (e) { /* storage unavailable */ }
+  try { localStorage.setItem(SAVES_KEY, JSON.stringify(SAVES)); localStorage.setItem(METRO_KEY, JSON.stringify(METRO_SAVE)); } catch (e) { /* storage unavailable */ }
 }
 // The slot with the most recently played unfinished run, or -1
 function latestSlot() {
@@ -6032,7 +6044,8 @@ Object.assign(Game.prototype, {
       runTime: Math.round(this.runTime), focus: Math.round(this.focus), freed: p.freed || 0,
       boss: !!(this.boss && this.boss.hp > 0), patchPending: this.patchDelay > 0 || this.state === 'patch',
       sets: JSON.parse(JSON.stringify(this.sets || this.freshSets())), curse: this.curse || null,
-      wave: this.camp ? clamp(this.camp.wave < 0 ? this.camp.next : this.camp.wave, 0, WAVES - 1) : 0,
+      startBest: this.metroMode ? this.metroStartBest : undefined,
+      wave: this.metroMode ? this.metroNextWave() : this.camp ? clamp(this.camp.wave < 0 ? this.camp.next : this.camp.wave, 0, WAVES - 1) : 0,
       rooms: this.roomsSnapshot(), zones: this.zones || 0, tour: this.tour | 0, hasKey: !!this.hasKey, missionPending: !!this.missionPending,
       sniper: this.actors.some(a => a.sniper && a.hp > 0 && !a.removed),
       mission: this.mission && !this.mission.over ? { t: Math.round(this.mission.t), saved: this.mission.saved } : null,
@@ -6080,8 +6093,10 @@ Object.assign(Game.prototype, {
   },
 
   // ---------- slot actions ----------
+  // Where the current run is kept: Metro's own place, or the chosen slot
+  runSave() { return this.metroMode ? METRO_SAVE : this.slot != null && SAVES[this.slot]; },
   autosave() {
-    const s = this.slot != null && SAVES[this.slot];
+    const s = this.runSave();
     if (!s || !this.player || this.ended || this.loadingRun) return;
     if (!['playing', 'paused', 'patch'].includes(this.state)) return;
     s.run = this.snapshotRun();
@@ -6090,7 +6105,7 @@ Object.assign(Game.prototype, {
   },
   // The run is over: keep the slot's name and its last result, drop the run
   finishSlot() {
-    const s = this.slot != null && SAVES[this.slot];
+    const s = this.runSave();
     if (!s || !s.run) return;
     const p = this.player;
     s.run = null;
@@ -6114,15 +6129,19 @@ Object.assign(Game.prototype, {
     const s = SAVES[i];
     if (!s || !s.run) return;
     this.slot = i;
-    this.loadingRun = true;
-    this.loadZones = s.run.zones | 0;
-    this.loadRooms = Array.isArray(s.run.rooms) ? s.run.rooms : null;
-    this.start(mapIndexOf(s.run.map));
-    this.applyRun(s.run);
-    this.loadingRun = false;
+    this.loadRun(s.run);
     this.enterBuilding(this.campResume | 0);
     s.t = Date.now();
     storeSaves();
+  },
+  // Rebuilds the world of a saved run; the caller then enters the building or the station
+  loadRun(run, metro = false) {
+    this.loadingRun = true;
+    this.loadZones = run.zones | 0;
+    this.loadRooms = Array.isArray(run.rooms) ? run.rooms : null;
+    this.start(mapIndexOf(run.map), metro);
+    this.applyRun(run);
+    this.loadingRun = false;
   },
   // Retry from the game-over or pause screen: a fresh run in the same slot
   restartRun() {
@@ -8075,15 +8094,37 @@ Object.assign(Game.prototype, {
   openMetroIntro() {
     const b = this.metroBest();
     document.getElementById('mmRecord').textContent = b.s > 0 ? `${tx('best')}: ${b.s} · ${tx('wave')} ${b.w}` : '';
+    // An unfinished run: the card asks whether to go on with it instead of explaining the mode
+    const r = METRO_SAVE.run;
+    document.getElementById('metroIntro').classList.toggle('ask', !!r);
+    document.getElementById('mmRun').textContent = r ? `${tx('wave')} ${r.wave + 1} · ${r.score} · ${'♥'.repeat(clamp(r.lives, 0, MAX_LIVES))}` : '';
+    const go = document.getElementById('btnMetroGo');
+    go.textContent = tx(r ? 'mmNew' : 'mmGo');
+    go.classList.toggle('alt', !!r);   // continuing is the main action then
     this.showScreen('metroIntro');
   },
   startMetro() {
-    this.slot = null;            // a Metro run is not kept in a save slot, only its best score
+    this.slot = null;            // Metro keeps its run in METRO_SAVE, not in a named slot
     this.metroStartBest = { ...WALLET.metro };
     this.start(Math.max(0, MAPS.findIndex(m => m.id === MM_MAP)), true);
+    this.autosave();
+  },
+  continueMetro() {
+    const r = METRO_SAVE.run;
+    if (!r) return;
+    this.slot = null;
+    this.metroStartBest = r.startBest || { ...WALLET.metro };   // the best before this run began
+    this.loadRun(r, true);
+    this.enterMetro(r.wave | 0);
+  },
+  // The wave to go on with: the running one from its start, or the next once it is cleared
+  metroNextWave() {
+    const c = this.camp;
+    return !c ? 0 : c.wave < 0 || c.cleared ? c.next : c.wave;
   },
   // Otto starts inside on the ground floor; the first wave comes at once
   enterMetro(wave = 0) {
+    this.stage = wave;
     this.camp = { wave: -1, next: wave, delay: 1.2, queue: [], spawnT: 0, extra: 0, cleared: false };
     this.showScreen(null);
     this.setBanner(tx('metroMode'), tx('metroHint'), 2.6);
@@ -8167,8 +8208,8 @@ Object.assign(Game.prototype, {
     document.getElementById('stBestLbl').textContent = best;
   },
   updateMetroBtn() {
-    const b = this.metroBest();
-    document.getElementById('metroBest').textContent = b.s > 0 ? `${tx('best')}: ${b.s} · ${tx('wave')} ${b.w}` : '';
+    const b = this.metroBest(), r = METRO_SAVE.run;
+    document.getElementById('metroBest').textContent = [r && `▶ ${tx('wave')} ${r.wave + 1}`, b.s > 0 && `${tx('best')}: ${b.s}`].filter(Boolean).join(' · ');
   },
 });
 // =====================================================================

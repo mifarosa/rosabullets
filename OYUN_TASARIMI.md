@@ -78,6 +78,7 @@ Tur 2'den itibaren telsiz, lazer ve kasa her binada vardır. Lanet ve rehine gö
 Kampanya oturup yatay oynanır. Metro modu ise yolda, telefon dik ve tek elde, birkaç dakikalık oyunlar içindir. Bu yüzden:
 
 - **Tek bina, tek hedef:** Araba yolculuğu, brifing ve kayıt slotu yoktur. Metro İstasyonu'nda dalgalar bitene kadar değil, Otto düşene kadar gelir. Ölçü yalnızca skordur; en iyisi saklanır ve menüde görünür, oyuncu kendi rekorunu kovalar.
+- **Yolculuk biter, oyun kalır:** Durağa gelince oyun yarıda bırakılabilir. Tek bir yarım oyun saklanır ve mod açılınca devam edilsin mi diye sorulur.
 - **Başparmağa göre kontrol:** Parmağın değdiği yerde joystick açılır, bırakınca Otto durur. Sabit bir ped aramaya gerek kalmaz, telefon nasıl tutulursa tutulsun başparmak nereye düşerse orası kumandadır. Vuruş otomatik olduğu için oyuncunun kararı yalnızca nereye gideceği, neyi alacağı (S) ve ne zaman bomba ya da RT kullanacağıdır.
 - **Zorluk düz artar:** Her dalgada düşman sayısı biraz artar, yeni düşman türleri birer birer katılır, 9. dalgadan sonra can da artar. Her 10. dalgada Komutan gelir, her 5 dalgada bir can geri gelir: uzun koşu hem zorlaşır hem ara ara nefes aldırır.
 
