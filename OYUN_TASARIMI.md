@@ -121,7 +121,7 @@ Kredi tek başına amaç olamaz: iyi oyuncuda çabuk birikir, reklamla ikiye kat
 | Başarı | Ürünler (kredi) |
 |---|---|
 | Seviye | Güneşli 10 (800), Terminal 20 (800), Paris 30 (4000), Altın kıyafet 40 (4000), New York 60 (10000), Glitch 80 (8000) |
-| Metro dalgası | Karlı 8 (1600), Hayalet 10 (2000), Kuzey Işıkları 20 (6000) |
+| Metro dalgası | Karlı 15 (1600), Hayalet 25 (2000), Kuzey Işıkları 40 (6000) |
 | Kombo | Kar Beyaz 40 (1200), Gökkuşağı mermi 80 (3000) |
 | Komutan | Yağmurlu 5 (1200), Japon Bahçesi 15 (2500) |
 | Ajan | Kızıl Hata 300 (400) |
