@@ -98,12 +98,13 @@ Kredi (◆) kalıcıdır, mağazada harcanır (kıyafet, kiralık silah, Otto h�
 | Rehine görevi | 25 |
 
 **Kredinin amacı oyuncuyu oyuna bağlamaktır, zorlamak değil.** Bu yüzden fiyatlar iki katmanlıdır:
-- **Hemen ödül (◆20-50):** Karakterin yüzü, saçı, gözlüğü, üstü, altı. İlk bina ~30-50 kredi getirir, yani oyuncu daha ilk binalarda Otto'yu kendine benzetmeye başlar ve "bir bina daha oynayayım, şunu da alayım" der.
+- **Yakın ödül (◆100-600):** Karakterin saçı, saç rengi, sakalı, gözlüğü, üstü, altı. En ucuzları birkaç binalık, pahalıları bir iki oyunluk hedeftir. Gövde ve ten ücretsizdir, her gövde kendi saçıyla gelir; yani herkes kendine benzeyen bir Otto'yla başlar, tarz satın alınır.
 - **Prestij hedefi (◆400-10000 + başarı):** Manzaralar, kıyafetler ve renkler. İyi oyuncu yama ve 2 kat kredi reklamıyla iki turda ◆2000'i geçer; yalnızca kredi isteyen bir mağaza ona birkaç oyunda biterdi. Bu yüzden değerli ürünler kredinin yanında bir **başarı** da ister (bkz. 5b).
 - **Kiralık silahlar (sürekli gider):** Başlangıç silahı satın alınmaz, 2-3 ellik paketlerle kiralanır (◆150-1500). Fiyat kazanca göre konur: bir bina ◆20-40, iyi bir 4 binalık oyun ◆150-200 getirir (2 kat kredi reklamıyla iki katı). Tabancayla bir el aşağı yukarı iyi bir oyunun kazancı kadardır; pompalı ve fazör birkaç oyunluk hedeftir, en kısa yol reklamdır. Kalıcı bir silah bir kez alınınca oyunu kolaylaştırıp krediyi anlamsız kılıyordu. Kirada kredi hep bir işe yarar: iyi bir silahla başlamak her seferinde ya kredi ya reklam ister.
+  - *Her silahın bir işi var:* Nunçaku hız, mızrak menzil, balyoz kalkan ve ağır vuruş, bumerang isabet ve yakalama, seri tüfek kalabalık içindir. Hiçbiri ötekinin pahalı kopyası değildir; seçim gidilen binaya göre yapılır.
   - *Tadımlık:* Yeni oyuncu bir el tabancayla başlar; yumruğa dönünce farkı hisseder (kayıptan kaçınma).
   - *Doğru anda teklif:* Kiralık silahı biten oyuncuya, kaybettiği anda oyun sonu ekranında "reklam izle, sonraki oyuna tabancayla başla" çıkar. Reklam, oyuncunun zaten istediği bir şeyi verdiği için izlenir.
-  - *Ağır silahlar reklamla kiralanmaz:* Pompalı ve fazör yalnızca krediyle kiralanır; bunlar biriktirme hedefidir ve 2 kat kredi reklamını anlamlı kılar.
+  - *Ağır silahlar reklamla kiralanmaz:* Bumerang, balyoz, pompalı, seri tüfek ve fazör yalnızca krediyle kiralanır; bunlar biriktirme hedefidir ve 2 kat kredi reklamını anlamlı kılar.
 - **Teknik oyun:** Ajan yumruğu 2 hasar verirken Otto'nun 100 canı vardı: yaklaşık 50 vuruş, yani kalabalığın içine dalmak cezasızdı. Ajan hasarı artık 1,7 kat (`ENEMY_DMG`), vurulma sonrası dokunulmazlık 0,35 sn, aynı anda sahadaki Ajan 1 fazla ve ilk yardım kıt (yalnızca can 45'in altındaysa ya da tek numaralı dalgada 70'in altındaysa düşer). Güç sıralaması doğru: kalabalığı bombayla ya da Rosa Time ile böl, silahını koru, hasar almadan vurmak için mesafeyi kullan. Ölçüm: yalnızca yürüyüp vuran bir bot artık 1. binada can kaybediyor, önceden geçiyordu.
 - **Zorluk ve reklam:** Koşu 1 bombayla başlar (önceden 3 ve bir mayın), sandıklar +2 bomba verir, Ajanlar biraz daha dayanıklı ve hızlı karar verir. Bomba kıt olunca güç paketi reklamı (+2 bomba) da bir anlam kazanır.
 
@@ -120,10 +121,10 @@ Kredi tek başına amaç olamaz: iyi oyuncuda çabuk birikir, reklamla ikiye kat
 
 | Başarı | Ürünler (kredi) |
 |---|---|
-| Seviye | Güneşli 10 (800), Terminal 20 (800), Paris 30 (4000), Altın kıyafet 40 (4000), New York 60 (10000), Glitch 80 (8000) |
-| Metro dalgası | Karlı 15 (1600), Hayalet 25 (2000), Kuzey Işıkları 40 (6000) |
-| Kombo | Kar Beyaz 40 (1200), Gökkuşağı mermi 80 (3000) |
-| Komutan | Yağmurlu 5 (1200), Japon Bahçesi 15 (2500) |
+| Seviye | Güneşli 10 (800), Çöl 15 (1000), Terminal 20 (800), İstanbul 25 (2000), Paris 30 (4000), Altın kıyafet 40 (4000), Uzay 50 (8000), New York 60 (10000), Glitch 80 (8000) |
+| Metro dalgası | Denizaltı 10 (1400), Karlı 15 (1600), Hayalet 25 (2000), Kuzey Işıkları 40 (6000) |
+| Kombo | Kar Beyaz 40 (1200), Şeker Diyarı 60 (5000), Gökkuşağı mermi 80 (3000) |
+| Komutan | Yağmurlu 5 (1200), Japon Bahçesi 15 (2500), Kapadokya 20 (3000) |
 | Ajan | Kızıl Hata 300 (400) |
 | Ustalık | Neon silah 3 (1200), Altın silah 5 (3000) |
 

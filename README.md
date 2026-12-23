@@ -21,22 +21,25 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 
 **Kamera ve yol:** Otto ekranın hep ortasındadır. Binaların iki yanında uzun bir yol vardır. Koşu, Otto'nun arabayla binanın önüne gelmesiyle başlar.
 
+**Ana menü:** Otto büyük hâliyle, o an seçili görünüş ve kıyafetle durur. Dokununca zıplar, el sallar ve selam verir.
+
 **Karakter:** Ana menüdeki KARAKTER tuşu Otto'nun görünüşünü değiştirir. Her satırda ◀ ▶ ile seçilir, önizleme döner ve yürür. Kıyafetin renklerini mağazadaki kıyafet belirler, kesimini bu ekran.
 - **Gövde:** Erkek, Kadın, Amca (göbekli), Dede ve Nine (hafif kambur). Gövde değişince uygun bir saç da gelir (kadına uzun saç, nineye topuz, yaşlılara gri saç).
 - **Ten:** beş ton.
-- **Saç:** kısa, uzun, topuz, kıvırcık, kel; mohikan ◆40.
-- **Saç rengi:** siyah, kahve, sarı, kızıl, gri, beyaz; pembe ◆30.
-- **Sakal:** yok, kirli sakal, bıyık, keçi sakalı, sakal.
-- **Gözlük:** klasik, yuvarlak, yok; vizör ◆50.
-- **Üst:** palto; ceket ◆40, kapüşonlu ◆50, tişört ◆25, yelek ◆30.
-- **Alt:** pantolon; kot ◆20, kargo ◆25, şort ◆25, etek ◆25.
-- Kilitli (sarı) parçalar denenebilir, ama satın alınmadan TAMAM'a basılırsa kaydedilmez. RASTGELE yalnızca sahip olunan parçalardan seçer.
+- **Saç:** kısa ücretsiz; kel ◆100, uzun ve topuz ◆150, kıvırcık ◆250, mohikan ◆400.
+- **Saç rengi:** siyah ücretsiz; kahve ◆100, gri ◆150, sarı ve kızıl ◆200, beyaz ◆250, pembe ◆500.
+- **Sakal:** yok ücretsiz; kirli sakal ◆100, bıyık ve keçi sakalı ◆200, sakal ◆300.
+- **Gözlük:** klasik ve yok ücretsiz; yuvarlak ◆250, vizör ◆600.
+- **Üst:** palto ücretsiz; tişört ◆300, yelek ◆400, ceket ◆500, kapüşonlu ◆600.
+- **Alt:** pantolon ücretsiz; kot ◆250, şort ve etek ◆300, kargo ◆350.
+- Gövdenin kendi saçı o gövdeyle ücretsizdir (kadında uzun, ninede topuz, yaşlılarda gri). Fiyat gelmeden önce takılmış parçalar oyuncuda kalır.
+- Kilitli (sarı) parçalar denenebilir, ama satın alınmadan TAMAM'a basılırsa kaydedilmez.
 
 **Mağaza:** Oyunda kazanılan krediler (◆) dört sekmede harcanır: Kıyafet, Cephanelik, Renk ve Manzara. Ekran kaydırılmaz: ekrana kaç kart sığıyorsa o kadarı gösterilir, kalanlar ◀ ▶ tuşları, ok tuşları ya da kaydırma hareketiyle gelir. Gerçek parayla satın alma yoktur.
 - **Hedef:** Ucuz ürünler yalnızca kredi ister; değerli olanlar bir başarı da ister ve düğmelerinde ne kadar kaldığı yazar (ör. SEVİYE 22/60). Alamadığın bir ürüne dokununca **hedefin** olur: ana menü, mağaza ve oyun sonu kartı ilerlemeni çubukla gösterir, dokununca o ürünü açar. Hedef seçmezsen henüz alamadığın en ucuz ürün gösterilir. Seçtiğin hedef oyun sırasında hazır olursa ekranda bildirilir. Başarılar: kampanya seviyesi, Metro dalgası, en uzun kombo, indirilen Komutan ve Ajan, silah ustalığı.
 - **Kıyafet:** Gece Mavisi, Rosa, Kızıl Hata, Terminal, Kar Beyaz, Hayalet, Altın ve renk değiştiren Glitch.
-- **Cephanelik:** Başlangıç silahları satın alınmaz, **kiralanır**. Her paket birkaç el (oyun) sürer; seçili silahla başlayan her yeni oyun bir el yer, el bitince Otto yumrukla başlar. Fiyatlar: Sopa ◆150 / 3 el, Tabanca ◆450 / 3 el, Katana ◆600 / 2 el, Pompalı ◆900 / 2 el, Fazör ◆1500 / 2 el. Sopa, Tabanca ve Katana reklamla da 1 el kiralanır. Seçili silahın kartındaki düğme aynı silahtan bir paket daha kiralar. Kaydedilmiş bir oyuna devam etmek el yemez. Yeni oyuncu bir el tabancayla başlar; önceden satın alınmış silahlar 3'er ele çevrildi. Kartlarda kalan el ve ustalık yıldızları görünür.
-- **Manzara:** Binaların arkasındaki manzara. **Gece Şehri** ücretsizdir; diğerleri bir kez alınır: Dağ ◆300, Ova ◆500, Güneşli ◆800, Yağmurlu ◆1200, Karlı ◆1600, Japon Bahçesi ◆2500, Paris ◆4000, Kuzey Işıkları ◆6000, New York ◆10000. Güneşli ve sonrası bir başarı da ister. Yağmur, kar, çiçek yaprakları ve kuzey ışıkları hareketlidir. Seçilen manzara ana menünün arka planında da görünür. Bellekte yalnızca seçili manzaranın tek bir şeridi tutulur.
+- **Cephanelik:** Başlangıç silahları satın alınmaz, **kiralanır**. Her paket birkaç el (oyun) sürer; seçili silahla başlayan her yeni oyun bir el yer, el bitince Otto yumrukla başlar. Fiyatlar: Sopa ◆150 / 3 el, Nunçaku ◆200 / 3 el, Tabanca ◆450 / 3 el, Mızrak ◆500 / 3 el, Katana ◆600 / 2 el, Bumerang ◆700 / 3 el, Balyoz ◆800 / 2 el, Pompalı ◆900 / 2 el, Seri Tüfek ◆1200 / 2 el, Fazör ◆1500 / 2 el. Sopa, Nunçaku, Tabanca, Mızrak ve Katana reklamla da 1 el kiralanır. Seçili silahın kartındaki düğme aynı silahtan bir paket daha kiralar. Kaydedilmiş bir oyuna devam etmek el yemez. Yeni oyuncu bir el tabancayla başlar; önceden satın alınmış silahlar 3'er ele çevrildi. Kartlarda kalan el ve ustalık yıldızları görünür.
+- **Manzara:** Binaların arkasındaki manzara. **Gece Şehri** ücretsizdir; diğerleri bir kez alınır: Dağ ◆300, Ova ◆500, Güneşli ◆800, Çöl ◆1000, Yağmurlu ◆1200, Denizaltı ◆1400, Karlı ◆1600, İstanbul ◆2000, Japon Bahçesi ◆2500, Kapadokya ◆3000, Paris ◆4000, Şeker Diyarı ◆5000, Kuzey Işıkları ◆6000, Uzay ◆8000, New York ◆10000. Güneşli ve sonrası bir başarı da ister. Yağmur, kar, çiçek yaprakları ve kuzey ışıkları hareketlidir. Seçilen manzara ana menünün arka planında da görünür. Bellekte yalnızca seçili manzaranın tek bir şeridi tutulur.
 
 ## Klavye kontrolleri
 
@@ -97,6 +100,7 @@ Tasarım gerekçeleri için [OYUN_TASARIMI.md](OYUN_TASARIMI.md) dosyasına bak.
 - **Kule:** Çatı, 10 ofis katı ve lobi. Her karo 40 can taşır ve 4 hasar aşamasından geçer. Çok hasar gören döşeme delinir, cam kırılır. Kırık camdan sokağa düşebilir, delikten alt kata inebilirsin. Hasarlı karolar zamanla kendini onarır.
 - **Fizik:** Sabit 41 tik/sn simülasyon. Ağır cisimler (masalar, fırlatılan Ajanlar, yüksekten düşen karakterler) çarptıkları kişileri ezer, sert inişler zemini çatlatır.
 - **Silahlar:** Sopa, katana, çelik boru, lamba direği (dayanıklılık), tabanca, fazör, pompalı (mermi) ve el bombası. Antenleri kırınca çelik boru, sokak lambalarını kırınca lamba direği düşer.
+- **Yalnızca cephanelikte olanlar:** Nunçaku çok hızlı ama kısa ve hafiftir. Mızrak en uzun yakın dövüş silahıdır, tek noktaya saplar. Balyoz yavaş kalkar, ağır vurur ve kalkanı 3 kat aşındırır. Bumerang giderken ve dönerken vurur; eline dönerse cephane harcamaz, duvara çarparsa kaybolur, havadayken yumrukla dövüşürsün. Seri Tüfek her basışta üç mermi atar.
 - **Kaldır-fırlat:** Masa, sandalye, koltuk, saksı, çöp kutusu ve sersemlemiş olmayan Ajanlar kaldırılıp fırlatılır. Kaldırılan Ajan silahını düşürür.
 - **Ajanlar:** Bekle → hedef seç → yürü / zıpla / in → saldır döngüsüyle çalışır. Silahsızken yakındaki silah ve eşyalara gider, sokaktaysa lobi kapılarından içeri girer.
 - **Ajanlar Rosacity güvenliğidir:** Üniformalı, rozetli ve kemerlidirler; yüzleri görünür. Her tür başlığından ve renginden tanınır: normal Ajan lacivert üniforma ve kasket, Koşucu mor eşofman ve kırmızı bant, Silahlı haki üniforma, yelek ve kask, Kalkanlı lacivert kask ve vizör, İri kahverengi üniforma, yelek ve kırmızı bere, Nişancı yeşil kapüşon ve maske, Komutan beyaz subay üniforması, kırmızı kuşak ve subay şapkası. Rehineler sivildir: açık renk gömlek ve kot.
@@ -111,10 +115,10 @@ Tasarım gerekçeleri için [OYUN_TASARIMI.md](OYUN_TASARIMI.md) dosyasına bak.
 - **Şok bombası:** Yerden alınıp fırlatılır. Düştüğü yerde 3 saniye boyunca etrafını elektrikler, menzildeki Ajan ve drone'lara sürekli az hasar verir, seni çarpmaz.
 - **Bomba bitince:** Bomban kalmadıysa ve haritada cephane sandığı yoksa 12 saniye içinde yere bir sandık düşer.
 - **EMP:** Yerden alınıp fırlatılır. Hasar vermez ama çevresindeki drone'ları düşürür, kalkanları kırar ve Ajanları sersemletir.
-- **Silahla yakın vuruş:** Elinde tabanca, fazör ya da pompalı varken Ajan dibindeyse A tuşu ateş etmek yerine dipçikle vurur, mermi harcanmaz.
+- **Silahla yakın vuruş:** Elinde ateşli silah ya da bumerang varken Ajan dibindeyse A tuşu ateş etmek yerine dipçikle vurur, mermi harcanmaz.
 - **Kalkanlı Ajan:** Önden gelen yumruk, mermi ve kılıcı kalkanıyla durdurur. Arkasından vur, bomba ya da EMP kullan, üstüne eşya fırlat. Kalkan kırılınca normal Ajan gibi kaldırılabilir.
 - **Drone:** Kafa hizasında uçar, yanından ateş eder ve katlar arasından geçer. Yerden yumruk yetişmez: silah kullan, zıplayıp vur ya da EMP at.
-- **Silah ustalığı:** Bir silahla indirdiğin her Ajan o silahın ustalığını artırır (8 / 25 / 60 / 120 / 220 öldürme, en çok 5 yıldız). Her yıldız +%10 hasar ve +%15 cephane verir. 3. yıldızda silah evrim geçirir: Demir Yumruk (ağır yumruk), Şok Sopası (uzun sersemletme), Çift Tabanca (çift mermi), Veri Katanası (kalkan deler), Saçma-X (geniş atış), Fazör-X (delip geçer). Ustalık cihazda saklanır.
+- **Silah ustalığı:** Bir silahla indirdiğin her Ajan o silahın ustalığını artırır (8 / 25 / 60 / 120 / 220 öldürme, en çok 5 yıldız). Her yıldız +%10 hasar ve +%15 cephane verir. 3. yıldızda silah evrim geçirir: Demir Yumruk (ağır yumruk), Şok Sopası (uzun sersemletme), Çift Tabanca (çift mermi), Veri Katanası (kalkan deler), Saçma-X (geniş atış), Fazör-X (delip geçer), Kasırga (nunçaku: odak iki kat dolar), Çift Uç (mızrak: arkayı da vurur), İkiz Bumerang (havada iki tane), Deprem (balyoz: ileri dalga), Seri-X (beşli atış). Ustalık cihazda saklanır.
 - **Renkler (mağazanın 3. sekmesi):** Mermi rengi (pembe ve gül ücretsiz; tozlu gül, altın, kod yeşili, buz, mor, gökkuşağı) ve silah kaplamaları (krom, karbon, rosa, neon, altın) kredilerle alınır. Düşman mermileri sarı kalır, karışmaz.
 - **Kod yamaları:** Her binanın 3. dalgası başlarken oyun durur ve üç yükseltmeden birini seçersin: Tam Onarım, Güç Yaması, Geniş Şarjör, Bomba Çantası ve diğerleri.
 - **Rehineler:** Ara sıra bağlı bir rehine belirir. S ile ya da vurarak çözersin: puan ve kredi kazanırsın, eksik olana göre cephane sandığı, can çantası, EMP ya da silah bırakır.
@@ -155,7 +159,7 @@ Reklamlar yalnızca iOS ve Android uygulamasında ve yalnızca oyuncu isterse g�
 - **2 kat kredi:** Oyun sonu ekranında, o koşuda kazanılan krediler bir kez ikiye katlanır.
 - **Güç paketi:** Duraklatma ekranında, her binada bir kez: +2 bomba, 1 zaman durdurma, 1 dalga temizleme.
 - **Ücretsiz kredi:** Mağazada reklam başına ◆40, günde en çok 5 kez.
-- **Silah kirala:** Cephanelikte Sopa, Tabanca ve Katana kartlarında reklam başına 1 el. Kiralık silahı bitmiş oyuncuya oyun sonu ekranında "sonraki oyuna TABANCA ile başla" teklifi çıkar.
+- **Silah kirala:** Cephanelikte Sopa, Nunçaku, Tabanca, Mızrak ve Katana kartlarında reklam başına 1 el. Kiralık silahı bitmiş oyuncuya oyun sonu ekranında "sonraki oyuna TABANCA ile başla" teklifi çıkar.
 - **Gizlilik:** Ayarlar'da GİZLİLİK düğmesi politika sayfasını açar. Avrupa'da onay gerekiyorsa REKLAM İZİNLERİ düğmesi de görünür. iPhone'da reklamlardan önce App Tracking Transparency izni sorulur.
 
 Gizlilik politikası `docs/privacy.html` dosyasındadır. Yayın adresi: https://mifarosa.github.io/rosabullets/privacy.html. Bu adres, depoda Settings → Pages → Source: *Deploy from a branch*, Branch: `main`, klasör `/docs` seçilince çalışır.
