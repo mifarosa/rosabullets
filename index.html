@@ -145,6 +145,7 @@
   /* Character screen */
   button.rosa2 { background: #3a1d2a; color: var(--rosa-soft); box-shadow: 0 5px 0 #1f0e16; }
   button.rosa2:active { box-shadow: 0 1px 0 #1f0e16; }
+  #look { overflow-x: hidden; }
   #lookBox { display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(94vw, 460px); }
   #lookPreview { width: 120px; height: 136px; image-rendering: pixelated; background: radial-gradient(#2a2f31, #17191b 70%); border-radius: 8px; flex-shrink: 0; }
   #lookRows { display: flex; flex-direction: column; gap: 4px; width: 100%; }
@@ -157,6 +158,16 @@
   .lrow .lbuy { background: #ffd34d; color: #2a2006; font-size: 12px; }
   .lrow .lbuy.poor { background: #5a5030; color: #a99d78; }
   .lrow .lbuy.hidden { visibility: hidden; display: block; }
+  #lookAsk { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: rgba(10,11,12,0.8); }
+  .askBox { width: min(92vw, 400px); max-height: 96vh; overflow: auto; padding: 14px; background: #1d2022; border: 2px solid var(--rosa); border-radius: 8px; }
+  .askBox h3 { margin: 0 0 8px; color: var(--rosa-soft); }
+  #askList div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; font-size: 13px; text-align: left; }
+  #askList b { color: #ffd34d; white-space: nowrap; }
+  #askList .sum { border-top: 1px solid #4a4f52; margin-top: 4px; padding-top: 7px; font-weight: bold; }
+  #askList .left b { color: #7dffb0; }
+  #askList .short, #askList .short b { color: #ff6b81; }
+  .askBox .row { margin-top: 10px; flex-wrap: wrap; justify-content: center; }
+  #btnAskBuy:disabled { opacity: 0.4; }
   .lcoins { align-self: center; color: #ffd34d; font-weight: bold; }
   /* Landscape: preview on the left, choices on the right */
   @media (orientation: landscape) and (max-height: 600px) {
@@ -491,6 +502,7 @@
     <button id="btnRestart" class="mid alt" data-t="restart"></button>
   </div>
   <button id="btnQuit" class="mid alt" data-t="mainMenu"></button>
+  <p id="pauseSaved" class="hint hidden" data-t="pauseSaved"></p>
   <p class="hint keyonly" data-t="pauseHint"></p>
 </div>
 
@@ -582,6 +594,17 @@
   <div class="row">
     <button id="btnLookDone" class="mid" data-t="done"></button>
     <span id="lookCoins" class="lcoins"></span>
+  </div>
+  <div id="lookAsk" class="hidden">
+    <div class="askBox">
+      <h3 data-t="askBuy"></h3>
+      <div id="askList"></div>
+      <div class="row">
+        <button id="btnAskBuy" class="mid gold" data-t="askYes"></button>
+        <button id="btnAskSkip" class="mid" data-t="askSkip"></button>
+        <button id="btnAskBack" class="mid alt" data-t="back"></button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -786,6 +809,7 @@ const AI_MIN_DIST_PICKUP = 350;
 // Agents' attacks: warning before the blow, how long a blow counts, and how many may strike at once
 const WIND_TICKS = 16, ATTACK_TICKS = 14, MAX_ATTACKERS = 2;
 const WARNED_DMG = 1.5;  // an Agent's blow is announced and comes less often, so it hurts more (the Commander has his own balance)
+const AUTOSAVE_S = 5;     // seconds between saves while playing; pausing, leaving and hiding save at once
 const PRESS_KEEP = 5;   // ticks a hit or jump press is remembered (about 0.12 s)
 const AI_DELAY = 1, AI_DELAY_WAIT = 2, AI_TARGET = 3, AI_TARGET_GO = 4, AI_TARGET_PICKUP = 6, AI_ATTACK = 7;
 
@@ -858,6 +882,41 @@ function prng(seed) {
   let s = Math.floor(seed) % 233280;
   return () => (s = (s * 9301 + 49297) % 233280) / 233280;
 }
+
+// ---------- what the game keeps on the device ----------
+// localStorage first. Inside the app every write also goes to a file of the app's own: the
+// phone may drop the web view's storage, or close it before a write reached the disk. The app
+// hands that file back at start-up (window.__rbSaved) and the newer copy wins.
+const KEEP = {
+  STAMP: 'rosabullets_stamp', mem: {}, queued: false,
+  read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  write(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable: the memory copy serves */ } },
+  init() {
+    const s = window.__rbSaved, newer = s && s.data && +s.stamp > (+this.read(this.STAMP) || 0);
+    if (!newer) return;
+    for (const k in s.data) { this.mem[k] = String(s.data[k]); this.write(k, this.mem[k]); }
+    this.write(this.STAMP, String(s.stamp));
+  },
+  get(k) { const v = this.read(k); return v !== null ? v : this.mem[k] === undefined ? null : this.mem[k]; },
+  set(k, v) {
+    const stamp = Date.now();
+    this.mem[k] = v;
+    this.write(k, v); this.write(this.STAMP, String(stamp));
+    const app = window.ReactNativeWebView;
+    if (!app || this.queued) return;
+    this.queued = true;   // several writes in a row make one message
+    queueMicrotask(() => { this.queued = false; app.postMessage(JSON.stringify({ type: 'keep', stamp: Date.now(), data: this.all() })); });
+  },
+  // Everything stored so far, also what this session has not touched
+  all() {
+    const out = { ...this.mem };
+    try {
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('rosabullets') && k !== this.STAMP) out[k] = localStorage.getItem(k); }
+    } catch (e) { /* storage unavailable */ }
+    return out;
+  },
+};
+KEEP.init();
 
 // =====================================================================
 // Data definitions
@@ -1289,7 +1348,8 @@ const STRINGS = {
     bagEmpty: 'BOŞ', bagFull: 'DOLU', mineSet: 'MAYIN KURULDU', timeStop: 'ZAMAN DURDU', wipe: 'SİLME DALGASI', gotStop: '+1 ZAMAN DURDURMA', gotWipe: '+1 SİLME DALGASI',
     reviveTitle: 'SON ŞANS', reviveSub: 'Kısa bir reklam izle, 1 canla kaldığın yerden devam et.', reviveYes: '▶ REKLAM İZLE, DEVAM ET', reviveNo: 'HAYIR, BİTİR', revived: 'TEKRAR BAĞLANDIN',
     adDouble: '▶ REKLAMLA KREDİLERİ 2 KAT AL', adBombs: '▶ REKLAMLA GÜÇ PAKETİ', adBombsGot: '+2 bomba · +1 zaman durdurma · +1 silme', adNone: 'Şu an reklam yok, biraz sonra dene.', adFake: 'TEST REKLAMI', privacy: 'GİZLİLİK', adPrivacy: 'REKLAM İZİNLERİ',
-    character: 'KARAKTER', done: 'TAMAM', lookLocked: 'Sarı parçalar kilitli: satın almazsan kaydedilmez.',
+    character: 'KARAKTER', done: 'TAMAM', lookLocked: 'Sarı parçalar henüz senin değil: çıkarken sorulur.', askBuy: 'SATIN ALINSIN MI?', askTotal: 'TOPLAM', askHave: 'PARAN', askLeft: 'KALAN', askShort: 'EKSİK', askYes: 'SATIN AL', askSkip: 'ALMADAN ÇIK',
+    resumed: 'KALDIĞIN YER', pauseSaved: '✓ Oyunun kaydedildi. Ana menüden DEVAM ET ile dönersin.',
     savesTitle: 'KAYITLAR', slotDefault: 'Kayıt', slotEmpty: 'Boş', slotNew: 'YENİ', slotPlay: 'DEVAM',
     slotLast: 'Son', slotNoRun: 'Koşu yok', slotRename: 'Adını değiştir', slotDelete: 'Sil', slotSure: 'SİL?',
     slotNameHint: 'Kayda bir isim ver', slotStart: 'BAŞLA', slotSave: 'KAYDET', cancel: 'VAZGEÇ',
@@ -1368,7 +1428,8 @@ const STRINGS = {
     bagEmpty: 'EMPTY', bagFull: 'FULL', mineSet: 'MINE SET', timeStop: 'TIME STOPPED', wipe: 'WIPE WAVE', gotStop: '+1 TIME STOP', gotWipe: '+1 WIPE WAVE',
     reviveTitle: 'LAST CHANCE', reviveSub: 'Watch a short ad and carry on with 1 life.', reviveYes: '▶ WATCH AD, CONTINUE', reviveNo: 'NO, END RUN', revived: 'RECONNECTED',
     adDouble: '▶ DOUBLE CREDITS WITH AN AD', adBombs: '▶ POWER PACK WITH AN AD', adBombsGot: '+2 bombs · +1 time stop · +1 wipe', adNone: 'No ad right now, try again soon.', adFake: 'TEST AD', privacy: 'PRIVACY', adPrivacy: 'AD CHOICES',
-    character: 'CHARACTER', done: 'DONE', lookLocked: 'Yellow parts are locked: buy them or they won\'t be kept.',
+    character: 'CHARACTER', done: 'DONE', lookLocked: 'Yellow parts are not yours yet: you will be asked when you leave.', askBuy: 'BUY THESE?', askTotal: 'TOTAL', askHave: 'YOU HAVE', askLeft: 'LEFT AFTER', askShort: 'MISSING', askYes: 'BUY', askSkip: 'LEAVE WITHOUT',
+    resumed: 'WELCOME BACK', pauseSaved: '✓ Your game is saved. Press RESUME in the main menu to return.',
     savesTitle: 'SAVES', slotDefault: 'Save', slotEmpty: 'Empty', slotNew: 'NEW', slotPlay: 'PLAY',
     slotLast: 'Last', slotNoRun: 'No run', slotRename: 'Rename', slotDelete: 'Delete', slotSure: 'DEL?',
     slotNameHint: 'Name this save', slotStart: 'START', slotSave: 'SAVE', cancel: 'CANCEL',
@@ -1435,13 +1496,13 @@ const SETTINGS = (() => {
     diff: 'normal', aim: '1', hints: '1', hand: 'r', haptic: '1', shake: '1', speed: 'slow', ctrl: 'pad', autohit: '0',
   };
   try {
-    const s = Object.assign(def, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
+    const s = Object.assign(def, JSON.parse(KEEP.get(SETTINGS_KEY) || '{}'));
     if (s.ctrl !== 'swipe') s.ctrl = 'pad';   // the old joystick setting falls back to the pad
     return s;
   } catch (e) { return def; }
 })();
 function saveSettings() {
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(SETTINGS)); } catch (e) { /* storage unavailable */ }
+  KEEP.set(SETTINGS_KEY, JSON.stringify(SETTINGS));
 }
 const tx = key => (STRINGS[SETTINGS.lang] || STRINGS.tr)[key] || STRINGS.tr[key] || key;
 const itemName = type => (SETTINGS.lang === 'en' ? ITEM_NAMES_EN[type] : (ITEM_DEFS[type] || ITEM_DEFS.none).name) || type;
@@ -1591,11 +1652,11 @@ const FX_CAPS = { bullet: 'fxBullet', skin: 'fxSkin', sky: 'fxSky' };
 const SHOP_TABS = { tabOutfits: 'outfits', tabArms: 'arms', tabFx: 'colors', tabSky: 'sky' };
 
 const WALLET = (() => {
-  const fresh = (() => { try { return !localStorage.getItem(WALLET_KEY); } catch (e) { return true; } })();
+  const fresh = (() => { try { return !KEEP.get(WALLET_KEY); } catch (e) { return true; } })();
   const def = { coins: 0, owned: ['classic'], outfit: 'classic', hints: {}, rent: fresh ? { [RENT_GIFT]: 1 } : {}, loadout: fresh ? RENT_GIFT : 'none', mastery: {},
     fx: ['b_pink', 'b_rose', 's_std', 'k_night'], bullet: 'pink', skin: 'std', sky: 'night', speeds: ['slow'] };
   try {
-    const w = Object.assign(def, JSON.parse(localStorage.getItem(WALLET_KEY) || '{}'));
+    const w = Object.assign(def, JSON.parse(KEEP.get(WALLET_KEY) || '{}'));
     if (!Array.isArray(w.owned)) w.owned = ['classic'];
     if (!w.owned.includes('classic')) w.owned.push('classic');
     if (!OUTFITS.some(o => o.id === w.outfit)) w.outfit = 'classic';
@@ -1621,7 +1682,7 @@ const WALLET = (() => {
 const SPEED_PRICES = { mid: 600, fast: 1500 };
 if (!WALLET.speeds.includes(SETTINGS.speed)) SETTINGS.speed = 'slow';
 function saveWallet() {
-  try { localStorage.setItem(WALLET_KEY, JSON.stringify(WALLET)); } catch (e) { /* storage unavailable */ }
+  KEEP.set(WALLET_KEY, JSON.stringify(WALLET));
 }
 const outfitById = id => OUTFITS.find(o => o.id === id) || OUTFITS[0];
 
@@ -2183,10 +2244,16 @@ class LookEditor {
     this.cv = document.getElementById('lookPreview');
     this.raf = 0;
     document.getElementById('btnLookDone').addEventListener('click', e => { e.currentTarget.blur(); this.done(); });
+    this.ask = document.getElementById('lookAsk');
+    const on = (id, fn) => document.getElementById(id).addEventListener('click', e => { e.currentTarget.blur(); fn(); });
+    on('btnAskBuy', () => this.buyAsked());
+    on('btnAskSkip', () => this.leave());
+    on('btnAskBack', () => this.closeAsk());
   }
 
   open() {
     this.draft = { ...WALLET.look };
+    this.closeAsk();
     this.build();
     cancelAnimationFrame(this.raf);
     const loop = () => { this.drawPreview(); this.raf = requestAnimationFrame(loop); };
@@ -2205,7 +2272,7 @@ class LookEditor {
       const [prev, next] = row.querySelectorAll('.lb');
       prev.addEventListener('click', e => { e.currentTarget.blur(); this.step(p.key, -1); });
       next.addEventListener('click', e => { e.currentTarget.blur(); this.step(p.key, 1); });
-      row.querySelector('.lbuy').addEventListener('click', e => { e.currentTarget.blur(); this.buy(p.key); });
+      row.querySelector('.lbuy').addEventListener('click', e => { e.currentTarget.blur(); this.openAsk([p.key], false); });
       this.rows.appendChild(row);
     }
     this.refresh();
@@ -2223,22 +2290,54 @@ class LookEditor {
     this.refresh();
   }
 
-  buy(key) {
-    const it = lookItem(key, this.draft[key]);
-    if (lookOwned(key, it.id, this.draft.body)) return;
-    if (WALLET.coins < it.price) { this.game.audio.error(); this.flash = key; this.refresh(); return; }
-    WALLET.coins -= it.price;
-    WALLET.lookOwned.push(`${key}:${it.id}`);
+  // Picked parts that are not paid for yet
+  locked() { return LOOK_PARTS.map(p => p.key).filter(k => !lookOwned(k, this.draft[k], this.draft.body)); }
+
+  // Nothing is bought without this card: what it is, what it costs, what stays.
+  // leaving: opened by DONE, so the player may also go without buying
+  openAsk(keys, leaving) {
+    this.asked = { keys, leaving };
+    const list = document.getElementById('askList'), sum = keys.reduce((n, k) => n + lookItem(k, this.draft[k]).price, 0), left = WALLET.coins - sum;
+    list.textContent = '';
+    const row = (name, price, cls = '') => {
+      const d = document.createElement('div'), n = document.createElement('span'), v = document.createElement('b');
+      d.className = cls; n.textContent = name; v.textContent = `${COIN} ${price}`;
+      d.append(n, v); list.append(d);
+    };
+    for (const k of keys) { const p = lookPart(k), it = lookItem(k, this.draft[k]); row(`${SETTINGS.lang === 'en' ? p.en : p.tr}: ${lookName(it)}`, it.price); }
+    row(tx('askTotal'), sum, 'sum');
+    row(tx('askHave'), WALLET.coins);
+    row(tx(left < 0 ? 'askShort' : 'askLeft'), Math.abs(left), left < 0 ? 'short' : 'left');
+    document.getElementById('btnAskBuy').disabled = left < 0;
+    this.game.show(document.getElementById('btnAskSkip'), leaving);
+    this.game.show(this.ask, true);
+  }
+  closeAsk() { this.asked = null; this.game.show(this.ask, false); }
+
+  buyAsked() {
+    const { keys, leaving } = this.asked, sum = keys.reduce((n, k) => n + lookItem(k, this.draft[k]).price, 0);
+    if (WALLET.coins < sum) { this.game.audio.error(); return; }
+    WALLET.coins -= sum;
+    for (const k of keys) WALLET.lookOwned.push(`${k}:${this.draft[k]}`);
     saveWallet();
     this.game.audio.buy();
     this.game.haptic('success');
-    this.refresh();
+    this.closeAsk();
+    if (leaving) this.leave(); else this.refresh();
   }
 
-  // Locked picks are shown and previewed, but only owned parts are kept
+  // Unpaid picks are previewed only: DONE asks what to do with them
   done() {
+    if (this.asked) { this.closeAsk(); return; }
+    const keys = this.locked();
+    if (keys.length) this.openAsk(keys, true); else this.leave();
+  }
+  // Keeps the look; parts that were not bought go back to what Otto wore before
+  leave() {
+    for (const k of this.locked()) this.draft[k] = WALLET.look[k];
     WALLET.look = cleanLook(this.draft);
     saveWallet();
+    this.closeAsk();
     this.game.closeSub();
     this.game.updateMenuBest();
   }
@@ -2256,7 +2355,6 @@ class LookEditor {
       if (!own) { b.textContent = `${COIN} ${it.price}`; locked++; }
       row.classList.toggle('locked', !own);
     }
-    this.flash = null;
     document.getElementById('lookNote').textContent = locked ? tx('lookLocked') : '';
   }
 
@@ -4550,11 +4648,11 @@ class Game {
 
   // ---------- persistence ----------
   loadHighScore() {
-    try { return parseInt(localStorage.getItem(HS_KEY), 10) || 0; } catch (e) { return 0; }
+    try { return parseInt(KEEP.get(HS_KEY), 10) || 0; } catch (e) { return 0; }
   }
   loadScores() {
     try {
-      const list = JSON.parse(localStorage.getItem(SCORES_KEY) || '[]');
+      const list = JSON.parse(KEEP.get(SCORES_KEY) || '[]');
       return Array.isArray(list) ? list.filter(e => e && typeof e.s === 'number').slice(0, 10) : [];
     } catch (e) { return []; }
   }
@@ -4568,8 +4666,8 @@ class Game {
     list.splice(i, 0, entry);
     list.length = Math.min(list.length, 10);
     try {
-      localStorage.setItem(SCORES_KEY, JSON.stringify(list));
-      localStorage.setItem(HS_KEY, String(list[0].s));
+      KEEP.set(SCORES_KEY, JSON.stringify(list));
+      KEEP.set(HS_KEY, String(list[0].s));
     } catch (e) { /* storage unavailable */ }
     return i;
   }
@@ -4788,6 +4886,7 @@ class Game {
     this.audio.musicOff = true;
     this.showScreen('pause');
     this.autosave();
+    this.show(document.getElementById('pauseSaved'), !!this.runSave());
   }
   resume() {
     this.audio.init();
@@ -5809,7 +5908,7 @@ class Game {
     this.applyRun(run);
     this.fade = arriveX === undefined ? 1 : 0;
     if (this.metroMode) this.enterMetro(metroWave); else this.enterBuilding(0, arriveX);
-    this.saveT = 15;
+    this.saveT = AUTOSAVE_S;
   }
 
   // ---------- building integrity ----------
@@ -6144,7 +6243,7 @@ class Game {
     }
     if (input.consume('Enter')) {
       if (this.screen === 'over') this.restartRun();
-      else if (this.screen === 'menu') { const i = latestSlot(); if (i >= 0) this.continueSlot(i); else this.openSub('saves'); }
+      else if (this.screen === 'menu') { if (latestRun() !== null) this.continueLatest(); else this.openSub('saves'); }
     }
     if (this.touch) this.touch.update();
     if (this.hurt > 0) this.hurt = Math.max(0, this.hurt - dt * 1.8);
@@ -6156,7 +6255,7 @@ class Game {
     if (this.state === 'playing' && input.consume('Space')) this.tryRosaTime();
     if (this.state === 'playing' && !this.ended) {
       this.runTime += dt; this.updateTips(dt);
-      if ((this.saveT += dt) >= 15) { this.saveT = 0; this.autosave(); }
+      if ((this.saveT += dt) >= AUTOSAVE_S) { this.saveT = 0; this.autosave(); }
     }
     if (this.state === 'playing' && !this.ended && this.player.hp > 0) {
       if (this.patchDelay > 0 && this.hitStop <= 0 && !this.bt.active && (this.patchDelay -= dt) <= 0) { this.openPatch(); return; }
@@ -6377,14 +6476,14 @@ Object.assign(Game.prototype, {
 
 // =====================================================================
 // Save slots: four named runs that can be continued later.
-// A run is saved as its numbers (level, score, lives, weapon, patches...),
-// not as the whole world: continuing rebuilds the tower at that level.
+// A run is saved as its numbers (level, score, lives, weapon, patches...)
+// plus the moment it was left at (live.js).
 // =====================================================================
 const SAVES_KEY = 'rosabullets_saves', SAVE_SLOTS = 4, SAVE_NAME_MAX = 14;
 
 function loadSaves() {
   let list = [];
-  try { list = JSON.parse(localStorage.getItem(SAVES_KEY) || '[]'); } catch (e) { /* corrupt: start empty */ }
+  try { list = JSON.parse(KEEP.get(SAVES_KEY) || '[]'); } catch (e) { /* corrupt: start empty */ }
   if (!Array.isArray(list)) list = [];
   const out = [];
   for (let i = 0; i < SAVE_SLOTS; i++) {
@@ -6399,8 +6498,8 @@ const SAVES = loadSaves();
 // Metro has one unfinished run of its own, outside the named slots
 const METRO_KEY = 'rosabullets_metro', METRO_SAVE = { run: null, t: 0 };
 try {
-  const m = JSON.parse(localStorage.getItem(METRO_KEY) || 'null');
-  if (m && m.run && typeof m.run.kills === 'number') { METRO_SAVE.run = m.run; METRO_SAVE.t = m.t | 0; }
+  const m = JSON.parse(KEEP.get(METRO_KEY) || 'null');
+  if (m && m.run && typeof m.run.kills === 'number') { METRO_SAVE.run = m.run; METRO_SAVE.t = +m.t || 0; }
 } catch (e) { /* corrupt: no run to continue */ }
 // Saves store the map's id; the first release stored its index in [tower, datacenter, site]
 function mapIndexOf(v) {
@@ -6408,13 +6507,13 @@ function mapIndexOf(v) {
   return Math.max(0, MAPS.findIndex(m => m.id === id));
 }
 function storeSaves() {
-  try { localStorage.setItem(SAVES_KEY, JSON.stringify(SAVES)); localStorage.setItem(METRO_KEY, JSON.stringify(METRO_SAVE)); } catch (e) { /* storage unavailable */ }
+  KEEP.set(SAVES_KEY, JSON.stringify(SAVES)); KEEP.set(METRO_KEY, JSON.stringify(METRO_SAVE));
 }
-// The slot with the most recently played unfinished run, or -1
-function latestSlot() {
-  let best = -1;
-  SAVES.forEach((s, i) => { if (s && s.run && (best < 0 || s.t > SAVES[best].t)) best = i; });
-  return best;
+// The most recently played unfinished run: a slot's number, 'metro', or null
+function latestRun() {
+  let best = null, t = -1;
+  SAVES.forEach((s, i) => { if (s && s.run && s.t > t) { best = i; t = s.t; } });
+  return METRO_SAVE.run && METRO_SAVE.t > t ? 'metro' : best;
 }
 function cleanSaveName(v, i) {
   const s = String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, SAVE_NAME_MAX);
@@ -6424,21 +6523,21 @@ function cleanSaveName(v, i) {
 Object.assign(Game.prototype, {
   // ---------- snapshot / restore ----------
   snapshotRun() {
-    const p = this.player, w = p.weapon || { type: 'none' };
+    const p = this.player, w = p.weapon || { type: 'none' }, arm = p.pendingWeapon || w.type;
     return {
       kills: p.kills, score: p.score, lives: this.lives,
       hp: p.hp > 0 ? Math.round(p.hp) : PLAYER_HP, bombs: p.bombs, bag: Object.assign({}, p.bag),
-      weapon: { type: (p.pendingWeapon || w.type) === 'rescuee' ? 'none' : p.pendingWeapon || w.type, ammo: w.ammo, hp: w.hp, fresh: !!p.pendingWeapon },
+      weapon: { type: ITEM_DEFS[arm] && ITEM_DEFS[arm].kind === 'weapon' ? arm : 'none', ammo: w.ammo, hp: w.hp, fresh: !!p.pendingWeapon },
       patches: Object.assign({}, this.patches), runCoins: this.runCoins, bestCombo: this.bestCombo,
       runTime: Math.round(this.runTime), focus: Math.round(this.focus), freed: p.freed || 0,
       boss: !!(this.boss && this.boss.hp > 0), patchPending: this.patchDelay > 0 || this.state === 'patch',
       sets: JSON.parse(JSON.stringify(this.sets || this.freshSets())), curse: this.curse || null,
       startBest: this.metroMode ? this.metroStartBest : undefined,
-      wave: this.metroMode ? this.metroNextWave() : this.camp ? clamp(this.camp.wave < 0 ? this.camp.next : this.camp.wave, 0, WAVES - 1) : 0,
+      wave: this.metroMode ? this.metroNextWave() : this.camp && !this.restartSame ? clamp(this.camp.wave < 0 ? this.camp.next : this.camp.wave, 0, WAVES - 1) : 0,
       rooms: this.roomsSnapshot(), zones: this.zones || 0, tour: this.tour | 0, hasKey: !!this.hasKey, missionPending: !!this.missionPending,
       sniper: this.actors.some(a => a.sniper && a.hp > 0 && !a.removed),
       mission: this.mission && !this.mission.over ? { t: Math.round(this.mission.t), saved: this.mission.saved } : null,
-      map: this.mapDef().id, moving: this.mapTimer > 0 || !!this.collapse, revived: !!this.revived,
+      map: this.mapDef().id, moving: this.mapTimer > 0 && !this.restartSame, revived: !!this.revived,
     };
   },
 
@@ -6487,8 +6586,9 @@ Object.assign(Game.prototype, {
   autosave() {
     const s = this.runSave();
     if (!s || !this.player || this.ended || this.loadingRun) return;
-    if (!['playing', 'paused', 'patch'].includes(this.state)) return;
+    if (!['playing', 'paused', 'patch', 'tactic'].includes(this.state)) return;
     s.run = this.snapshotRun();
+    s.run.live = this.snapshotLive();
     saveWallet();   // feats counted since the last credit
     s.t = Date.now();
     storeSaves();
@@ -6515,12 +6615,15 @@ Object.assign(Game.prototype, {
     if (ask) this.openMapSel(go);
     else go(this.mapPick().idx);
   },
+  continueLatest() {
+    const i = latestRun();
+    if (i === 'metro') this.continueMetro(); else if (i !== null) this.continueSlot(i);
+  },
   continueSlot(i) {
     const s = SAVES[i];
     if (!s || !s.run) return;
     this.slot = i;
-    this.loadRun(s.run);
-    this.enterBuilding(this.campResume | 0);
+    this.resumeRun(s.run);
     s.t = Date.now();
     storeSaves();
   },
@@ -6543,13 +6646,11 @@ Object.assign(Game.prototype, {
   // ---------- menu ----------
   updateContinue() {
     const btn = document.getElementById('btnContinue');
-    const i = latestSlot();
-    this.show(btn, i >= 0);
-    document.getElementById('btnStart').classList.toggle('alt', i >= 0);  // continuing is the main action then
-    if (i < 0) return;
-    const s = SAVES[i];
-    btn.querySelector('.cname').textContent = `${s.name} · ${tx('stage')} ${runStage(s.run)}`;
-    btn.dataset.slot = i;
+    const i = latestRun();
+    this.show(btn, i !== null);
+    document.getElementById('btnStart').classList.toggle('alt', i !== null);  // continuing is the main action then
+    if (i === null) return;
+    btn.querySelector('.cname').textContent = i === 'metro' ? `${tx('metroMode')} · ${tx('wave')} ${METRO_SAVE.run.wave + 1}` : `${SAVES[i].name} · ${tx('stage')} ${runStage(SAVES[i].run)}`;
   },
 
   // ---------- slot screen ----------
@@ -6632,7 +6733,7 @@ Object.assign(Game.prototype, {
     const click = (id, fn) => document.getElementById(id).addEventListener('click', e => {
       e.currentTarget.blur(); this.audio.init(); this.audio.startMusic(); fn();
     });
-    click('btnContinue', () => this.continueSlot(+document.getElementById('btnContinue').dataset.slot));
+    click('btnContinue', () => this.continueLatest());
     click('btnSavesBack', () => this.closeSub());
     click('btnSlotGo', () => this.slotEditDone());
     click('btnSlotCancel', () => this.slotEdit(null));
@@ -6649,6 +6750,126 @@ Object.assign(Game.prototype, {
 
 // 1-based stage of a saved run
 const runStage = r => ((r.tour | 0) * MAPS.length + mapIndexOf(r.map)) * WAVES + clamp(r.wave | 0, 0, WAVES - 1) + 1;
+// =====================================================================
+// The exact moment of a run, kept next to its numbers: the running wave with every
+// Agent, the things lying around, the damage to the building and where Otto stands.
+// Continuing puts all of it back, so the fight goes on where it stopped.
+// =====================================================================
+const RESUME_SHIELD = 2;   // seconds of protection after continuing, to find one's bearings
+
+Object.assign(Game.prototype, {
+  // Loose things that a save lists one by one. Secret loot, parked cars, laid mines and the
+  // hostages of the rescue mission are rebuilt by their own code.
+  keptItem(a) {
+    return a.kind === 'item' && !a.removed && a.hp > 0 && !a.hidden && !a.boarded && !a.mission && !a.freed && !(a.fade > 0)
+      && !['car', 'mine', 'rescuee'].includes(a.itemType) && !this.secrets.some(s => s.loot.includes(a));
+  },
+  // null while Otto rides in or the building is being swapped: the run then starts at the door
+  snapshotLive() {
+    const c = this.camp, car = this.car, p = this.player;
+    if (!c || this.mapTimer > 0 || (car && car.mode === 'in')) return null;
+    const R = Math.round, all = this.actors.concat(this.toAdd);
+    const gear = a => {
+      const type = a.pendingWeapon || a.weapon.type, def = ITEM_DEFS[type];
+      return def && def.kind === 'weapon' ? { type, ammo: a.pendingWeapon ? 0 : a.weapon.ammo, hp: a.pendingWeapon ? 0 : a.weapon.hp } : null;
+    };
+    const foes = all.filter(a => (a.kind === 'agent' || a.kind === 'drone') && a.hp > 0 && !a.removed).map(a => ({
+      v: a.sniper ? 'sniper' : a.variant || 'agent', x: R(a.xp), y: R(a.yp), f: a.face, hp: a.hp, max: a.maxHp, pw: a.power, w: a.weapon && gear(a),
+      sh: a.shieldHp, post: a.carGuard ? a.carPost : undefined, radio: !!a.radioDone,
+      cmd: a.cmd ? { ...a.cmd, open: 0 } : undefined,
+    }));
+    // The Agent Otto holds up stands next to him afterwards
+    if (p.weapon.type === 'agent') foes.push({ v: 'agent', x: R(p.xp + 24 * p.face), y: R(p.yp), f: -p.face, hp: Math.max(1, p.weapon.hp) });
+    // Furniture held overhead is put down where its carrier stands
+    const held = all.filter(a => a.weapon && a.hp > 0 && !a.removed && a.weapon.type !== 'agent' && ITEM_DEFS[a.weapon.type] && ITEM_DEFS[a.weapon.type].kind === 'carry')
+      .map(a => [a.weapon.type, R(a.xp), R(a.yp), a.face, a.weapon.hp || ITEM_DEFS[a.weapon.type].hp, 1]);
+    const leaving = car && car.mode === 'go';
+    return {
+      stage: this.stage, level: this.level, think: this.levelDelay, lap: !!this.lapNext,
+      camp: { ...c, queue: c.queue.slice() },
+      me: { x: R(leaving ? car.x : p.xp), y: R(p.yp), f: p.face },
+      foes,
+      items: all.filter(a => this.keptItem(a)).map(a => [a.itemType, R(a.xp), R(a.yp), a.face, a.hp, a.ammo]).concat(held),
+      tiles: this.map.tiles.filter(t => !t.fixedGap && (t.hp < TILE_HP || t.open)).map(t => [t.id, t.hp, t.open ? 1 : 0]),
+      car: car && car.mode !== 'back' ? { x: car.target === undefined ? car.x : car.target, mode: leaving ? 'wait' : car.mode } : null,
+      collapse: this.collapse ? this.collapse.t : 0,
+    };
+  },
+
+  applyLive(s) {
+    const p = this.player;
+    this.stage = s.stage; this.level = s.level; this.levelDelay = s.think; this.lapNext = s.lap;
+    this.camp = { ...s.camp, queue: s.camp.queue.slice() };
+    for (const [id, hp, open] of s.tiles) {
+      const t = this.map.tiles[id];
+      if (!t || t.fixedGap) continue;
+      t.hp = hp; t.open = !!open;
+      this.map.applyTile(t);
+      if (hp < TILE_HP) this.map.healQueue.push(id);
+    }
+    this.integrity = this.map.integrity();
+    if (s.collapse > 0) this.collapse = { t: s.collapse, quake: 0.3 };
+    this.flushAdds();
+    // The furniture of a fresh building gives way to what the save lists
+    this.actors = this.actors.filter(a => !this.keptItem(a));
+    for (const [type, x, y, f, hp, ammo] of s.items) {
+      if (!ITEM_DEFS[type]) continue;
+      const it = this.spawnItem(type, x, y, f);
+      it.hp = hp; it.ammo = ammo;
+      if (it.gravity) it.on_ground = false;
+    }
+    p.inCar = false;
+    p.xp = p.last_xp = p.rx = s.me.x; p.yp = p.last_yp = p.ry = s.me.y; p.face = s.me.f;
+    p.shield = RESUME_SHIELD * FPS;
+    for (const e of s.foes) this.restoreFoe(e);
+    this.flushAdds();
+    this.car = s.car ? { x: s.car.x, dir: -1, v: 0, mode: s.car.mode, t: 0, hue: 0 } : null;
+    this.cam.x = this.cam.px = clamp(p.xp - VIEW_W / 2, 0, MAP_W - VIEW_W);
+    this.cam.y = this.cam.py = clamp(p.yp - 20 - VIEW_H * 0.5, 0, MAP_H - VIEW_H);
+    this.updateCamera();
+    this.audio.switchNow(this.boss ? 'boss' : this.runTrack());
+    const n = (this.camp.wave < 0 || this.camp.cleared ? this.camp.next : this.camp.wave) + 1;
+    this.setBanner(tx('resumed'), `${tx('wave')} ${n}`, 1.6);
+  },
+
+  restoreFoe(e) {
+    let a;
+    if (e.v === 'drone') a = this.spawnDrone();
+    else if (e.v === 'sniper') a = this.spawnSniper();
+    else {
+      a = this.spawnChar('agent', e.x, e.y, e.f);
+      a.hp = a.maxHp = MIN_ENEMY_HP + this.level;
+      this.applyVariant(a, e.v);
+    }
+    a.xp = a.last_xp = a.rx = e.x; a.yp = a.last_yp = a.ry = e.y; a.face = e.f;
+    a.materialize = 0;
+    a.hp = e.hp; a.maxHp = e.max || Math.max(a.maxHp, e.hp);
+    if (e.pw) a.power = e.pw;
+    if (e.sh !== undefined) a.shieldHp = e.sh;
+    if (a.weapon) {
+      a.pendingWeapon = e.w && ITEM_DEFS[e.w.type] ? e.w.type : null;
+      if (a.pendingWeapon) a.restoreWeapon = { ammo: e.w.ammo, hp: e.w.hp };
+    }
+    if (e.v === 'sniper') a.perchX = e.x;
+    if (e.post !== undefined) { a.carGuard = true; a.carPost = e.post; }
+    if (e.radio) a.radioDone = true;
+    if (e.cmd) a.cmd = { ...e.cmd };
+  },
+
+  // Goes on with a saved run: at the very moment it was left, or at the door for a save without one
+  resumeRun(run, metro = false) {
+    const enter = () => {
+      this.loadRun(run, metro);
+      if (run.live) { this.showScreen(null); this.applyLive(run.live); return; }
+      if (metro) this.enterMetro(run.wave | 0); else this.enterBuilding(this.campResume | 0);
+    };
+    try { enter(); } catch (e) {   // a damaged moment must not cost the run: start its wave instead
+      console.error(e);
+      run.live = null;
+      enter();
+    }
+  },
+});
 // =====================================================================
 // Rewarded ads. Only the native app shows ads: it tells the page whether
 // one is ready ({type: 'adState'}) and answers each request with
@@ -8336,7 +8557,7 @@ Object.assign(Game.prototype, {
     }
     if (CAMP_MISSION[b] === n && !this.mission) this.missionPending = true;
     this.audio.setTrack(n === WAVES - 1 ? 'boss' : this.runTrack());
-    this.saveT = 15;
+    this.saveT = AUTOSAVE_S;
   },
 
   waveAlive() {
@@ -8523,8 +8744,7 @@ Object.assign(Game.prototype, {
     if (!r) return;
     this.slot = null;
     this.metroStartBest = r.startBest || { ...WALLET.metro };   // the best before this run began
-    this.loadRun(r, true);
-    this.enterMetro(r.wave | 0);
+    this.resumeRun(r, true);
   },
   // The wave to go on with: the running one from its start, or the next once it is cleared
   metroNextWave() {
@@ -8563,6 +8783,7 @@ Object.assign(Game.prototype, {
     }
     if (boss.length) { this.setBanner(tx('bossIn'), specText(metroSpec(n)), 2.6); this.audio.bossIntro(); this.haptic('heavy'); }
     this.audio.setTrack(boss.length ? 'boss' : this.runTrack());
+    this.saveT = AUTOSAVE_S;
   },
   // Later waves: more HP and harder hits, plain Agents carry guns more often
   metroToughen(a) {
@@ -12040,7 +12261,7 @@ const wrap = document.getElementById('wrap');
 const game = new Game(canvas);
 window.__rosabullets = game; // handy for debugging in the console
 // Wallet and look data for tests
-game.dev = { SETTINGS, WALLET, SKIES, HOSTAGE_PAL, LOOK_PARTS, LOOK_DEFAULT, outfitPalette, outfitById, FLOOR_Y, geo: () => ({ IN_L, IN_R, MAP_W, VIEW_W, VIEW_H, STREET_Y }) };
+game.dev = { ITEM_DEFS, SETTINGS, WALLET, SKIES, HOSTAGE_PAL, LOOK_PARTS, LOOK_DEFAULT, outfitPalette, outfitById, FLOOR_Y, geo: () => ({ IN_L, IN_R, MAP_W, VIEW_W, VIEW_H, STREET_Y }) };
 // World geometry for tests: getters, since it changes with the map
 game.K = { FLOOR_Y, GRID, slabRow,
   get IN_L() { return IN_L; }, get IN_R() { return IN_R; }, get BL() { return BL; }, get BR() { return BR; },
@@ -12094,7 +12315,7 @@ function noteError(e) {
   console.error(e);
   if (errSeen.has(line)) return;
   errSeen.add(line);
-  try { localStorage.setItem('rosabullets_lasterror', JSON.stringify({ t: Date.now(), where, line })); } catch (x) { /* storage unavailable */ }
+  KEEP.set('rosabullets_lasterror', JSON.stringify({ t: Date.now(), where, line }));
   errNote.textContent = `⚠ ${where} · ${line}`;
   errNote.classList.remove('hidden');
   clearTimeout(noteError.t);

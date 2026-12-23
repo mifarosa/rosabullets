@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Linking, Share, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
@@ -6,6 +6,7 @@ import * as Haptics from 'expo-haptics';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import GAME_HTML from './game-html';
 import { createAds } from './ads';
+import { keep, withKept } from './store';
 
 // Screen rotation setting from the game: auto, portrait or landscape
 const ORIENT = {
@@ -36,6 +37,10 @@ function haptic(msg) {
 export default function App() {
   const web = useRef(null);
   const ads = useRef(null);
+  // A new number loads the page again, with the data saved last
+  const [boot, setBoot] = useState(0);
+  const source = useMemo(() => ({ html: withKept(GAME_HTML), baseUrl: 'https://localhost/' }), [boot]);
+  const reload = () => setBoot(n => n + 1);
   if (!ads.current) {
     // Native -> game: call the page's hook with a JSON message
     ads.current = createAds(msg => {
@@ -54,6 +59,7 @@ export default function App() {
     try { msg = JSON.parse(event.nativeEvent.data); } catch (e) { return; }
     if (!msg) return;
     if (msg.type === 'haptic') haptic(msg);
+    else if (msg.type === 'keep') keep(msg);
     else if (msg.type === 'hello') ads.current.hello();
     else if (msg.type === 'ad') ads.current.show();
     else if (msg.type === 'adPrivacy') ads.current.privacyForm();
@@ -67,9 +73,10 @@ export default function App() {
     <View style={styles.root}>
       <StatusBar hidden />
       <WebView
+        key={boot}
         ref={web}
         style={styles.web}
-        source={{ html: GAME_HTML, baseUrl: 'https://localhost/' }}
+        source={source}
         originWhitelist={['*']}
         javaScriptEnabled
         domStorageEnabled
@@ -84,6 +91,9 @@ export default function App() {
         allowsBackForwardNavigationGestures={false}
         allowsLinkPreview={false}
         onMessage={onGameMessage}
+        // The phone may close the page to free memory while the app is in the background
+        onContentProcessDidTerminate={reload}
+        onRenderProcessGone={reload}
         // Draw the WebView on the GPU: the canvas game is much smoother on weak Android phones
         androidLayerType="hardware"
       />

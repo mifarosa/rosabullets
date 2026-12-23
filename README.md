@@ -11,7 +11,7 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 
 **Menü:** Oyna, Skorlar (en iyi 10 skor, sıra, öldürme, seviye, kombo ve tarih) ve Ayarlar.
 
-**Kayıtlar:** OYNA'ya basınca 4 kayıt slotu açılır. Boş bir slotta YENİ'ye basıp kayda isim verirsin. Koşu her dalga başında, duraklatınca, ana menüye dönünce, uygulama arka plana geçince ve her 15 saniyede bir otomatik kaydedilir. Ana menüdeki **DEVAM ET** en son oynanan kaydı açar. Devam edince binanın brifingi açılır ve kalınan dalga baştan başlar; skor, öldürmeler, canlar, bomba, elindeki silah ve mermisi, kod yamaları korunur. Canlar bitince koşu kapanır ve slotta son skor ile seviye kalır. ✎ ismi değiştirir, ✕ iki dokunuşla siler.
+**Kayıtlar:** OYNA'ya basınca 4 kayıt slotu açılır. Boş bir slotta YENİ'ye basıp kayda isim verirsin. Koşu her dalga başında, duraklatınca, ana menüye dönünce, uygulama arka plana geçince ve her 5 saniyede bir otomatik kaydedilir. Ana menüdeki **DEVAM ET** en son oynanan oyunu (kampanya ya da Metro) tek dokunuşla tam kaldığı anda açar: aynı dalga, aynı düşmanlar ve canları, Otto'nun yeri, yerdeki eşyalar ve binadaki hasar. Otto ilk 2 saniye korunur; skor, öldürmeler, canlar, bomba, elindeki silah ve mermisi, kod yamaları korunur. Canlar bitince koşu kapanır ve slotta son skor ile seviye kalır. ✎ ismi değiştirir, ✕ iki dokunuşla siler.
 
 **Ayarlar:** Dil (Türkçe / English), Otto hızı (yavaş / orta / hızlı), düşmana dönme, ipuçları, ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük; düşükte ekran daha az pikselle çizilir, hava efektleri azalır, zayıf Android telefonlar otomatikte doğrudan düşükte başlar), dokunmatik tuş boyutu, kontrol yönü (sağ / sol el), ekran sarsıntısı ve titreşim. Ayarlar, skorlar ve krediler cihazda saklanır.
 
@@ -33,7 +33,7 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 - **Üst:** palto ücretsiz; tişört ◆300, yelek ◆400, ceket ◆500, kapüşonlu ◆600.
 - **Alt:** pantolon ücretsiz; kot ◆250, şort ve etek ◆300, kargo ◆350.
 - Gövdenin kendi saçı o gövdeyle ücretsizdir (kadında uzun, ninede topuz, yaşlılarda gri). Fiyat gelmeden önce takılmış parçalar oyuncuda kalır.
-- Kilitli (sarı) parçalar denenebilir, ama satın alınmadan TAMAM'a basılırsa kaydedilmez.
+- Kilitli (sarı) parçalar denenebilir. TAMAM'a basınca bir kart seçilenleri, toplam fiyatı, paranı ve kalacak parayı gösterir: **SATIN AL**, **ALMADAN ÇIK** (Otto eski parçasıyla kalır, para gitmez) ya da **GERİ**. Fiyat düğmesi de aynı kartla sorar; sorulmadan hiçbir şey satın alınmaz.
 
 **Mağaza:** Oyunda kazanılan krediler (◆) dört sekmede harcanır: Kıyafet, Cephanelik, Renk ve Manzara. Ekran kaydırılmaz: ekrana kaç kart sığıyorsa o kadarı gösterilir, kalanlar ◀ ▶ tuşları, ok tuşları ya da kaydırma hareketiyle gelir. Gerçek parayla satın alma yoktur.
 - **Hedef:** Ucuz ürünler yalnızca kredi ister; değerli olanlar bir başarı da ister ve düğmelerinde ne kadar kaldığı yazar (ör. SEVİYE 22/60). Alamadığın bir ürüne dokununca **hedefin** olur: ana menü, mağaza ve oyun sonu kartı ilerlemeni çubukla gösterir, dokununca o ürünü açar. Hedef seçmezsen henüz alamadığın en ucuz ürün gösterilir. Seçtiğin hedef oyun sırasında hazır olursa ekranda bildirilir. Başarılar: kampanya seviyesi, Metro dalgası, en uzun kombo, indirilen Komutan ve Ajan, silah ustalığı.
@@ -71,7 +71,7 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 Ana menüdeki **METRO MODU**, telefon dik tutulup tek elle, yolda oynansın diye yapıldı. Tek bina vardır: Metro İstasyonu. Dalgalar bitmez, her beş dalgalık tur bir öncekinden kalabalık ve serttir; amaç en yüksek skoru yapmaktır.
 
 - **Tanıtım:** Mod başlamadan önce bir kart, modun yolda tek elle oynamak için olduğunu, haritayı (raylı katlar, tren uyarısı, asansör) ve asıl akışlı oyunun OYNA'daki kampanya olduğunu anlatır.
-- **Kaldığın yerden devam:** Yarım kalan oyun saklanır (duraklatınca, menüye dönünce, uygulama kapanınca). METRO MODU'na tekrar basınca kart, kaldığın yerden devam etmek isteyip istemediğini sorar: **DEVAM ET** o dalganın başından, aynı skor, can, silah ve yamalarla sürdürür; **YENİ OYUN** 1. dalgadan başlar. Bu kayıt kampanyanın slotlarından ayrıdır ve Otto'nun son canı gidince silinir.
+- **Kaldığın yerden devam:** Yarım kalan oyun saklanır (duraklatınca, menüye dönünce, uygulama kapanınca). METRO MODU'na tekrar basınca kart, kaldığın yerden devam etmek isteyip istemediğini sorar: **DEVAM ET** tam kaldığın andan sürdürür (ana menüdeki DEVAM ET de Metro'yu açar); **YENİ OYUN** 1. dalgadan başlar. Bu kayıt kampanyanın slotlarından ayrıdır ve Otto'nun son canı gidince silinir.
 - **Kontrol (tek başparmak):** Başparmağını ekranın herhangi bir yerine koyunca orada joystick açılır. Sağa sola sürmek yürütür, kenara kadar itmek koşturur, yukarı zıplatır, aşağı alt kata indirir. Parmağı kaldırınca Otto durur. Tuşların üstünde joystick açılmaz.
 - **Vuruş otomatiktir:** Menzile giren Ajana Otto kendiliğinden vurur, vur tuşu yoktur.
 - **S (al / fırlat):** Yerdeki eşyayı kaldırır ya da elindeki silahı yerdekiyle değiştirir. Otto bir şey kaldırmışsa (masa, sandalye, Ajan) düğmenin yazısı FIRLAT olur ve S onu fırlatır. Yanında **RT** (Rosa Time) durur.
@@ -96,7 +96,8 @@ Oyunun hedefi bellidir: Otto, Rosa'nın telsizle yönlendirmesiyle Rosacity bina
   - Başında yıldızlar dönerken **açıktır**: vuruşlar 1,5 kat hasar verir.
 - **Turlar:** 8. binanın Komutanı düşünce **ROSACITY ÇÖKTÜ!** yazar, ardından "Rosacity yeniden kuruluyor · TUR 2" ve oyun Kule'den 41. seviyeyle devam eder. Her yeni turda dalgalardaki düşman sayısı yaklaşık %35 artar, sahada aynı anda 1 düşman daha olabilir (en fazla +3), Ajanların canı %20 ve vuruşu %10 güçlenir, Komutan da güçlenir. Telsiz, lazer ve kasa Tur 2'den itibaren her binada vardır. Brifing artmış sayıları ve tur etiketini gösterir.
 - **İlerleme ve paylaşma:** Ulaştığın en yüksek seviye (ör. 18 ya da 63) kaydedilir ve menüde görünür. Oyun bitince sonuç ekranında ulaştığın seviye, en iyi seviyen ve skor yazar; **PAYLAŞ** düğmesi telefonun paylaşma menüsünü açar ("RosaBullets · SEVİYE 63 · TUR 2 · Metro İstasyonu · DALGA 3/5 · 12340 puan").
-- **Kayıt:** Kayıttan devam edince kaldığın binanın brifingi açılır ve kaldığın dalga baştan başlar.
+- **Kayıt:** Devam edince brifing açılmaz, dalga kaldığı andan sürer. Yalnızca araba binaya gelirken bırakılan oyun kapıdan başlar.
+- **Telefonda kalıcı kayıt:** Oyunun sakladığı her şey (kayıtlar, krediler, ayarlar) uygulamanın kendi dosyasına da yazılır (`mobile/store.js`). Telefon web görünümünün belleğini silse ya da arka planda kapatsa bile açılışta bu dosyadan geri gelir.
 
 Tasarım gerekçeleri için [OYUN_TASARIMI.md](OYUN_TASARIMI.md) dosyasına bak.
 

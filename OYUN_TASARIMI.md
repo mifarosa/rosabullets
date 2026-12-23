@@ -29,7 +29,7 @@ Oyuncu üç şey için oynar:
 
 - **Belirsizlik değil, bilgi.** Oyuncu ne geleceğini bilir, nasıl karşılayacağını planlar. Heyecan sürprizden değil, bilinen tehdidin üstesinden gelmekten doğar.
 - **Az ama anlamlı düşman.** Aynı anda 4-5 düşman, her biri farklı davranır (koşucu hızlı, kalkanlı arkadan vurulur, iri ağır vurur, drone havada). Kalabalık değil, çeşitlilik.
-- **Yenilgi pahalı değil.** 3 can, her bina sonunda +1 can (en fazla 5). Bina çökerse yalnızca o bina baştan başlar. Kayıttan devam edince aynı dalgadan dönülür.
+- **Yenilgi pahalı değil.** 3 can, her bina sonunda +1 can (en fazla 5). Bina çökerse yalnızca o bina baştan başlar. Kayıttan devam edince tam kalınan ana dönülür.
 - **Ritim.** Dalga (çatışma) → 3 sn mola + malzeme → sonraki dalga. Her binanın 3. dalgasında kod yaması seçimi, 5. dalgasında Komutan ve 3 adamı binanın çıkışındaki arabanın başında bekler. Bu tepe noktası her binada aynı yerde, oyuncu onu bekler. Ajanların her saldırısı önceden bellidir ve aynı anda en çok ikisi saldırır; bunun karşılığında vuruşları 1,5 kat serttir. Komutan üç evrelidir (kılıç, hücum, telsiz): her hamlesi önceden bellidir, kaçıran değil okuyan kazanır. Test oyuncularıyla ölçüldü: uyarıyı okuyan 0-29, durmadan vuran 31-416 hasar yiyor. Hepsi düşünce Otto arabaya biner ve yolculuk sıradaki binaya akar.
 
 ## 4. Kampanya: 8 bina × 5 dalga, sınırsız tur
