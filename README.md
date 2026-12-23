@@ -13,7 +13,7 @@ Tek dosya: `index.html` (HTML5 Canvas + Vanilla ES6 + Web Audio API). Harici gö
 
 **Kayıtlar:** OYNA'ya basınca 4 kayıt slotu açılır. Boş bir slotta YENİ'ye basıp kayda isim verirsin. Koşu her dalga başında, duraklatınca, ana menüye dönünce, uygulama arka plana geçince ve her 15 saniyede bir otomatik kaydedilir. Ana menüdeki **DEVAM ET** en son oynanan kaydı açar. Devam edince binanın brifingi açılır ve kalınan dalga baştan başlar; skor, öldürmeler, canlar, bomba, elindeki silah ve mermisi, kod yamaları korunur. Canlar bitince koşu kapanır ve slotta son skor ile seviye kalır. ✎ ismi değiştirir, ✕ iki dokunuşla siler.
 
-**Ayarlar:** Dil (Türkçe / English), Otto hızı (yavaş / orta / hızlı), düşmana dönme, ipuçları, ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük; düşükte ekran daha az pikselle çizilir, hava efektleri azalır, zayıf Android telefonlar otomatikte doğrudan düşükte başlar), dokunmatik tuş boyutu, kontrol yönü (sağ / sol el) ve titreşim. Ayarlar, skorlar ve krediler cihazda saklanır.
+**Ayarlar:** Dil (Türkçe / English), Otto hızı (yavaş / orta / hızlı), düşmana dönme, ipuçları, ses efektleri, müzik, grafik kalitesi (otomatik / yüksek / düşük; düşükte ekran daha az pikselle çizilir, hava efektleri azalır, zayıf Android telefonlar otomatikte doğrudan düşükte başlar), dokunmatik tuş boyutu, kontrol yönü (sağ / sol el), ekran sarsıntısı ve titreşim. Ayarlar, skorlar ve krediler cihazda saklanır.
 
 **Zorluk ayarı yoktur:** Herkes aynı kampanyayı oynar (3 can). Zorluk binadan binaya yavaşça artar; her binanın düşmanları önceden bellidir.
 
@@ -68,7 +68,7 @@ Telefonda yön pedini kenara kadar itmek koşturur.
 
 ## Metro modu
 
-Ana menüdeki **METRO MODU**, telefon dik tutulup tek elle, yolda oynansın diye yapıldı. Tek bina vardır: Metro İstasyonu. Dalgalar bitmez, her dalga bir öncekinden kalabalık ve serttir; amaç en yüksek skoru yapmaktır.
+Ana menüdeki **METRO MODU**, telefon dik tutulup tek elle, yolda oynansın diye yapıldı. Tek bina vardır: Metro İstasyonu. Dalgalar bitmez, her beş dalgalık tur bir öncekinden kalabalık ve serttir; amaç en yüksek skoru yapmaktır.
 
 - **Tanıtım:** Mod başlamadan önce bir kart, modun yolda tek elle oynamak için olduğunu, haritayı (raylı katlar, tren uyarısı, asansör) ve asıl akışlı oyunun OYNA'daki kampanya olduğunu anlatır.
 - **Kaldığın yerden devam:** Yarım kalan oyun saklanır (duraklatınca, menüye dönünce, uygulama kapanınca). METRO MODU'na tekrar basınca kart, kaldığın yerden devam etmek isteyip istemediğini sorar: **DEVAM ET** o dalganın başından, aynı skor, can, silah ve yamalarla sürdürür; **YENİ OYUN** 1. dalgadan başlar. Bu kayıt kampanyanın slotlarından ayrıdır ve Otto'nun son canı gidince silinir.
@@ -76,7 +76,7 @@ Ana menüdeki **METRO MODU**, telefon dik tutulup tek elle, yolda oynansın diye
 - **Vuruş otomatiktir:** Menzile giren Ajana Otto kendiliğinden vurur, vur tuşu yoktur.
 - **S (al / fırlat):** Yerdeki eşyayı kaldırır ya da elindeki silahı yerdekiyle değiştirir. Otto bir şey kaldırmışsa (masa, sandalye, Ajan) düğmenin yazısı FIRLAT olur ve S onu fırlatır. Yanında **RT** (Rosa Time) durur.
 - **Bombalar yanda:** Çanta (bomba, mayın, EMP, şok, zaman durdurma, temizleme) ekranın sağ kenarında dikey sıradır; sol el düzeninde sola geçer.
-- **Dalgalar:** 1. dalgada 5 Ajan vardır, her dalga yaklaşık 1,6 düşman ekler. Koşucu 2., silahlı 3., kalkanlı 4., drone 5., iri 6., nişancı 8. dalgadan itibaren gelir. Her 10. dalgada Komutan da gelir. 9. dalgadan sonra her dalga Ajanların canını %6 artırır.
+- **Dalgalar beşli turlarla gelir:** ısınma (az düşman), karışık, kalabalık (çok ama sıradan Ajan), baskın (bir tür öne çıkar: sırayla Koşucu, Kalkanlı, Silahlı, İri) ve doruk (en zor). Sonraki tur yine ısınmayla ama daha yüksekten başlar. 1. dalgada 5 Ajan vardır, turlar boyunca dalga başına ortalama 1,6 düşman eklenir. Koşucu 2., silahlı 3., kalkanlı 4., drone 5., iri 6., nişancı 8. dalgadan itibaren gelir. Her 10. dalgada Komutan da gelir. 9. dalgadan sonra her dalga Ajanların canını %6 artırır.
 - **Ödüller:** Dalga temizlemek 100 × dalga puan ve kredi verir, her 5 dalgada bir can geri gelir. Dalga başlarında ilk yardım, bomba sandığı, silah ve güç eşyaları düşer; her 5 dalgada bir kod yaması seçilir.
 - **Rekor:** Metro skorları kampanya tablosundan ayrı tutulur. Rekor oyun içinde üst köşede, menüdeki METRO MODU düğmesinde, tanıtım kartında ve SKORLAR ekranının tepesinde görünür. Oyun bitmeden menüye dönsen ya da duraklatsan da o ana kadarki skor kaydedilir. En iyi skor ve ulaşılan en yüksek dalga, menüdeki METRO MODU düğmesinde ve oyun sonu kartında görünür.
 
@@ -109,6 +109,8 @@ Tasarım gerekçeleri için [OYUN_TASARIMI.md](OYUN_TASARIMI.md) dosyasına bak.
 - **Kaldır-fırlat:** Masa, sandalye, koltuk, saksı, çöp kutusu ve sersemlemiş olmayan Ajanlar kaldırılıp fırlatılır. Kaldırılan Ajan silahını düşürür.
 - **Ajanlar:** Bekle → hedef seç → yürü / zıpla / in → saldır döngüsüyle çalışır. Silahsızken yakındaki silah ve eşyalara gider, sokaktaysa lobi kapılarından içeri girer.
 - **Ajanlar Rosacity güvenliğidir:** Üniformalı, rozetli ve kemerlidirler; yüzleri görünür. Her tür başlığından ve renginden tanınır: normal Ajan lacivert üniforma ve kasket, Koşucu mor eşofman ve kırmızı bant, Silahlı haki üniforma, yelek ve kask, Kalkanlı lacivert kask ve vizör, İri kahverengi üniforma, yelek ve kırmızı bere, Nişancı yeşil kapüşon ve maske, Komutan beyaz subay üniforması, kırmızı kuşak ve subay şapkası. Rehineler sivildir: açık renk gömlek ve kot.
+- **Saldırı uyarısı:** Her Ajan vurmadan ya da ateş etmeden önce durur, silahını geri çeker ve başında **!** çıkar (0,4 saniye). O anda vurup sendeletirsen saldırısı bozulur; geri çekilirsen boşa gider. Aynı anda en çok 2 Ajan saldırır, diğerleri çevrende sıra bekler. Drone ve nişancı bu sıraya girmez.
+- **Basış hatırlama:** Otto bir hareketin ortasındayken basılan vurma ve zıplama 0,12 saniye akılda tutulur, hareket bitince yapılır.
 - **Ajan türleri:** Normal Ajan, hızlı ve zayıf **Koşucu**, sürekli ateş eden **Silahlı**, sopalı **Kalkanlı Ajan**, kaldırılamayan, zor sendeleyen ve sert vuran **İri Ajan**. Hangi dalgada hangisinin geleceği brifingde yazar. Her binanın 5. dalgasında beyaz üniformalı, katanalı **Komutan** çıkıştaki arabanın başında bekler; ekranın üstünde can barı görünür.
 - **Kombo ödülleri:** Her 10 vuruşta kredi kazanılır, sırayla odak (+30), can (+10) ve dolu odak verilir. 10 kombodan sonra puanlar ×2, 25'ten sonra ×3, 50'den sonra ×4 olur. Hasar alınca kombo sıfırlanır.
 - **Krediler:** Kredi azdır ve emekle gelir: sıradan Ajan kredi vermez; Koşucu, Silahlı, Kalkanlı ve drone 1, İri ve Nişancı 2, Komutan 15 verir. Dalga temizlemek 2, bina temizlemek 10 + 5 × bina numarası kredi verir. Kombo, gizli oda (8), kasa (20) ve rehine görevi (25) de kredi getirir. Tam bir kampanya yaklaşık 600-800 kredi eder.

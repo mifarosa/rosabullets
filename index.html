@@ -649,6 +649,8 @@
     <div class="seg touchonly" data-opt="ctrl"><button data-v="pad" data-t="ctrlPad"></button><button data-v="swipe" data-t="ctrlSwipe"></button></div>
     <span data-t="optAuto"></span>
     <div class="seg" data-opt="autohit"><button data-v="1" data-t="on"></button><button data-v="0" data-t="off"></button></div>
+    <span data-t="optShake"></span>
+    <div class="seg" data-opt="shake"><button data-v="1" data-t="on"></button><button data-v="0" data-t="off"></button></div>
     <span class="touchonly" data-t="optHaptic"></span>
     <div class="seg touchonly" data-opt="haptic"><button data-v="1" data-t="on"></button><button data-v="0" data-t="off"></button></div>
   </div>
@@ -781,6 +783,10 @@ const AI_MIN_DELAY = 7, AI_MAX_DELAY = 100;
 const AI_KILLS_PER_LEVEL = 10;
 const AI_MAX_TRIES = 3;
 const AI_MIN_DIST_PICKUP = 350;
+// Agents' attacks: warning before the blow, how long a blow counts, and how many may strike at once
+const WIND_TICKS = 16, ATTACK_TICKS = 14, MAX_ATTACKERS = 2;
+const WARNED_DMG = 1.5;  // an Agent's blow is announced and comes less often, so it hurts more (the Commander has his own balance)
+const PRESS_KEEP = 5;   // ticks a hit or jump press is remembered (about 0.12 s)
 const AI_DELAY = 1, AI_DELAY_WAIT = 2, AI_TARGET = 3, AI_TARGET_GO = 4, AI_TARGET_PICKUP = 6, AI_ATTACK = 7;
 
 const RAMP_GOAL = 31, RAMP_DEVIATE = 5, RAMP_SAMPLE = 150; // adaptive quality
@@ -1263,6 +1269,7 @@ const STRINGS = {
     hzLift: 'Asansörler: inen kabin ezer', hzBridge: 'Köprüler binaları bağlar', hzStation: 'Can istasyonları: +30 can, 3 kullanım',
     hzRadio: 'Telsizci Ajanlar: çağrı bitmeden indir, yoksa dalga hızlanır', hzLaser: 'Lazer kapıları: kapalıyken geç', hzVault: 'Çelik kasa: anahtar kartı bir Ajan düşürür',
     hzSniper: 'Nişancı: lazeri görünce duvar arkasına geç',
+    mmWarm: 'ISINMA', mmMixed: 'KARIŞIK', mmCrowd: 'KALABALIK', mmRaid: 'BASKINI', mmPeak: 'DORUK',
     waveClear: 'DALGA TEMİZ', buildingClear: 'BİNA TEMİZ!', winTitle: 'ROSACITY ÇÖKTÜ!', tour: 'TUR', tourNext: 'Rosacity yeniden kuruluyor · TUR', tourTag: 'daha çok ve daha güçlü Ajan',
     stStageL: 'ULAŞILAN SEVİYE', stBestL: 'EN İYİ SEVİYE', share: 'PAYLAŞ', copied: 'KOPYALANDI', sharePts: 'puan',
     mapLocked: 'Bu binaya ulaşınca açılır', mapPickNote: 'Ulaştığın herhangi bir binadan başlayabilirsin. Binalar sırayla gelir.', alarmNone: 'Gelecek kimse kalmadı',
@@ -1316,7 +1323,7 @@ const STRINGS = {
     runsUnit: 'EL', runsLeft: 'Kalan', noRent: 'Her zaman senin', adArm: '▶ Reklam izle: sonraki oyuna TABANCA ile başla',
     optDiff: 'Zorluk', dEasy: 'KOLAY', dNormal: 'NORMAL', dHard: 'ZOR',
     speedAsk: 'AL?', speedPoor: 'YETERSİZ', speedGot: 'Yeni hız açıldı!', optSpeed: 'Otto hızı', spSlow: 'YAVAŞ', spMid: 'ORTA', spFast: 'HIZLI',
-    optAim: 'Düşmana dön', optHints: 'İpuçları', optHand: 'Kontrol yönü', handR: 'SAĞ', handL: 'SOL', optHaptic: 'Titreşim', optCtrl: 'Hareket', ctrlPad: 'YÖN PEDİ', ctrlSwipe: 'KAYDIRMA', optAuto: 'Oto vuruş',
+    optAim: 'Düşmana dön', optHints: 'İpuçları', optHand: 'Kontrol yönü', handR: 'SAĞ', handL: 'SOL', optHaptic: 'Titreşim', optShake: 'Ekran sarsıntısı', optCtrl: 'Hareket', ctrlPad: 'YÖN PEDİ', ctrlSwipe: 'KAYDIRMA', optAuto: 'Oto vuruş',
     comboX: 'KOMBO', comboFocus: 'ODAK+', comboHeal: 'CAN+10', comboMax: 'ODAK DOLU',
     cmdName1: 'KILIÇ', cmdName2: 'HÜCUM', cmdName3: 'TELSİZ',
     cmdPhase2: 'KOMUTAN KIZDI!', cmdHint2: 'Koşunca zıpla ya da kat değiştir, yorulunca vur',
@@ -1341,6 +1348,7 @@ const STRINGS = {
     hzLift: 'Lifts: a car coming down crushes', hzBridge: 'Bridges link the blocks', hzStation: 'Heal stations: +30 HP, 3 uses',
     hzRadio: 'Radio Agents: drop them before the call ends, or the wave speeds up', hzLaser: 'Laser gates: cross while off', hzVault: 'Steel vault: an Agent drops the key card',
     hzSniper: 'Sniper: when you see the laser, get behind a wall',
+    mmWarm: 'WARM-UP', mmMixed: 'MIXED', mmCrowd: 'CROWD', mmRaid: 'RAID', mmPeak: 'PEAK',
     waveClear: 'WAVE CLEAR', buildingClear: 'BUILDING CLEAR!', winTitle: 'ROSACITY IS DOWN!', tour: 'ROUND', tourNext: 'Rosacity is rebuilding · ROUND', tourTag: 'more and stronger Agents',
     stStageL: 'LEVEL REACHED', stBestL: 'BEST LEVEL', share: 'SHARE', copied: 'COPIED', sharePts: 'points',
     mapLocked: 'Opens once you reach this building', mapPickNote: 'Start in any building you have reached. Buildings come in order.', alarmNone: 'Nobody left to come',
@@ -1394,7 +1402,7 @@ const STRINGS = {
     runsUnit: 'RUNS', runsLeft: 'Left', noRent: 'Always yours', adArm: '▶ Watch an ad: start the next run with a PISTOL',
     optDiff: 'Difficulty', dEasy: 'EASY', dNormal: 'NORMAL', dHard: 'HARD',
     speedAsk: 'BUY?', speedPoor: 'NEED MORE', speedGot: 'New speed unlocked!', optSpeed: 'Otto speed', spSlow: 'SLOW', spMid: 'MEDIUM', spFast: 'FAST',
-    optAim: 'Auto-face', optHints: 'Tips', optHand: 'Layout', handR: 'RIGHT', handL: 'LEFT', optHaptic: 'Vibration', optCtrl: 'Movement', ctrlPad: 'D-PAD', ctrlSwipe: 'SWIPE', optAuto: 'Auto-hit',
+    optAim: 'Auto-face', optHints: 'Tips', optHand: 'Layout', handR: 'RIGHT', handL: 'LEFT', optHaptic: 'Vibration', optShake: 'Screen shake', optCtrl: 'Movement', ctrlPad: 'D-PAD', ctrlSwipe: 'SWIPE', optAuto: 'Auto-hit',
     comboX: 'COMBO', comboFocus: 'FOCUS+', comboHeal: 'HP+10', comboMax: 'FOCUS FULL',
     cmdName1: 'SWORD', cmdName2: 'CHARGE', cmdName3: 'RADIO',
     cmdPhase2: 'THE COMMANDER IS ANGRY!', cmdHint2: 'Jump or change floor when he runs, hit him when he tires',
@@ -1424,7 +1432,7 @@ const SETTINGS = (() => {
   const def = {
     lang: (navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en',
     sfx: '1', music: '1', quality: 'auto', controls: 'm',
-    diff: 'normal', aim: '1', hints: '1', hand: 'r', haptic: '1', speed: 'slow', ctrl: 'pad', autohit: '0',
+    diff: 'normal', aim: '1', hints: '1', hand: 'r', haptic: '1', shake: '1', speed: 'slow', ctrl: 'pad', autohit: '0',
   };
   try {
     const s = Object.assign(def, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
@@ -4007,11 +4015,15 @@ function controlStand(a) {
 // =====================================================================
 function aiPlayer(a) {
   const game = a.game, input = game.input;
-  if (a.inCar) return;
+  // Hit and jump presses made in the middle of a move are kept for a moment (see logic())
+  a.bufHit = input.consume('KeyA') ? PRESS_KEEP : Math.max(0, (a.bufHit || 0) - 1);
+  const jump = input.consume('ArrowUp') | input.consume('KeyD');
+  a.bufJump = jump ? PRESS_KEEP : Math.max(0, (a.bufJump || 0) - 1);
+  if (a.inCar) { a.bufHit = a.bufJump = 0; return; }
   let dir = 0;
   if (input.isDown('ArrowLeft')) { a.key_left = true; dir = 4; }
   else if (input.isDown('ArrowRight')) { a.key_right = true; dir = 2; }
-  if (input.isDown('ArrowUp') || input.isDown('KeyD')) { a.key_up = true; dir = 1; }
+  if (input.isDown('ArrowUp') || input.isDown('KeyD') || a.bufJump > 0) { a.key_up = true; dir = 1; }
   else if (input.isDown('ArrowDown')) { a.key_down = true; dir = 3; }
   a.do_run = false;
   const q = game.runQueue;
@@ -4026,7 +4038,7 @@ function aiPlayer(a) {
     if (q[1] === 0 && q[3] === 0 && q[0] !== 0 && q[0] === q[2]) a.do_run = true;
   }
   if ((input.isDown('ShiftLeft') || input.isDown('ShiftRight')) && (a.key_left || a.key_right)) a.do_run = true;
-  if (input.isDown('KeyA')) a.key_attack = true;
+  if (input.isDown('KeyA') || a.bufHit > 0) a.key_attack = true;
   else if (input.isDown('KeyS')) {
     // With something lifted, S throws it: Metro has no hit button
     if (ITEM_DEFS[a.weapon.type].kind === 'carry') a.key_attack = true; else a.key_pickup = true;
@@ -4057,6 +4069,8 @@ function autoHit(a) {
 function aiComputer(a) {
   const game = a.game, player = game.player;
   if (player.hp <= 0 || player.inCar) return;
+  if (a.attackT > 0) a.attackT--;
+  if (a.windT > 0) { windUp(a); return; }
   if (a.variant === 'boss' && commanderBusy(a)) return;
   if (carGuardHold(a, player)) return;
   if (a.variant === 'boss' && commanderAct(a, player)) return;
@@ -4181,11 +4195,39 @@ function aiComputer(a) {
       a.ai_mode = AI_DELAY;
     } else if (Math.abs(player.xp - a.xp) < a.dam_range && Math.abs(player.yp - a.yp) < 35 &&
                ((a.xp > player.xp && a.face === -1) || (a.xp < player.xp && a.face === 1))) {
-      a.key_attack = true;
+      if (!a.on_ground) return;
+      if (attackersOn(a) < MAX_ATTACKERS) { a.windT = WIND_TICKS; a.flash = 3; }
+      else waitTurn(a, player);
     } else {
       a.ai_mode = AI_TARGET;
     }
   }
+}
+
+// Every Agent shows his attack before it lands: he stops, pulls his weapon back and is
+// committed to that side. A hit that makes him flinch cancels it.
+function windUp(a) {
+  if (a.goto === 'hit' || !a.control || !a.on_ground) { a.windT = 0; a.was_hit = false; a.ai_mode = AI_DELAY; return; }
+  if (--a.windT <= 0) { a.key_attack = true; a.attackT = ATTACK_TICKS; }
+}
+// How many others are striking or about to
+function attackersOn(a) {
+  let n = 0;
+  for (const t of a.game.actors) {
+    if (t === a || t.kind !== 'agent' || t.hp <= 0 || t.removed) continue;
+    if (t.windT > 0 || t.attackT > 0 || (t.anim && t.anim.startsWith('cmd_') && t.anim !== 'cmd_open')) n++;
+  }
+  return n;
+}
+// Enough of them are at it already: step back and look for a side to come from
+function waitTurn(a, player) {
+  a.ai_mode = AI_DELAY;
+  if (isRanged(ITEM_DEFS[a.weapon.type])) return;
+  const side = a.xp < player.xp ? -1 : 1;
+  a.ai_target_x = player.xp + side * randInt(55, 95);
+  a.ai_target_y = a.yp;
+  a.ai_dir = a.ai_target_x >= a.xp ? 1 : -1;
+  a.ai_mode = AI_TARGET_GO;
 }
 
 // =====================================================================
@@ -5084,7 +5126,7 @@ class Game {
     if (this.inView({ x: t.col * GRID, y: t.row * GRID, w: t.w * GRID, h: t.h * GRID })) this.audio.play(name);
   }
 
-  addShake(m) { this.shake = Math.max(this.shake, m); }
+  addShake(m) { if (SETTINGS.shake === '1') this.shake = Math.max(this.shake, m); }
   hitStopFor(s) { this.hitStop = Math.max(this.hitStop, s); }
   setBanner(text, sub, life = 1.8) { this.banner = { text, sub, life, max: life }; }
 
@@ -5490,7 +5532,7 @@ class Game {
     if (base <= 0) return base;
     const src = a.spawner && a.spawner !== a ? a.spawner : a;
     let d = base * (src.power || 1);
-    if (t === this.player && src !== t) d *= ENEMY_DMG * difficulty().dmg;
+    if (t === this.player && src !== t) d *= ENEMY_DMG * difficulty().dmg * (src.kind === 'agent' && src.variant !== 'boss' ? WARNED_DMG : 1);
     if (src === this.player && t !== src) d *= (masteryDamageK(this.attackWeapon(a)) + 0.15 * this.patchN('power')) * (this.setDone('gunner') ? 1.25 : 1);
     if (t.cmd && t.cmd.open > 0) d *= CMD_OPEN_DMG;
     return Math.max(1, Math.round(d));
@@ -5963,6 +6005,10 @@ class Game {
     if (a === this.player && a.goto === null) this.autoPickup(a);
     if (a.goto === null && a.control) {
       if (a.control === 'combo') controlCombo(a); else controlStand(a);
+      if (a === this.player) {   // the kept presses have had their chance
+        a.bufHit = 0;
+        if (a.control !== 'combo' && a.on_ground) a.bufJump = 0;
+      }
     }
     if (a.ai) {
       a.key_left = a.key_right = a.key_up = a.key_down = false;
@@ -8418,18 +8464,37 @@ const MM_CAP0 = 4, MM_CAP_MAX = 9;     // Agents on their feet at once
 const MM_HP_FROM = 8, MM_HP_STEP = 0.06;   // from this wave on every wave adds HP
 const METRO_GROUND = 36;               // world px of street shown under Otto's feet
 
+// Waves come in rounds of five, so the pressure rises, peaks and lets go again.
+// size: share of the usual head count; more: how many of the special kinds; cap: Agents on their feet
+const MM_BEATS = [
+  { name: 'mmWarm', size: 0.65, more: 0, cap: -1 },
+  { name: 'mmMixed', size: 1, more: 1, cap: 0 },
+  { name: 'mmCrowd', size: 1.4, more: 0, cap: 2 },      // many, but plain
+  { name: 'mmRaid', size: 0.95, more: 0.5, cap: 0 },    // one kind stands out
+  { name: 'mmPeak', size: 1.1, more: 1.5, cap: 1 },     // the Commander comes to every second one
+];
+const MM_RAIDS = [['runner', 0.55], ['shield', 0.35], ['gunner', 0.35], ['brute', 0.25]];   // kind and its share of the wave
+const metroBeat = n => MM_BEATS[n % MM_BEATS.length];
+const metroRaid = n => MM_RAIDS[Math.floor(n / MM_BEATS.length) % MM_RAIDS.length];
+function metroBeatName(n) {
+  const b = metroBeat(n);
+  return b.name === 'mmRaid' ? `${enemyName(metroRaid(n)[0]).toLocaleUpperCase(SETTINGS.lang)} ${tx(b.name)}` : tx(b.name);
+}
+
 // Enemies of wave n, as [kind, count] like a campaign roster line
 function metroSpec(n) {
-  const total = 5 + Math.floor(n * 1.6), out = [];
+  const beat = metroBeat(n), total = Math.max(5, Math.round((5 + n * 1.6) * beat.size)), out = [];
   if ((n + 1) % MM_BOSS_EVERY === 0) out.push(['boss', 1]);
   let left = total;
+  const [raid, share] = beat.name === 'mmRaid' ? metroRaid(n) : [];
+  if (raid) { const c = Math.round(total * share); out.push([raid, c]); left -= c; }
   for (const [k, from] of MM_KINDS) {
-    if (n < from) continue;
+    if (n < from || k === raid) continue;
     const cap = k === 'sniper' ? 1 : k === 'drone' ? 1 + Math.floor(n / 6) : Infinity;
-    const c = Math.min(cap, 1 + Math.floor((n - from) / 3), Math.max(0, left - 3));
+    const c = Math.min(cap, 1 + Math.floor((n - from) / 3 * beat.more), Math.max(0, left - 3));
     if (c > 0) { out.push([k, c]); left -= c; }
   }
-  out.push(['agent', left]);
+  if (left > 0) out.push(['agent', left]);
   return out;
 }
 
@@ -8482,12 +8547,12 @@ Object.assign(Game.prototype, {
     for (let i = rest.length - 1; i > 0; i--) { const j = randInt(0, i); [rest[i], rest[j]] = [rest[j], rest[i]]; }
     c.queue = boss.concat(rest);
     c.total = c.queue.length;
-    c.cap = Math.min(MM_CAP0 + Math.floor(n / 3), MM_CAP_MAX);
+    c.cap = Math.min(MM_CAP0 + Math.floor(n / 3) + metroBeat(n).cap, MM_CAP_MAX);
     c.burst = c.cap;
     this.stage = n;
     this.level = Math.min(12, Math.round(n * 0.6));
     this.levelDelay = clamp(64 - n * 3, 20, 64);
-    this.setBanner(`${tx('wave')} ${n + 1}`, specText(metroSpec(n)), 2.4);
+    this.setBanner(`${tx('wave')} ${n + 1}`, `${metroBeatName(n)} · ${specText(metroSpec(n))}`, 2.4);
     this.audio.levelUp();
     if (n > 0) {
       if (p.hp < 80) this.appearItem('heal');
@@ -8512,7 +8577,7 @@ Object.assign(Game.prototype, {
     p.score += 100 * (n + 1);
     this.earn(2 + Math.floor(n / 3), p.xp, p.yp - 30);
     if ((n + 1) % MM_LIFE_EVERY === 0) this.lives = Math.min(MAX_LIVES, this.lives + 1);
-    this.setBanner(tx('waveClear'), `${tx('wave')} ${n + 2}`, WAVE_GAP);
+    this.setBanner(tx('waveClear'), `${tx('wave')} ${n + 2} · ${metroBeatName(n + 1)}`, WAVE_GAP);
     c.next = n + 1;
     c.delay = WAVE_GAP;
     this.audio.comboUp(2);
@@ -10124,6 +10189,11 @@ class Renderer {
       if (gun) p.armF = a.anim === 'stand' ? 0.9 : Math.max(p.armF, 0.7);
       else if (a.anim === 'stand') p.armF = w === 'spear' ? 1.1 : 0.6;
     }
+    if (a.windT > 0) {   // about to strike: the arm goes back, a gun comes up
+      const k = easeOut(clamp((WIND_TICKS - a.windT) / 6, 0, 1));
+      p.lean = -0.2 * k; p.legF = 0.3 * k; p.legB = -0.3 * k;
+      if (!carrying) p.armF = gun ? lerp(0.9, Math.PI / 2, k) : lerp(p.armF, def.kind === 'weapon' ? Math.PI * 1.1 : -1.1, k);
+    }
     return p;
   }
 
@@ -10855,9 +10925,15 @@ class Renderer {
     g.fillStyle = CRIMSON; g.fillText(b.text, cw / 2 + 3, ch / 2 - size * 0.12 + 3);
     g.fillStyle = '#ffe3ee'; g.fillText(b.text, cw / 2, ch / 2 - size * 0.12);
     if (b.sub) {
-      // Optional second line just under the band
+      // Optional text just under the band
       g.font = `bold ${Math.round(size * 0.42)}px "Courier New", monospace`;
-      g.fillStyle = '#ffd34d'; g.fillText(b.sub, cw / 2, ch / 2 + size * 1.25);
+      g.fillStyle = '#ffd34d';
+      const sep = b.sub.includes(' · ') ? ' · ' : ' ', lines = [];
+      for (const w of b.sub.split(sep)) {   // too long for a phone held upright: goes on in the next line
+        const i = lines.length - 1, longer = i < 0 ? w : lines[i] + sep + w;
+        if (i >= 0 && g.measureText(longer).width <= cw - 24) lines[i] = longer; else lines.push(w);
+      }
+      lines.forEach((l, i) => g.fillText(l, cw / 2, ch / 2 + size * (1.25 + i * 0.55)));
     }
     g.restore();
   }
@@ -11527,6 +11603,10 @@ Object.assign(Renderer.prototype, {
     const blink = Math.floor(this.time * 6) % 2 === 0;
     for (const a of game.actors) {
       if (a.removed || a.hp <= 0 || a.kind !== 'agent') continue;
+      if (a.windT > 0) {
+        const [x, y] = this.lerpPos(a, game);
+        this.drawWarn(g, Math.round(x), Math.round(y - 58 * (a.drawScale || 1)));
+      }
       // Radio: a handset over the head and a filling bar
       if (a.radioT > 0 && !a.radioDone) {
         const [x, y] = this.lerpPos(a, game), k = a.radioT / RADIO_TIME;
@@ -11617,17 +11697,19 @@ Object.assign(Renderer.prototype, {
 const CMD_WARN = { cmd_wind: 1, cmd_tell: 1, cmd_charge: 1 };
 
 Object.assign(Renderer.prototype, {
+  // The "!" over anyone about to strike; y is its top
+  drawWarn(g, x, y) {
+    g.fillStyle = '#1a0a10'; g.fillRect(x - 3, y - 1, 6, 13);
+    g.fillStyle = Math.floor(this.time * 10) % 2 === 0 ? '#ffffff' : '#ff3c5a';
+    g.fillRect(x - 2, y, 4, 7); g.fillRect(x - 2, y + 8, 4, 3);
+  },
   // World space, after the actors
   drawCommander(g, game) {
     const a = game.boss;
     if (!a || !a.cmd || a.hp <= 0 || a.removed) return;
     const [px, py] = this.lerpPos(a, game), x = Math.round(px), y = Math.round(py), top = y - 68;
     const blink = Math.floor(this.time * 10) % 2 === 0;
-    if (CMD_WARN[a.anim]) {
-      g.fillStyle = '#1a0a10'; g.fillRect(x - 3, top - 1, 6, 13);
-      g.fillStyle = blink ? '#ffffff' : '#ff3c5a';
-      g.fillRect(x - 2, top, 4, 7); g.fillRect(x - 2, top + 8, 4, 3);
-    }
+    if (CMD_WARN[a.anim]) this.drawWarn(g, x, top);
     if (a.anim === 'cmd_tell') {
       // The stretch of floor he is about to run over
       const len = CMD_CHARGE_V * CMD_CHARGE_TICKS, k = a.f / CHAR_STATES.cmd_tell.len;

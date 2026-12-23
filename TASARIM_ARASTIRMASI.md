@@ -8,9 +8,9 @@ Soru: Oyun tasarımı kaynaklarından RosaBullets'a ne alabiliriz, RAM'i şişir
 
 Oyunun içeriği bol, eksik olan **okunabilirlik ve doruk anları**. Yeni düşman ya da silah eklemekten önce şu üçü yapılmalı:
 
-1. **Saldırı uyarısı ve saldırı sırası:** oyuncu darbeyi önceden görsün, aynı anda en çok 2 Ajan vursun.
+1. **Saldırı uyarısı ve saldırı sırası (yapıldı):** oyuncu darbeyi önceden görsün, aynı anda en çok 2 Ajan vursun.
 2. **Komutan'a evreler (yapıldı):** sıradan bir Ajan gibi düşünüyordu, yalnızca canı fazlaydı.
-3. **Metro dalgalarına tempo:** şu an düz çıkıyor, nefes ve doruk yok.
+3. **Metro dalgalarına tempo (yapıldı):** düz çıkıyordu, nefes ve doruk yoktu.
 
 Üçü de yalnızca kural değişikliğidir. Yeni resim, ses dosyası ya da kalıcı bellek istemez.
 
@@ -18,17 +18,17 @@ Oyunun içeriği bol, eksik olan **okunabilirlik ve doruk anları**. Yeni düşm
 
 | # | Ne yapılır | Oyunda bugün | Neden | RAM | İş |
 |---|---|---|---|---|---|
-| 1 | Ajan vurmadan önce kısa süre parlar ve silahını geri çeker. Aynı anda en çok 2 Ajan saldırır, diğerleri çevreler | Menzile giren her Ajan rastgele vurur; sınır yok. Yalnızca keskin nişancının uyarısı var | Kaynaklar adaleti uyarıya, ani hasar patlamasını sınırsız saldırıya bağlıyor | Yok | Orta |
+| 1 | **Yapıldı.** Ajan vurmadan önce kısa süre parlar ve silahını geri çeker. Aynı anda en çok 2 Ajan saldırır, diğerleri çevreler | Menzile giren her Ajan rastgele vurur; sınır yok. Yalnızca keskin nişancının uyarısı var | Kaynaklar adaleti uyarıya, ani hasar patlamasını sınırsız saldırıya bağlıyor | Yok | Orta |
 | 2 | **Yapıldı.** Komutan üç evreli: kılıç, hücum, destek çağırma. Her evre önceki hareketi geliştirir | Komutan diğer Ajanlarla aynı yapay zekayı kullanıyordu | Can artırmak dövüşü yalnızca uzatır, yeni hareket zorlaştırır | Yok | Orta |
-| 3 | Metro'da 5'li tempo: ısınma, karışık, kalabalık, zor, nefes. Bazı dalgaların tek bir teması olur | Ajan sayısı her dalgada düzenli artıyor, 10 dalgada bir Komutan geliyor | Hep aynı artış tahmin edilir ve yorucu olur | Yok | Küçük |
-| 4 | Vuruş ve zıplama basışı kısa süre hatırlanır (yaklaşık 0,12 sn) | Yalnızca bomba tuşu hatırlanıyor; hareket sırasında basılan kısa dokunuş kaybolabilir | Dokunmatikte erken basış çok olur, kaybolan basış "tuş çalışmıyor" hissi verir | Yok | Küçük |
+| 3 | **Yapıldı.** Metro'da 5'li tempo: ısınma, karışık, kalabalık, zor, nefes. Bazı dalgaların tek bir teması olur | Ajan sayısı her dalgada düzenli artıyor, 10 dalgada bir Komutan geliyor | Hep aynı artış tahmin edilir ve yorucu olur | Yok | Küçük |
+| 4 | **Yapıldı.** Vuruş ve zıplama basışı kısa süre hatırlanır (yaklaşık 0,12 sn) | Yalnızca bomba tuşu hatırlanıyor; hareket sırasında basılan kısa dokunuş kaybolabilir | Dokunmatikte erken basış çok olur, kaybolan basış "tuş çalışmıyor" hissi verir | Yok | Küçük |
 | 5 | Seviye sonu notu (S, A, B, C): az hasar, uzun kombo, farklı silah kullanma | Kombo ve skor var, not yok | Aynı seviyeyi yeniden oynatır, tek silaha yaslanmayı azaltır | Her seviye için bir harf | Küçük |
 | 6 | Yamalara oynanışı değiştirenler eklenir: "son vuruş iter", "yakalanan bumerang patlar" gibi | Yamaların çoğu yüzde artışı: hasar, hız, cephane, kredi | Seçim oynayışı değiştirmiyorsa gerçek bir seçim değildir | Yok | Orta |
 | 7 | Günün görevi: herkese aynı kurallarla tek deneme. Kaçırınca ceza ya da seri kaybı yok | Yok | Geri dönme sebebi verir; seri baskısı oyuncuya angarya gibi gelebiliyor | Çok az | Orta |
 | 8 | Müzik dövüşe göre yoğunlaşır: Ajan çoksa davul katmanı eklenir | Yalnızca parça değişiyor (normal ve Komutan) | Tehlikeyi ekrana bakmadan hissettirir. Ses kodla üretildiği için dosya gerekmez | Çok az | Orta |
-| 9 | Ayarlara "Ekran sarsıntısı: açık / kapalı" | Kapatılamıyor | Hareketten rahatsız olanlar için temel bir seçenek | Yok | Çok küçük |
+| 9 | **Yapıldı.** Ayarlara "Ekran sarsıntısı: açık / kapalı" | Kapatılamıyor | Hareketten rahatsız olanlar için temel bir seçenek | Yok | Çok küçük |
 
-**Önerilen ilk paket: 1, 3, 4 ve 9.** Oyunun hissini en çok bunlar değiştirir ve birlikte test edilebilir. İkinci paket: 2 ve 5. "Oyun fazla kolay" şikâyetine doğru cevap da budur: uyarı gelince hasar artırılabilir, çünkü darbeyi yiyen oyuncu nedenini görmüş olur.
+**Önerilen ilk paket: 1, 3, 4 ve 9 (yapıldı).** Oyunun hissini en çok bunlar değiştirir ve birlikte test edilebilir. İkinci paket: 2 ve 5. "Oyun fazla kolay" şikâyetine doğru cevap da budur: uyarı gelince hasar artırılabilir, çünkü darbeyi yiyen oyuncu nedenini görmüş olur.
 
 ## Zaten iyi olanlar, dokunmayalım
 

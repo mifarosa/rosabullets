@@ -30,7 +30,7 @@ Oyuncu üç şey için oynar:
 - **Belirsizlik değil, bilgi.** Oyuncu ne geleceğini bilir, nasıl karşılayacağını planlar. Heyecan sürprizden değil, bilinen tehdidin üstesinden gelmekten doğar.
 - **Az ama anlamlı düşman.** Aynı anda 4-5 düşman, her biri farklı davranır (koşucu hızlı, kalkanlı arkadan vurulur, iri ağır vurur, drone havada). Kalabalık değil, çeşitlilik.
 - **Yenilgi pahalı değil.** 3 can, her bina sonunda +1 can (en fazla 5). Bina çökerse yalnızca o bina baştan başlar. Kayıttan devam edince aynı dalgadan dönülür.
-- **Ritim.** Dalga (çatışma) → 3 sn mola + malzeme → sonraki dalga. Her binanın 3. dalgasında kod yaması seçimi, 5. dalgasında Komutan ve 3 adamı binanın çıkışındaki arabanın başında bekler. Bu tepe noktası her binada aynı yerde, oyuncu onu bekler. Komutan üç evrelidir (kılıç, hücum, telsiz): her hamlesi önceden bellidir, kaçıran değil okuyan kazanır. Test oyuncularıyla ölçüldü: uyarıyı okuyan 0-29, durmadan vuran 31-416 hasar yiyor. Hepsi düşünce Otto arabaya biner ve yolculuk sıradaki binaya akar.
+- **Ritim.** Dalga (çatışma) → 3 sn mola + malzeme → sonraki dalga. Her binanın 3. dalgasında kod yaması seçimi, 5. dalgasında Komutan ve 3 adamı binanın çıkışındaki arabanın başında bekler. Bu tepe noktası her binada aynı yerde, oyuncu onu bekler. Ajanların her saldırısı önceden bellidir ve aynı anda en çok ikisi saldırır; bunun karşılığında vuruşları 1,5 kat serttir. Komutan üç evrelidir (kılıç, hücum, telsiz): her hamlesi önceden bellidir, kaçıran değil okuyan kazanır. Test oyuncularıyla ölçüldü: uyarıyı okuyan 0-29, durmadan vuran 31-416 hasar yiyor. Hepsi düşünce Otto arabaya biner ve yolculuk sıradaki binaya akar.
 
 ## 4. Kampanya: 8 bina × 5 dalga, sınırsız tur
 
@@ -80,7 +80,7 @@ Kampanya oturup yatay oynanır. Metro modu ise yolda, telefon dik ve tek elde, b
 - **Tek bina, tek hedef:** Araba yolculuğu, brifing ve kayıt slotu yoktur. Metro İstasyonu'nda dalgalar bitene kadar değil, Otto düşene kadar gelir. Ölçü yalnızca skordur; en iyisi saklanır ve menüde görünür, oyuncu kendi rekorunu kovalar.
 - **Yolculuk biter, oyun kalır:** Durağa gelince oyun yarıda bırakılabilir. Tek bir yarım oyun saklanır ve mod açılınca devam edilsin mi diye sorulur.
 - **Başparmağa göre kontrol:** Parmağın değdiği yerde joystick açılır, bırakınca Otto durur. Sabit bir ped aramaya gerek kalmaz, telefon nasıl tutulursa tutulsun başparmak nereye düşerse orası kumandadır. Vuruş otomatik olduğu için oyuncunun kararı yalnızca nereye gideceği, neyi alacağı (S) ve ne zaman bomba ya da RT kullanacağıdır.
-- **Zorluk düz artar:** Her dalgada düşman sayısı biraz artar, yeni düşman türleri birer birer katılır, 9. dalgadan sonra can da artar. Her 10. dalgada Komutan gelir, her 5 dalgada bir can geri gelir: uzun koşu hem zorlaşır hem ara ara nefes aldırır.
+- **Zorluk dalga dalga artar:** Beşli turlar vardır: ısınma, karışık, kalabalık, baskın, doruk. Baskı yükselir, doruğa çıkar, sonra bırakır; her tur öncekinden yüksekten başlar. Yeni düşman türleri birer birer katılır, 9. dalgadan sonra can da artar. Her 10. dalgada Komutan gelir, her 5 dalgada bir can geri gelir: uzun koşu hem zorlaşır hem ara ara nefes aldırır.
 
 ## 5. Ekonomi
 
