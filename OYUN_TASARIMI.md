@@ -99,7 +99,7 @@ Kredi (◆) kalıcıdır, mağazada harcanır (kıyafet, kiralık silah, Otto h�
 
 **Kredinin amacı oyuncuyu oyuna bağlamaktır, zorlamak değil.** Bu yüzden fiyatlar iki katmanlıdır:
 - **Hemen ödül (◆20-50):** Karakterin yüzü, saçı, gözlüğü, üstü, altı. İlk bina ~30-50 kredi getirir, yani oyuncu daha ilk binalarda Otto'yu kendine benzetmeye başlar ve "bir bina daha oynayayım, şunu da alayım" der.
-- **Uzun hedef (◆300-4500):** Manzaralar, kıyafet renkleri ve hız. Bunlar birkaç turluk hedeftir; oyuncunun geri gelme sebebidir.
+- **Prestij hedefi (◆400-10000 + başarı):** Manzaralar, kıyafetler ve renkler. İyi oyuncu yama ve 2 kat kredi reklamıyla iki turda ◆2000'i geçer; yalnızca kredi isteyen bir mağaza ona birkaç oyunda biterdi. Bu yüzden değerli ürünler kredinin yanında bir **başarı** da ister (bkz. 5b).
 - **Kiralık silahlar (sürekli gider):** Başlangıç silahı satın alınmaz, 2-3 ellik paketlerle kiralanır (◆150-1500). Fiyat kazanca göre konur: bir bina ◆20-40, iyi bir 4 binalık oyun ◆150-200 getirir (2 kat kredi reklamıyla iki katı). Tabancayla bir el aşağı yukarı iyi bir oyunun kazancı kadardır; pompalı ve fazör birkaç oyunluk hedeftir, en kısa yol reklamdır. Kalıcı bir silah bir kez alınınca oyunu kolaylaştırıp krediyi anlamsız kılıyordu. Kirada kredi hep bir işe yarar: iyi bir silahla başlamak her seferinde ya kredi ya reklam ister.
   - *Tadımlık:* Yeni oyuncu bir el tabancayla başlar; yumruğa dönünce farkı hisseder (kayıptan kaçınma).
   - *Doğru anda teklif:* Kiralık silahı biten oyuncuya, kaybettiği anda oyun sonu ekranında "reklam izle, sonraki oyuna tabancayla başla" çıkar. Reklam, oyuncunun zaten istediği bir şeyi verdiği için izlenir.
@@ -107,7 +107,25 @@ Kredi (◆) kalıcıdır, mağazada harcanır (kıyafet, kiralık silah, Otto h�
 - **Teknik oyun:** Ajan yumruğu 2 hasar verirken Otto'nun 100 canı vardı: yaklaşık 50 vuruş, yani kalabalığın içine dalmak cezasızdı. Ajan hasarı artık 1,7 kat (`ENEMY_DMG`), vurulma sonrası dokunulmazlık 0,35 sn, aynı anda sahadaki Ajan 1 fazla ve ilk yardım kıt (yalnızca can 45'in altındaysa ya da tek numaralı dalgada 70'in altındaysa düşer). Güç sıralaması doğru: kalabalığı bombayla ya da Rosa Time ile böl, silahını koru, hasar almadan vurmak için mesafeyi kullan. Ölçüm: yalnızca yürüyüp vuran bir bot artık 1. binada can kaybediyor, önceden geçiyordu.
 - **Zorluk ve reklam:** Koşu 1 bombayla başlar (önceden 3 ve bir mayın), sandıklar +2 bomba verir, Ajanlar biraz daha dayanıklı ve hızlı karar verir. Bomba kıt olunca güç paketi reklamı (+2 bomba) da bir anlam kazanır.
 
-Hedef: ilk tur ~600-800 kredi; sonraki turlarda düşman çoğaldığı için biraz daha fazla. Bu ORTA hızı alır ama HIZLI'yı ve pahalı silahları almaz; onlar ikinci ve üçüncü oyunun hedefidir.
+Ölçüm (%45 oranla, hiç ölmeyen bot): 1 tur ~350 kredi, iki kredi yamasıyla 510-600; 2 tur 750-940, yamayla 1120-1400. 2 kat reklamı bunları ikiye katlar. İlk binada düşen oyuncu 20-40 alır.
+
+## 5b. Hedefler: oyuncu ne için oynuyor
+
+Kredi tek başına amaç olamaz: iyi oyuncuda çabuk birikir, reklamla ikiye katlanır. Amaç, **becerinin kanıtı** olan bir şeyi kazanmaktır. `goals.js` bunu tek kuralla yürütür:
+
+- **Ucuz ürün yalnızca kredi ister, değerli ürün kredi ve başarı ister.** Reklam ya da uzun oyun krediyi getirir ama başarıyı getirmez.
+- **Başarılar oyunun farklı yanlarını oynatır:** kampanya seviyesi, Metro dalgası, en uzun kombo, indirilen Komutan, indirilen Ajan, silah ustalığı. Tek bir tarzla mağaza bitmez.
+- **Her an tek bir hedef vardır.** Oyuncu mağazada alamadığı bir ürüne dokunursa hedefi o olur; seçmediyse henüz alamadığı en ucuz ürün gösterilir. Menü, mağaza ve oyun sonu kartı ne kadar kaldığını çubukla yazar: kaybeden oyuncu bir sonraki oyunun sebebini o anda görür.
+- **Alınmış ürünler geri alınmaz.** Eski oyuncuların başarıları eski skorlarından başlatılır.
+
+| Başarı | Ürünler (kredi) |
+|---|---|
+| Seviye | Güneşli 10 (800), Terminal 20 (800), Paris 30 (4000), Altın kıyafet 40 (4000), New York 60 (10000), Glitch 80 (8000) |
+| Metro dalgası | Karlı 8 (1600), Hayalet 10 (2000), Kuzey Işıkları 20 (6000) |
+| Kombo | Kar Beyaz 40 (1200), Gökkuşağı mermi 80 (3000) |
+| Komutan | Yağmurlu 5 (1200), Japon Bahçesi 15 (2500) |
+| Ajan | Kızıl Hata 300 (400) |
+| Ustalık | Neon silah 3 (1200), Altın silah 5 (3000) |
 
 ## 6. İlerleme ve paylaşma
 
