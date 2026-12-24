@@ -68,7 +68,7 @@ Tur 2'den itibaren telsiz, lazer ve kasa her binada vardır. Lanet ve rehine gö
 - 3. dalgada kod yaması seçimi ve zaman durdurma; 5. dalgada temizleme gücü.
 
 ### Binalar arası akış
-- **Varış:** Otto arabayla gelir, binanın girişinde iner, araba geri gider. Ekranın üstünde Rosa'nın telsiz mesajı (hikâye) ve 5 dalganın listesi görünür; yol ekranda kalır. Ekran kararmaz.
+- **Varış:** Otto arabayla gelir, binanın girişinde iner, araba geri gider. Ekranda binanın adı, dalga yolu ve yeni tehlikeler, altta Rosa'nın telsizi görünür. Bu sırada can çubuğu ve tuşlar gizlidir. Ekran kararmaz.
 - **Çıkış:** 5. dalgada çıkıştaki yola bir araba gelir, Komutan ve 3 adamı yanında bekler. Otto yaklaşana kadar yerlerinden ayrılmazlar. Hepsi düşünce arabanın üstünde yeşil ok çıkar; Otto arabaya yürüyünce biner ve araba yola çıkar.
 - **Bellek:** Aynı anda yalnızca bir bina ve iki yanındaki yol bellektedir. Araba yolda giderken eski bina bırakılır, yenisi kurulur; ekranda o an yalnızca yol görünür. Bina görüntüsü yalnızca bina genişliğinde önbelleğe alınır, yol her karede yalnızca görünen kısmı için çizilir.
 - **İsimler:** Her binanın numarasından sabit bir isim üretilir (aynı numara hep aynı isim). Kayıt, paylaşma ve brifing bu ismi kullanır.
@@ -133,7 +133,29 @@ Kredi tek başına amaç olamaz: iyi oyuncuda çabuk birikir, reklamla ikiye kat
 - **En iyi seviye** (ör. 63) cihazda saklanır, ana menüde "EN İYİ: SEVİYE 63" görünür.
 - Yeni koşu, ulaşılan herhangi bir binadan başlayabilir. Bu sayede 6. binaya gelen oyuncu her seferinde Kule'den başlamak zorunda kalmaz. Tur 2'ye ise ancak tek koşuda sekiz binayı geçerek ulaşılır.
 - Sonuç ekranı: ulaşılan seviye, bina, dalga, skor, en iyi seviye ve PAYLAŞ. Telefonda paylaşma menüsü açılır; tarayıcıda panoya kopyalanır.
-- 40. seviyede "ROSACITY ÇÖKTÜ!", ardından "Rosacity yeniden kuruluyor · TUR 2".
+- 40. seviyede "ROSACITY ÇÖKTÜ!", ardından bitiş sahnesi ve TUR 2.
+
+## 6b. Yayın düzeni: ilk dakika, hikâye, arayüz
+
+**İlk dakika.** Yeni oyuncu ilk yumruğa beş ekrandan (menü, slot, isim, harita, brifing) geçerek ulaşıyordu. Şimdi iki dokunuş var: OYNA ve isterse GEÇ. Dersler birer birer ve gerektiği anda gelir: "VUR" ancak ilk Ajan yaklaşınca öğretilir, dalga başlığının üstüne binmez.
+
+**Hikâye.** Rosa şehrin sesiydi; insanları dinlemeyi reddettiği için sekiz parçaya bölündü ve her parça bir Komutana verildi. Kök anahtarın parçaları onun parçalarıdır. Her binada dört kısa an vardır:
+
+| An | Kim | Ne işe yarar |
+|---|---|---|
+| Varış | Rosa | Hedef ve binadaki yeni tehlike |
+| 2. dalgadan sonra | Rosa | Nefes, espri, karakter |
+| Komutan gelince | Komutan | Karşı taraf; yavaş yavaş gerçeği söyler |
+| Parça alınınca | Rosa | Bir anı; hikâyeyi ilerletir |
+
+Dönüm noktaları: 5. binada Rosa'nın bir yedeği olduğu, 7. binada sistem kapanırsa kendisinin de kapanacağı ortaya çıkar. Bitişte Rosa yedekten döner ve hâlâ "hayır" diyebilir; Rosacity de döner. Sonsuz turların nedeni budur.
+
+**Arayüz kuralları.**
+- Her ekranda tek bir pembe ana düğme olur. Metro yeşildir. Geri kalan her şey koyu ve sakindir; menüdeki dört kutunun rengi yalnızca ikonundadır.
+- Tuşlarda harf değil resim vardır. Yerdeki eşyanın işareti düğmedeki el resmiyle aynıdır.
+- Ekranın ortası Otto'nundur: dalga başlığı üst banttadır, telsiz alttadır.
+- Henüz olmayan şey gösterilmez: çantanın boş gözleri, ilk menüdeki kredi ve hedef.
+- Not kredi vermez. Ekonomi değişmesin, not yalnızca ustalık için kovalansın.
 
 ## 7. Bilinçli olarak yapılmayanlar
 

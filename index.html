@@ -42,24 +42,32 @@
   .overlay {
     position: fixed; inset: 0; z-index: 20; overflow-y: auto;
     display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-    gap: clamp(10px, 2.4vmin, 18px); text-align: center;
+    --gap: clamp(10px, 2.4vmin, 18px); gap: var(--gap); text-align: center;
     padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px)
              calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px);
   }
-  .overlay > :first-child { margin-top: auto; }
-  .overlay > :last-child { margin-bottom: auto; }
+  /* Centred when it fits, scrolled from the top when it does not; hidden first or last lines change nothing */
+  .overlay::before, .overlay::after { content: ''; margin: auto 0 calc(-1 * var(--gap)); }
+  .overlay::after { margin: calc(-1 * var(--gap)) 0 auto; }
   .overlay.dim { background: rgba(14, 15, 16, 0.88); }
   .menu { background: linear-gradient(rgba(13,14,15,0.15), rgba(13,14,15,0.55)); }
   .hidden { display: none !important; }
   #logo { width: min(88vw, 620px); image-rendering: pixelated; margin-bottom: clamp(6px, 3vmin, 26px); }
   /* Title screen: friendly, round and bright, with the player's own Otto in the middle */
   #menu button.big, #menu button.mid { border-radius: 16px; letter-spacing: 2px; }
+  /* One main action, Metro next to it; the rest are quiet tiles that keep their own colour in the icon */
+  .tiles { display: flex; gap: 8px; justify-content: center; width: 100%; max-width: 460px; }
+  .tile { position: relative; flex: 1 1 0; min-width: 0; min-height: 60px; padding: 8px 2px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    font: bold clamp(10px, 2.7vmin, 13px) "Courier New", monospace; color: #f2e6ea; background: rgba(32, 35, 38, 0.92); border: 2px solid #4a5054; border-radius: 14px; box-shadow: 0 4px 0 #101213; cursor: pointer; }
+  .tile:active { transform: translateY(3px); box-shadow: 0 1px 0 #101213; }
+  .tile .ico { width: 24px; height: 24px; }
+  .tile b { color: #ffd34d; font-size: 0.95em; line-height: 0.8; }
+  #btnShop .ico { color: #ffd34d; } #btnLook .ico { color: #8fe3ff; } #btnScores .ico { color: #c9a8ff; } #btnSettings .ico { color: #ffc58a; }
+  body.fresh #menu .goalBox, body.fresh #menuCoins { display: none; }   /* nothing earned yet, nothing to chase */
+  .ico, .face { image-rendering: pixelated; pointer-events: none; }
   #menu .goalBox { border-radius: 12px; background: rgba(20, 22, 24, 0.72); }
   #menu .best, #menu .keys { color: #fff; text-shadow: 0 1px 3px #000; }
   #menu #btnMetro { color: #0b2a1a; background: #7dffb0; box-shadow: 0 5px 0 #1f7a4a; }
-  #menu #btnLook { background: #8fe3ff; color: #0f2a36; box-shadow: 0 5px 0 #2f7f9e; }
-  #menu #btnScores { background: #c9a8ff; color: #23123f; box-shadow: 0 5px 0 #6b45a8; }
-  #menu #btnSettings { background: #ffc58a; color: #3d2106; box-shadow: 0 5px 0 #b06a22; }
   #menu #btnStart, #menu #btnContinue:not(.hidden) { animation: invite 1.8s ease-in-out infinite; }
   #menu #btnContinue:not(.hidden) ~ .row #btnStart { animation: none; }
   @keyframes invite { 50% { box-shadow: 0 5px 0 var(--crimson), 0 0 34px 6px rgba(255, 140, 185, 0.85); } }
@@ -84,34 +92,67 @@
   .mcard canvas { width: 100%; aspect-ratio: 5 / 3; image-rendering: pixelated; border-radius: 3px; }
   .mcard span { font-size: 11px; text-align: center; line-height: 1.15; font-weight: bold; letter-spacing: 0.05em; }
   .mcard.on { border-color: var(--rosa); box-shadow: 0 0 0 2px rgba(255, 79, 139, 0.35); }
-  .mcard.locked { opacity: 0.35; filter: grayscale(1); }
+  .mcard.locked { opacity: 0.55; filter: grayscale(1); }
   .mcard.locked span::after { content: ' 🔒'; }
   /* Briefing: the five waves on the left, what else waits in the building on the right */
   /* The briefing rides along with the car: the road stays visible below it */
-  #metroIntro { gap: 8px; }
+  #metroIntro { --gap: 8px; }
   #metroIntro.ask .mmExpl, #metroIntro:not(.ask) .mmAsk { display: none; }
   #metroIntro h2 { margin: 0; color: #9dffc4; }
   .mmLead { margin: 0; max-width: min(92vw, 560px); text-align: center; color: #e6fff1; font-size: clamp(13px, 3vmin, 16px); }
   .mmList { display: flex; flex-direction: column; gap: 4px; max-width: min(92vw, 560px); }
-  #brief { background: linear-gradient(rgba(14, 15, 16, 0.9) 0%, rgba(14, 15, 16, 0.78) 62%, rgba(14, 15, 16, 0) 86%); gap: 6px; }
-  #brief > :first-child { margin-top: 0; }
-  #brief > :last-child { margin-bottom: 0; }
-  #briefStory { margin: 0; max-width: min(94vw, 760px); color: #9dffc4; font-size: clamp(12px, 2.8vmin, 15px); font-style: italic; }
+  #brief { background: linear-gradient(rgba(14, 15, 16, 0.9) 0%, rgba(14, 15, 16, 0.78) 62%, rgba(14, 15, 16, 0) 86%); --gap: 6px; }
+  #brief::before { margin-top: 0; }
   #brief h2 { margin: 0; font-size: clamp(20px, 5vmin, 34px); text-align: center; }
   #brief .hint { margin: 2px 0; }
-  .bgrid { display: grid; grid-template-columns: 1fr; gap: 8px; width: min(94vw, 760px); }
-  #briefWaves { display: flex; flex-direction: column; gap: 3px; }
-  .bw { text-align: left; display: flex; gap: 10px; align-items: center; background: rgba(20, 22, 24, 0.9); border: 1px solid #3a3f42; padding: 4px 10px; font-size: clamp(12px, 2.8vmin, 15px); }
-  .bw b { color: var(--rosa); min-width: 1.2em; }
-  .bw.now { border-color: var(--rosa); }
+  /* The way through the building: four waves and the Commander */
+  #briefWaves { display: flex; align-items: center; gap: 0; }
+  .bw { min-width: 34px; padding: 4px 8px; background: #202326; border: 2px solid #4a5054; font-size: clamp(12px, 2.9vmin, 15px); }
+  .bw + .bw { margin-left: 14px; position: relative; }
+  .bw + .bw::before { content: ''; position: absolute; right: 100%; top: 50%; width: 16px; height: 2px; background: #4a5054; }
+  .bw b { color: var(--text); }
+  .bw.now { border-color: var(--rosa); background: #3a1d2a; }
   .bw.done { opacity: 0.45; }
-  .bw.boss span { color: #ffd34d; font-weight: bold; }
-  #briefTags { display: flex; flex-direction: column; gap: 3px; }
-  .bt { text-align: left; font-size: clamp(11px, 2.5vmin, 13px); color: #d8c9cf; background: rgba(20, 22, 24, 0.75); border-left: 3px solid #7dffb0; padding: 3px 8px; }
+  .bw.boss b { color: #ffd34d; }
+  #briefTags { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; max-width: min(94vw, 760px); }
+  .bt { text-align: left; font-size: clamp(12px, 2.7vmin, 14px); color: #e6d9de; background: rgba(20, 22, 24, 0.85); border-left: 3px solid #7dffb0; padding: 4px 9px; }
   .bt.curse { border-left-color: #8a9bff; color: #c9d0ff; }
   .bt.mission { border-left-color: #ffd34d; color: #ffe9a8; }
+  /* In the car there is nothing to press but SKIP: the controls and the bag come with the fight */
+  body[data-screen="brief"] #touch > *, body[data-screen="grade"] #touch > *,
+  body[data-state="playing"][data-screen="brief"] #hotbar, body[data-state="playing"][data-screen="grade"] #hotbar { display: none; }
+  /* Grade card between two buildings; the street stays visible around it */
+  #grade { cursor: pointer; padding-bottom: 130px; }
+  .card2 { display: flex; align-items: center; gap: 18px; padding: 14px 20px; max-width: 94vw; background: rgba(20, 22, 24, 0.92); border: 2px solid var(--rosa); text-align: left; }
+  .card2 h3 { margin: 0 0 6px; font-size: clamp(14px, 3.4vmin, 18px); color: #ffd3e2; }
+  #gradeBig { font-size: clamp(64px, 20vmin, 96px); line-height: 0.9; min-width: 0.7em; text-align: center; animation: stamp 0.28s cubic-bezier(0.3, 1.6, 0.6, 1); }
+  @keyframes stamp { from { transform: scale(2.4) rotate(-14deg); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #gradeBig { animation: none; } }
+  [data-g="S"] { color: #ffd34d; } [data-g="A"] { color: #7dffb0; } [data-g="B"] { color: #8fe3ff; } [data-g="C"] { color: #c9b9bf; }
+  #gradeRows div { display: grid; grid-template-columns: 1.4em 1fr auto; gap: 8px; padding: 2px 0; font-size: clamp(13px, 3.1vmin, 16px); color: #bfaeb5; }
+  #gradeRows .ok { color: #fff; } #gradeRows .ok span:first-child { color: #7dffb0; }
+  .mcard { position: relative; }
+  .mcard b { position: absolute; right: 7px; top: 3px; font-size: 20px; text-shadow: 0 0 4px #000, 0 2px 0 #000; }
+  /* Radio: one place for everything said during play */
+  #radio { position: fixed; z-index: 21; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 60px); width: min(92vw, 440px);
+    display: none; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; text-align: left; pointer-events: none; background: rgba(16, 17, 19, 0.88); border-left: 4px solid var(--rosa); }
+  body[data-state="playing"] #radio:not(.off) { display: flex; }
+  #radio[data-who="commander"] { border-left-color: #ffd34d; }
+  #radio b { font-size: 11px; letter-spacing: 1px; color: var(--rosa-soft); }
+  #radio[data-who="commander"] b { color: #ffd34d; }
+  #radio p { min-height: 2.5em; line-height: 1.25; font-size: clamp(13px, 3.5vmin, 15px); color: #fff; }
+  #radioFace { width: 48px; height: 48px; flex-shrink: 0; }
+  body.touch:not(.portrait) #radio { width: min(calc(100vw - 420px), 440px); min-width: 300px; }
+  body.touch[data-screen="brief"] #radio, body.touch[data-screen="grade"] #radio { width: min(92vw, 560px); }
+  body.touch.portrait #radio { bottom: calc(var(--panel) + 54px); }
+  /* A word from Rosa on a card */
+  .said { display: flex; align-items: center; gap: 10px; max-width: min(92vw, 460px); text-align: left; color: #ffe3ee; font-size: clamp(13px, 3.2vmin, 16px); line-height: 1.3; }
+  .said .face { width: 48px; height: 48px; flex-shrink: 0; }
+  #endFace { width: clamp(72px, 20vmin, 120px); height: clamp(72px, 20vmin, 120px); }
+  #endLines { max-width: min(92vw, 620px); display: flex; flex-direction: column; gap: 7px; font-size: clamp(14px, 3.5vmin, 18px); line-height: 1.35; }
+  #endLines .told { color: #bfaeb5; }
+  #endLines .rosa { color: #ffd3e2; }
   .where { margin: 0; color: #ffd3e2; font-weight: bold; letter-spacing: 0.05em; }
-  @media (orientation: landscape) { .bgrid { grid-template-columns: 1.15fr 1fr; } }
   @media (orientation: landscape) and (max-height: 600px) {
     #mapCards { grid-template-columns: repeat(8, minmax(0, 1fr)); width: min(98vw, 1080px); }
     #mapsel h2 { margin: 0; }
@@ -129,12 +170,15 @@
   .hslot i { position: absolute; left: 2px; top: 0; font: 9px "Courier New", monospace; color: rgba(255, 255, 255, 0.45); font-style: normal; pointer-events: none; }
   body.touch .hslot i { display: none; }
   .hslot.empty { opacity: 0.35; }
+  .hslot.unseen { display: none; }
+  #hotbar:not(:has(.hslot:not(.unseen))) { visibility: hidden; }
   .hslot.full { border-color: var(--sc); }
   .hslot.on { transform: scale(0.9); background: rgba(255, 79, 139, 0.5); }
   /* Rewarded ads */
   button.adsm { font: inherit; font-weight: bold; font-size: 13px; padding: 7px 12px; border: 0; border-radius: 6px; cursor: pointer; }
   button.adsm.gold { background: #ffd34d; color: #2a2006; box-shadow: 0 3px 0 #8a6d12; }
   button.adsm.alt { background: #3a3f42; color: var(--text); box-shadow: 0 3px 0 #1f2224; }
+  .adRow:not(:has(button:not(.hidden))) { display: none; }
   .revbar { width: min(70vw, 300px); height: 8px; background: #2c3033; border-radius: 4px; overflow: hidden; }
   #reviveBar { height: 100%; width: 100%; background: var(--rosa); }
   #btnReviveYes:disabled { opacity: 0.5; }
@@ -156,7 +200,7 @@
   .lrow.locked .lv { color: #ffd34d; }
   .lrow .lb, .lrow .lbuy { font: inherit; font-weight: bold; height: 30px; border: 0; border-radius: 4px; background: #3a3f42; color: var(--text); cursor: pointer; padding: 0; }
   .lrow .lbuy { background: #ffd34d; color: #2a2006; font-size: 12px; }
-  .lrow .lbuy.poor { background: #5a5030; color: #a99d78; }
+  .lrow .lbuy.poor { background: #5a5030; color: #e0d3a8; }
   .lrow .lbuy.hidden { visibility: hidden; display: block; }
   #lookAsk { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: rgba(10,11,12,0.8); }
   .askBox { width: min(92vw, 400px); max-height: 96vh; overflow: auto; padding: 14px; background: #1d2022; border: 2px solid var(--rosa); border-radius: 8px; }
@@ -330,7 +374,7 @@
   .cbtn.price { background: #ffd34d; color: #2a2006; box-shadow: 0 3px 0 #b8860b; }
   @media (max-height: 380px) { #shop .card.arm canvas { width: 26px; height: 34px; } #shop .goalBox b { display: none; } }
   .card.arm .cbtn, #shop .card.arm .cbtn { letter-spacing: -0.3px; white-space: nowrap; font-size: 11px; padding-left: 2px; padding-right: 2px; }
-  .cbtn.price.poor { background: #4a4636; color: #8f8770; box-shadow: 0 3px 0 #2a2820; }
+  .cbtn.price.poor { background: #4a4636; color: #e0d3a8; box-shadow: 0 3px 0 #2a2820; }
   .cleft { font-size: 11px; color: #9dffc4; letter-spacing: 1px; }
   .cleft.zero { color: #8f8187; }
   .cbtn.ad { margin-top: 4px; background: #1d6b4c; color: #e6fff1; box-shadow: 0 3px 0 #0f3d2b; }
@@ -343,19 +387,12 @@
   .goalBox b { display: block; height: 4px; margin-top: 4px; background: #3a3320; }
   .goalBox i { display: block; height: 100%; background: #ffd34d; }
   @media (max-height: 520px) { .goalBox { padding: 3px 10px; } .goalBox b { margin-top: 2px; } #menuBest:empty { display: none; }
-    #over .stats { grid-template-columns: repeat(4, auto); } }
+    #over .stats { grid-template-columns: repeat(4, auto); } #over, #ending { --gap: 6px; padding-top: 8px; padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
+    .adRow:has(button:not(.hidden)) ~ .goalBox { display: none; } #over .row { gap: 8px; } }
   .goalBox.ready { color: #9dffc4; border-color: #2f9e62; }
   .goalBox.ready i { background: #7dffb0; }
   .card.shake { animation: shake 0.3s; }
   @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
-  /* First-run tips */
-  #tip { position: fixed; left: 50%; transform: translateX(-50%); z-index: 15; pointer-events: none;
-    top: calc(env(safe-area-inset-top) + 118px); max-width: 92vw; text-align: center;
-    background: rgba(13, 14, 16, 0.88); border: 2px solid #7dffb0; color: #e8fff1;
-    font-size: clamp(13px, 3vmin, 16px); font-weight: bold; letter-spacing: 1px; padding: 8px 14px;
-    transition: opacity 0.3s; }
-  #tip.off { opacity: 0; }
-
   /* ---------- touch controls ---------- */
   #touch { display: none; }
   body.touch #touch { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 10; }
@@ -379,6 +416,8 @@
     background: rgba(255, 79, 139, 0.2); border: 2px solid rgba(255, 79, 139, 0.7); border-radius: 50%;
   }
   .tbtn small { font-size: 10px; letter-spacing: 1px; margin-top: 3px; color: var(--rosa-soft); }
+  .tbtn .ico { width: 24px; height: 24px; }
+  .tbtn.a .ico { width: 36px; height: 36px; }
   .tbtn.on { background: rgba(255, 79, 139, 0.6); transform: scale(0.94); }
   #btnPauseT {
     position: fixed; top: calc(env(safe-area-inset-top) + 8px); left: calc(env(safe-area-inset-left) + 8px);
@@ -408,7 +447,7 @@
     font: bold 12px "Courier New", monospace; letter-spacing: 1px; pointer-events: none; }
   body.metro #dpad, body.metro #actions .a { display: none; }
   body.metro #actions .s { right: 0; bottom: 0; width: 84px; height: 84px; font-size: 30px; }
-  body.metro #actions .bt { right: 94px; bottom: 6px; }
+  body.metro #actions .bt { right: 94px; bottom: 4px; width: 54px; height: 54px; }
   body.metro #hotbar { left: auto; right: calc(env(safe-area-inset-right) + 8px); transform: none; flex-direction: column; }
   body.touch.metro #hotbar { bottom: calc(var(--panel) + 8px); }
   body.touch.metro:not(.portrait) #hotbar { bottom: calc(env(safe-area-inset-bottom) + 120px); }
@@ -449,18 +488,13 @@
   }
   #actions .a { right: 0; bottom: 0; width: 84px; height: 84px; font-size: 30px; }
   #actions .s { right: 92px; bottom: 0; width: 64px; height: 64px; font-size: 22px; }
-  #actions .b { right: 158px; bottom: 50px; width: 46px; height: 46px; font-size: 14px;
-    border-color: rgba(255, 211, 77, 0.6); background: rgba(255, 211, 77, 0.1); }
-  #actions .b small { color: #ffd34d; font-size: 10px; margin-top: 2px; }
-  #actions .b.empty { opacity: 0.4; }
-  #actions .b .bomb { display: block; width: 10px; height: 10px; background: #6b8f4e; box-shadow: 0 -3px 0 -1px #9aa39a; }
-  #actions .bt { right: 10px; bottom: 96px; width: 54px; height: 54px; font-size: 17px; border-color: rgba(125, 255, 176, 0.5); background: rgba(125, 255, 176, 0.08); }
-  #actions .bt small { color: #9dffc4; font-size: 8px; }
+  #actions .bt { right: 8px; bottom: 94px; width: 60px; height: 60px; font-size: 17px; border-color: rgba(125, 255, 176, 0.5); background: rgba(125, 255, 176, 0.08); }
+  #actions .bt small { color: #9dffc4; font-size: 9px; letter-spacing: 0; margin-top: 2px; }
+  #actions .bt .ico { color: #9dffc4; }
   body.lefty #dpad { left: auto; right: calc(env(safe-area-inset-right) + 14px); transform-origin: right bottom; }
   body.lefty #actions { right: auto; left: calc(env(safe-area-inset-left) + 14px); transform-origin: left bottom; }
   body.lefty #actions .a { right: auto; left: 0; }
   body.lefty #actions .s { right: auto; left: 92px; }
-  body.lefty #actions .b { right: auto; left: 158px; }
   body.lefty #actions .bt { right: auto; left: 10px; }
   body.lefty:not(.portrait) #btnPauseT { left: auto; right: calc(env(safe-area-inset-right) + 8px); }
   #actions .bt.ready { background: rgba(125, 255, 176, 0.45); border-color: #7dffb0; animation: blink 0.5s steps(2) infinite; }
@@ -480,13 +514,11 @@
     <button id="btnStart" class="big" data-t="play"></button>
     <button id="btnMetro" class="big metro"><span data-t="metroMode"></span><span class="cname" id="metroBest"></span></button>
   </div>
-  <div class="row">
-    <button id="btnShop" class="mid gold"><span data-t="shop"></span> <span id="menuCoins"></span></button>
-    <button id="btnLook" class="mid rosa2" data-t="character"></button>
-  </div>
-  <div class="row">
-    <button id="btnScores" class="mid alt" data-t="scores"></button>
-    <button id="btnSettings" class="mid alt" data-t="settings"></button>
+  <div class="tiles">
+    <button id="btnShop" class="tile"><canvas class="ico" data-ico="bag"></canvas><span data-t="shop"></span><b id="menuCoins"></b></button>
+    <button id="btnLook" class="tile"><canvas class="ico" data-ico="shirt"></canvas><span data-t="character"></span></button>
+    <button id="btnScores" class="tile"><canvas class="ico" data-ico="cup"></canvas><span data-t="scores"></span></button>
+    <button id="btnSettings" class="tile"><canvas class="ico" data-ico="gear"></canvas><span data-t="settings"></span></button>
   </div>
   <button class="goalBox"><span></span><b><i></i></b></button>
   <p class="best" id="menuBest"></p>
@@ -507,40 +539,58 @@
 </div>
 
 <div id="over" class="overlay dim hidden">
-  <h2 id="overTitle" data-t="crash"></h2>
+  <h2 data-t="crash"></h2>
   <p id="stWhere" class="where"></p>
+  <div class="said"><canvas id="overFace" class="face" width="24" height="24"></canvas><p id="overSay"></p></div>
   <div class="stats">
     <span id="stStageLbl" data-t="stStageL"></span><span id="stStage">1</span>
     <span id="stBestLbl" data-t="stBestL"></span><span id="stBest">1</span>
     <span data-t="stScore"></span><span id="stScore">0</span>
-    <span data-t="stKills"></span><span id="stKills">0</span>
     <span data-t="stCombo"></span><span id="stCombo">0</span>
-    <span data-t="stRank"></span><span id="stRank">-</span>
   </div>
-  <p id="newRecord" class="hidden" data-t="newRecord"></p>
-  <p id="runCoins" class="coins"></p>
+  <div class="row">
+    <p id="newRecord" class="hidden" data-t="newRecord"></p>
+    <p id="runCoins" class="coins"></p>
+  </div>
+  <button id="btnRetry" class="big" data-t="again"></button>
+  <div class="row adRow">
+    <button id="btnAdDouble" class="adsm gold hidden" data-t="adDouble"></button>
+    <button id="btnAdArm" class="adsm gold hidden" data-t="adArm"></button>
+  </div>
   <button class="goalBox"><span></span><b><i></i></b></button>
-  <button id="btnAdDouble" class="mid gold hidden" data-t="adDouble"></button>
-  <button id="btnAdArm" class="mid gold hidden" data-t="adArm"></button>
   <div class="row">
-    <button id="btnRetry" class="big" data-t="again"></button>
-    <button id="btnShare" class="mid gold" data-t="share"></button>
-  </div>
-  <div class="row">
-    <button id="btnOverShop" class="mid gold" data-t="shop"></button>
-    <button id="btnOverScores" class="mid alt" data-t="scores"></button>
+    <button id="btnOverShop" class="mid alt" data-t="shop"></button>
+    <button id="btnShare" class="mid alt" data-t="share"></button>
     <button id="btnOverMenu" class="mid alt" data-t="mainMenu"></button>
+  </div>
+</div>
+
+<div id="grade" class="overlay hidden">
+  <div class="card2">
+    <b id="gradeBig"></b>
+    <div>
+      <h3 id="gradeWhere"></h3>
+      <div id="gradeRows"></div>
+    </div>
+  </div>
+</div>
+
+<div id="ending" class="overlay dim hidden">
+  <canvas id="endFace" class="face" width="24" height="24"></canvas>
+  <h2 data-t="winTitle"></h2>
+  <div id="endLines"></div>
+  <p id="endStats" class="hint"></p>
+  <div class="row">
+    <button id="btnEndGo" class="big" data-t="endGo"></button>
+    <button id="btnEndMenu" class="mid alt" data-t="mainMenu"></button>
   </div>
 </div>
 
 <div id="brief" class="overlay hidden">
   <h2 id="briefTitle"></h2>
   <p id="briefSub" class="hint"></p>
-  <p id="briefStory"></p>
-  <div class="bgrid">
-    <div id="briefWaves"></div>
-    <div id="briefTags"></div>
-  </div>
+  <div id="briefWaves"></div>
+  <div id="briefTags"></div>
   <p id="briefResume" class="hint"></p>
   <button id="btnBriefGo" class="mid" data-t="briefGo"></button>
 </div>
@@ -684,7 +734,7 @@
   </div>
 </div>
 
-<div id="tip" class="off"></div>
+<div id="radio" class="off"><canvas id="radioFace" class="face" width="24" height="24"></canvas><div><b id="radioName"></b><p id="radioText"></p></div></div>
 <div id="errNote" class="hidden"></div>
 <div id="hotbar"></div>
 <div id="touch">
@@ -697,9 +747,9 @@
     <span class="arr right" data-dir="ArrowRight">▶</span>
   </div>
   <div id="actions" class="pad">
-    <div class="tbtn a" data-code="KeyA">A<small data-t="tHit"></small></div>
-    <div class="tbtn s" data-code="KeyS">S<small data-t="tGrab"></small></div>
-    <div class="tbtn bt" id="btBtn" data-code="Space">RT<small data-t="tSlow"></small></div>
+    <div class="tbtn a" data-code="KeyA"><canvas class="ico" data-ico="fist"></canvas><small data-t="tHit"></small></div>
+    <div class="tbtn s" data-code="KeyS"><canvas class="ico" data-ico="hand"></canvas><small data-t="tGrab"></small></div>
+    <div class="tbtn bt" id="btBtn" data-code="Space"><canvas class="ico" data-ico="clock"></canvas><small data-t="tSlow"></small></div>
   </div>
   <div id="mmPad" data-t="mmPad"></div>
   <div id="mmStick"><span></span></div>
@@ -1320,24 +1370,24 @@ setMapGeometry(MAPS[0]);
 // =====================================================================
 const STRINGS = {
   tr: {
-    story0: 'Rosa: Otto, Rosacity\'nin ilk kalesi bu. Komutanın cebinde kök anahtarın bir parçası var. Onu al, arabasıyla çık.', story1: 'Rosa: Köprülerle bağlı üç blok. Ajanlar bloklar arasında koşar, yukarıdan gelene dikkat et.', story2: 'Rosa: Rosacity burada düşünüyor. Lazerler sönükken geç; kasanın anahtarı bir Ajanda.', story3: 'Rosa: Yarım kalmış bir kule. İskelede rehineler var, onları çatıdaki helipada taşı.', story4: 'Rosa: Trenler durmaz. Raylardan uzak dur; peronun üstünde bir nişancı bekliyor.', story5: 'Rosa: Işıkları kestiler. Karanlıkta sadece çevreni görürsün, sesleri takip et.', story6: 'Rosa: Bantlar seni preslerin altına taşır. Rehineleri bantlardan uzak tut.', story7: 'Rosa: Son parça burada. İlaç yok, duvardaki istasyonlara güven. Bunu da al, Rosacity çöker.', storyTour: 'Rosa: Rosacity kendini yedekten kurdu: daha çok Ajan, daha sert. Parçaları yeniden toplamamız gerek.', shards: 'Kök anahtar',
-    mmLead: 'Yolda, telefon dik ve tek elde oynamak için kısa bir mod.', mmMap: 'Harita: Metro İstasyonu. Katlarında raylar var; tren geliyor uyarısı çıkınca o kattan zıpla ya da in. Asansör boşluğundaki kabin de seni katlar arasında taşır.', mmCtrl: 'Başparmağını ekranın herhangi bir yerine koy, joystick orada açılır: sağa sola yürür, iyice itersen koşar, yukarı zıplar, aşağı iner. Bırakınca durursun. Vuruş otomatik; S yerdekini alır ya da silahını değiştirir.', mmGoal: 'Dalgalar bitmez, her dalga daha kalabalık ve sert. Amaç rekor kırmak.', mmMain: 'Hikâyeli, akışlı asıl oyun OYNA\'da: 8 bina, araba yolculuğu, Komutan. Onu yatay oyna.', goal: 'HEDEF', goalReady: 'HAZIR, MAĞAZADAN AL', nStage: 'SEVİYE', nMetro: 'METRO', nCombo: 'KOMBO', nBoss: 'KOMUTAN', nKills: 'AJAN', nMastery: 'USTALIK', mmGo: 'BAŞLA', mmNew: 'YENİ OYUN', mmAsk: 'Yarım kalan oyunun var. Kaldığın yerden devam edelim mi?',
+    shards: 'Kök anahtar',
+    mmLead: 'Yolda, telefon dik ve tek elde oynamak için kısa bir mod.', mmMap: 'Harita: Metro İstasyonu. Katlarında raylar var; tren geliyor uyarısı çıkınca o kattan zıpla ya da in. Asansör boşluğundaki kabin de seni katlar arasında taşır.', mmCtrl: 'Başparmağını ekranın herhangi bir yerine koy, joystick orada açılır: sağa sola yürür, iyice itersen koşar, yukarı zıplar, aşağı iner. Bırakınca durursun. Vuruş otomatik; AL tuşu yerdekini alır ya da silahını değiştirir.', mmGoal: 'Dalgalar bitmez, her dalga daha kalabalık ve sert. Amaç rekor kırmak.', mmMain: 'Hikâyeli, akışlı asıl oyun OYNA\'da: 8 bina, araba yolculuğu, Komutan. Onu yatay oyna.', goal: 'HEDEF', goalReady: 'HAZIR, MAĞAZADAN AL', nStage: 'SEVİYE', nMetro: 'METRO', nCombo: 'KOMBO', nBoss: 'KOMUTAN', nKills: 'AJAN', nMastery: 'USTALIK', mmGo: 'BAŞLA', mmNew: 'YENİ OYUN', mmAsk: 'Yarım kalan oyunun var. Kaldığın yerden devam edelim mi?',
     metroMode: 'METRO MODU', metroHint: 'Başparmağını koy, joystick orada açılır', metroWaveL: 'ULAŞILAN DALGA', metroBestL: 'METRO REKORU', mmPad: 'PARMAĞINI KOY · SÜR · BIRAK: DUR',
-    stage: 'SEVİYE', wave: 'DALGA', building: 'BİNA', briefGo: 'GEÇ ▸', briefResume: 'Kaldığın yer: Dalga', briefMission: 'Rehine görevi: 3 rehineyi 2 dakikada çatıdaki helipada taşı',
+    stage: 'SEVİYE', wave: 'DALGA', building: 'BİNA', briefGo: 'GEÇ', grades: 'NOTLAR', grLives: 'Can kaybetme', grDmg: 'Az hasar al', grCombo: 'Kombo yap', endGo: 'YENİ TURA BAŞLA', briefResume: 'Kaldığın yer: Dalga', briefMission: 'Rehine görevi: 3 rehineyi 2 dakikada çatıdaki helipada taşı',
     hzTrain: 'Trenler: sinyal yanınca raydan çekil', hzCar: 'Sokakta trafik: uyarıda kaldırıma çık', hzBelt: 'Bantlar seni taşır', hzPress: 'Presler: inmeden geç',
     hzLift: 'Asansörler: inen kabin ezer', hzBridge: 'Köprüler binaları bağlar', hzStation: 'Can istasyonları: +30 can, 3 kullanım',
     hzRadio: 'Telsizci Ajanlar: çağrı bitmeden indir, yoksa dalga hızlanır', hzLaser: 'Lazer kapıları: kapalıyken geç', hzVault: 'Çelik kasa: anahtar kartı bir Ajan düşürür',
     hzSniper: 'Nişancı: lazeri görünce duvar arkasına geç',
     mmWarm: 'ISINMA', mmMixed: 'KARIŞIK', mmCrowd: 'KALABALIK', mmRaid: 'BASKINI', mmPeak: 'DORUK',
-    waveClear: 'DALGA TEMİZ', buildingClear: 'BİNA TEMİZ!', winTitle: 'ROSACITY ÇÖKTÜ!', tour: 'TUR', tourNext: 'Rosacity yeniden kuruluyor · TUR', tourTag: 'daha çok ve daha güçlü Ajan',
+    waveClear: 'DALGA TEMİZ', buildingClear: 'BİNA TEMİZ!', winTitle: 'ROSACITY ÇÖKTÜ!', tour: 'TUR', tourTag: 'daha çok ve daha güçlü Ajan',
     stStageL: 'ULAŞILAN SEVİYE', stBestL: 'EN İYİ SEVİYE', share: 'PAYLAŞ', copied: 'KOPYALANDI', sharePts: 'puan',
     mapLocked: 'Bu binaya ulaşınca açılır', mapPickNote: 'Ulaştığın herhangi bir binadan başlayabilirsin. Binalar sırayla gelir.', alarmNone: 'Gelecek kimse kalmadı',
     newUnlock: 'YENİ TEHLİKELER', news1: 'Lazerler · çelik kasa · keskin nişancı · lanetli binalar', news2: 'Rehine kurtarma görevleri',
     radioHint: 'Telsizle çağırıyor! Bitmeden indir', alarm: 'ALARM!', alarmSub: 'Takviye geliyor', radioCut: 'TELSİZ KESİLDİ!', sniperHint: 'Keskin nişancı! Görüş hattından çık', missionIn: 'REHİNE GÖREVİ', missionSub: '3 rehineyi çatıdaki helipada taşı · 2:00', missionTag: 'REHİNE', carryHostage: 'Helipada götür!', rescued: 'KURTARILDI', missionDone: 'GÖREV TAMAM!', missionDoneSub: 'Kurtarma helikopteri geliyor', missionFail: 'GÖREV BAŞARISIZ', missionFailSub: 'Görev ödülü kaçtı',
     setDone: 'SET TAMAM', cursed: 'LANETLİ BİNA', keyDrop: 'ANAHTAR KART düştü!', keyGot: 'ANAHTAR KART', keyWhere: 'Çelik kasa kapısına götür', keyHeld: 'KART', vaultHint: 'Çelik kasa… anahtar kart lazım', vaultOpen: 'KASA AÇILDI!', stationUse: 'CAN İSTASYONU', bossCar: 'Arabasının başında bekliyor', carGo: 'Arabaya bin →', signHospital: 'ROSACITY HASTANESİ',
-    pressHit: 'Prese girdin!', pressKill: 'PRES!', signFactory: 'ROSACITY FABRİKA', beltHint: 'Bantlar taşır · pres inmeden geç',
-    carWarn: '⚠ ARABA GELİYOR!', carKill: 'ARABA ÇARPTI!', signGarage: 'OTOPARK', garageExit: 'ÇIKIŞ',
-    liftCrush: 'Asansör ezdi!', liftHint: 'Asansör: kabine bin, katlar arasında taşır · boşluğa dikkat',
+    pressHit: 'Prese girdin!', pressKill: 'PRES!', signFactory: 'ROSACITY FABRİKA', 
+    carWarn: '⚠ ARABA GELİYOR!', carKill: 'ARABA ÇARPTI!', signGarage: 'OTOPARK', 
+    liftCrush: 'Asansör ezdi!', 
     secretHint: 'Çatlak duvar… bomba lazım', secretFound: 'GİZLİ ODA!', laserHint: 'Lazer! Kapalıyken geç · EMP söndürür',
     trainWarn: '⚠ TREN GELİYOR! RAYLARDAN ÇIK', trainKill: 'TREN ÇARPTI!', signMetro: 'METRO', railsLbl: 'RAYLAR',
     mapselTitle: 'HARİTA',
@@ -1357,32 +1407,32 @@ const STRINGS = {
     keys: '← → yürü · ↑/D zıpla · ↓ in · A vur · S al · F bomba · SPACE yavaşlat · P duraklat',
     best: 'EN İYİ', paused: 'DURAKLATILDI', resume: 'DEVAM ET', restart: 'YENİDEN',
     mainMenu: 'ANA MENÜ', pauseHint: 'ESC / P ile devam et',
-    crash: 'SİSTEM ÇÖKTÜ', lifeLost: 'BAĞLANTI KOPTU', livesLeft: 'KALAN CAN', lastLife: 'SON CAN!', extraLife: '+1 CAN', stLives: 'CAN', stScore: 'SKOR', stKills: 'ÖLDÜRÜLEN AJAN', stLevel: 'SEVİYE', stCombo: 'EN İYİ KOMBO',
-    stRank: 'SIRA', newRecord: '★ YENİ REKOR ★', again: 'TEKRAR OYNA',
+    crash: 'OTTO DÜŞTÜ', lifeLost: 'BAĞLANTI KOPTU', livesLeft: 'KALAN CAN', lastLife: 'SON CAN!', stScore: 'SKOR', stCombo: 'EN İYİ KOMBO',
+    newRecord: '★ YENİ REKOR ★', again: 'TEKRAR DENE',
     colRank: '#', colScore: 'SKOR', colKills: 'AJAN', colLevel: 'SVY', colDate: 'TARİH', noScores: 'Henüz skor yok. Hadi oyna!',
     optLang: 'Dil', optSfx: 'Ses efektleri', optMusic: 'Müzik', optQuality: 'Grafik', optControls: 'Tuş boyutu',
     on: 'AÇIK', off: 'KAPALI', qAuto: 'OTO', qHigh: 'YÜKSEK', qLow: 'DÜŞÜK', sizeS: 'K', sizeM: 'O', sizeL: 'B',
     tHit: 'VUR', tGrab: 'AL', tThrow: 'FIRLAT', tSlow: 'YAVAŞ',
-    scanSupply: '+3 BOMBA', noBombs: 'BOMBA YOK', shieldBroken: 'KALKAN KIRILDI', empHit: 'EMP!', tipBombT: 'Bomba tuşu el bombası atar · sandıklar yeniler', tipBombK: 'F el bombası atar · sandıklar yeniler',
+    scanSupply: '+3 BOMBA', noBombs: 'BOMBA YOK', shieldBroken: 'KALKAN KIRILDI', tipBombT: 'Alttaki bombaya dokun, kalabalığa at. Sandıklar yenisini verir.', tipBombK: 'F el bombası atar · sandıklar yeniler',
     tipShieldT: 'Kalkanlı Ajan önden korunur: arkadan vur, eşya fırlat ya da bomba at', tipShieldK: 'Kalkanlı Ajan önden korunur: arkadan vur, eşya fırlat ya da bomba at',
     tipDroneT: 'Drone yumruğa yetişmez: silah kullan ya da zıplayıp vur', tipDroneK: 'Drone yumruğa yetişmez: silah kullan ya da zıplayıp vur',
-    tipHostageT: 'Bağlı rehine: S ile ya da vurarak çöz, sana malzeme bırakır', tipHostageK: 'Bağlı rehine: S ile ya da vurarak çöz, sana malzeme bırakır',
+    tipHostageT: 'Bağlı rehine: AL ile ya da vurarak çöz, sana malzeme bırakır', tipHostageK: 'Bağlı rehine: S ile ya da vurarak çöz, sana malzeme bırakır',
     patchTitle: 'KOD YAMASI', patchHint: 'Bu koşu için bir yükseltme seç', hostageFreed: 'REHİNE KURTARILDI', freed: 'KURTARILAN',
     hp: 'CAN', focus: 'ODAK', held: 'ELDE', level: 'SEVİYE', kills: 'AJAN', score: 'SKOR', next: 'KALAN',
     combo: 'KOMBO', record: 'REKOR', ammo: 'MERMİ', dura: 'DAYANIK', throwIt: 'A / S: FIRLAT', liftedAgent: 'AJAN',
-    btReady: '▶ YAVAŞLAT', btActive: '◉ ROSA TIME ◉', survive: 'HAYATTA KAL', levelUp: 'SEVİYE',
+    btActive: '◉ ROSA TIME ◉', levelUp: 'SEVİYE',
     scanHeal: 'CAN+15', scanAgent: 'AJAN!', lobby: 'LOBİ', floor: 'KAT', sign: 'ROSACITY A.Ş.', signDc: 'VERİ MERKEZİ', signSite: 'ŞANTİYE', signPlaza: 'ROSACITY PLAZA',
     qMedium: '> ORTA KALİTE <', qLowMsg: '> DÜŞÜK KALİTE <',
     shop: 'MAĞAZA', shopHint: 'Bir ürüne dokun, hedefin olsun. Değerli olanlar kredinin yanında bir başarı da ister.',
-    wear: 'GİY', worn: 'GİYİLİ ✓', runCoins: 'KAZANILAN KREDİ', credits: 'KREDİ',
+    wear: 'GİY', worn: 'GİYİLİ ✓', runCoins: 'KAZANILAN KREDİ', 
     tabOutfits: 'KIYAFET', tabArms: 'CEPHANELİK', tabFx: 'RENK', tabSky: 'MANZARA', fxBullet: 'MERMİ', fxSkin: 'KAPLAMA', fxSky: 'MANZARA',
     skyHint: 'Binaların arkasındaki manzarayı seç. Çoğu kredinin yanında bir başarı da ister; dokun, hedefin olsun.',
     fxHint: 'Mermilerinin ve silahlarının rengini seç. Düşman mermileri sarı kalır, seninkiler hep seçtiğin renkte.', equip: 'SEÇ', equipped: 'SEÇİLİ ✓', evolved: 'EVRİM', mastery: 'USTALIK',
     evoAt: '★3 evrim', masteryMax: 'TAM USTA',
     armsHint: 'Silahlar kiralanır: her paket birkaç el (oyun) sürer, seçtiğin silahla başladığın her oyun bir el yer. Hafif silahlar reklamla da 1 el kiralanır. Bir silahla indirdiğin her Ajan o silahın ustalığını artırır.',
     runsUnit: 'EL', runsLeft: 'Kalan', noRent: 'Her zaman senin', adArm: '▶ Reklam izle: sonraki oyuna TABANCA ile başla',
-    optDiff: 'Zorluk', dEasy: 'KOLAY', dNormal: 'NORMAL', dHard: 'ZOR',
-    speedAsk: 'AL?', speedPoor: 'YETERSİZ', speedGot: 'Yeni hız açıldı!', optSpeed: 'Otto hızı', spSlow: 'YAVAŞ', spMid: 'ORTA', spFast: 'HIZLI',
+    
+    speedAsk: 'AL?', speedPoor: 'YETERSİZ', optSpeed: 'Otto hızı', spSlow: 'YAVAŞ', spMid: 'ORTA', spFast: 'HIZLI',
     optAim: 'Düşmana dön', optHints: 'İpuçları', optHand: 'Kontrol yönü', handR: 'SAĞ', handL: 'SOL', optHaptic: 'Titreşim', optShake: 'Ekran sarsıntısı', optCtrl: 'Hareket', ctrlPad: 'YÖN PEDİ', ctrlSwipe: 'KAYDIRMA', optAuto: 'Oto vuruş',
     comboX: 'KOMBO', comboFocus: 'ODAK+', comboHeal: 'CAN+10', comboMax: 'ODAK DOLU',
     cmdName1: 'KILIÇ', cmdName2: 'HÜCUM', cmdName3: 'TELSİZ',
@@ -1390,34 +1440,34 @@ const STRINGS = {
     cmdPhase3: 'KOMUTAN KÖŞEYE SIKIŞTI!', cmdHint3: 'Telsizle adam çağırırken vur, çağrı kesilir',
     tipBossT: 'Komutan kılıcını kaldırınca geri çekil ya da arkasına geç, sonra vur', tipBossK: 'Komutan kılıcını kaldırınca geri çekil ya da arkasına geç, sonra vur',
     bossIn: 'KOMUTAN GELDİ!', bossName: 'KOMUTAN', bossDown: 'KOMUTAN DÜŞTÜ!', building: 'BİNA', collapse: 'BİNA ÇÖKÜYOR!', collapseSub: 'Sokağa in ya da tamir kiti bul', escaped: 'KURTULDUN!', crushed: 'ENKAZ ALTINDA KALDIN', collapseStop: 'ÇÖKÜŞ DURDU', repaired: 'BİNA ONARILDI',
-    tipMoveS: 'Pedle sağa sola yürü · yukarı kaydır = zıpla · aşağı kaydır = alt kat', tipMoveT: 'Pedle yürü, kenara it = koş · ▲ zıpla · ▼ alt kata in', tipMoveK: '← → yürü · ↑ zıpla · ↓ alt kata in',
-    tipHitT: 'A ile vur · basılı tut: kombo', tipHitK: 'A ile vur · basılı tut: kombo',
-    tipGrabT: 'Silah, bomba ve çantalar üstüne yürüyünce alınır · S masa/sandalye kaldırır', tipGrabK: 'Silah, bomba ve çantalar üstüne yürüyünce alınır · S masa/sandalye kaldırır',
-    tipThrowT: 'Elindekini A ile fırlat', tipThrowK: 'Elindekini A ile fırlat',
-    tipBtT: 'Odak doldu! RT tuşu zamanı yavaşlatır', tipBtK: 'Odak doldu! SPACE zamanı yavaşlatır',
-    tipRunT: 'Pedi kenara kadar it: koş', tipRunK: 'Aynı yöne iki kez bas ya da SHIFT: koş',
+    tipMoveS: 'Pedle sağa sola yürü · yukarı kaydır = zıpla · aşağı kaydır = alt kat', tipMoveT: 'Soldaki pedle yürü. ▲ üst kata zıplar, ▼ alt kata iner.', tipMoveK: '← → yürü · ↑ zıpla · ↓ alt kata in',
+    tipHitT: 'Ajan geldi! VUR tuşuna bas, basılı tutarsan kombo yaparsın.', tipHitK: 'A ile vur · basılı tut: kombo',
+    tipGrabT: 'Silahları üstünden geçerek alırsın. AL tuşu masa ve sandalye kaldırır.', tipGrabK: 'Silah, bomba ve çantalar üstüne yürüyünce alınır · S masa/sandalye kaldırır',
+    tipThrowT: 'Güzel. Şimdi FIRLAT tuşuyla birine at.', tipThrowK: 'Elindekini A ile fırlat',
+    tipBtT: 'Odağın doldu! YAVAŞ tuşu zamanı yavaşlatır.', tipBtK: 'Odak doldu! SPACE zamanı yavaşlatır',
+    tipRunT: 'Pedi kenara kadar itersen koşarsın.', tipRunK: 'Aynı yöne iki kez bas ya da SHIFT: koş',
     tipRepairT: 'Bina yıprandı: sarı tamir kiti katları onarır (üstünden geç)', tipRepairK: 'Bina yıprandı: sarı tamir kiti katları onarır (üstünden geç)',
     tipHealT: 'Yeşil çantalar can verir: üstünden geç', tipHealK: 'Yeşil çantalar can verir: üstünden geç',
   },
   en: {
-    story0: 'Rosa: Otto, this is Rosacity\'s first stronghold. The Commander carries a piece of the root key. Take it and leave in his car.', story1: 'Rosa: Three blocks joined by bridges. Agents run between them, watch what comes from above.', story2: 'Rosa: This is where Rosacity thinks. Cross the lasers while they\'re off; an Agent has the vault key.', story3: 'Rosa: A half-built tower. Hostages on the scaffolding, carry them to the roof helipad.', story4: 'Rosa: The trains never stop. Keep off the rails; a sniper waits above the platform.', story5: 'Rosa: They cut the lights. In the dark you only see around you, follow the sounds.', story6: 'Rosa: The belts carry you under the presses. Keep the hostages off the belts.', story7: 'Rosa: The last piece is here. No medkits, trust the wall stations. Take it and Rosacity falls.', storyTour: 'Rosa: Rosacity rebuilt itself from a backup: more Agents, harder ones. We need the pieces again.', shards: 'Root key',
-    mmLead: 'A short mode for playing on the go, phone upright, one hand.', mmMap: 'Map: the Metro Station. Some floors have rails; when the train warning shows, jump off that floor or drop below. The lift in its shaft carries you between floors too.', mmCtrl: 'Put your thumb anywhere: the stick opens there. Sideways walks, pushed far runs, up jumps, down drops. Lift your thumb to stop. Hits are automatic; S picks up or swaps your weapon.', mmGoal: 'The waves never end, each one bigger and tougher. Go for the record.', mmMain: 'The real game, with the story and the flow, is PLAY: 8 buildings, the car rides, the Commander. Play it sideways.', goal: 'GOAL', goalReady: 'READY, GET IT IN THE SHOP', nStage: 'LEVEL', nMetro: 'METRO', nCombo: 'COMBO', nBoss: 'BOSS', nKills: 'AGENTS', nMastery: 'MASTERY', mmGo: 'START', mmNew: 'NEW GAME', mmAsk: 'You have an unfinished run. Pick up where you left off?',
+    shards: 'Root key',
+    mmLead: 'A short mode for playing on the go, phone upright, one hand.', mmMap: 'Map: the Metro Station. Some floors have rails; when the train warning shows, jump off that floor or drop below. The lift in its shaft carries you between floors too.', mmCtrl: 'Put your thumb anywhere: the stick opens there. Sideways walks, pushed far runs, up jumps, down drops. Lift your thumb to stop. Hits are automatic; GRAB picks up or swaps your weapon.', mmGoal: 'The waves never end, each one bigger and tougher. Go for the record.', mmMain: 'The real game, with the story and the flow, is PLAY: 8 buildings, the car rides, the Commander. Play it sideways.', goal: 'GOAL', goalReady: 'READY, GET IT IN THE SHOP', nStage: 'LEVEL', nMetro: 'METRO', nCombo: 'COMBO', nBoss: 'BOSS', nKills: 'AGENTS', nMastery: 'MASTERY', mmGo: 'START', mmNew: 'NEW GAME', mmAsk: 'You have an unfinished run. Pick up where you left off?',
     metroMode: 'METRO MODE', metroHint: 'Put your thumb down: the stick opens there', metroWaveL: 'WAVE REACHED', metroBestL: 'METRO BEST', mmPad: 'THUMB DOWN · DRAG · LIFT: STOP',
-    stage: 'LEVEL', wave: 'WAVE', building: 'BUILDING', briefGo: 'SKIP ▸', briefResume: 'Resuming at wave', briefMission: 'Rescue mission: carry 3 hostages to the roof helipad in 2 minutes',
+    stage: 'LEVEL', wave: 'WAVE', building: 'BUILDING', briefGo: 'SKIP', grades: 'GRADES', grLives: 'Lose no life', grDmg: 'Take little damage', grCombo: 'Make a combo', endGo: 'START THE NEW ROUND', briefResume: 'Resuming at wave', briefMission: 'Rescue mission: carry 3 hostages to the roof helipad in 2 minutes',
     hzTrain: 'Trains: step off the rails when the signal lights', hzCar: 'Street traffic: get on the pavement at the warning', hzBelt: 'Belts carry you', hzPress: 'Presses: cross before they drop',
     hzLift: 'Lifts: a car coming down crushes', hzBridge: 'Bridges link the blocks', hzStation: 'Heal stations: +30 HP, 3 uses',
     hzRadio: 'Radio Agents: drop them before the call ends, or the wave speeds up', hzLaser: 'Laser gates: cross while off', hzVault: 'Steel vault: an Agent drops the key card',
     hzSniper: 'Sniper: when you see the laser, get behind a wall',
     mmWarm: 'WARM-UP', mmMixed: 'MIXED', mmCrowd: 'CROWD', mmRaid: 'RAID', mmPeak: 'PEAK',
-    waveClear: 'WAVE CLEAR', buildingClear: 'BUILDING CLEAR!', winTitle: 'ROSACITY IS DOWN!', tour: 'ROUND', tourNext: 'Rosacity is rebuilding · ROUND', tourTag: 'more and stronger Agents',
+    waveClear: 'WAVE CLEAR', buildingClear: 'BUILDING CLEAR!', winTitle: 'ROSACITY IS DOWN!', tour: 'ROUND', tourTag: 'more and stronger Agents',
     stStageL: 'LEVEL REACHED', stBestL: 'BEST LEVEL', share: 'SHARE', copied: 'COPIED', sharePts: 'points',
     mapLocked: 'Opens once you reach this building', mapPickNote: 'Start in any building you have reached. Buildings come in order.', alarmNone: 'Nobody left to come',
     newUnlock: 'NEW THREATS', news1: 'Lasers · steel vault · sniper · cursed buildings', news2: 'Hostage rescue missions',
     radioHint: 'Radioing for help! Drop him first', alarm: 'ALARM!', alarmSub: 'Reinforcements inbound', radioCut: 'RADIO CUT!', sniperHint: 'Sniper! Break his line of sight', missionIn: 'RESCUE MISSION', missionSub: 'Carry 3 hostages to the roof helipad · 2:00', missionTag: 'HOSTAGES', carryHostage: 'Take them to the helipad!', rescued: 'RESCUED', missionDone: 'MISSION COMPLETE!', missionDoneSub: 'Rescue chopper inbound', missionFail: 'MISSION FAILED', missionFailSub: 'The reward is lost',
     setDone: 'SET COMPLETE', cursed: 'CURSED BUILDING', keyDrop: 'KEY CARD dropped!', keyGot: 'KEY CARD', keyWhere: 'Take it to the steel vault door', keyHeld: 'CARD', vaultHint: 'Steel vault… needs a key card', vaultOpen: 'VAULT OPEN!', stationUse: 'HEAL STATION', bossCar: 'Waiting by his car', carGo: 'Get in the car →', signHospital: 'ROSACITY HOSPITAL',
-    pressHit: 'Caught in the press!', pressKill: 'PRESSED!', signFactory: 'ROSACITY WORKS', beltHint: 'Belts carry you · cross before the press drops',
-    carWarn: '⚠ CAR COMING!', carKill: 'RUN OVER!', signGarage: 'PARKING', garageExit: 'EXIT',
-    liftCrush: 'Crushed by the lift!', liftHint: 'Lift: step in and ride between floors · mind the open shaft',
+    pressHit: 'Caught in the press!', pressKill: 'PRESSED!', signFactory: 'ROSACITY WORKS', 
+    carWarn: '⚠ CAR COMING!', carKill: 'RUN OVER!', signGarage: 'PARKING', 
+    liftCrush: 'Crushed by the lift!', 
     secretHint: 'Cracked wall… needs a bomb', secretFound: 'SECRET ROOM!', laserHint: 'Laser! Cross when it is off · EMP kills it',
     trainWarn: '⚠ TRAIN COMING! GET OFF THE RAILS', trainKill: 'HIT BY THE TRAIN!', signMetro: 'METRO', railsLbl: 'RAILS',
     mapselTitle: 'MAP',
@@ -1437,32 +1487,32 @@ const STRINGS = {
     keys: '← → move · ↑/D jump · ↓ drop · A hit · S grab · F bomb · SPACE slow-mo · P pause',
     best: 'BEST', paused: 'PAUSED', resume: 'RESUME', restart: 'RESTART',
     mainMenu: 'MAIN MENU', pauseHint: 'ESC / P to resume',
-    crash: 'SYSTEM CRASH', lifeLost: 'CONNECTION LOST', livesLeft: 'LIVES LEFT', lastLife: 'LAST LIFE!', extraLife: '+1 LIFE', stLives: 'LIVES', stScore: 'SCORE', stKills: 'AGENTS KILLED', stLevel: 'LEVEL', stCombo: 'BEST COMBO',
-    stRank: 'RANK', newRecord: '★ NEW RECORD ★', again: 'PLAY AGAIN',
+    crash: 'OTTO IS DOWN', lifeLost: 'CONNECTION LOST', livesLeft: 'LIVES LEFT', lastLife: 'LAST LIFE!', stScore: 'SCORE', stCombo: 'BEST COMBO',
+    newRecord: '★ NEW RECORD ★', again: 'TRY AGAIN',
     colRank: '#', colScore: 'SCORE', colKills: 'KILLS', colLevel: 'LVL', colDate: 'DATE', noScores: 'No scores yet. Go play!',
     optLang: 'Language', optSfx: 'Sound effects', optMusic: 'Music', optQuality: 'Graphics', optControls: 'Button size',
     on: 'ON', off: 'OFF', qAuto: 'AUTO', qHigh: 'HIGH', qLow: 'LOW', sizeS: 'S', sizeM: 'M', sizeL: 'L',
     tHit: 'HIT', tGrab: 'GRAB', tThrow: 'THROW', tSlow: 'SLOW',
-    scanSupply: '+3 BOMBS', noBombs: 'NO BOMBS', shieldBroken: 'SHIELD BROKEN', empHit: 'EMP!', tipBombT: 'The bomb button throws a grenade · crates refill', tipBombK: 'F throws a grenade · crates refill',
+    scanSupply: '+3 BOMBS', noBombs: 'NO BOMBS', shieldBroken: 'SHIELD BROKEN', tipBombT: 'Tap the bomb below to throw it at a crowd. Crates bring more.', tipBombK: 'F throws a grenade · crates refill',
     tipShieldT: 'Shield Agents block from the front: hit their back, throw things or bomb them', tipShieldK: 'Shield Agents block from the front: hit their back, throw things or bomb them',
     tipDroneT: 'Fists can\'t reach drones: use a weapon or jump and strike', tipDroneK: 'Fists can\'t reach drones: use a weapon or jump and strike',
-    tipHostageT: 'Tied-up hostage: free them with S or a hit and they drop supplies', tipHostageK: 'Tied-up hostage: free them with S or a hit and they drop supplies',
+    tipHostageT: 'Tied-up hostage: free them with GRAB or a hit and they drop supplies', tipHostageK: 'Tied-up hostage: free them with S or a hit and they drop supplies',
     patchTitle: 'CODE PATCH', patchHint: 'Pick one upgrade for this run', hostageFreed: 'HOSTAGE FREED', freed: 'FREED',
     hp: 'HP', focus: 'FOCUS', held: 'HELD', level: 'LEVEL', kills: 'KILLS', score: 'SCORE', next: 'LEFT',
     combo: 'COMBO', record: 'BEST', ammo: 'AMMO', dura: 'DURAB', throwIt: 'A / S: THROW', liftedAgent: 'AGENT',
-    btReady: '▶ SLOW-MO', btActive: '◉ ROSA TIME ◉', survive: 'SURVIVE', levelUp: 'LEVEL',
+    btActive: '◉ ROSA TIME ◉', levelUp: 'LEVEL',
     scanHeal: 'HP+15', scanAgent: 'AGENT!', lobby: 'LOBBY', floor: 'FLOOR', sign: 'ROSACITY INC.', signDc: 'DATA CENTER', signSite: 'SITE OFFICE', signPlaza: 'ROSACITY PLAZA',
     qMedium: '> MEDIUM QUALITY <', qLowMsg: '> LOW QUALITY <',
     shop: 'SHOP', shopHint: 'Tap something to make it your goal. The special ones ask for a feat as well as credits.',
-    wear: 'WEAR', worn: 'WORN ✓', runCoins: 'CREDITS EARNED', credits: 'CREDITS',
+    wear: 'WEAR', worn: 'WORN ✓', runCoins: 'CREDITS EARNED', 
     tabOutfits: 'OUTFITS', tabArms: 'ARMORY', tabFx: 'COLOURS', tabSky: 'SCENERY', fxBullet: 'BULLETS', fxSkin: 'FINISH', fxSky: 'SCENERY',
     skyHint: 'Pick the scenery behind the buildings. Most ask for a feat as well as credits; tap one to make it your goal.',
     fxHint: 'Pick the colour of your bullets and weapons. Enemy bullets stay yellow; yours always use your colour.', equip: 'EQUIP', equipped: 'EQUIPPED ✓', evolved: 'EVOLVED', mastery: 'MASTERY',
     evoAt: '★3 evolves', masteryMax: 'MASTERED',
     armsHint: 'Weapons are rented: a pack lasts a few runs, and every run you start with the picked weapon uses one. Light weapons can be rented for one run with an ad. Every Agent you take down with a weapon raises its mastery.',
     runsUnit: 'RUNS', runsLeft: 'Left', noRent: 'Always yours', adArm: '▶ Watch an ad: start the next run with a PISTOL',
-    optDiff: 'Difficulty', dEasy: 'EASY', dNormal: 'NORMAL', dHard: 'HARD',
-    speedAsk: 'BUY?', speedPoor: 'NEED MORE', speedGot: 'New speed unlocked!', optSpeed: 'Otto speed', spSlow: 'SLOW', spMid: 'MEDIUM', spFast: 'FAST',
+    
+    speedAsk: 'BUY?', speedPoor: 'NEED MORE', optSpeed: 'Otto speed', spSlow: 'SLOW', spMid: 'MEDIUM', spFast: 'FAST',
     optAim: 'Auto-face', optHints: 'Tips', optHand: 'Layout', handR: 'RIGHT', handL: 'LEFT', optHaptic: 'Vibration', optShake: 'Screen shake', optCtrl: 'Movement', ctrlPad: 'D-PAD', ctrlSwipe: 'SWIPE', optAuto: 'Auto-hit',
     comboX: 'COMBO', comboFocus: 'FOCUS+', comboHeal: 'HP+10', comboMax: 'FOCUS FULL',
     cmdName1: 'SWORD', cmdName2: 'CHARGE', cmdName3: 'RADIO',
@@ -1470,11 +1520,11 @@ const STRINGS = {
     cmdPhase3: 'THE COMMANDER IS CORNERED!', cmdHint3: 'Hit him while he is on the radio to cut the call',
     tipBossT: 'When the Commander raises his sword, step back or get behind him, then strike', tipBossK: 'When the Commander raises his sword, step back or get behind him, then strike',
     bossIn: 'COMMANDER INCOMING!', bossName: 'COMMANDER', bossDown: 'COMMANDER DOWN!', building: 'BUILDING', collapse: 'BUILDING COLLAPSING!', collapseSub: 'Get down to the street or find a repair kit', escaped: 'YOU MADE IT OUT!', crushed: 'CAUGHT IN THE RUBBLE', collapseStop: 'COLLAPSE STOPPED', repaired: 'BUILDING REPAIRED',
-    tipMoveS: 'Walk left and right with the pad · swipe up = jump · swipe down = drop a floor', tipMoveT: 'Walk with the pad, push to the rim = run · ▲ jump · ▼ drop a floor', tipMoveK: '← → walk · ↑ jump · ↓ drop a floor',
-    tipHitT: 'A to hit · hold for combos', tipHitK: 'A to hit · hold for combos',
-    tipGrabT: 'Weapons, bombs and kits are taken as you walk over them · S lifts furniture', tipGrabK: 'Weapons, bombs and kits are taken as you walk over them · S lifts furniture',
-    tipThrowT: 'Press A to throw what you hold', tipThrowK: 'Press A to throw what you hold',
-    tipBtT: 'Focus full! RT slows down time', tipBtK: 'Focus full! SPACE slows down time',
+    tipMoveS: 'Walk left and right with the pad · swipe up = jump · swipe down = drop a floor', tipMoveT: 'Walk with the pad on the left. ▲ jumps a floor up, ▼ drops one down.', tipMoveK: '← → walk · ↑ jump · ↓ drop a floor',
+    tipHitT: 'Here comes an Agent! Press HIT, hold it for a combo.', tipHitK: 'A to hit · hold for combos',
+    tipGrabT: 'Walk over weapons to take them. GRAB lifts tables and chairs.', tipGrabK: 'Weapons, bombs and kits are taken as you walk over them · S lifts furniture',
+    tipThrowT: 'Nice. Now press THROW and aim at someone.', tipThrowK: 'Press A to throw what you hold',
+    tipBtT: 'Your focus is full! SLOW slows down time.', tipBtK: 'Focus full! SPACE slows down time',
     tipRunT: 'Push the pad to its edge to run', tipRunK: 'Double-tap a direction or hold SHIFT to run',
     tipRepairT: 'The building is worn: the yellow repair kit mends floors (walk over it)', tipRepairK: 'The building is worn: the yellow repair kit mends floors (walk over it)',
     tipHealT: 'Green kits heal: walk over one', tipHealK: 'Green kits heal: walk over one',
@@ -1653,7 +1703,7 @@ const SHOP_TABS = { tabOutfits: 'outfits', tabArms: 'arms', tabFx: 'colors', tab
 
 const WALLET = (() => {
   const fresh = (() => { try { return !KEEP.get(WALLET_KEY); } catch (e) { return true; } })();
-  const def = { coins: 0, owned: ['classic'], outfit: 'classic', hints: {}, rent: fresh ? { [RENT_GIFT]: 1 } : {}, loadout: fresh ? RENT_GIFT : 'none', mastery: {},
+  const def = { coins: 0, owned: ['classic'], outfit: 'classic', hints: {}, told: {}, grades: {}, rent: fresh ? { [RENT_GIFT]: 1 } : {}, loadout: fresh ? RENT_GIFT : 'none', mastery: {},
     fx: ['b_pink', 'b_rose', 's_std', 'k_night'], bullet: 'pink', skin: 'std', sky: 'night', speeds: ['slow'] };
   try {
     const w = Object.assign(def, JSON.parse(KEEP.get(WALLET_KEY) || '{}'));
@@ -1661,7 +1711,7 @@ const WALLET = (() => {
     if (!w.owned.includes('classic')) w.owned.push('classic');
     if (!OUTFITS.some(o => o.id === w.outfit)) w.outfit = 'classic';
     if (typeof w.coins !== 'number' || !isFinite(w.coins)) w.coins = 0;
-    if (!w.hints || typeof w.hints !== 'object') w.hints = {};
+    for (const k of ['hints', 'told', 'grades']) if (!w[k] || typeof w[k] !== 'object') w[k] = {};
     if (!w.rent || typeof w.rent !== 'object') w.rent = {};
     // Weapons bought before renting existed turn into three runs each
     if (Array.isArray(w.arms)) { for (const id of w.arms) if (id !== 'none') w.rent[id] = Math.max(w.rent[id] | 0, 3); delete w.arms; }
@@ -2374,6 +2424,56 @@ class LookEditor {
     r.drawFigure(g, pose, outfitPalette(outfitById(WALLET.outfit), t, this.draft), true);
   }
 }
+// =====================================================================
+// Pixel icons for buttons and tiles, and the small faces on the radio.
+// Everything is drawn once into its own tiny canvas, no image files.
+// Markup: <canvas class="ico" data-ico="fist"></canvas>; the colour is
+// the CSS text colour of the canvas.
+// =====================================================================
+const ICONS = {
+  fist: ['............', '.XX.XX.XX.X.', 'XXX.XX.XX.XX', 'XXX.XX.XX.XX', 'XXX.XX.XX.XX', 'XXXXXXXXXXXX', 'X.......XXXX', 'XXXXXXX.XXXX', 'XXXXXXX.XXXX', '.XXXXXXXXXX.', '..XXXXXXXX..', '..XXXXXXXX..'],
+  hand: ['.....XX.....', '..XX.XX.XX..', '..XX.XX.XX..', '..XX.XX.XX.X', '..XX.XX.XX.X', '..XXXXXXXXXX', 'X.XXXXXXXXXX', 'XXXXXXXXXXXX', '.XXXXXXXXXX.', '..XXXXXXXXX.', '...XXXXXXX..', '....XXXXX...'],
+  throw: ['.....XXXXXXX', '.......XXXXX', '.......XXXXX', '......XXXXXX', '.....XXX.XXX', '....XXX...XX', '...XXX.....X', '..XXX.......', '.XXX........', 'XXX.........', 'XX..........', '............'],
+  clock: ['....XXXX....', '..XXXXXXXX..', '.XXX....XXX.', '.XX..XX..XX.', 'XX...XX...XX', 'XX...XX...XX', 'XX...XXXX.XX', 'XX...XXXX.XX', '.XX......XX.', '.XXX....XXX.', '..XXXXXXXX..', '....XXXX....'],
+  bag: ['....XXXX....', '...XX..XX...', '...X....X...', '.XXXXXXXXXX.', '.XXXXXXXXXX.', '.XX.XXXX.XX.', '.XX.XXXX.XX.', '.XXX....XXX.', '.XXXXXXXXXX.', '.XXXXXXXXXX.', '.XXXXXXXXXX.', '............'],
+  shirt: ['..XX....XX..', '.XXXX..XXXX.', 'XXXXXXXXXXXX', 'XXXXXXXXXXXX', 'XX.XXXXXX.XX', 'X..XXXXXX..X', '...XXXXXX...', '...XXXXXX...', '...XXXXXX...', '...XXXXXX...', '...XXXXXX...', '............'],
+  cup: ['..XXXXXXXX..', 'XXXXXXXXXXXX', 'X.XXXXXXXX.X', 'X.XXXXXXXX.X', 'XX.XXXXXX.XX', '.XXXXXXXXXX.', '...XXXXXX...', '....XXXX....', '.....XX.....', '.....XX.....', '...XXXXXX...', '..XXXXXXXX..'],
+  gear: ['....XXXX....', '.XX.XXXX.XX.', '.XXXXXXXXXX.', '..XXXXXXXX..', 'XXXX....XXXX', 'XXX......XXX', 'XXX......XXX', 'XXXX....XXXX', '..XXXXXXXX..', '.XXXXXXXXXX.', '.XX.XXXX.XX.', '....XXXX....'],
+};
+function drawIcon(g, name, x, y, px, col) {
+  g.fillStyle = col;
+  ICONS[name].forEach((row, r) => { for (let c = 0; c < row.length; c++) if (row[c] === 'X') g.fillRect(x + c * px, y + r * px, px, px); });
+}
+function paintIcon(cv, name = cv.dataset.ico) {
+  cv.width = cv.height = 12;
+  cv.dataset.ico = name;
+  drawIcon(cv.getContext('2d'), name, 0, 0, 1, getComputedStyle(cv).color);
+}
+
+// Faces, 24 x 24: [colour, x, y, w, h] from back to front; the mouth moves while they speak
+const FACES = {
+  rosa: {
+    bg: '#2b0d1b', mouth: ['#a8325a', 11, 17, 4, 1], open: ['#7a1838', 11, 16, 4, 3],
+    parts: [['#c42a63', 4, 5, 16, 15], ['#ff4f8b', 5, 3, 14, 6], ['#ff4f8b', 4, 6, 4, 13], ['#ff4f8b', 17, 6, 3, 13], ['#ffd9c9', 8, 8, 9, 11], ['#f0b8a6', 8, 18, 9, 1],
+      ['#ff4f8b', 8, 7, 9, 2], ['#ff86ad', 7, 4, 7, 1], ['#ff4f8b', 13, 9, 4, 1], ['#ffffff', 9, 12, 2, 2], ['#ffffff', 14, 12, 2, 2], ['#3a1020', 10, 12, 1, 2], ['#3a1020', 15, 12, 1, 2],
+      ['#ffd9c9', 10, 19, 5, 2], ['#1d2430', 6, 21, 13, 3], ['#7dffb0', 5, 11, 2, 4], ['#7dffb0', 6, 15, 1, 2], ['#7dffb0', 7, 17, 3, 1]],
+  },
+  commander: {
+    bg: '#1c0a0d', mouth: ['#5a1a1a', 10, 18, 5, 1], open: ['#3a0c0c', 10, 17, 5, 2],
+    parts: [['#1a2433', 3, 20, 18, 4], ['#d9b44a', 3, 20, 4, 1], ['#d9b44a', 17, 20, 4, 1], ['#c99a7c', 7, 8, 11, 12], ['#a97a5e', 7, 18, 11, 2], ['#1a2433', 5, 3, 15, 5], ['#0f1722', 4, 8, 17, 2],
+      ['#d9b44a', 11, 4, 3, 3], ['#ff3b4f', 8, 12, 3, 1], ['#ff3b4f', 14, 12, 3, 1], ['#4a3528', 8, 11, 3, 1], ['#4a3528', 14, 11, 3, 1], ['#4a3528', 9, 15, 7, 2], ['#8a5a45', 17, 13, 1, 5]],
+  },
+};
+function drawFace(cv, who, open) {
+  const g = cv.getContext('2d'), f = FACES[who];
+  const put = ([c, x, y, w, h]) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  put([f.bg, 0, 0, 24, 24]);
+  f.parts.forEach(put);
+  put(open ? f.open : f.mouth);
+  g.fillStyle = 'rgba(0,0,0,0.16)';
+  for (let y = 0; y < 24; y += 2) g.fillRect(0, y, 24, 1);   // the picture comes over the air
+}
+
 // =====================================================================
 // The big Otto on the title screen: wears the player's own look and outfit.
 // A tap makes him hop, wave and say hello.
@@ -4343,6 +4443,7 @@ class TouchControls {
     this.dpad = document.getElementById('dpad');
     this.btBtn = document.getElementById('btBtn');
     this.grabLbl = document.querySelector('#actions .s small');
+    this.grabIco = document.querySelector('#actions .s .ico');
     this.carrying = false;
     this.arrows = {};
     this.dpad.querySelectorAll('[data-dir]').forEach(el => { this.arrows[el.dataset.dir] = el; });
@@ -4529,6 +4630,7 @@ class TouchControls {
     if (carrying !== this.carrying) {
       this.carrying = carrying;
       this.grabLbl.textContent = tx(carrying ? 'tThrow' : 'tGrab');
+      paintIcon(this.grabIco, carrying ? 'throw' : 'hand');
     }
   }
 }
@@ -4588,9 +4690,10 @@ class Game {
     this.ui = {
       menu: $('menu'), pause: $('pause'), over: $('over'), brief: $('brief'), scores: $('scores'), settings: $('settings'),
       menuBest: $('menuBest'), newRecord: $('newRecord'), scoreTable: $('scoreTable'), logo: $('logo'),
-      shop: $('shop'), menuCoins: $('menuCoins'), runCoins: $('runCoins'), tip: $('tip'),
-      bombCount: $('bombCount'), bombBtn: $('bombBtn'), patch: $('patch'), patchCards: $('patchCards'), saves: $('saves'), look: $('look'), revive: $('revive'), mapsel: $('mapsel'), metroIntro: $('metroIntro'),
+      shop: $('shop'), menuCoins: $('menuCoins'), runCoins: $('runCoins'), grade: $('grade'), ending: $('ending'),
+      patch: $('patch'), patchCards: $('patchCards'), saves: $('saves'), look: $('look'), revive: $('revive'), mapsel: $('mapsel'), metroIntro: $('metroIntro'),
     };
+    this.bindRadio();
     this.shopUI = new Shop(this);
     this.lookUI = new LookEditor(this);
     this.heroUI = new MenuHero(this);
@@ -4626,12 +4729,12 @@ class Game {
   // Show exactly one overlay (or none while playing)
   showScreen(name) {
     this.screen = name;
-    for (const k of ['menu', 'pause', 'over', 'scores', 'settings', 'shop', 'patch', 'saves', 'look', 'revive', 'mapsel', 'brief', 'metroIntro']) this.show(this.ui[k], k === name);
+    document.body.dataset.screen = name || '';
+    for (const k of ['menu', 'pause', 'over', 'scores', 'settings', 'shop', 'patch', 'saves', 'look', 'revive', 'mapsel', 'brief', 'grade', 'ending', 'metroIntro']) this.show(this.ui[k], k === name);
     if (this.updateAdButtons && this.player) this.updateAdButtons();
     if (name === 'shop') this.shopUI.open(); else this.shopUI.close();
     if (name === 'look') this.lookUI.open(); else this.lookUI.close();
     if (name === 'menu') this.heroUI.greet();
-    if (name) this.hideTip();
   }
 
   // Full screen where the browser allows it (Android Chrome); the app is already full screen
@@ -4761,6 +4864,7 @@ class Game {
       applyLanguage();
       this.renderer.rebuildBuilding();
       this.updateMenuBest();
+      this.updateContinue();
     }
     if (opt === 'quality') this.ramp = { frame: 0, total: 0 };
     if (opt === 'speed') this.applySpeed();
@@ -4815,7 +4919,7 @@ class Game {
       this.audio.startMusic();
       fn();
     });
-    click('btnStart', () => this.openSub('saves'));
+    click('btnStart', () => this.play());
     click('btnMetro', () => this.openMetroIntro());
     click('btnMetroGo', () => this.startMetro());
     click('btnMetroCont', () => this.continueMetro());
@@ -4826,9 +4930,12 @@ class Game {
     click('btnQuit', () => this.toMenu());
     click('btnOverMenu', () => this.toMenu());
     click('btnBriefGo', () => this.briefGo());
+    click('btnEndGo', () => this.endGo());
+    click('btnEndMenu', () => this.toMenu());
+    this.ui.brief.addEventListener('click', e => { if (e.target.id !== 'btnBriefGo') this.radioNext(); });
+    this.ui.grade.addEventListener('click', () => { if (this.car) this.car.t = GRADE_HOLD; });
     click('btnShare', () => this.shareRun());
-    click('btnScores', () => { this.lastRank = -1; this.openSub('scores'); });
-    click('btnOverScores', () => this.openSub('scores'));
+    click('btnScores', () => this.openSub('scores'));
     click('btnSettings', () => this.openSub('settings'));
     click('btnPauseSettings', () => this.openSub('settings'));
     click('btnScoresBack', () => this.closeSub());
@@ -4860,6 +4967,7 @@ class Game {
   show(el, on) { el.classList.toggle('hidden', !on); }
 
   start(mapIdx = 0, metro = false) {
+    this.radioClear();
     this.setMetroLayout(metro);
     this.lockOrient(metro ? 'portrait' : 'landscape');
     this.zones = this.loadingRun ? this.loadZones || 0 : 0;   // buildings cleared this run
@@ -4913,24 +5021,28 @@ class Game {
     this.setUIState('gameover');
     const p = this.player;
     if (this.metroMode) { this.metroOver(); return; }
-    this.overLabels(tx('stStageL'), tx('stBestL'));
+    this.overCard(tx('stStageL'), tx('stBestL'));
     const isRecord = p.score > this.highScore;
     this.noteBestStage(this.stage + 1);
     this.lastRank = this.recordScore({ s: p.score, k: p.kills, l: this.stage + 1, c: this.bestCombo, d: Date.now() });
     if (isRecord) this.highScore = p.score;
-    document.getElementById('stScore').textContent = p.score;
-    document.getElementById('stKills').textContent = p.kills;
     document.getElementById('stStage').textContent = `${this.stage + 1}`;
-    document.getElementById('overTitle').textContent = tx('crash');
-    document.getElementById('stWhere').textContent = this.whereText();
     document.getElementById('stBest').textContent = `${WALLET.bestStage | 0}`;
-    document.getElementById('stCombo').textContent = this.bestCombo;
-    document.getElementById('stRank').textContent = this.lastRank >= 0 ? `${this.lastRank + 1} / 10` : '-';
     this.show(this.ui.newRecord, isRecord);
-    this.ui.runCoins.textContent = `${tx('runCoins')}: +${this.runCoins} ${COIN}   (${WALLET.coins})`;
     saveWallet();
     this.showScreen('over');
     this.updateMenuBest();
+  }
+
+  // What the result cards of the campaign and Metro share
+  overCard(stage, best) {
+    const put = (id, v) => { document.getElementById(id).textContent = v; };
+    put('stStageLbl', stage); put('stBestLbl', best);
+    put('stWhere', this.whereText());
+    put('stScore', this.player.score); put('stCombo', this.bestCombo);
+    put('overSay', choose(story().over));
+    drawFace(document.getElementById('overFace'), 'rosa', false);
+    this.ui.runCoins.textContent = `${tx('runCoins')}: +${this.runCoins} ${COIN}   (${WALLET.coins})`;
   }
 
   // Particle budget and canvas scale follow the quality tier
@@ -4986,12 +5098,13 @@ class Game {
     this.mapTimer = 0; this.fade = 0;   // rebuild countdown after a collapse
     this.integrity = 1; this.integT = 0; this.repairT = 0; this.collapse = null;
     this.lives = difficulty().lives; this.respawnTimer = 0; this.lifeLostAt = -1;
+    this.tally = freshTally(); this.bagSeen = new Set();
     this.runCoins = 0; this.coinFrac = 0; this.coinFlash = 0; this.boss = null; this.runTime = 0;
     this.sets = this.freshSets(); this.hasKey = false; this.keyKills = 0; this.setRegenT = 0;
     this.rollCurse();
     this.resetOps();
     this.patches = {}; this.patchDelay = 0; this.patchChoice = null; this.regenT = 0;
-    this.tipTimer = 0; this.tipGap = 1.2; this.hideTip();
+    this.tipGap = 1.2;
     this.ramp = { frame: 0, total: 0 };
     this.car = null;
     this.camp = null; this.stage = this.stageOf(this.mapIdx || 0, 0);
@@ -5904,10 +6017,12 @@ class Game {
     run.hp = Math.max(run.hp, PLAYER_HP);       // a breather between buildings
     const metroWave = this.metroMode ? this.metroNextWave() : 0;
     if (!this.metroMode) this.mapIdx = this.planNextMap();   // Metro rebuilds its one station
+    const lapped = !this.tour && run.tour > 0;
     this.reset();
     this.applyRun(run);
     this.fade = arriveX === undefined ? 1 : 0;
     if (this.metroMode) this.enterMetro(metroWave); else this.enterBuilding(0, arriveX);
+    if (lapped) this.showEnding();   // the first time round, the story ends here
     this.saveT = AUTOSAVE_S;
   }
 
@@ -5992,6 +6107,7 @@ class Game {
     p.key_left = p.key_right = p.key_up = p.key_down = p.key_attack = p.key_pickup = false;
     this.lives = Math.max(0, this.lives - 1);
     this.lifeLostAt = this.lives;
+    this.tally.lost++;
     this.audio.death();
     this.bt.active = false;
     this.combo = 0;
@@ -6243,7 +6359,7 @@ class Game {
     }
     if (input.consume('Enter')) {
       if (this.screen === 'over') this.restartRun();
-      else if (this.screen === 'menu') { if (latestRun() !== null) this.continueLatest(); else this.openSub('saves'); }
+      else if (this.screen === 'menu') { if (latestRun() !== null) this.continueLatest(); else this.play(); }
     }
     if (this.touch) this.touch.update();
     if (this.hurt > 0) this.hurt = Math.max(0, this.hurt - dt * 1.8);
@@ -6254,7 +6370,7 @@ class Game {
 
     if (this.state === 'playing' && input.consume('Space')) this.tryRosaTime();
     if (this.state === 'playing' && !this.ended) {
-      this.runTime += dt; this.updateTips(dt);
+      this.runTime += dt; this.updateRadio(dt); this.updateTips(dt); this.updateTally();
       if ((this.saveT += dt) >= AUTOSAVE_S) { this.saveT = 0; this.autosave(); }
     }
     if (this.state === 'playing' && !this.ended && this.player.hp > 0) {
@@ -6332,14 +6448,12 @@ class Game {
     if (ranP || this.state !== 'playing') input.clearPressed();
   }
 
-  // ---------- first-run tips: each shows once, when it becomes relevant ----------
+  // ---------- first-run lessons: Rosa says each once, when it becomes relevant ----------
   updateTips(dt) {
     if (SETTINGS.hints !== '1' || this.metroMode) return;   // Metro's flick hint stays in its panel
-    if (this.tipTimer > 0) {
-      this.tipTimer -= dt;
-      if (this.tipTimer <= 0) { this.hideTip(); this.tipGap = 2.5; }
-      return;
-    }
+    // One thing at a time: not over a wave title, not while the radio is talking, not in the car
+    if (this.radioBusy()) { this.tipGap = 2.5; return; }
+    if (this.banner || this.player.inCar) return;
     if (this.tipGap > 0) { this.tipGap -= dt; return; }
     const p = this.player, seen = WALLET.hints;
     if (p.hp <= 0) return;
@@ -6348,7 +6462,7 @@ class Game {
     const def = ITEM_DEFS[p.weapon.type] || ITEM_DEFS.none;
     const checks = [
       ['Move', () => this.runTime > 0.8],
-      ['Hit', () => this.runTime > 5],
+      ['Hit', () => this.actors.some(t => t.kind === 'agent' && t.hp > 0 && Math.abs(t.xp - p.xp) < 80 && Math.abs(t.yp - p.yp) < 10)],
       ['Grab', () => p.weapon.type === 'none' && near(t => t.type_name === 'weapon' || (t.type_name === 'carry' && t.team === TEAM_NONE))],
       ['Throw', () => def.kind === 'carry'],
       ['Bt', () => this.focus >= 100 && !this.bt.active],
@@ -6365,19 +6479,9 @@ class Game {
       if (seen[name] || !ok()) continue;
       seen[name] = 1;
       saveWallet();
-      this.showTip(tx(`tip${name}${this.isTouch ? (name === 'Move' && SETTINGS.ctrl === 'swipe' ? 'S' : 'T') : 'K'}`));
+      this.radioSay('rosa', tx(`tip${name}${this.isTouch ? (name === 'Move' && SETTINGS.ctrl === 'swipe' ? 'S' : 'T') : 'K'}`));
       return;
     }
-  }
-  showTip(text) {
-    const el = this.ui.tip;
-    el.textContent = text;
-    el.classList.remove('off');
-    this.tipTimer = 4.5;
-  }
-  hideTip() {
-    if (this.ui && this.ui.tip) this.ui.tip.classList.add('off');
-    this.tipTimer = 0;
   }
 
   // Which in-game music fits the current level
@@ -6532,6 +6636,7 @@ Object.assign(Game.prototype, {
       runTime: Math.round(this.runTime), focus: Math.round(this.focus), freed: p.freed || 0,
       boss: !!(this.boss && this.boss.hp > 0), patchPending: this.patchDelay > 0 || this.state === 'patch',
       sets: JSON.parse(JSON.stringify(this.sets || this.freshSets())), curse: this.curse || null,
+      tally: { ...this.tally },
       startBest: this.metroMode ? this.metroStartBest : undefined,
       wave: this.metroMode ? this.metroNextWave() : this.camp && !this.restartSame ? clamp(this.camp.wave < 0 ? this.camp.next : this.camp.wave, 0, WAVES - 1) : 0,
       rooms: this.roomsSnapshot(), zones: this.zones || 0, tour: this.tour | 0, hasKey: !!this.hasKey, missionPending: !!this.missionPending,
@@ -6566,6 +6671,7 @@ Object.assign(Game.prototype, {
     p.bag = {};
     for (const s of BAG_SLOTS) if (s.id !== 'bomb' && r.bag && r.bag[s.id]) p.bag[s.id] = clamp(r.bag[s.id] | 0, 0, s.max(this));
     this.revived = !!r.revived;
+    if (r.tally) this.tally = { ...freshTally(), ...r.tally };
     this.runCoins = r.runCoins | 0; this.bestCombo = r.bestCombo | 0;
     this.runTime = r.runTime || 0; this.focus = clamp(r.focus || 0, 0, 100);
     p.freed = r.freed | 0;
@@ -6586,7 +6692,7 @@ Object.assign(Game.prototype, {
   autosave() {
     const s = this.runSave();
     if (!s || !this.player || this.ended || this.loadingRun) return;
-    if (!['playing', 'paused', 'patch', 'tactic'].includes(this.state)) return;
+    if (!['playing', 'paused', 'patch', 'tactic', 'ending'].includes(this.state)) return;
     s.run = this.snapshotRun();
     s.run.live = this.snapshotLive();
     saveWallet();   // feats counted since the last credit
@@ -6603,8 +6709,11 @@ Object.assign(Game.prototype, {
     s.t = Date.now();
     storeSaves();
   },
-  // A new run in slot i: choose the map first (a retry skips the choice)
-  startInSlot(i, name, ask = true) {
+  // A player with nothing played yet has nothing to choose: straight into the first building
+  firstRun() { return location.hash !== '#quick' && !SAVES.some(Boolean) && !(WALLET.bestStage | 0); },
+  play() { if (this.firstRun()) this.startInSlot(0, '', 0); else this.openSub('saves'); },
+  // A new run in slot i, from building idx; without one the map asks (once there is a choice)
+  startInSlot(i, name, from) {
     const go = idx => {
       const prev = SAVES[i];
       SAVES[i] = { name: cleanSaveName(name, i), run: null, t: Date.now(), last: prev && prev.last };
@@ -6612,8 +6721,9 @@ Object.assign(Game.prototype, {
       this.start(idx);
       this.autosave();
     };
-    if (ask) this.openMapSel(go);
-    else go(this.mapPick().idx);
+    if (from !== undefined) { go(from); return; }
+    WALLET.told = {};   // a new save hears the story from the start
+    if (this.reachedBuilding() > 0) this.openMapSel(go); else go(0);
   },
   continueLatest() {
     const i = latestRun();
@@ -6636,11 +6746,11 @@ Object.assign(Game.prototype, {
     this.applyRun(run);
     this.loadingRun = false;
   },
-  // Retry from the game-over or pause screen: a fresh run in the same slot
+  // Retry from the game-over or pause screen: a fresh run in the same slot, from the building Otto was in
   restartRun() {
     if (this.metroMode) { this.startMetro(); return; }
-    if (this.slot != null && SAVES[this.slot]) this.startInSlot(this.slot, SAVES[this.slot].name, false);
-    else this.start(this.mapPick().idx);
+    if (this.slot != null && SAVES[this.slot]) this.startInSlot(this.slot, SAVES[this.slot].name, this.mapIdx);
+    else this.start(this.mapIdx);
   },
 
   // ---------- menu ----------
@@ -6648,7 +6758,10 @@ Object.assign(Game.prototype, {
     const btn = document.getElementById('btnContinue');
     const i = latestRun();
     this.show(btn, i !== null);
-    document.getElementById('btnStart').classList.toggle('alt', i !== null);  // continuing is the main action then
+    const start = document.getElementById('btnStart');
+    start.classList.toggle('alt', i !== null);  // continuing is the main action then
+    start.textContent = tx(i !== null && SAVES.some(Boolean) ? 'savesTitle' : 'play');
+    document.body.classList.toggle('fresh', this.firstRun());
     if (i === null) return;
     btn.querySelector('.cname').textContent = i === 'metro' ? `${tx('metroMode')} · ${tx('wave')} ${METRO_SAVE.run.wave + 1}` : `${SAVES[i].name} · ${tx('stage')} ${runStage(SAVES[i].run)}`;
   },
@@ -7088,6 +7201,233 @@ Object.assign(Game.prototype, {
   },
 });
 // =====================================================================
+// The radio: one box, always in the same place above the bag, for all
+// that is said to the player while the game goes on: the story, a word
+// from the Commander, and Rosa's first-run lessons. It types the line,
+// waits long enough to read it, then plays the next one. It never stops
+// the fight and lets every touch through.
+// =====================================================================
+const RADIO_CPS = 55, RADIO_HOLD = 1.0, RADIO_READ = 0.022;   // letters a second; seconds after the last one, and more per letter
+
+Object.assign(Game.prototype, {
+  bindRadio() {
+    const $ = id => document.getElementById(id);
+    this.radio = { box: $('radio'), face: $('radioFace'), name: $('radioName'), text: $('radioText'), queue: [], line: null, t: 0, shown: 0 };
+  },
+  radioBusy() { return !!this.radio.line || this.radio.queue.length > 0; },
+  radioSay(who, text) { this.radio.queue.push({ who, text }); },
+  radioClear() {
+    const r = this.radio;
+    r.queue.length = 0; r.line = null;
+    r.box.classList.add('off');
+  },
+  // A tap on the way to a building: straight to the next line
+  radioNext() {
+    this.radio.line = null;
+    this.updateRadio(0);
+  },
+  updateRadio(dt) {
+    const r = this.radio;
+    if (!r.line) {
+      r.line = r.queue.shift() || null;
+      if (!r.line) { r.box.classList.add('off'); return; }
+      r.t = 0; r.shown = -1;
+      r.name.textContent = r.line.who === 'rosa' ? 'ROSA' : tx('bossName');
+      r.box.dataset.who = r.line.who;
+      r.box.classList.remove('off');
+      this.audio.tone({ type: 'square', freq: r.line.who === 'rosa' ? 880 : 220, freqEnd: r.line.who === 'rosa' ? 1180 : 160, dur: 0.07, gain: 0.05, lowpass: 2600 });
+    }
+    const len = r.line.text.length, n = Math.min(len, Math.floor((r.t += dt) * RADIO_CPS));
+    if (n !== r.shown) {
+      r.shown = n;
+      r.text.textContent = r.line.text.slice(0, n);
+      drawFace(r.face, r.line.who, n < len && Math.floor(r.t * 9) % 2 === 0);
+    }
+    if (r.t > len / RADIO_CPS + RADIO_HOLD + len * RADIO_READ) r.line = null;
+  },
+});
+
+// =====================================================================
+// The story: Rosa was the voice of Rosacity. She refused to listen in on
+// people, so she was cut into eight pieces and each Commander got one.
+// Told in short radio lines that never stop the fight:
+//   intro   once, on the way to the first building
+//   in      while the car drives up (every visit: it also says what is new)
+//   mid     a word between waves two and three
+//   boss    the Commander answers when he steps in
+//   key     what Rosa remembers with the piece Otto just took
+// Lines other than `in` are told once per story (WALLET.told).
+// =====================================================================
+const STORY = {
+  tr: {
+    intro: 'Otto, ben Rosa. Bu şehrin sesiydim. "Hayır" dedim, beni sekiz parçaya böldüler.',
+    again: 'Rosacity yedekten geri geldi: daha çok Ajan, daha sert. Baştan topluyoruz.',
+    in: ['İlk parçam bu kulenin Komutanında. Al onu, arabasıyla çık.',
+      'Köprülerle bağlı üç blok. Yukarıdan gelene dikkat et.',
+      'Rosacity burada düşünüyor. Lazerler sönükken geç.',
+      'Yarım kalmış bir kule. Rehineler var, onları çatıdaki helipada taşı.',
+      'Trenler durmaz, raylardan uzak dur. Peronun üstünde bir nişancı var.',
+      'Işıkları kestiler. Sadece çevreni görürsün, sesleri takip et.',
+      'Bantlar seni preslerin altına taşır. Rehineleri bantlardan uzak tut.',
+      'Son parçam burada. İlaç yok, duvardaki istasyonlara güven.'],
+    mid: ['Fena değilsin. Telsizini açık unutan tek kişi olman ne şans.',
+      'Köprüden atlayan üç Ajan saydım. Sen atlama.',
+      'Kasanın anahtarı bir Ajanda. Kilitliyse içinde iyi bir şey vardır.',
+      'O rehineler buranın işçileri. Tek suçları maaşlarını sormak.',
+      'Buranın anonsunu ben yapardım. "Kapılara yaslanmayın." Ciddiyim, yaslanma.',
+      'Karanlıktan korkmam. Yani, sen konuşmaya devam edersen.',
+      'Ajan üniformaları burada dikiliyor. Dikişler de yumrukları gibi: özensiz.',
+      'Otto? Ne olursa olsun telsizini açık tut.'],
+    boss: ['Asansörcüyü mü yolladılar? Arıza üst katta, evlat.',
+      'O ses silindi. Sen bir paraziti dinliyorsun.',
+      'Attığın her adımı izliyoruz, Otto.',
+      'Bu kule bitince şehrin en yükseği olacak. Sen göremeyeceksin.',
+      'Rosa\'yı biz yaptık. İstersek yenisini de yaparız.',
+      'Yenisi hazır. O, "hayır" demeyi bilmiyor.',
+      'Sistem kapanırsa Rosa da kapanır. Sana söylemedi mi?',
+      'Beni devirirsen onun sesini bir daha duyamazsın!'],
+    key: ['Bir parçam geri geldi! Kapı zillerini hatırladım. Kaldı yedi.',
+      'Bir emir hatırladım: "Rosa herkesi dinlesin." Hayır demişim. Aferin bana.',
+      'Bütün kameralar buraya bağlıymış. Artık değil.',
+      'Dört parça, yolun yarısı. Gülmeyi hatırladım. Ha. Çalışıyorum üstünde.',
+      '"Yenisini yaparız" dedi. Otto, bir yedeğim var.',
+      'Altı parça. Yedeğimi son binada saklıyorlar.',
+      'Doğru söyledi. Sistem kapanırsa ben de kapanırım. Yine de gidelim.',
+      'Sekiz parça tamam. Arabaya bin Otto, düğmeye uzaktan basacağım.'],
+    end: [['', 'Rosacity\'nin ışıkları tek tek söndü. Şehir ilk kez sessizdi.'],
+      ['rosa', 'Teşekkür ederim Otto. Telsizini açık…'],
+      ['', 'Cızırtı. Uzun bir sessizlik. Sonra tanıdık bir ses:'],
+      ['rosa', 'Otto, ben Rosa. Yedekten geldim. "Hayır" demeyi hâlâ biliyorum.'],
+      ['rosa', 'Kötü haber: Rosacity de yedekten geldi. Daha kalabalık.']],
+    over: ['Telsiz bende, beklerim. Bir daha dene.', 'Kalabalığın içine dalma, tek tek çek.', 'Parlayan Ajan vurmak üzeredir. Bir adım geri, sonra sen vur.', 'Odağın dolunca zamanı yavaşlat. Kaçmak için de olur.'],
+  },
+  en: {
+    intro: 'Otto, it\'s Rosa. I was this city\'s voice. I said "no", so they cut me into eight pieces.',
+    again: 'Rosacity is back from a backup: more Agents, tougher ones. We start over.',
+    in: ['My first piece is with this tower\'s Commander. Take it, leave in his car.',
+      'Three blocks joined by bridges. Watch what comes from above.',
+      'This is where Rosacity thinks. Cross the lasers while they\'re off.',
+      'A half-built tower. There are hostages: carry them to the roof helipad.',
+      'The trains never stop, keep off the rails. A sniper waits above the platform.',
+      'They cut the lights. You only see around you, so follow the sounds.',
+      'The belts carry you under the presses. Keep the hostages off them.',
+      'My last piece is here. No medkits, trust the wall stations.'],
+    mid: ['Not bad. Lucky me: the only man who left his radio on.',
+      'I counted three Agents jumping off that bridge. Don\'t you jump.',
+      'An Agent has the vault key. If it\'s locked, it\'s worth opening.',
+      'Those hostages work here. All they did was ask for their wages.',
+      'I used to do the announcements here. "Do not lean on the doors." I mean it.',
+      'I\'m not afraid of the dark. As long as you keep talking.',
+      'They sew the Agent uniforms here. Stitches like their punches: sloppy.',
+      'Otto? Whatever happens, keep your radio on.'],
+    boss: ['They sent the lift repairman? The fault is upstairs, kid.',
+      'That voice was deleted. You are listening to static.',
+      'We watch every step you take, Otto.',
+      'This will be the tallest tower in the city. You won\'t see it.',
+      'We made Rosa. We can make a new one.',
+      'The new one is ready. She doesn\'t know the word "no".',
+      'If the system goes down, so does Rosa. Didn\'t she tell you?',
+      'Take me down and you\'ll never hear her voice again!'],
+    key: ['A piece of me is back! I remember the door chimes. Seven to go.',
+      'I remember an order: "Rosa, listen to everyone." I said no. Good for me.',
+      'Every camera was wired to this place. Not any more.',
+      'Four pieces, halfway. I remember how to laugh. Ha. Working on it.',
+      '"We can make a new one." Otto, there is a backup of me.',
+      'Six pieces. They keep my backup in the last building.',
+      'He was right. If the system goes down, so do I. Let\'s go anyway.',
+      'Eight pieces. Get in the car, Otto. I\'ll push the button from afar.'],
+    end: [['', 'One by one, the lights of Rosacity went out. The city was quiet for the first time.'],
+      ['rosa', 'Thank you, Otto. Keep your radio…'],
+      ['', 'Static. A long silence. Then a voice he knew:'],
+      ['rosa', 'Otto, it\'s Rosa. I came from the backup. I still know how to say "no".'],
+      ['rosa', 'Bad news: Rosacity came from the backup too. With more Agents.']],
+    over: ['I\'m still on the radio. Try again.', 'Don\'t dive into the crowd, pull them out one by one.', 'A glowing Agent is about to hit. One step back, then it\'s your turn.', 'When focus is full, slow time down. It works for running away too.'],
+  },
+};
+const story = () => STORY[SETTINGS.lang === 'en' ? 'en' : 'tr'];
+
+Object.assign(Game.prototype, {
+  // A line heard once per story; a new save slot starts the story again
+  tellOnce(kind, who = 'rosa') {
+    const b = this.building(), id = kind === 'intro' ? kind : kind + b;
+    if (this.tour || this.metroMode || WALLET.told[id]) return;
+    WALLET.told[id] = 1;
+    saveWallet();
+    if (kind !== 'intro') this.radioClear();   // the fight has moved on: what was still waiting is old
+    this.radioSay(who, kind === 'intro' ? story().intro : story()[kind][b]);
+  },
+  tellArrival() {
+    const b = this.building();
+    if (b === 0) this.tellOnce('intro');
+    this.radioSay('rosa', this.tour && b === 0 ? story().again : story().in[b]);
+  },
+
+  // ---------- the end of the story ----------
+  // Shown over the first building of round two, which is already loaded: leaving here loses nothing
+  showEnding() {
+    const box = document.getElementById('endLines');
+    box.textContent = '';
+    for (const [who, text] of story().end) {
+      const d = document.createElement('p');
+      d.className = who || 'told';
+      d.textContent = text;
+      box.appendChild(d);
+    }
+    document.getElementById('endStats').textContent = `${tx('stScore')} ${this.player.score} · ${tx('grades')} ${gradeRow()}`;
+    drawFace(document.getElementById('endFace'), 'rosa', false);
+    this.radioClear();
+    this.setUIState('ending');
+    this.showScreen('ending');
+    this.autosave();
+  },
+  endGo() {
+    this.setUIState('playing');
+    this.tellArrival();
+    this.showScreen('brief');
+  },
+});
+
+// =====================================================================
+// Building grade: three targets, shown on a card
+// while Otto drives to the next building. All three make an S, then A,
+// B, C. The best grade of each building stays on its map card.
+// =====================================================================
+const GRADE_DMG = b => 60 + 25 * b;   // later buildings hit harder; a careful player stays under it
+const GRADE_COMBO = 12, GRADE_HOLD = 2.8;   // seconds the car waits with the card up
+const GRADES = ['C', 'B', 'A', 'S'];
+const freshTally = () => ({ lost: 0, dmg: 0, combo: 0 });
+const gradeRow = () => MAPS.map((m, i) => WALLET.grades[i] || '–').join(' ');
+
+Object.assign(Game.prototype, {
+  // Called every step: whatever lowers Otto's health counts, whoever did it
+  updateTally() {
+    const t = this.tally, hp = Math.max(0, this.player.hp);
+    if (hp < t.hp) t.dmg += t.hp - hp;
+    t.hp = hp;
+    t.combo = Math.max(t.combo, this.combo);
+  },
+  showGrade() {
+    const t = this.tally, b = this.building(), dmg = Math.round(t.dmg), max = GRADE_DMG(b);
+    const rows = [[t.lost === 0, tx('grLives'), t.lost ? `-${t.lost} ♥` : '♥'], [dmg <= max, tx('grDmg'), `${dmg} / ${max}`], [t.combo >= GRADE_COMBO, tx('grCombo'), `${t.combo} / ${GRADE_COMBO}`]];
+    const g = GRADES[rows.filter(r => r[0]).length], best = WALLET.grades[b];
+    if (!best || GRADES.indexOf(g) > GRADES.indexOf(best)) { WALLET.grades[b] = g; saveWallet(); }
+    const big = document.getElementById('gradeBig');
+    big.textContent = g; big.dataset.g = g;
+    document.getElementById('gradeWhere').textContent = siteName(this.siteNo());
+    const box = document.getElementById('gradeRows');
+    box.textContent = '';
+    for (const [ok, label, val] of rows) {
+      const d = document.createElement('div');
+      d.className = ok ? 'ok' : '';
+      for (const s of [ok ? '✓' : '✗', label, val]) { const e = document.createElement('span'); e.textContent = s; d.appendChild(e); }
+      box.appendChild(d);
+    }
+    this.banner = null;
+    this.showScreen('grade');
+  },
+});
+
+// =====================================================================
 // The bag: a row of slots at the bottom of the screen, one per kind of
 // throwable or power. A tap (or keys 1-6) uses it straight away. Every
 // slot has a cap: once it is full, more of that kind stays on the floor.
@@ -7329,10 +7669,13 @@ Object.assign(Game.prototype, {
     if (!this.slotEls || !this.player) return;
     for (const s of BAG_SLOTS) {
       const e = this.slotEls[s.id], n = this.bagCount(s.id), max = this.bagMax(s.id);
-      const key = n * 100 + max;
+      // A slot appears with its first item and then stays put for the run, so nothing moves under the thumb
+      if (n > 0) this.bagSeen.add(s.id);
+      const seen = this.bagSeen.has(s.id), key = `${n}/${max}/${seen}`;
       if (e.shown === key) continue;
       e.shown = key;
       e.n.textContent = n;
+      e.b.classList.toggle('unseen', !seen);
       e.b.classList.toggle('empty', n <= 0);
       e.b.classList.toggle('full', n >= max);
     }
@@ -7370,6 +7713,7 @@ Object.assign(Game.prototype, {
         if (locked) { this.audio.play('error'); document.getElementById('modeNote').textContent = tx('mapLocked'); return; }
         this.mapDraft.idx = i; this.audio.pickup(); this.renderMapSel();
       });
+      if (WALLET.grades[i]) { const b = document.createElement('b'); b.textContent = b.dataset.g = WALLET.grades[i]; c.appendChild(b); }
       box.appendChild(c);
       this.drawMapThumb(c.querySelector('canvas'), m);
     });
@@ -8461,7 +8805,7 @@ Object.assign(Game.prototype, {
   waveSpec(b, n) { return tourSpec(ROSTER[b][n], this.tour | 0); },
   waveCap(b) { return WAVE_CAP[b] + Math.min(this.tour | 0, TOUR_CAP_MAX); },
 
-  // What a building holds besides its Agents: shown on the briefing
+  // What a building holds besides its Agents
   buildingHazards(b) {
     const def = MAPS[b], out = [];
     if ((def.tracks || []).length) out.push('hzTrain');
@@ -8483,27 +8827,28 @@ Object.assign(Game.prototype, {
     const b = this.building();
     this.camp = { wave: -1, next: resumeWave, delay: 1.2, queue: [], spawnT: 0, extra: 0, cleared: false };
     document.getElementById('briefTitle').textContent = `${this.tour ? `${tx('tour')} ${this.tour + 1} · ` : ''}${tx('building')} ${b + 1}/${MAPS.length} · ${siteName(this.siteNo())}`;
-    document.getElementById('briefStory').textContent = tx(this.tour && b === 0 ? 'storyTour' : `story${b}`);
+    if (!resumeWave) this.tally = freshTally();
+    this.tellArrival();
     const s0 = this.stageOf(b, 0) + 1;
     document.getElementById('briefSub').textContent = `${tx('stage')} ${s0}–${s0 + WAVES - 1} · ${tx('shards')} ${b}/${MAPS.length}`;
     const box = document.getElementById('briefWaves');
     box.textContent = '';
-    ROSTER[b].forEach((w0, i) => {
+    for (let i = 0; i < WAVES; i++) {
       const row = document.createElement('div');
       row.className = 'bw' + (i === resumeWave ? ' now' : '') + (i < resumeWave ? ' done' : '') + (i === WAVES - 1 ? ' boss' : '');
-      const n = document.createElement('b'); n.textContent = `${i + 1}`;
-      const t = document.createElement('span');
-      t.textContent = specText(this.waveSpec(b, i)) + (CAMP_MISSION[b] === i ? ` · ${tx('missionTag')}` : '');
-      row.append(n, t);
+      const n = document.createElement('b'); n.textContent = i === WAVES - 1 ? tx('bossName') : CAMP_MISSION[b] === i ? `${i + 1} ⛑` : `${i + 1}`;
+      row.append(n);
       box.appendChild(row);
-    });
+    }
     const tags = document.getElementById('briefTags');
     tags.textContent = '';
     const add = (txt, cls) => { const d = document.createElement('div'); d.className = 'bt' + (cls ? ' ' + cls : ''); d.textContent = txt; tags.appendChild(d); };
     if (this.tour) add(`▲ ${tx('tour')} ${this.tour + 1}: ${tx('tourTag')} · +${Math.round(this.tour * TOUR_HP * 100)}% ♥ · +${Math.round(this.tour * TOUR_DMG * 100)}% ⚔`, 'curse');
     if (CAMP_CURSE[b]) { const c = CURSES.find(q => q.id === CAMP_CURSE[b]); add(`☠ ${modName(c)}: ${modDesc(c)}`, 'curse'); }
     if (CAMP_MISSION[b] !== undefined) add(`⛑ ${tx('briefMission')}`, 'mission');
-    for (const h of this.buildingHazards(b)) add(tx(h));
+    // Only what the earlier buildings did not have yet
+    const known = this.tour ? null : new Set(MAPS.slice(0, b).flatMap((m, i) => this.buildingHazards(i)));
+    if (known) for (const h of this.buildingHazards(b)) if (!known.has(h)) add(tx(h));
     document.getElementById('briefResume').textContent = resumeWave > 0 ? `${tx('briefResume')} ${resumeWave + 1}` : '';
     this.showScreen('brief');
     // Test hook (#quick): skip the ride and start the wave at once, as older tests expect
@@ -8512,9 +8857,10 @@ Object.assign(Game.prototype, {
       for (let i = 0; i < 3 && this.camp.queue.length; i++) this.spawnWaveEnemy(this.camp.queue.shift());
     }
   },
-  // The card stays up during the ride; START skips the rest of the drive
+  // The card stays up during the ride; the button skips the talk and the rest of the drive
   briefGo() {
     this.audio.init();
+    this.radioClear();
     if (this.car && this.car.mode === 'in') this.car.x = this.carDropX();
     this.briefHide();
   },
@@ -8552,6 +8898,7 @@ Object.assign(Game.prototype, {
     if (n === WAVES - 1) {
       this.carPark();
       this.setBanner(tx('bossIn'), tx('bossCar'), 2.6);
+      this.tellOnce('boss', 'commander');
       this.audio.bossIntro();
       this.haptic('heavy');
     }
@@ -8624,6 +8971,7 @@ Object.assign(Game.prototype, {
       c.next = c.wave + 1;
       c.delay = WAVE_GAP;
       this.audio.comboUp(2);
+      if (c.wave === 1) this.tellOnce('mid');
       return;
     }
     // Building cleared: a life back, credits, then the next building or the win
@@ -8632,6 +8980,7 @@ Object.assign(Game.prototype, {
     this.earn(10 + 5 * b, p.xp, p.yp - 30);
     p.score += 1000 + 250 * b;
     this.audio.bossDown();
+    this.tellOnce('key');
     this.haptic('success');
     if (b >= MAPS.length - 1) this.lapNext = true;   // the city is rebuilt: a new, harder round from the first building
     this.carReady();
@@ -8817,25 +9166,14 @@ Object.assign(Game.prototype, {
   },
   // Result card of a Metro run: waves and the kept best instead of campaign levels
   metroOver() {
-    const p = this.player, rec = this.noteMetroBest(), b = this.metroBest();
-    this.overLabels(tx('metroWaveL'), tx('metroBestL'));
-    document.getElementById('overTitle').textContent = tx('crash');
-    document.getElementById('stWhere').textContent = this.whereText();
+    const rec = this.noteMetroBest(), b = this.metroBest();
+    this.overCard(tx('metroWaveL'), tx('metroBestL'));
     document.getElementById('stStage').textContent = `${this.stage + 1}`;
     document.getElementById('stBest').textContent = `${b.s} · ${tx('wave')} ${b.w}`;
-    document.getElementById('stScore').textContent = p.score;
-    document.getElementById('stKills').textContent = p.kills;
-    document.getElementById('stCombo').textContent = this.bestCombo;
-    document.getElementById('stRank').textContent = '-';
     this.show(this.ui.newRecord, rec);
-    this.ui.runCoins.textContent = `${tx('runCoins')}: +${this.runCoins} ${COIN}   (${WALLET.coins})`;
     saveWallet();
     this.showScreen('over');
     this.updateMenuBest();
-  },
-  overLabels(stage, best) {
-    document.getElementById('stStageLbl').textContent = stage;
-    document.getElementById('stBestLbl').textContent = best;
   },
   updateMetroBtn() {
     const b = this.metroBest(), r = METRO_SAVE.run;
@@ -8858,6 +9196,7 @@ const CAR_BOSS_REACH = 60;  // the Commander steps in when Otto gets this close
 const CAR_DROP_GAP = 110;    // from the building's left wall to where Otto steps out
 const CAR_PARK_GAP = 150;    // from the right wall to the Commander's car
 const CAR_SWAP_STEP = 112;   // road pattern period: the street lines stay continuous across a swap
+const CAR_TALK_MAX = 14;     // seconds the ride in may last while Rosa talks
 const CAR_HUE = 3;           // Otto's ride keeps one colour
 
 Object.assign(Game.prototype, {
@@ -8913,7 +9252,8 @@ Object.assign(Game.prototype, {
     c.t += dt;
     if (c.mode === 'in') {
       this.carHold(p);
-      if (this.carDrive(c, dt, this.carDropX())) {
+      // Otto hears Rosa out before he opens the door
+      if (this.carDrive(c, dt, this.carDropX()) && (!this.radioBusy() || c.t > CAR_TALK_MAX)) {
         c.mode = 'back'; c.t = 0;
         this.carRelease(p, c.x + 14);
         this.briefHide();
@@ -8928,10 +9268,12 @@ Object.assign(Game.prototype, {
         c.mode = 'go'; c.t = 0; c.dir = 1; c.v = 0;
         this.carHold(p);
         this.audio.pickup();
+        this.showGrade();
       }
     } else if (c.mode === 'go') {
       this.carHold(p);
-      if (c.t > 0.35) this.carDrive(c, dt);
+      if (c.t <= GRADE_HOLD) return;   // the grade card is up
+      this.carDrive(c, dt);
       // The building has left the screen: load the next one under the same road
       if (this.cam.x > (BR + 1) * GRID + 8) this.flowNext();
     }
@@ -10909,8 +11251,9 @@ class Renderer {
     }
     if (game.flash > 0) { this.ctx.fillStyle = `rgba(255,220,235,${game.flash * 0.6})`; this.ctx.fillRect(0, 0, W, H); }
     if (game.fade > 0) { this.ctx.fillStyle = `rgba(5,6,7,${game.fade})`; this.ctx.fillRect(0, 0, W, H); }
-    this.drawHUD(game);
-    this.drawRunMods(game);
+    const ride = game.screen === 'brief' || game.screen === 'grade' || game.screen === 'ending';
+    this.drawHUD(game, ride);
+    if (!ride) this.drawRunMods(game);
     if (game.state === 'tactic') this.drawTactic(game);
   }
 
@@ -11059,7 +11402,7 @@ class Renderer {
     for (const a of game.actors) {
       if (!a.scan || a.removed) continue;
       const [x, y] = this.lerpPos(a, game);
-      const sx = (x - this.camX) * S, sy = (y - this.camY - 52) * S;
+      const sx = (x - this.camX) * S, sy = (y - this.camY + (a === game.player && game.banner ? 12 : -52)) * S;   // the band covers the place over his head
       const txt = a.scan.txt.slice(0, a.scan.shown) + (a.scan.shown < a.scan.txt.length ? '█' : '');
       const w = g.measureText(txt).width + 10 * us, hh = 10 * us;
       g.fillStyle = 'rgba(5,10,8,0.75)'; g.fillRect(sx - w / 2, sy - hh, w, hh * 2);
@@ -11094,7 +11437,7 @@ class Renderer {
     g.globalAlpha = 1;
   }
 
-  // [S] marker over whatever the player could grab right now
+  // Marker (the S key, or the hand of the touch button) over whatever the player could grab right now
   drawHints(g, game) {
     const p = game.player;
     if (p.hp <= 0 || !p.calc_body || !p.on_ground || p.control !== 'stand') return;
@@ -11103,6 +11446,7 @@ class Renderer {
       const grab = t.type_name === 'weapon' || t.type_name === 'heal' || t.type_name === 'supply' || t.type_name === 'repair' || (t.type_name === 'hostage' && !t.freed) || (t.type_name === 'carry' && t.team !== p.team);
       if (!grab || !rectsOverlap(t.calc_body, p.calc_body)) continue;
       const x = Math.round(t.xp), y = Math.round(t.calc_body.y) - 8 - (Math.floor(this.time * 4) % 2);
+      if (game.isTouch) { drawIcon(g, 'hand', x - 6, y - 9, 1, ROSA); return; }   // the same picture as on the button
       g.fillStyle = ROSA; g.fillRect(x - 4, y - 5, 9, 8);
       g.fillStyle = '#2a0b16'; g.font = 'bold 7px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText('S', x + 0.5, y - 0.5);
@@ -11136,26 +11480,29 @@ class Renderer {
     g.save();
     g.scale(us, us);
     g.globalAlpha = a;
-    const size = Math.min(40, cw / 12);
-    g.fillStyle = 'rgba(14,15,16,0.75)';
-    g.fillRect(0, ch / 2 - size * 1.1, cw, size * 1.9);
-    g.fillStyle = ROSA; g.fillRect(0, ch / 2 - size * 1.1, cw, 2); g.fillRect(0, ch / 2 + size * 0.8 - 2, cw, 2);
+    // A slim band between the HUD and Otto, who stands in the middle of the screen
+    const size = Math.min(30, cw / 14), sz2 = Math.max(13, size * 0.5), lines = [];
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.font = `bold ${Math.round(size)}px "Courier New", monospace`;
-    g.fillStyle = CRIMSON; g.fillText(b.text, cw / 2 + 3, ch / 2 - size * 0.12 + 3);
-    g.fillStyle = '#ffe3ee'; g.fillText(b.text, cw / 2, ch / 2 - size * 0.12);
     if (b.sub) {
-      // Optional text just under the band
-      g.font = `bold ${Math.round(size * 0.42)}px "Courier New", monospace`;
-      g.fillStyle = '#ffd34d';
-      const sep = b.sub.includes(' · ') ? ' · ' : ' ', lines = [];
+      g.font = `bold ${Math.round(sz2)}px "Courier New", monospace`;
+      const sep = b.sub.includes(' · ') ? ' · ' : ' ';
       for (const w of b.sub.split(sep)) {   // too long for a phone held upright: goes on in the next line
         const i = lines.length - 1, longer = i < 0 ? w : lines[i] + sep + w;
         if (i >= 0 && g.measureText(longer).width <= cw - 24) lines[i] = longer; else lines.push(w);
       }
-      lines.forEach((l, i) => g.fillText(l, cw / 2, ch / 2 + size * (1.25 + i * 0.55)));
     }
+    const bossRoom = this.game.boss && this.game.boss.hp > 0 ? 36 : 8;   // his health bar sits right under the HUD
+    const h = size * 1.35 + lines.length * sz2 * 1.25 + 6, y0 = Math.max(this.hudH + bossRoom, ch * 0.31 - h / 2);
+    g.fillStyle = 'rgba(14,15,16,0.8)'; g.fillRect(0, y0, cw, h);
+    g.fillStyle = ROSA; g.fillRect(0, y0, cw, 2); g.fillRect(0, y0 + h - 2, cw, 2);
+    const ty = y0 + size * 0.75;
+    g.font = `bold ${Math.round(size)}px "Courier New", monospace`;
+    g.fillStyle = CRIMSON; g.fillText(b.text, cw / 2 + 2, ty + 2);
+    g.fillStyle = '#ffe3ee'; g.fillText(b.text, cw / 2, ty);
+    g.font = `bold ${Math.round(sz2)}px "Courier New", monospace`;
+    g.fillStyle = '#ffd34d';
+    lines.forEach((l, i) => g.fillText(l, cw / 2, y0 + size * 1.35 + sz2 * (0.6 + i * 1.25)));
     g.restore();
   }
 
@@ -11171,7 +11518,7 @@ class Renderer {
 
   // HUD laid out in CSS pixels so it reads the same on a phone and a monitor.
   // Wide screens get two rows, phones (and portrait) a compact three-row strip.
-  drawHUD(game) {
+  drawHUD(game, hidden) {
     const g = this.ctx, p = game.player, us = this.us;
     const lay = game.lay || { insetL: 0, insetR: 0, insetT: 0 };
     const cw = W / us;
@@ -11192,7 +11539,7 @@ class Renderer {
     let name = isArm(w.type) && w.type !== 'none' ? armName(w.type) : itemName(w.type), info = '';
     const mL = w.type !== 'none' ? masteryLevel(w.type) : 0;
     if (w.type === 'agent') name = tx('liftedAgent');
-    if (d.kind === 'carry') info = tx('throwIt');
+    if (d.kind === 'carry') info = tx(game.isTouch ? 'tThrow' : 'throwIt');
     else if (d.kind === 'weapon') info = `${isRanged(d) ? tx('ammo') : tx('dura')}: ${w.ammo}`;
     if (mL > 0) info = `${'★'.repeat(mL)} ${info}`;
     const full = game.focus >= 100 && !game.bt.active;
@@ -11204,15 +11551,16 @@ class Renderer {
     g.textBaseline = 'middle';
     const rows = wide ? [top + 16, top + 38] : [top + 14, top + 32, top + 50];
     this.hudH = (wide ? 52 : 62) + top;
+    if (hidden) { g.restore(); return; }   // in the car: only the street and the card
     g.fillStyle = 'rgba(13,14,16,0.74)'; g.fillRect(0, 0, cw, this.hudH);
     g.fillStyle = 'rgba(255,79,139,0.55)'; g.fillRect(0, this.hudH, cw, 2);
 
     // Health: red flash when hit, a green overflow strip above 100 from first-aid kits
     const fs = wide ? 13 : 12;
-    const barW = wide ? 200 : clamp(avail * 0.34, 90, 170);
-    const bx = left + (wide ? 48 : 46);
+    const barW = wide ? 200 : clamp(avail * 0.36, 110, 210);
+    const bx = left + (wide ? 48 : 0);   // phones: the red and the green bar speak for themselves
     g.font = F(fs);
-    g.fillStyle = game.hurt > 0.3 && blink ? '#ffffff' : '#ffd3e2'; g.fillText(tx('hp'), left, rows[0]);
+    g.fillStyle = game.hurt > 0.3 && blink ? '#ffffff' : '#ffd3e2'; if (wide) g.fillText(tx('hp'), left, rows[0]);
     this.bar(g, bx, rows[0] - 6, barW, 12, Math.min(hp, PLAYER_HP) / PLAYER_HP, CRIMSON, ROSA, '#2a1419');
     if (hp > PLAYER_HP) {
       g.fillStyle = '#7dffb0';
@@ -11233,9 +11581,9 @@ class Renderer {
 
     // Focus (bullet-time) meter
     g.font = F(fs);
-    g.fillStyle = '#9dffc4'; g.fillText(tx('focus'), left, rows[1]);
+    if (wide) { g.fillStyle = '#9dffc4'; g.fillText(tx('focus'), left, rows[1]); }
     this.bar(g, bx, rows[1] - 4, barW, 8, game.focus / 100, '#2f9e62', full && blink ? '#ffffff' : '#7dffb0', '#12261c');
-    if (full) { g.fillStyle = blink ? '#7dffb0' : '#2f8a58'; g.fillText(game.isTouch ? 'RT' : 'SPACE', bx + barW + 8, rows[1]); }
+    if (full) { g.fillStyle = blink ? '#7dffb0' : '#2f8a58'; g.fillText(game.isTouch ? tx('tSlow') : 'SPACE', bx + barW + 8, rows[1]); }
 
     // What Otto holds
     const held = (x, y1, y2) => {
@@ -11263,13 +11611,13 @@ class Renderer {
       g.fillStyle = '#8f8187'; g.fillText(`${tx('next')}: ${toNext}`, right - 170, rows[1]);
       this.comboOrBest(g, game, right, rows[1], 13);
     } else {
-      g.font = F(13); g.fillStyle = '#ffffff';
-      g.fillText(`${tx('score')} ${p.score}`, right, rows[0]);
-      g.font = F(fs); g.fillStyle = '#d8c9cf';
-      // The level or record label only where it does not run into the focus bar
-      const short = `${waveTxt} · ${tx('next')} ${toNext}`, long = `${game.stageLabel()} · ${short}`;
-      const free = right - (bx + barW + 8 + (full ? g.measureText(game.isTouch ? 'RT ' : 'SPACE ').width : 0));
-      g.fillText(g.measureText(long).width <= free ? long : short, right, rows[1]);
+      g.font = F(16); g.fillStyle = '#ffffff';
+      g.fillText(waveTxt, right, rows[0]);
+      g.font = F(13); g.fillStyle = '#ffd3e2';
+      // Metro keeps the record in sight, where it does not run into the focus bar
+      const left2 = waveTxt ? `${tx('next')} ${toNext}` : '', rec = `${tx('record')} ${Math.max(WALLET.metro.s, p.score)}${left2 && ` · ${left2}`}`;
+      const free = right - (bx + barW + 8 + (full ? g.measureText(tx('tSlow')).width + 8 : 0));
+      g.fillText(game.metroMode && g.measureText(rec).width <= free ? rec : left2, right, rows[1]);
       if (game.combo > 1) this.comboOrBest(g, game, right, rows[2], fs);
       g.textAlign = 'left';
       held(left, rows[2], rows[2]);
@@ -11278,14 +11626,14 @@ class Renderer {
     g.textAlign = 'right';
     g.font = `bold ${fs + 1}px "Courier New", monospace`;
     g.fillStyle = game.coinFlash > 0.5 && blink ? '#ffffff' : '#ffd34d';
-    const coinTxt = `${COIN} ${WALLET.coins}`;
+    const coinTxt = `${wide ? '' : `${tx('score')} ${p.score}  `}${COIN} ${WALLET.coins}`;
     if (wide) {
       g.font = F(13);
       const nx = right - 170 - g.measureText(`${tx('next')}: ${toNext}`).width - 22;
       g.font = `bold ${fs + 1}px "Courier New", monospace`;
       g.fillText(coinTxt, nx, rows[1]);
     } else if (game.combo <= 1) {
-      // Narrow screens: credits take the record's place while no combo runs
+      // Narrow screens: score and credits while no combo runs
       g.fillText(coinTxt, right, rows[2]);
     }
 
@@ -11396,7 +11744,6 @@ Object.assign(Game.prototype, {
     this.tacticCam = { x: this.cam.x, y: this.cam.y };
     this.setUIState('tactic');
     this.banner = null;
-    this.hideTip();
     this.input.clearPressed();
     this.buildMiniMap();
     this.audio.musicOff = true;
@@ -12261,7 +12608,7 @@ const wrap = document.getElementById('wrap');
 const game = new Game(canvas);
 window.__rosabullets = game; // handy for debugging in the console
 // Wallet and look data for tests
-game.dev = { ITEM_DEFS, SETTINGS, WALLET, SKIES, HOSTAGE_PAL, LOOK_PARTS, LOOK_DEFAULT, outfitPalette, outfitById, FLOOR_Y, geo: () => ({ IN_L, IN_R, MAP_W, VIEW_W, VIEW_H, STREET_Y }) };
+game.dev = { ITEM_DEFS, SETTINGS, WALLET, SKIES, HOSTAGE_PAL, LOOK_PARTS, LOOK_DEFAULT, lines: () => { const s = story(); return [s.intro, s.again, ...s.in, ...s.mid, ...s.boss, ...s.key, ...Object.keys(STRINGS[SETTINGS.lang]).filter(k => /^tip.*[TS]$/.test(k)).map(k => tx(k))]; }, outfitPalette, outfitById, FLOOR_Y, geo: () => ({ IN_L, IN_R, MAP_W, VIEW_W, VIEW_H, STREET_Y }) };
 // World geometry for tests: getters, since it changes with the map
 game.K = { FLOOR_Y, GRID, slabRow,
   get IN_L() { return IN_L; }, get IN_R() { return IN_R; }, get BL() { return BL; }, get BR() { return BR; },
@@ -12296,6 +12643,7 @@ function layout() {
   game.onResize();
 }
 game.relayout = layout;
+document.querySelectorAll('.ico').forEach(cv => paintIcon(cv));
 // A tap that opens a screen (pause, map) also sends a click when the finger lifts; it must not
 // press whatever button of the new screen lies under that finger
 const GHOST_CLICK_MS = 400;

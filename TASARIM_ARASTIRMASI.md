@@ -22,7 +22,7 @@ Oyunun içeriği bol, eksik olan **okunabilirlik ve doruk anları**. Yeni düşm
 | 2 | **Yapıldı.** Komutan üç evreli: kılıç, hücum, destek çağırma. Her evre önceki hareketi geliştirir | Komutan diğer Ajanlarla aynı yapay zekayı kullanıyordu | Can artırmak dövüşü yalnızca uzatır, yeni hareket zorlaştırır | Yok | Orta |
 | 3 | **Yapıldı.** Metro'da 5'li tempo: ısınma, karışık, kalabalık, zor, nefes. Bazı dalgaların tek bir teması olur | Ajan sayısı her dalgada düzenli artıyor, 10 dalgada bir Komutan geliyor | Hep aynı artış tahmin edilir ve yorucu olur | Yok | Küçük |
 | 4 | **Yapıldı.** Vuruş ve zıplama basışı kısa süre hatırlanır (yaklaşık 0,12 sn) | Yalnızca bomba tuşu hatırlanıyor; hareket sırasında basılan kısa dokunuş kaybolabilir | Dokunmatikte erken basış çok olur, kaybolan basış "tuş çalışmıyor" hissi verir | Yok | Küçük |
-| 5 | Seviye sonu notu (S, A, B, C): az hasar, uzun kombo, farklı silah kullanma | Kombo ve skor var, not yok | Aynı seviyeyi yeniden oynatır, tek silaha yaslanmayı azaltır | Her seviye için bir harf | Küçük |
+| 5 | Seviye sonu notu (S, A, B, C): az hasar, uzun kombo, farklı silah kullanma | **Yapıldı:** bina notu (can, hasar, kombo) | Aynı seviyeyi yeniden oynatır, tek silaha yaslanmayı azaltır | Her seviye için bir harf | Küçük |
 | 6 | Yamalara oynanışı değiştirenler eklenir: "son vuruş iter", "yakalanan bumerang patlar" gibi | Yamaların çoğu yüzde artışı: hasar, hız, cephane, kredi | Seçim oynayışı değiştirmiyorsa gerçek bir seçim değildir | Yok | Orta |
 | 7 | Günün görevi: herkese aynı kurallarla tek deneme. Kaçırınca ceza ya da seri kaybı yok | Yok | Geri dönme sebebi verir; seri baskısı oyuncuya angarya gibi gelebiliyor | Çok az | Orta |
 | 8 | Müzik dövüşe göre yoğunlaşır: Ajan çoksa davul katmanı eklenir | Yalnızca parça değişiyor (normal ve Komutan) | Tehlikeyi ekrana bakmadan hissettirir. Ses kodla üretildiği için dosya gerekmez | Çok az | Orta |
@@ -232,3 +232,19 @@ Skill'ler yalnızca okundu, kurulmadı ve içlerindeki hiçbir kod çalıştır�
 98. [Structuring a Zero-Allocation Game Loop in HTML5 Canvas Architectures](https://habr.com/en/articles/1112416/) (habr.com)
 99. [Optimizing canvas](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Optimizing_canvas) (developer.mozilla.org)
 100. [Canvas performance](https://web.dev/articles/canvas-performance/) (web.dev)
+
+
+## Yayın öncesi ek inceleme: ilk dakika, hikâye, arayüz
+
+Bu kaynakların arama özetleri okundu; oyunlar oynanmadı.
+
+| Ders | Kaynak | RosaBullets'ta |
+|---|---|---|
+| İlk açılışta menü yerine oyun; ders gerektiği anda | [Apple, Onboarding for Games](https://developer.apple.com/app-store/onboarding-for-games/), [Poki, Easy access](https://developers.poki.com/guide/easy-access) | İlk OYNA doğrudan binaya gider, dersler telsizden tek tek gelir |
+| Görev telsizle ya da telefonla verilir, karakter oyunun içinde tanınır | [Katana Zero incelemesi](https://www.pcgamer.com/katana-zero-review/), [Hotline Miami anlatı incelemesi](https://media.gdcvault.com/gdc2015/GameNarrativeReview/Oskarsson_HotlineMiami.pdf) | Rosa ve Komutan telsizde konuşur, dövüş durmaz |
+| Kısa ve keskin atışma sevilir | [River City Girls incelemesi](https://rpgamer.com/review/river-city-girls-review/) | Cümleler en çok iki üç satır |
+| Bölüm notu tekrar oynatır | [Streets of Rage 4](https://www.wikipedia.org/wiki/Streets_of_Rage_4) | S / A / B / C bina notu |
+| Dokunmatik düğmeler duruma göre görünür | [Apple, Game controls](https://developer.apple.com/design/human-interface-guidelines/game-controls.md) | Arabada tuş yok, boş çanta gözü yok, AL düğmesi FIRLAT'a döner |
+| Oyun alanının ortası ve alt ortası sade kalır, tek ana bilgi kümesi | [game-ui-frontend skili](https://github.com/openai/plugins) | Başlık üst bantta, can ve odak tek köşede |
+
+Metni okunan skiller: game-ui-frontend (openai/plugins), game-ui-design (omer-metin/skills-for-antigravity), ux-design (Donchitos/Claude-Code-Game-Studios). Hiçbiri kurulmadı ya da çalıştırılmadı.
