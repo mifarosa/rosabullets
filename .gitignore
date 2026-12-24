@@ -1,0 +1,5 @@
+# Rendered ads and the page they are built from
+reklam/ad_index.html
+reklam/out/
+reklam/sheets/
+node_modules/

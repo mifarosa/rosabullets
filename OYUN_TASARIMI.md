@@ -29,8 +29,8 @@ Oyuncu üç şey için oynar:
 
 - **Belirsizlik değil, bilgi.** Oyuncu ne geleceğini bilir, nasıl karşılayacağını planlar. Heyecan sürprizden değil, bilinen tehdidin üstesinden gelmekten doğar.
 - **Az ama anlamlı düşman.** Aynı anda 4-5 düşman, her biri farklı davranır (koşucu hızlı, kalkanlı arkadan vurulur, iri ağır vurur, drone havada). Kalabalık değil, çeşitlilik.
-- **Yenilgi pahalı değil.** 3 can, her bina sonunda +1 can (en fazla 5). Bina çökerse yalnızca o bina baştan başlar. Kayıttan devam edince tam kalınan ana dönülür.
-- **Ritim.** Dalga (çatışma) → 3 sn mola + malzeme → sonraki dalga. Her binanın 3. dalgasında kod yaması seçimi, 5. dalgasında Komutan ve 3 adamı binanın çıkışındaki arabanın başında bekler. Bu tepe noktası her binada aynı yerde, oyuncu onu bekler. Ajanların her saldırısı önceden bellidir ve aynı anda en çok ikisi saldırır; bunun karşılığında vuruşları 1,5 kat serttir. Komutan üç evrelidir (kılıç, hücum, telsiz): her hamlesi önceden bellidir, kaçıran değil okuyan kazanır. Test oyuncularıyla ölçüldü: uyarıyı okuyan 0-29, durmadan vuran 31-416 hasar yiyor. Hepsi düşünce Otto arabaya biner ve yolculuk sıradaki binaya akar.
+- **Can kazanılır, verilmez.** Oyun yedek cansız başlar; yedek can iyi oyunun ödülüdür (bina notu A ya da S) ve en fazla 3 tane birikir. Bina çökerse yalnızca o bina baştan başlar. Kayıttan devam edince tam kalınan ana dönülür.
+- **Ritim.** Dalga (çatışma) → 3 sn mola + malzeme → sonraki dalga. Her binanın 3. dalgasında kod yaması seçimi, 5. dalgasında Komutan binanın çıkışındaki arabasına gelir ve 4-5 adamını sırayla Otto'nun üstüne yollar. Bu tepe noktası her binada aynı yerde, oyuncu onu bekler. Ajanların her saldırısı önceden bellidir ve aynı anda en çok ikisi saldırır; bunun karşılığında vuruşları 1,5 kat serttir. Komutan üç evrelidir (kılıç, hücum, telsiz): her hamlesi önceden bellidir, kaçıran değil okuyan kazanır. Test oyuncularıyla ölçüldü: uyarıyı okuyan 0-29, durmadan vuran 31-416 hasar yiyor. Hepsi düşünce Otto arabaya biner ve yolculuk sıradaki binaya akar.
 
 ## 4. Kampanya: 8 bina × 5 dalga, sınırsız tur
 
@@ -38,16 +38,16 @@ Harfler: A Ajan, R Koşucu, G Silahlı, S Kalkanlı, B İri, D Drone, N Nişanc�
 
 | # | Bina | 1 | 2 | 3 | 4 | 5 | Aynı anda | Özel |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Rosacity Kulesi | 6A | 6A 2R | 6A 2R 1G | 6A 2R 2G | K 3A | 4 | Öğretici, tehlike yok |
-| 2 | Rosacity Plaza | 5A 1G | 5A 2R 1G | 4A 2G 1D 1R | 5A 2R 2G | K 2R 1G | 4 | Telsiz alarmı başlar |
-| 3 | Veri Merkezi | 5A 1S | 4A 2G 1S | 2A 3R 2S 1D | 5A 2G 2S | K 2S 1G | 4 | Lazerler başlar |
-| 4 | Şantiye | 5A 1B | 2A 3R 2G 1B | 4A 2S 1B 1D | 4A 2G 2B | K 1B 2G | 4 | Kasa; rehine görevi (3. dalga) |
-| 5 | Metro İstasyonu | 5A 1N | 3R 2G 1S | 3A 2B 1N | 3A 2G 2S 1D | K 2G 1S | 5 | İlk nişancı; trenler |
-| 6 | Otopark | 4A 2R 1G | 3G 2S 1N | 3A 2B 2D | 4R 2G 2S | K 1B 1S 1G | 5 | Lanet: KARANLIK |
-| 7 | Fabrika | 4A 2G 1B | 3R 2S 1N 1D | 3A 2B 2G | 4A 2S 2G 1N | K 2B 1G | 5 | Bantlar, presler; rehine görevi (2. dalga) |
-| 8 | Hastane | 4A 2G 2S | 3R 2B 1N 1D | 4A 2G 2S 1D | 3B 3G 2S | K 2G 1B | 5 | Lanet: İLAÇSIZ; rehine görevi (3. dalga) |
+| 1 | Rosacity Kulesi | 6A | 6A 2R | 6A 2R 1G | 6A 2R 2G | K 4A | 4 | Öğretici, tehlike yok |
+| 2 | Rosacity Plaza | 5A 1G | 5A 2R 1G | 4A 2G 1D 1R | 5A 2R 2G | K 2R 2G | 4 | Telsiz alarmı başlar |
+| 3 | Veri Merkezi | 5A 1S | 4A 2G 1S | 2A 3R 2S 1D | 5A 2G 2S | K 2S 2G | 4 | Lazerler başlar |
+| 4 | Şantiye | 5A 1B | 2A 3R 2G 1B | 4A 2S 1B 1D | 4A 2G 2B | K 1B 2G 1R | 4 | Kasa; rehine görevi (3. dalga) |
+| 5 | Metro İstasyonu | 5A 1N | 3R 2G 1S | 3A 2B 1N | 3A 2G 2S 1D | K 2G 2S | 5 | İlk nişancı; trenler |
+| 6 | Otopark | 4A 2R 1G | 3G 2S 1N | 3A 2B 2D | 4R 2G 2S | K 1B 2S 2G | 5 | Lanet: KARANLIK |
+| 7 | Fabrika | 4A 2G 1B | 3R 2S 1N 1D | 3A 2B 2G | 4A 2S 2G 1N | K 2B 2G 1R | 5 | Bantlar, presler; rehine görevi (2. dalga) |
+| 8 | Hastane | 4A 2G 2S | 3R 2B 1N 1D | 4A 2G 2S 1D | 3B 3G 2S | K 2G 2B 1S | 5 | Lanet: İLAÇSIZ; rehine görevi (3. dalga) |
 
-Bir dalga 3-9 düşmandır. Dalga açılınca ilk grup (sahadaki tavan kadar) 0,3 saniye arayla hemen iner, kalanlar 1,1 saniye arayla gelir. İlk tur 274 düşman, 8 Komutan.
+Bir dalga 3-9 düşmandır. Dalga açılınca ilk grup (sahadaki tavan kadar) 0,3 saniye arayla hemen iner, kalanlar 1,1 saniye arayla gelir. İlk tur 275 düşman, 8 Komutan.
 
 ### Turlar (41. seviyeden sonra)
 Tablo aynı kalır, sayılar büyür. Tur numarası t (Tur 1 için t = 0):
@@ -59,13 +59,13 @@ Tablo aynı kalır, sayılar büyür. Tur numarası t (Tur 1 için t = 0):
 | Ajan canı | ×1 | ×1,2 | ×1,4 | ×1,6 | her turda +%20 |
 | Ajan vuruşu | ×1 | ×1,1 | ×1,2 | ×1,3 | her turda +%10 |
 
-Tur 2'den itibaren telsiz, lazer ve kasa her binada vardır. Lanet ve rehine görevleri aynı binalarda tekrar gelir. Her bina sonunda +1 can sürer, böylece iyi oynayan oyuncu birkaç tur dayanabilir. Artış durmaz: bir noktada herkes düşer, soru kimin daha uzağa gittiğidir.
+Tur 2'den itibaren telsiz, lazer ve kasa her binada vardır. Lanet ve rehine görevleri aynı binalarda tekrar gelir. A ve S notları yedek can vermeyi sürdürür, böylece iyi oynayan oyuncu birkaç tur dayanabilir. Artış durmaz: bir noktada herkes düşer, soru kimin daha uzağa gittiğidir.
 
 ### Her dalganın başında (sabit)
 - Can %80'in altındaysa ilk yardım çantası.
-- Bomba 4'ten azsa cephane sandığı.
-- 2. ve 4. dalgada binaya göre bir silah.
-- 3. dalgada kod yaması seçimi ve zaman durdurma; 5. dalgada temizleme gücü.
+- Bomba 2'den azsa cephane sandığı (silahın yarısını doldurur).
+- 2. dalgada binaya göre bir silah.
+- 3. dalgada kod yaması seçimi ve bir güç eşyası (zaman durdurma ya da temizleme, binadan binaya değişir).
 
 ### Binalar arası akış
 - **Varış:** Otto arabayla gelir, binanın girişinde iner, araba geri gider. Ekranda binanın adı, dalga yolu ve yeni tehlikeler, altta Rosa'nın telsizi görünür. Bu sırada can çubuğu ve tuşlar gizlidir. Ekran kararmaz.
@@ -80,7 +80,7 @@ Kampanya oturup yatay oynanır. Metro modu ise yolda, telefon dik ve tek elde, b
 - **Tek bina, tek hedef:** Araba yolculuğu, brifing ve kayıt slotu yoktur. Metro İstasyonu'nda dalgalar bitene kadar değil, Otto düşene kadar gelir. Ölçü yalnızca skordur; en iyisi saklanır ve menüde görünür, oyuncu kendi rekorunu kovalar.
 - **Yolculuk biter, oyun kalır:** Durağa gelince oyun yarıda bırakılabilir. Tek bir yarım oyun saklanır ve mod açılınca devam edilsin mi diye sorulur.
 - **Başparmağa göre kontrol:** Parmağın değdiği yerde joystick açılır, bırakınca Otto durur. Sabit bir ped aramaya gerek kalmaz, telefon nasıl tutulursa tutulsun başparmak nereye düşerse orası kumandadır. Vuruş otomatik olduğu için oyuncunun kararı yalnızca nereye gideceği, neyi alacağı (S) ve ne zaman bomba ya da RT kullanacağıdır.
-- **Zorluk dalga dalga artar:** Beşli turlar vardır: ısınma, karışık, kalabalık, baskın, doruk. Baskı yükselir, doruğa çıkar, sonra bırakır; her tur öncekinden yüksekten başlar. Yeni düşman türleri birer birer katılır, 9. dalgadan sonra can da artar. Her 10. dalgada Komutan gelir, her 5 dalgada bir can geri gelir: uzun koşu hem zorlaşır hem ara ara nefes aldırır.
+- **Zorluk dalga dalga artar:** Beşli turlar vardır: ısınma, karışık, kalabalık, baskın, doruk. Baskı yükselir, doruğa çıkar, sonra bırakır; her tur öncekinden yüksekten başlar. Yeni düşman türleri birer birer katılır, 9. dalgadan sonra can da artar. Her 10. dalgada Komutan gelir, her 5 dalgada bir yedek can gelir (en fazla 3): uzun koşu hem zorlaşır hem ara ara nefes aldırır.
 
 ## 5. Ekonomi
 
@@ -106,6 +106,8 @@ Kredi (◆) kalıcıdır, mağazada harcanır (kıyafet, kiralık silah, Otto h�
   - *Doğru anda teklif:* Kiralık silahı biten oyuncuya, kaybettiği anda oyun sonu ekranında "reklam izle, sonraki oyuna tabancayla başla" çıkar. Reklam, oyuncunun zaten istediği bir şeyi verdiği için izlenir.
   - *Ağır silahlar reklamla kiralanmaz:* Bumerang, balyoz, pompalı, seri tüfek ve fazör yalnızca krediyle kiralanır; bunlar biriktirme hedefidir ve 2 kat kredi reklamını anlamlı kılar.
 - **Teknik oyun:** Ajan yumruğu 2 hasar verirken Otto'nun 100 canı vardı: yaklaşık 50 vuruş, yani kalabalığın içine dalmak cezasızdı. Ajan hasarı artık 1,7 kat (`ENEMY_DMG`), vurulma sonrası dokunulmazlık 0,35 sn, aynı anda sahadaki Ajan 1 fazla ve ilk yardım kıt (yalnızca can 45'in altındaysa ya da tek numaralı dalgada 70'in altındaysa düşer). Güç sıralaması doğru: kalabalığı bombayla ya da Rosa Time ile böl, silahını koru, hasar almadan vurmak için mesafeyi kullan. Ölçüm: yalnızca yürüyüp vuran bir bot artık 1. binada can kaybediyor, önceden geçiyordu.
+- **Kıtlık:** Tabancada 60 mermi vardı, sandıklar da hep dolduruyordu; oyun silahla bitiyordu. Artık ateşli silahlar 5-10 mermi taşır, sandık yarısını doldurur, yenilen Ajanın silahı onda üç ihtimalle ve en çok 3 mermiyle kalır. Silah bir çözüm değil, doğru an için saklanan bir araçtır; asıl iş yumruk, zamanlama ve eşyadır. Yama, ustalık ve setler küçük adımlardır: güç birikir ama oyunu tek başına çözmez.
+- **Ekran dışından ateş yok:** Ajanlar en çok 180 birimden ateş eder, yani Otto'nun görebildiği yerden. Baskı artar, sürpriz artmaz.
 - **Zorluk ve reklam:** Koşu 1 bombayla başlar (önceden 3 ve bir mayın), sandıklar +2 bomba verir, Ajanlar biraz daha dayanıklı ve hızlı karar verir. Bomba kıt olunca güç paketi reklamı (+2 bomba) da bir anlam kazanır.
 
 Ölçüm (%45 oranla, hiç ölmeyen bot): 1 tur ~350 kredi, iki kredi yamasıyla 510-600; 2 tur 750-940, yamayla 1120-1400. 2 kat reklamı bunları ikiye katlar. İlk binada düşen oyuncu 20-40 alır.

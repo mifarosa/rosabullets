@@ -847,7 +847,7 @@ const BODY_HIT_XS = 9, BODY_HIT_YS = 7;
 const PLAYER_HP = 100;
 const ENEMY_DMG = 1.7;   // what Agents' hits are multiplied by against Otto: positioning and HP management matter
 // Lives: Otto comes back where he fell, shielded for a moment
-const PLAYER_LIVES = 3, MAX_LIVES = 5;
+const PLAYER_LIVES = 1, MAX_SPARE = 3, MAX_LIVES = PLAYER_LIVES + MAX_SPARE;   // a run starts without spare lives; they are earned
 const RESPAWN_DELAY = 2.2, SHIELD_TIME = 2.5;
 const MIN_ENEMY_HP = 12, MIN_ENEMIES = 3, MAX_ENEMIES = 10;
 const TEAM_NONE = 0, TEAM_PLAYER = 1, TEAM_ENEMY = 2;
@@ -855,6 +855,7 @@ const TEAM_NONE = 0, TEAM_PLAYER = 1, TEAM_ENEMY = 2;
 const AI_MIN_DELAY = 7, AI_MAX_DELAY = 100;
 const AI_KILLS_PER_LEVEL = 10;
 const AI_MAX_TRIES = 3;
+const AI_SHOT_RANGE = 180;   // Agents shoot from where Otto can see them, not from off the screen
 const AI_MIN_DIST_PICKUP = 350;
 // Agents' attacks: warning before the blow, how long a blow counts, and how many may strike at once
 const WIND_TICKS = 16, ATTACK_TICKS = 14, MAX_ATTACKERS = 2;
@@ -882,15 +883,6 @@ const HEART = [
   '..XXX..',
   '...X...',
 ];
-
-// Difficulty: damage Otto takes, starting lives, credit multiplier
-const DIFFICULTY = {
-  easy: { dmg: 0.6, lives: 4, coins: 0.75 },
-  normal: { dmg: 1, lives: 3, coins: 1 },
-  hard: { dmg: 1.4, lives: 2, coins: 1.5 },
-};
-// No difficulty setting: the game gets harder with the levels; everyone plays the normal values
-const difficulty = () => DIFFICULTY.normal;
 
 // Agent variants. hp is a multiplier of the level's base HP, spd scales walking,
 // power scales the damage they deal, delay scales how long they hesitate.
@@ -985,26 +977,26 @@ const NO_DAM = { type: 0, hp: 0, tile: 0, xs: 0, ys: 0, range: 35, contact: null
 const ITEM_DEFS = {
   none:    { kind: 'none', name: 'YUMRUK', use: 'punch', combo: 'kick', ammo: 1,
              dam: { type: 1, hp: 2, tile: 1, xs: -1, ys: 0, range: 35, contact: null, sound: 'hitFist' } },
-  staff:   { kind: 'weapon', rank: 1, name: 'SOPA', use: 'sword', combo: 'stab', ammo: 90, hp: 20, swing: 'swish', box: [18, 4],
+  staff:   { kind: 'weapon', rank: 1, name: 'SOPA', use: 'sword', combo: 'stab', ammo: 50, hp: 20, swing: 'swish', box: [18, 4],
              dam: { type: 1, hp: 4, tile: 2, xs: -4, ys: -3.5, range: 50, contact: '_ammo', sound: 'hitFist' } },
-  pistol:  { kind: 'weapon', rank: 10, name: 'TABANCA', use: 'shoot', ammo: 60, hp: 20, gun: true, snd: 'pistol', shot: 'bullet', box: [12, 6],
+  pistol:  { kind: 'weapon', rank: 10, name: 'TABANCA', use: 'shoot', ammo: 8, hp: 20, gun: true, snd: 'pistol', shot: 'bullet', box: [12, 6],
              dam: { ...NO_DAM, range: 400 } },
-  sword:   { kind: 'weapon', rank: 3, name: 'KATANA', use: 'sword', combo: 'stab', ammo: 70, hp: 30, swing: 'slice', box: [20, 4],
+  sword:   { kind: 'weapon', rank: 3, name: 'KATANA', use: 'sword', combo: 'stab', ammo: 40, hp: 30, swing: 'slice', box: [20, 4],
              dam: { type: 1, hp: 5, tile: 2, xs: -5, ys: -3.3, range: 44, contact: '_ammo', sound: 'hitSlice' } },
-  phazer:  { kind: 'weapon', rank: 11, name: 'FAZÖR', use: 'shoot', ammo: 30, hp: 25, gun: true, snd: 'phazer', shot: 'plasma', box: [14, 7],
+  phazer:  { kind: 'weapon', rank: 11, name: 'FAZÖR', use: 'shoot', ammo: 6, hp: 25, gun: true, snd: 'phazer', shot: 'plasma', box: [14, 7],
              dam: { ...NO_DAM, range: 380 } },
-  shotgun: { kind: 'weapon', rank: 12, name: 'POMPALI', use: 'shotgun', ammo: 20, hp: 22, gun: true, box: [20, 6],
+  shotgun: { kind: 'weapon', rank: 12, name: 'POMPALI', use: 'shotgun', ammo: 5, hp: 22, gun: true, box: [20, 6],
              dam: { type: 1, hp: 6, tile: 2, xs: -7, ys: -3.7, range: 80, contact: null, sound: 'hitMagic' } },
   // Armory-only weapons, each with a job of its own
-  nunchaku: { kind: 'weapon', rank: 2, name: 'NUNÇAKU', use: 'flurry', air: 'sword_air', ammo: 110, hp: 20, swing: 'swish', reach: 34, box: [18, 4],
+  nunchaku: { kind: 'weapon', rank: 2, name: 'NUNÇAKU', use: 'flurry', air: 'sword_air', ammo: 60, hp: 20, swing: 'swish', reach: 34, box: [18, 4],
              dam: { type: 1, hp: 3, tile: 2, xs: -2, ys: -1, range: 34, stun: 1, contact: '_ammo', sound: 'hitFist' } },
-  spear:   { kind: 'weapon', rank: 3, name: 'MIZRAK', use: 'thrust', air: 'sword_air', ammo: 70, hp: 25, swing: 'slice', reach: 62, box: [28, 4],
+  spear:   { kind: 'weapon', rank: 3, name: 'MIZRAK', use: 'thrust', air: 'sword_air', ammo: 40, hp: 25, swing: 'slice', reach: 62, box: [28, 4],
              dam: { type: 1, hp: 5, tile: 2, xs: -6, ys: -2, range: 60, contact: '_ammo', sound: 'hitSlice' } },
-  hammer:  { kind: 'weapon', rank: 4, name: 'BALYOZ', use: 'smash', air: 'sword_air', ammo: 40, hp: 40, swing: 'swish', reach: 40, breaker: true, box: [22, 9],
+  hammer:  { kind: 'weapon', rank: 4, name: 'BALYOZ', use: 'smash', air: 'sword_air', ammo: 22, hp: 40, swing: 'swish', reach: 40, breaker: true, box: [22, 9],
              dam: { type: 1, hp: 12, tile: 2, xs: -9, ys: -5, range: 40, stun: 8, contact: '_ammo', sound: 'hitKick' } },
-  boomerang: { kind: 'weapon', rank: 10, name: 'BUMERANG', use: 'shoot', ammo: 12, hp: 20, snd: 'throwIt', shot: 'boomer', returns: true, box: [12, 5],
+  boomerang: { kind: 'weapon', rank: 10, name: 'BUMERANG', use: 'shoot', ammo: 5, hp: 20, snd: 'throwIt', shot: 'boomer', returns: true, box: [12, 5],
              dam: { ...NO_DAM, range: 140 } },
-  smg:     { kind: 'weapon', rank: 11, name: 'SERİ TÜFEK', use: 'burst', air: 'shoot_air', ammo: 75, hp: 20, gun: true, snd: 'smg', shot: 'bullet', juggle: true, box: [15, 7],
+  smg:     { kind: 'weapon', rank: 11, name: 'SERİ TÜFEK', use: 'burst', air: 'shoot_air', ammo: 10, hp: 20, gun: true, snd: 'smg', shot: 'bullet', juggle: true, box: [15, 7],
              dam: { ...NO_DAM, range: 260 } },
   grenade: { kind: 'weapon', name: 'EL BOMBASI', use: 'toss', ammo: 1, hp: 1, box: [7, 7],
              dam: { ...NO_DAM, range: 100 } },
@@ -1054,20 +1046,21 @@ const ITEM_DEFS = {
 const weaponRank = type => (ITEM_DEFS[type] && ITEM_DEFS[type].rank) || 0;
 const WEAPONS = ['none', 'staff', 'pistol', 'sword', 'phazer', 'shotgun', 'grenade', 'steel'];
 // Works at a distance: thrown or fired (the shotgun's blast is a hit box, not a projectile)
+const LOOT_CHANCE = 0.3, LOOT_ROUNDS = 3, LOOT_WEAR = 0.3;   // weapons beaten Agents leave: how often, bullets, durability
 const isRanged = d => !!(d.gun || d.shot);
 const CARRIES = ['desk', 'chair', 'chair2', 'trash', 'plant'];
 
 // Run upgrades offered every few levels: pick one of three
 const PATCHES = [
-  { id: 'restore', max: 99, icon: '+', tr: 'TAM ONARIM', en: 'FULL REPAIR', dtr: 'Can tam dolar, +25 fazlası', den: 'Full health, +25 extra' },
-  { id: 'power', max: 5, icon: '!', tr: 'GÜÇ YAMASI', en: 'POWER PATCH', dtr: '+15% hasar', den: '+15% damage' },
-  { id: 'ammo', max: 4, icon: '≡', tr: 'GENİŞ ŞARJÖR', en: 'BIG MAGS', dtr: '+30% cephane, silahın dolar', den: '+30% ammo, refills your weapon' },
-  { id: 'bombs', max: 3, icon: '●', tr: 'BOMBA ÇANTASI', en: 'BOMB BAG', dtr: '+3 bomba, kapasite +3', den: '+3 bombs, +3 capacity' },
-  { id: 'focus', max: 3, icon: '◎', tr: 'ODAK DÖNGÜSÜ', en: 'FOCUS LOOP', dtr: 'Odak %40 hızlı dolar', den: 'Focus fills 40% faster' },
-  { id: 'greed', max: 3, icon: '◆', tr: 'KREDİ AÇIĞI', en: 'CREDIT EXPLOIT', dtr: '+25% kredi', den: '+25% credits' },
-  { id: 'speed', max: 2, icon: '»', tr: 'HIZ HİLESİ', en: 'SPEED HACK', dtr: '+12% hareket hızı', den: '+12% move speed' },
-  { id: 'regen', max: 3, icon: '♥', tr: 'ONARIM DÖNGÜSÜ', en: 'REPAIR LOOP', dtr: 'Her 3 sn +1 can', den: '+1 health every 3 s' },
-  { id: 'life', max: 2, icon: '♥', tr: 'YEDEK KOPYA', en: 'BACKUP COPY', dtr: '+1 can hakkı', den: '+1 life' },
+  { id: 'restore', max: 99, icon: '+', tr: 'TAM ONARIM', en: 'FULL REPAIR', dtr: 'Can tam dolar', den: 'Full health' },
+  { id: 'power', max: 4, icon: '!', tr: 'GÜÇ YAMASI', en: 'POWER PATCH', dtr: '+6% hasar', den: '+6% damage' },
+  { id: 'ammo', max: 3, icon: '≡', tr: 'GENİŞ ŞARJÖR', en: 'BIG MAGS', dtr: '+15% cephane, silahın dolar', den: '+15% ammo, refills your weapon' },
+  { id: 'bombs', max: 3, icon: '●', tr: 'BOMBA ÇANTASI', en: 'BOMB BAG', dtr: '+1 bomba, kapasite +1', den: '+1 bomb, +1 capacity' },
+  { id: 'focus', max: 3, icon: '◎', tr: 'ODAK DÖNGÜSÜ', en: 'FOCUS LOOP', dtr: 'Odak %15 hızlı dolar', den: 'Focus fills 15% faster' },
+  { id: 'greed', max: 3, icon: '◆', tr: 'KREDİ AÇIĞI', en: 'CREDIT EXPLOIT', dtr: '+10% kredi', den: '+10% credits' },
+  { id: 'speed', max: 2, icon: '»', tr: 'HIZ HİLESİ', en: 'SPEED HACK', dtr: '+5% hareket hızı', den: '+5% move speed' },
+  { id: 'regen', max: 3, icon: '♥', tr: 'ONARIM DÖNGÜSÜ', en: 'REPAIR LOOP', dtr: 'Her 6 sn +1 sağlık', den: '+1 health every 6 s' },
+  { id: 'life', max: 1, icon: '♥', tr: 'YEDEK KOPYA', en: 'BACKUP COPY', dtr: '+1 yedek can', den: '+1 spare life' },
 ];
 const PATCH_EVERY = 3;   // a patch every 3 levels (levels 3, 6, 9 ...)
 
@@ -1384,7 +1377,7 @@ const STRINGS = {
     mapLocked: 'Bu binaya ulaşınca açılır', mapPickNote: 'Ulaştığın herhangi bir binadan başlayabilirsin. Binalar sırayla gelir.', alarmNone: 'Gelecek kimse kalmadı',
     newUnlock: 'YENİ TEHLİKELER', news1: 'Lazerler · çelik kasa · keskin nişancı · lanetli binalar', news2: 'Rehine kurtarma görevleri',
     radioHint: 'Telsizle çağırıyor! Bitmeden indir', alarm: 'ALARM!', alarmSub: 'Takviye geliyor', radioCut: 'TELSİZ KESİLDİ!', sniperHint: 'Keskin nişancı! Görüş hattından çık', missionIn: 'REHİNE GÖREVİ', missionSub: '3 rehineyi çatıdaki helipada taşı · 2:00', missionTag: 'REHİNE', carryHostage: 'Helipada götür!', rescued: 'KURTARILDI', missionDone: 'GÖREV TAMAM!', missionDoneSub: 'Kurtarma helikopteri geliyor', missionFail: 'GÖREV BAŞARISIZ', missionFailSub: 'Görev ödülü kaçtı',
-    setDone: 'SET TAMAM', cursed: 'LANETLİ BİNA', keyDrop: 'ANAHTAR KART düştü!', keyGot: 'ANAHTAR KART', keyWhere: 'Çelik kasa kapısına götür', keyHeld: 'KART', vaultHint: 'Çelik kasa… anahtar kart lazım', vaultOpen: 'KASA AÇILDI!', stationUse: 'CAN İSTASYONU', bossCar: 'Arabasının başında bekliyor', carGo: 'Arabaya bin →', signHospital: 'ROSACITY HASTANESİ',
+    setDone: 'SET TAMAM', cursed: 'LANETLİ BİNA', keyDrop: 'ANAHTAR KART düştü!', keyGot: 'ANAHTAR KART', keyWhere: 'Çelik kasa kapısına götür', keyHeld: 'KART', vaultHint: 'Çelik kasa… anahtar kart lazım', vaultOpen: 'KASA AÇILDI!', stationUse: 'CAN İSTASYONU', bossCar: 'Adamlarını üstüne yolluyor', carGo: 'Arabaya bin →', signHospital: 'ROSACITY HASTANESİ',
     pressHit: 'Prese girdin!', pressKill: 'PRES!', signFactory: 'ROSACITY FABRİKA', 
     carWarn: '⚠ ARABA GELİYOR!', carKill: 'ARABA ÇARPTI!', signGarage: 'OTOPARK', 
     liftCrush: 'Asansör ezdi!', 
@@ -1407,13 +1400,13 @@ const STRINGS = {
     keys: '← → yürü · ↑/D zıpla · ↓ in · A vur · S al · F bomba · SPACE yavaşlat · P duraklat',
     best: 'EN İYİ', paused: 'DURAKLATILDI', resume: 'DEVAM ET', restart: 'YENİDEN',
     mainMenu: 'ANA MENÜ', pauseHint: 'ESC / P ile devam et',
-    crash: 'OTTO DÜŞTÜ', lifeLost: 'BAĞLANTI KOPTU', livesLeft: 'KALAN CAN', lastLife: 'SON CAN!', stScore: 'SKOR', stCombo: 'EN İYİ KOMBO',
+    crash: 'OTTO DÜŞTÜ', lifeLost: 'BAĞLANTI KOPTU', livesLeft: 'YEDEK CAN', lastLife: 'SON CAN!', grLife: 'Yedek can (A ya da S)', guardGo: 'BULUN ONU!', stScore: 'SKOR', stCombo: 'EN İYİ KOMBO',
     newRecord: '★ YENİ REKOR ★', again: 'TEKRAR DENE',
     colRank: '#', colScore: 'SKOR', colKills: 'AJAN', colLevel: 'SVY', colDate: 'TARİH', noScores: 'Henüz skor yok. Hadi oyna!',
     optLang: 'Dil', optSfx: 'Ses efektleri', optMusic: 'Müzik', optQuality: 'Grafik', optControls: 'Tuş boyutu',
     on: 'AÇIK', off: 'KAPALI', qAuto: 'OTO', qHigh: 'YÜKSEK', qLow: 'DÜŞÜK', sizeS: 'K', sizeM: 'O', sizeL: 'B',
     tHit: 'VUR', tGrab: 'AL', tThrow: 'FIRLAT', tSlow: 'YAVAŞ',
-    scanSupply: '+3 BOMBA', noBombs: 'BOMBA YOK', shieldBroken: 'KALKAN KIRILDI', tipBombT: 'Alttaki bombaya dokun, kalabalığa at. Sandıklar yenisini verir.', tipBombK: 'F el bombası atar · sandıklar yeniler',
+    noBombs: 'BOMBA YOK', shieldBroken: 'KALKAN KIRILDI', tipBombT: 'Alttaki bombaya dokun, kalabalığa at. Sandıklar yenisini verir.', tipBombK: 'F el bombası atar · sandıklar yeniler',
     tipShieldT: 'Kalkanlı Ajan önden korunur: arkadan vur, eşya fırlat ya da bomba at', tipShieldK: 'Kalkanlı Ajan önden korunur: arkadan vur, eşya fırlat ya da bomba at',
     tipDroneT: 'Drone yumruğa yetişmez: silah kullan ya da zıplayıp vur', tipDroneK: 'Drone yumruğa yetişmez: silah kullan ya da zıplayıp vur',
     tipHostageT: 'Bağlı rehine: AL ile ya da vurarak çöz, sana malzeme bırakır', tipHostageK: 'Bağlı rehine: S ile ya da vurarak çöz, sana malzeme bırakır',
@@ -1429,7 +1422,7 @@ const STRINGS = {
     skyHint: 'Binaların arkasındaki manzarayı seç. Çoğu kredinin yanında bir başarı da ister; dokun, hedefin olsun.',
     fxHint: 'Mermilerinin ve silahlarının rengini seç. Düşman mermileri sarı kalır, seninkiler hep seçtiğin renkte.', equip: 'SEÇ', equipped: 'SEÇİLİ ✓', evolved: 'EVRİM', mastery: 'USTALIK',
     evoAt: '★3 evrim', masteryMax: 'TAM USTA',
-    armsHint: 'Silahlar kiralanır: her paket birkaç el (oyun) sürer, seçtiğin silahla başladığın her oyun bir el yer. Hafif silahlar reklamla da 1 el kiralanır. Bir silahla indirdiğin her Ajan o silahın ustalığını artırır.',
+    armsHint: 'Silahlar kiralanır: her paket birkaç el (oyun) sürer, seçtiğin silahla başladığın her oyun bir el yer, silah her binada yeniden dolar. Hafif silahlar reklamla da 1 el kiralanır. Bir silahla indirdiğin her Ajan o silahın ustalığını artırır.',
     runsUnit: 'EL', runsLeft: 'Kalan', noRent: 'Her zaman senin', adArm: '▶ Reklam izle: sonraki oyuna TABANCA ile başla',
     
     speedAsk: 'AL?', speedPoor: 'YETERSİZ', optSpeed: 'Otto hızı', spSlow: 'YAVAŞ', spMid: 'ORTA', spFast: 'HIZLI',
@@ -1464,7 +1457,7 @@ const STRINGS = {
     mapLocked: 'Opens once you reach this building', mapPickNote: 'Start in any building you have reached. Buildings come in order.', alarmNone: 'Nobody left to come',
     newUnlock: 'NEW THREATS', news1: 'Lasers · steel vault · sniper · cursed buildings', news2: 'Hostage rescue missions',
     radioHint: 'Radioing for help! Drop him first', alarm: 'ALARM!', alarmSub: 'Reinforcements inbound', radioCut: 'RADIO CUT!', sniperHint: 'Sniper! Break his line of sight', missionIn: 'RESCUE MISSION', missionSub: 'Carry 3 hostages to the roof helipad · 2:00', missionTag: 'HOSTAGES', carryHostage: 'Take them to the helipad!', rescued: 'RESCUED', missionDone: 'MISSION COMPLETE!', missionDoneSub: 'Rescue chopper inbound', missionFail: 'MISSION FAILED', missionFailSub: 'The reward is lost',
-    setDone: 'SET COMPLETE', cursed: 'CURSED BUILDING', keyDrop: 'KEY CARD dropped!', keyGot: 'KEY CARD', keyWhere: 'Take it to the steel vault door', keyHeld: 'CARD', vaultHint: 'Steel vault… needs a key card', vaultOpen: 'VAULT OPEN!', stationUse: 'HEAL STATION', bossCar: 'Waiting by his car', carGo: 'Get in the car →', signHospital: 'ROSACITY HOSPITAL',
+    setDone: 'SET COMPLETE', cursed: 'CURSED BUILDING', keyDrop: 'KEY CARD dropped!', keyGot: 'KEY CARD', keyWhere: 'Take it to the steel vault door', keyHeld: 'CARD', vaultHint: 'Steel vault… needs a key card', vaultOpen: 'VAULT OPEN!', stationUse: 'HEAL STATION', bossCar: 'He sends his men after you', carGo: 'Get in the car →', signHospital: 'ROSACITY HOSPITAL',
     pressHit: 'Caught in the press!', pressKill: 'PRESSED!', signFactory: 'ROSACITY WORKS', 
     carWarn: '⚠ CAR COMING!', carKill: 'RUN OVER!', signGarage: 'PARKING', 
     liftCrush: 'Crushed by the lift!', 
@@ -1487,13 +1480,13 @@ const STRINGS = {
     keys: '← → move · ↑/D jump · ↓ drop · A hit · S grab · F bomb · SPACE slow-mo · P pause',
     best: 'BEST', paused: 'PAUSED', resume: 'RESUME', restart: 'RESTART',
     mainMenu: 'MAIN MENU', pauseHint: 'ESC / P to resume',
-    crash: 'OTTO IS DOWN', lifeLost: 'CONNECTION LOST', livesLeft: 'LIVES LEFT', lastLife: 'LAST LIFE!', stScore: 'SCORE', stCombo: 'BEST COMBO',
+    crash: 'OTTO IS DOWN', lifeLost: 'CONNECTION LOST', livesLeft: 'SPARE LIVES', lastLife: 'LAST LIFE!', grLife: 'Spare life (A or S)', guardGo: 'GET HIM!', stScore: 'SCORE', stCombo: 'BEST COMBO',
     newRecord: '★ NEW RECORD ★', again: 'TRY AGAIN',
     colRank: '#', colScore: 'SCORE', colKills: 'KILLS', colLevel: 'LVL', colDate: 'DATE', noScores: 'No scores yet. Go play!',
     optLang: 'Language', optSfx: 'Sound effects', optMusic: 'Music', optQuality: 'Graphics', optControls: 'Button size',
     on: 'ON', off: 'OFF', qAuto: 'AUTO', qHigh: 'HIGH', qLow: 'LOW', sizeS: 'S', sizeM: 'M', sizeL: 'L',
     tHit: 'HIT', tGrab: 'GRAB', tThrow: 'THROW', tSlow: 'SLOW',
-    scanSupply: '+3 BOMBS', noBombs: 'NO BOMBS', shieldBroken: 'SHIELD BROKEN', tipBombT: 'Tap the bomb below to throw it at a crowd. Crates bring more.', tipBombK: 'F throws a grenade · crates refill',
+    noBombs: 'NO BOMBS', shieldBroken: 'SHIELD BROKEN', tipBombT: 'Tap the bomb below to throw it at a crowd. Crates bring more.', tipBombK: 'F throws a grenade · crates refill',
     tipShieldT: 'Shield Agents block from the front: hit their back, throw things or bomb them', tipShieldK: 'Shield Agents block from the front: hit their back, throw things or bomb them',
     tipDroneT: 'Fists can\'t reach drones: use a weapon or jump and strike', tipDroneK: 'Fists can\'t reach drones: use a weapon or jump and strike',
     tipHostageT: 'Tied-up hostage: free them with GRAB or a hit and they drop supplies', tipHostageK: 'Tied-up hostage: free them with S or a hit and they drop supplies',
@@ -1509,7 +1502,7 @@ const STRINGS = {
     skyHint: 'Pick the scenery behind the buildings. Most ask for a feat as well as credits; tap one to make it your goal.',
     fxHint: 'Pick the colour of your bullets and weapons. Enemy bullets stay yellow; yours always use your colour.', equip: 'EQUIP', equipped: 'EQUIPPED ✓', evolved: 'EVOLVED', mastery: 'MASTERY',
     evoAt: '★3 evolves', masteryMax: 'MASTERED',
-    armsHint: 'Weapons are rented: a pack lasts a few runs, and every run you start with the picked weapon uses one. Light weapons can be rented for one run with an ad. Every Agent you take down with a weapon raises its mastery.',
+    armsHint: 'Weapons are rented: a pack lasts a few runs, and every run you start with the picked weapon uses one; it is reloaded at each building. Light weapons can be rented for one run with an ad. Every Agent you take down with a weapon raises its mastery.',
     runsUnit: 'RUNS', runsLeft: 'Left', noRent: 'Always yours', adArm: '▶ Watch an ad: start the next run with a PISTOL',
     
     speedAsk: 'BUY?', speedPoor: 'NEED MORE', optSpeed: 'Otto speed', spSlow: 'SLOW', spMid: 'MEDIUM', spFast: 'FAST',
@@ -1783,9 +1776,9 @@ const armName = type => {
   return e ? (SETTINGS.lang === 'en' ? e.en : e.tr) : itemName(type);
 };
 const evoDesc = type => (EVOLVED[type] ? (SETTINGS.lang === 'en' ? EVOLVED[type].den : EVOLVED[type].dtr) : '');
-// +10% damage and +15% ammo per level, plus a bonus once evolved
-const masteryDamageK = type => { const L = masteryLevel(type); return 1 + 0.1 * L + (L >= EVOLVE_AT ? 0.15 : 0); };
-const masteryAmmoK = type => 1 + 0.15 * masteryLevel(type);
+// +4% damage and +10% ammo per level, plus a bonus once evolved
+const masteryDamageK = type => { const L = masteryLevel(type); return 1 + 0.04 * L + (L >= EVOLVE_AT ? 0.05 : 0); };
+const masteryAmmoK = type => 1 + 0.1 * masteryLevel(type);
 const stars = L => '★'.repeat(L) + '☆'.repeat(MASTERY_MAX - L);
 
 // Full palette for an outfit; the glitch suit cycles its colours over time
@@ -3592,7 +3585,7 @@ const CHAR_STATES = {
     },
     ev: {
       3: a => { a.dam_sound = 'land'; a.contact_fx = true; },
-      7: a => a.weaponDrop(),
+      7: a => a.deathDrop(),
     },
   },
   dead: {
@@ -3672,7 +3665,7 @@ const CHAR_STATES = {
     enter(a) { CHAR_STATES.death.enter(a); },
     ev: {
       3: a => { a.dam_sound = 'land'; a.contact_fx = true; },
-      7: a => a.weaponDrop(),
+      7: a => a.deathDrop(),
     },
   },
   // Grenade throw
@@ -4035,6 +4028,16 @@ class Actor {
     }
   }
 
+  // What an Agent leaves behind: most weapons break with him, a gun that survives is nearly empty
+  deathDrop() {
+    const w = this.weapon, d = ITEM_DEFS[w.type];
+    if (this !== this.game.player && d.kind === 'weapon') {
+      if (Math.random() >= LOOT_CHANCE) { this.setWeapon('none'); return; }
+      w.ammo = Math.min(w.ammo, isRanged(d) ? LOOT_ROUNDS : Math.ceil(d.ammo * LOOT_WEAR));
+    }
+    this.weaponDrop();
+  }
+
   weaponDrop() {
     if (!this.weapon || this.weapon.type === 'none') return;
     this.weaponSwitch(null);
@@ -4146,17 +4149,6 @@ function controlStand(a) {
         game.freeHostage(t);
         return;
       }
-      if (t.type_name === 'supply' && a.on_pickup && a === game.player) {
-        a.goto = a.on_pickup;
-        a.bombs = Math.min(game.bombMax(), a.bombs + SUPPLY_BOMBS);
-        const w = a.weapon, wd = ITEM_DEFS[w.type];
-        if (wd.kind === 'weapon' && w.type !== 'grenade' && w.type !== 'emp' && w.type !== 'shock') w.ammo = game.maxAmmo(w.type);
-        a.actorScan(tx('scanSupply'));
-        game.audio.reload();
-        t.goto = 'heal_die';
-        t.hp = 0;
-        return;
-      }
       if (t.type_name === 'repair' && a.on_pickup && a === game.player) {
         a.goto = a.on_pickup;
         game.useRepairKit(a);
@@ -4265,7 +4257,7 @@ function autoHit(a) {
 // Unarmed Agents go for nearby weapons and furniture first.
 // =====================================================================
 function aiComputer(a) {
-  const game = a.game, player = game.player;
+  const game = a.game, player = game.player, range = Math.min(a.dam_range, AI_SHOT_RANGE);
   if (player.hp <= 0 || player.inCar) return;
   if (a.attackT > 0) a.attackT--;
   if (a.windT > 0) { windUp(a); return; }
@@ -4354,10 +4346,10 @@ function aiComputer(a) {
       a.ai_target_x = a.xp - 1; a.ai_target_y = a.yp; a.ai_dir = -1; a.ai_mode = AI_TARGET_GO;
     } else if (a.xp < player.xp && a.face === -1) {
       a.ai_target_x = a.xp + 1; a.ai_target_y = a.yp; a.ai_dir = 1; a.ai_mode = AI_TARGET_GO;
-    } else if (a.xp < player.xp - a.dam_range) {
-      a.ai_target_x = player.xp - a.dam_range; a.ai_target_y = pickY(); a.ai_dir = 1; a.ai_mode = AI_TARGET_GO;
-    } else if (a.xp > player.xp + a.dam_range) {
-      a.ai_target_x = player.xp + a.dam_range; a.ai_target_y = pickY(); a.ai_dir = -1; a.ai_mode = AI_TARGET_GO;
+    } else if (a.xp < player.xp - range) {
+      a.ai_target_x = player.xp - range; a.ai_target_y = pickY(); a.ai_dir = 1; a.ai_mode = AI_TARGET_GO;
+    } else if (a.xp > player.xp + range) {
+      a.ai_target_x = player.xp + range; a.ai_target_y = pickY(); a.ai_dir = -1; a.ai_mode = AI_TARGET_GO;
     } else if (player.on_ground) {
       a.ai_target_x = a.xp; a.ai_target_y = player.yp; a.ai_mode = AI_TARGET_GO;
     } else {
@@ -4391,7 +4383,7 @@ function aiComputer(a) {
   } else if (a.ai_mode === AI_ATTACK) {
     if (Math.random() < 0.5) {
       a.ai_mode = AI_DELAY;
-    } else if (Math.abs(player.xp - a.xp) < a.dam_range && Math.abs(player.yp - a.yp) < 35 &&
+    } else if (Math.abs(player.xp - a.xp) < range && Math.abs(player.yp - a.yp) < 35 &&
                ((a.xp > player.xp && a.face === -1) || (a.xp < player.xp && a.face === 1))) {
       if (!a.on_ground) return;
       if (attackersOn(a) < MAX_ATTACKERS) { a.windT = WIND_TICKS; a.flash = 3; }
@@ -5097,7 +5089,7 @@ class Game {
     this.freezeT = 0; this.flash = 0; this.plannedMap = null;
     this.mapTimer = 0; this.fade = 0;   // rebuild countdown after a collapse
     this.integrity = 1; this.integT = 0; this.repairT = 0; this.collapse = null;
-    this.lives = difficulty().lives; this.respawnTimer = 0; this.lifeLostAt = -1;
+    this.lives = PLAYER_LIVES; this.respawnTimer = 0; this.lifeLostAt = -1;
     this.tally = freshTally(); this.bagSeen = new Set();
     this.runCoins = 0; this.coinFrac = 0; this.coinFlash = 0; this.boss = null; this.runTime = 0;
     this.sets = this.freshSets(); this.hasKey = false; this.keyKills = 0; this.setRegenT = 0;
@@ -5456,8 +5448,8 @@ class Game {
   }
 
   // ---------- bombs, supplies, EMP ----------
-  bombMax() { return BOMB_MAX + 3 * this.patchN('bombs') + (this.setDone('bomber') ? 3 : 0); }
-  maxAmmo(type) { return Math.round(((ITEM_DEFS[type] && ITEM_DEFS[type].ammo) || 1) * (masteryAmmoK(type) + 0.3 * this.patchN('ammo'))); }
+  bombMax() { return BOMB_MAX + this.patchN('bombs') + (this.setDone('bomber') ? 1 : 0); }
+  maxAmmo(type) { return Math.round(((ITEM_DEFS[type] && ITEM_DEFS[type].ammo) || 1) * (masteryAmmoK(type) + 0.15 * this.patchN('ammo'))); }
 
   throwBomb(a) {
     const slot = a === this.player ? a.bombType || 'bomb' : 'bomb';
@@ -5555,7 +5547,7 @@ class Game {
 
   // Player speed = the speed setting, raised by Speed Hack patches
   applySpeed() {
-    if (this.player) this.player.spd = (SPEED_K[SETTINGS.speed] || 1) * (1 + 0.12 * this.patchN('speed'));
+    if (this.player) this.player.spd = (SPEED_K[SETTINGS.speed] || 1) * (1 + 0.05 * this.patchN('speed'));
   }
 
   // ---------- code patches (run upgrades) ----------
@@ -5605,9 +5597,9 @@ class Game {
     this.patchChoice = null;
     this.patches[pt.id] = this.patchN(pt.id) + 1;
     switch (pt.id) {
-      case 'restore': p.hp = Math.max(p.hp, PLAYER_HP + 25); break;
+      case 'restore': p.hp = Math.max(p.hp, PLAYER_HP); break;
       case 'ammo': if (weaponRank(p.weapon.type)) p.weapon.ammo = this.maxAmmo(p.weapon.type); break;
-      case 'bombs': p.bombs = Math.min(this.bombMax(), p.bombs + 3); break;
+      case 'bombs': p.bombs = Math.min(this.bombMax(), p.bombs + 1); break;
       case 'speed': this.applySpeed(); break;
       case 'life': this.lives = Math.min(MAX_LIVES, this.lives + 1); break;
     }
@@ -5739,13 +5731,13 @@ class Game {
     return !!p && p.weapon && p.weapon.type === type && isEvolved(type);
   }
 
-  // Damage after the attacker's strength and, against Otto, the difficulty
+  // Damage after the attacker's strength and Otto's own upgrades
   damageFor(a, t, base) {
     if (base <= 0) return base;
     const src = a.spawner && a.spawner !== a ? a.spawner : a;
     let d = base * (src.power || 1);
-    if (t === this.player && src !== t) d *= ENEMY_DMG * difficulty().dmg * (src.kind === 'agent' && src.variant !== 'boss' ? WARNED_DMG : 1);
-    if (src === this.player && t !== src) d *= (masteryDamageK(this.attackWeapon(a)) + 0.15 * this.patchN('power')) * (this.setDone('gunner') ? 1.25 : 1);
+    if (t === this.player && src !== t) d *= ENEMY_DMG * (src.kind === 'agent' && src.variant !== 'boss' ? WARNED_DMG : 1);
+    if (src === this.player && t !== src) d *= (masteryDamageK(this.attackWeapon(a)) + 0.06 * this.patchN('power')) * (this.setDone('gunner') ? 1.1 : 1);
     if (t.cmd && t.cmd.open > 0) d *= CMD_OPEN_DMG;
     return Math.max(1, Math.round(d));
   }
@@ -5773,7 +5765,7 @@ class Game {
   // Credits go straight to the wallet so quitting mid-run keeps them
   // Every source pays through here at PAY_RATE; fractions add up, so small rewards still count
   earn(n, x, y) {
-    const v = n * PAY_RATE * difficulty().coins * (1 + 0.25 * this.patchN('greed')) * this.payK() + (this.coinFrac || 0);
+    const v = n * PAY_RATE * (1 + 0.1 * this.patchN('greed')) * this.payK() + (this.coinFrac || 0);
     n = Math.floor(v);
     this.coinFrac = v - n;
     if (n <= 0) return;
@@ -5996,7 +5988,7 @@ class Game {
       this.audio.bossDown();
       this.audio.setTrack(this.runTrack());
     }
-    if (!this.bt.active) this.focus = Math.min(100, this.focus + 10 * (1 + 0.4 * this.patchN('focus')) * this.focusK());
+    if (!this.bt.active) this.focus = Math.min(100, this.focus + 10 * (1 + 0.15 * this.patchN('focus')) * this.focusK());
     this.particles.glyphs(enemy.xp, enemy.yp, 14);
   }
 
@@ -6020,6 +6012,8 @@ class Game {
     const lapped = !this.tour && run.tour > 0;
     this.reset();
     this.applyRun(run);
+    // The rented weapon is loaded again for every building
+    if (this.runArm && (run.weapon.type === 'none' || run.weapon.type === this.runArm)) { this.player.pendingWeapon = this.runArm; this.player.restoreWeapon = null; }
     this.fade = arriveX === undefined ? 1 : 0;
     if (this.metroMode) this.enterMetro(metroWave); else this.enterBuilding(0, arriveX);
     if (lapped) this.showEnding();   // the first time round, the story ends here
@@ -6117,7 +6111,7 @@ class Game {
     if (this.lives > 0) {
       this.respawnTimer = RESPAWN_DELAY;
       p.actorScan(tx('lifeLost'));
-      this.setBanner(this.lives === 1 ? tx('lastLife') : `${tx('livesLeft')}: ${this.lives}`, null, RESPAWN_DELAY);
+      this.setBanner(this.lives === 1 ? tx('lastLife') : `${tx('livesLeft')}: ${this.lives - PLAYER_LIVES}`, null, RESPAWN_DELAY);
       return;
     }
     this.ended = true;
@@ -6376,7 +6370,7 @@ class Game {
     if (this.state === 'playing' && !this.ended && this.player.hp > 0) {
       if (this.patchDelay > 0 && this.hitStop <= 0 && !this.bt.active && (this.patchDelay -= dt) <= 0) { this.openPatch(); return; }
       if (this.player.bombs <= 0 && !this.actors.some(t => t.type_name === 'supply' && !t.removed && t.hp > 0)) {
-        if ((this.noBombT = (this.noBombT || 0) + dt) >= 12) { this.noBombT = 0; this.appearItem('crate'); }
+        if ((this.noBombT = (this.noBombT || 0) + dt) >= 30) { this.noBombT = 0; this.appearItem('crate'); }
       } else {
         this.noBombT = 0;
       }
@@ -6389,7 +6383,7 @@ class Game {
       this.updateOps(dt);
       this.updateCampaign(dt);
       this.updateCar(dt);
-      if (this.patchN('regen') && (this.regenT += dt) >= 3) {
+      if (this.patchN('regen') && (this.regenT += dt) >= 6) {
         this.regenT = 0;
         if (this.player.hp < PLAYER_HP) this.player.hp = Math.min(PLAYER_HP, this.player.hp + this.patchN('regen'));
       }
@@ -6624,6 +6618,9 @@ function cleanSaveName(v, i) {
   return s || `${tx('slotDefault')} ${i + 1}`;
 }
 
+// Spare lives of a saved run, for the lists
+const spareLabel = lives => `♥ ${clamp((lives | 0) - PLAYER_LIVES, 0, MAX_SPARE)}`;
+
 Object.assign(Game.prototype, {
   // ---------- snapshot / restore ----------
   snapshotRun() {
@@ -6642,7 +6639,7 @@ Object.assign(Game.prototype, {
       rooms: this.roomsSnapshot(), zones: this.zones || 0, tour: this.tour | 0, hasKey: !!this.hasKey, missionPending: !!this.missionPending,
       sniper: this.actors.some(a => a.sniper && a.hp > 0 && !a.removed),
       mission: this.mission && !this.mission.over ? { t: Math.round(this.mission.t), saved: this.mission.saved } : null,
-      map: this.mapDef().id, moving: this.mapTimer > 0 && !this.restartSame, revived: !!this.revived,
+      arm: this.runArm || undefined, map: this.mapDef().id, moving: this.mapTimer > 0 && !this.restartSame, revived: !!this.revived,
     };
   },
 
@@ -6651,6 +6648,7 @@ Object.assign(Game.prototype, {
     p.kills = r.kills | 0; p.score = r.score | 0;
     this.lives = clamp(r.lives | 0, 1, MAX_LIVES);
     p.hp = clamp(r.hp || PLAYER_HP, 1, PLAYER_HP + 50);
+    this.runArm = ARMS.some(m => m.price && m.id === r.arm) ? r.arm : null;
     const w = r.weapon || {};
     if (w.type && ITEM_DEFS[w.type] && w.type !== 'none') {
       p.pendingWeapon = w.type;        // equipped on the first tick, then topped back to the saved ammo
@@ -6796,7 +6794,7 @@ Object.assign(Game.prototype, {
         nm.textContent = s.name;
         if (s.run) {
           const r = s.run;
-          meta.textContent = `${tx('stage')} ${runStage(r)} · ${r.score} · ${'♥'.repeat(clamp(r.lives, 0, MAX_LIVES))} · ${siteName((r.tour | 0) * MAPS.length + mapIndexOf(r.map))}`;
+          meta.textContent = `${tx('stage')} ${runStage(r)} · ${r.score} · ${spareLabel(r.lives)} · ${siteName((r.tour | 0) * MAPS.length + mapIndexOf(r.map))}`;
           btns.append(mk('sb go', tx('slotPlay'), () => this.continueSlot(i)));
         } else {
           meta.textContent = s.last ? `${tx('slotLast')}: ${s.last.s} · ${tx('level')} ${s.last.l}` : tx('slotNoRun');
@@ -7390,7 +7388,7 @@ Object.assign(Game.prototype, {
 // =====================================================================
 // Building grade: three targets, shown on a card
 // while Otto drives to the next building. All three make an S, then A,
-// B, C. The best grade of each building stays on its map card.
+// B, C. S and A earn a spare life. The best grade of each building stays on its map card.
 // =====================================================================
 const GRADE_DMG = b => 60 + 25 * b;   // later buildings hit harder; a careful player stays under it
 const GRADE_COMBO = 12, GRADE_HOLD = 2.8;   // seconds the car waits with the card up
@@ -7411,6 +7409,10 @@ Object.assign(Game.prototype, {
     const rows = [[t.lost === 0, tx('grLives'), t.lost ? `-${t.lost} ♥` : '♥'], [dmg <= max, tx('grDmg'), `${dmg} / ${max}`], [t.combo >= GRADE_COMBO, tx('grCombo'), `${t.combo} / ${GRADE_COMBO}`]];
     const g = GRADES[rows.filter(r => r[0]).length], best = WALLET.grades[b];
     if (!best || GRADES.indexOf(g) > GRADES.indexOf(best)) { WALLET.grades[b] = g; saveWallet(); }
+    // A clean job (A or S) earns a spare life
+    const won = GRADES.indexOf(g) >= GRADES.indexOf('A') && this.lives < MAX_LIVES;
+    if (won) this.lives++;
+    rows.push([won, tx('grLife'), won ? '+1 ♥' : this.lives >= MAX_LIVES ? `${MAX_SPARE} / ${MAX_SPARE}` : '–']);
     const big = document.getElementById('gradeBig');
     big.textContent = g; big.dataset.g = g;
     document.getElementById('gradeWhere').textContent = siteName(this.siteNo());
@@ -7573,9 +7575,9 @@ Object.assign(Game.prototype, {
       return done(tx('scanHeal'), null);
     }
     if (kind === 'supply') {
-      const b = this.bagAdd('bomb', 3), m = this.bagAdd('mine', 1);
+      const b = this.bagAdd('bomb', SUPPLY_BOMBS), m = this.bagAdd('mine', 1);
       const w = p.weapon, wd = ITEM_DEFS[w.type];
-      if (wd.kind === 'weapon' && !THROWN_TO_SLOT[w.type]) w.ammo = this.maxAmmo(w.type);
+      if (wd.kind === 'weapon' && !THROWN_TO_SLOT[w.type]) w.ammo = Math.max(w.ammo, Math.min(this.maxAmmo(w.type), w.ammo + Math.ceil(this.maxAmmo(w.type) / 2)));
       this.audio.reload();
       return done(`+${b} ${tx('slot_bomb')}${m ? ` +${m} ${tx('slot_mine')}` : ''}`, null);
     }
@@ -7841,7 +7843,7 @@ Object.assign(Game.prototype, {
       if (a.kind === 'drone') { a.hp = 0; this.droneDie(a, null); continue; }
       if (a === p) {
         if (a.shield > 0 || this.respawnTimer > 0) continue;
-        const dmg = Math.max(1, Math.round(tr.dmg * difficulty().dmg));
+        const dmg = tr.dmg;
         a.hp = Math.max(0, a.hp - dmg);
         this.combo = 0;
         this.hurt = 1;
@@ -7953,7 +7955,7 @@ Object.assign(Game.prototype, {
       a.hitEffect(side);
       if (a === p) {
         if (a.shield > 0 || this.respawnTimer > 0) continue;
-        a.hp = Math.max(0, a.hp - Math.max(1, Math.round(LIFT_CRUSH * difficulty().dmg)));
+        a.hp = Math.max(0, a.hp - LIFT_CRUSH);
         this.combo = 0; this.hurt = Math.min(1, this.hurt + 0.6); this.addShake(6); this.haptic('heavy');
         p.actorScan(tx('liftCrush'));
       } else {
@@ -8112,7 +8114,7 @@ Object.assign(Game.prototype, {
         a.hitEffect(side);
         if (a === pl) {
           if (a.shield > 0 || this.respawnTimer > 0) continue;
-          a.hp = Math.max(0, a.hp - Math.max(1, Math.round(PRESS_DMG * difficulty().dmg)));
+          a.hp = Math.max(0, a.hp - PRESS_DMG);
           this.combo = 0; this.hurt = 1; this.addShake(8); this.haptic('heavy');
           pl.actorScan(tx('pressHit'));
         } else {
@@ -8314,7 +8316,7 @@ Object.assign(Game.prototype, {
         this.particles.sparks(l.x, a.yp - 22, dir, 8, '#ff5a6e', 140);
         if (a === p) {
           if (a.shield > 0 || this.respawnTimer > 0) continue;
-          a.hp = Math.max(0, a.hp - Math.max(1, Math.round(LASER_DMG * difficulty().dmg)));
+          a.hp = Math.max(0, a.hp - LASER_DMG);
           this.combo = 0;
           this.hurt = Math.min(1, this.hurt + 0.6);
           this.addShake(4);
@@ -8345,10 +8347,10 @@ Object.assign(Game.prototype, {
 //  - Heal stations (hospital): wall units that patch Otto up a few times, with a cooldown
 // =====================================================================
 const SETS = [
-  { id: 'bomber', n: 3, tr: 'BOMBACI', en: 'BOMBER', dtr: '+3 bomba kapasitesi', den: '+3 bomb capacity', col: '#9fd27a' },
-  { id: 'gunner', n: 3, tr: 'SİLAHŞÖR', en: 'GUNSLINGER', dtr: '+%25 hasar', den: '+25% damage', col: '#ffd34d' },
-  { id: 'survivor', n: 3, tr: 'HAYATTA KALAN', en: 'SURVIVOR', dtr: '+1 can, yavaş iyileşme', den: '+1 life, slow regen', col: '#5cff9d' },
-  { id: 'bender', n: 3, tr: 'ZAMAN BÜKÜCÜ', en: 'TIME BENDER', dtr: 'Zaman durdurma 9 sn, odak ×1.5', den: '9 s time stop, focus ×1.5', col: '#c9a7ff' },
+  { id: 'bomber', n: 3, tr: 'BOMBACI', en: 'BOMBER', dtr: '+1 bomba kapasitesi', den: '+1 bomb capacity', col: '#9fd27a' },
+  { id: 'gunner', n: 3, tr: 'SİLAHŞÖR', en: 'GUNSLINGER', dtr: '+%10 hasar', den: '+10% damage', col: '#ffd34d' },
+  { id: 'survivor', n: 3, tr: 'HAYATTA KALAN', en: 'SURVIVOR', dtr: 'Çok yavaş iyileşme', den: 'Very slow regen', col: '#5cff9d' },
+  { id: 'bender', n: 3, tr: 'ZAMAN BÜKÜCÜ', en: 'TIME BENDER', dtr: 'Zaman durdurma 7 sn, odak ×1.2', den: '7 s time stop, focus ×1.2', col: '#c9a7ff' },
 ];
 const CURSES = [
   { id: 'dark', tr: 'KARANLIK', en: 'DARKNESS', dtr: 'Işıklar söndü · kredi ×1.5', den: 'Lights out · credits ×1.5', col: '#8a9bff' },
@@ -8358,7 +8360,7 @@ const CURSES = [
 ];
 const CURSE_CHANCE = 0.35, CURSE_PAY = 1.5, SWIFT_K = 1.25;
 const KEY_CHANCE = 0.25, KEY_SURE = 6, VAULT_PAY = 20;
-const REGEN_EVERY = 2, BENDER_STOP = 9;
+const REGEN_EVERY = 5, BENDER_STOP = 7;
 const STATION_HEAL = 30, STATION_USES = 3, STATION_COOL = 20;
 // Mechanics open up as the run goes on: buildings cleared (zones) and level
 const UNLOCKS = {
@@ -8392,8 +8394,7 @@ Object.assign(Game.prototype, {
   // fresh: just completed (one-off gifts); otherwise re-applied after a load
   applySet(id, fresh) {
     const p = this.player;
-    if (id === 'bomber' && fresh) p.bombs = this.bombMax();
-    if (id === 'survivor' && fresh) this.lives = Math.min(MAX_LIVES, this.lives + 1);
+    if (id === 'bomber' && fresh) p.bombs = Math.min(this.bombMax(), p.bombs + 1);
   },
   // Which set a successful pickup feeds
   noteSetPickup(kind, type) {
@@ -8403,7 +8404,7 @@ Object.assign(Game.prototype, {
     if (kind === 'weapon' && WEAPONS.includes(type) && type !== 'none' && type !== 'grenade') return this.countSet('gunner', type);
   },
   stopTime() { return this.setDone('bender') ? BENDER_STOP : STOP_TIME; },
-  focusK() { return this.setDone('bender') ? 1.5 : 1; },
+  focusK() { return this.setDone('bender') ? 1.2 : 1; },
 
   // ---------- curses ----------
   unlocked(id) { return !!window.__rbUnlockAll || UNLOCKS[id](this); },   // the flag is a test hook
@@ -8622,7 +8623,7 @@ Object.assign(Game.prototype, {
       this.audio.noiseBurst({ dur: 0.12, gain: 0.08, lowpass: 2400 });
       if (p.shield > 0) continue;
       const dir = p.xp < a.xp ? -1 : 1;
-      p.hp = Math.max(0, p.hp - Math.max(1, Math.round(SNIPE_DMG * difficulty().dmg)));
+      p.hp = Math.max(0, p.hp - SNIPE_DMG);
       this.combo = 0;
       this.hurt = Math.min(1, this.hurt + 0.8);
       this.addShake(6);
@@ -8769,14 +8770,14 @@ const WAVES = 5;
 const STAGES = () => MAPS.length * WAVES;
 // A = Agent, R = runner, G = gunner, S = shield, B = brute, D = drone, N = sniper, K = Commander
 const ROSTER = [
-  ['A6', 'A6 R2', 'A6 R2 G1', 'A6 R2 G2', 'K A3'],
-  ['A5 G1', 'A5 R2 G1', 'A4 G2 D1 R1', 'A5 R2 G2', 'K R2 G1'],
-  ['A5 S1', 'A4 G2 S1', 'A2 R3 S2 D1', 'A5 G2 S2', 'K S2 G1'],
-  ['A5 B1', 'A2 R3 G2 B1', 'A4 S2 B1 D1', 'A4 G2 B2', 'K B1 G2'],
-  ['A5 N1', 'R3 G2 S1', 'A3 B2 N1', 'A3 G2 S2 D1', 'K G2 S1'],
-  ['A4 R2 G1', 'G3 S2 N1', 'A3 B2 D2', 'R4 G2 S2', 'K B1 S1 G1'],
-  ['A4 G2 B1', 'R3 S2 N1 D1', 'A3 B2 G2', 'A4 S2 G2 N1', 'K B2 G1'],
-  ['A4 G2 S2', 'R3 B2 N1 D1', 'A4 G2 S2 D1', 'B3 G3 S2', 'K G2 B1'],
+  ['A6', 'A6 R2', 'A6 R2 G1', 'A6 R2 G2', 'K A4'],
+  ['A5 G1', 'A5 R2 G1', 'A4 G2 D1 R1', 'A5 R2 G2', 'K R2 G2'],
+  ['A5 S1', 'A4 G2 S1', 'A2 R3 S2 D1', 'A5 G2 S2', 'K S2 G2'],
+  ['A5 B1', 'A2 R3 G2 B1', 'A4 S2 B1 D1', 'A4 G2 B2', 'K B1 G2 R1'],
+  ['A5 N1', 'R3 G2 S1', 'A3 B2 N1', 'A3 G2 S2 D1', 'K G2 S2'],
+  ['A4 R2 G1', 'G3 S2 N1', 'A3 B2 D2', 'R4 G2 S2', 'K B1 S2 G2'],
+  ['A4 G2 B1', 'R3 S2 N1 D1', 'A3 B2 G2', 'A4 S2 G2 N1', 'K B2 G2 R1'],
+  ['A4 G2 S2', 'R3 B2 N1 D1', 'A4 G2 S2 D1', 'B3 G3 S2', 'K G2 B2 S1'],
 ];
 const ROSTER_KIND = { A: 'agent', R: 'runner', G: 'gunner', S: 'shield', B: 'brute', D: 'drone', N: 'sniper', K: 'boss' };
 const WAVE_CAP = [5, 5, 5, 5, 6, 6, 6, 6];          // Agents on their feet at once, per building
@@ -8887,12 +8888,12 @@ Object.assign(Game.prototype, {
     this.audio.levelUp();
     // Supplies at the start of each wave, all fixed
     if (n > 0) {
-      if (p.hp < 45 || (n % 2 === 1 && p.hp < 70)) this.appearItem('heal');   // first aid is scarce: spend HP wisely
-      if (p.bombs < 4) this.appearItem('crate');
-      if (n === 1 || n === 3) this.appearItem(WEAPONS[Math.min(2 + b, WEAPONS.length - 1)]);
+      if (p.hp < 45 || ((n % 2 === 1 || b === 0) && p.hp < 70)) this.appearItem('heal');   // first aid is scarce after the first building
+      if (p.bombs < 2) this.appearItem('crate');
+      if (n === 1) this.appearItem(WEAPONS[Math.min(2 + b, WEAPONS.length - 1)]);
       if (n === 1 && CAMP_MISSION[b] === undefined) this.appearItem('hostage');
       if (n === 2) this.patchDelay = 1.4;              // one code patch per building
-      if (n === 2 || n === 4) this.grantPower(n === 2 ? 1 : 2);
+      if (n === 2) this.grantPower(b + 1);
     }
     if (n === 0 && b > 0) this.appearItem(choose(this.mapDef().carries));
     if (n === WAVES - 1) {
@@ -8935,6 +8936,7 @@ Object.assign(Game.prototype, {
     this.applyVariant(a, k);
     a.carGuard = true; a.carPost = post;   // see carGuardHold
     this.toughen(a);
+    if (k !== 'boss') { a.hp = a.maxHp = Math.round(a.maxHp * GUARD_HP); a.aiDelayK = (a.aiDelayK || 1) * GUARD_DELAY; }
   },
   // Later rounds: tougher Agents; plain ones may carry a gun
   toughen(a) {
@@ -8974,9 +8976,8 @@ Object.assign(Game.prototype, {
       if (c.wave === 1) this.tellOnce('mid');
       return;
     }
-    // Building cleared: a life back, credits, then the next building or the win
+    // Building cleared: credits, then the next building or the win
     this.noteBestStage(this.stage + 1);
-    this.lives = Math.min(MAX_LIVES, this.lives + 1);
     this.earn(10 + 5 * b, p.xp, p.yp - 30);
     p.score += 1000 + 250 * b;
     this.audio.bossDown();
@@ -9076,7 +9077,7 @@ Object.assign(Game.prototype, {
     // An unfinished run: the card asks whether to go on with it instead of explaining the mode
     const r = METRO_SAVE.run;
     document.getElementById('metroIntro').classList.toggle('ask', !!r);
-    document.getElementById('mmRun').textContent = r ? `${tx('wave')} ${r.wave + 1} · ${r.score} · ${'♥'.repeat(clamp(r.lives, 0, MAX_LIVES))}` : '';
+    document.getElementById('mmRun').textContent = r ? `${tx('wave')} ${r.wave + 1} · ${r.score} · ${spareLabel(r.lives)}` : '';
     const go = document.getElementById('btnMetroGo');
     go.textContent = tx(r ? 'mmNew' : 'mmGo');
     go.classList.toggle('alt', !!r);   // continuing is the main action then
@@ -9125,9 +9126,9 @@ Object.assign(Game.prototype, {
     this.audio.levelUp();
     if (n > 0) {
       if (p.hp < 80) this.appearItem('heal');
-      if (n % 2 === 0 && p.bombs < 4) this.appearItem('crate');
-      if (n % 3 === 0) this.appearItem(WEAPONS[Math.min(2 + Math.floor(n / 4), WEAPONS.length - 1)]);
-      if (n % 4 === 0) this.grantPower(n / 4);
+      if (n % 3 === 0 && p.bombs < 2) this.appearItem('crate');
+      if (n % 5 === 1) this.appearItem(WEAPONS[Math.min(2 + Math.floor(n / 4), WEAPONS.length - 1)]);
+      if (n % 6 === 0) this.grantPower(n / 6);
       if (n % 5 === 2) this.patchDelay = 1.4;
     }
     if (boss.length) { this.setBanner(tx('bossIn'), specText(metroSpec(n)), 2.6); this.audio.bossIntro(); this.haptic('heavy'); }
@@ -9193,6 +9194,8 @@ Object.assign(Game.prototype, {
 const CAR_SPEED = 170, CAR_ACCEL = 260, CAR_SCALE = 1.6, CAR_ENTER_R = 26;
 const CAR_ZONE = 24;        // the guarded road starts this far inside the building's right wall
 const CAR_BOSS_REACH = 60;  // the Commander steps in when Otto gets this close
+const GUARD_HP = 1.25, GUARD_DELAY = 0.7;                // his men are picked ones: tougher and quicker
+const GUARD_FIRST = 3, GUARD_GAP = 6, GUARD_HUNTERS = 2;   // seconds until the first man goes in after Otto, then between men; at most this many inside
 const CAR_DROP_GAP = 110;    // from the building's left wall to where Otto steps out
 const CAR_PARK_GAP = 150;    // from the right wall to the Commander's car
 const CAR_SWAP_STEP = 112;   // road pattern period: the street lines stay continuous across a swap
@@ -9232,7 +9235,26 @@ Object.assign(Game.prototype, {
   carReady() {
     if (!this.car) this.car = { x: this.carParkX(), dir: -1, v: 0, mode: 'park', t: 0, hue: 0 };
     this.car.mode = 'wait';
-    this.setBanner(this.lapNext && !this.tour ? tx('winTitle') : tx('buildingClear'), `+1 ♥ · ${tx('carGo')}`, 3.5);
+    this.setBanner(this.lapNext && !this.tour ? tx('winTitle') : tx('buildingClear'), tx('carGo'), 3.5);
+  },
+  // The Commander does not wait for Otto: he sends his men into the building one after another.
+  // Once one of them is shot at from a distance they all come. A man sent in is an ordinary Agent from then on.
+  updateGuards(dt) {
+    const c = this.camp, men = [];
+    let inside = 0, shot = false;
+    for (const a of this.actors) {
+      if (a.kind !== 'agent' || a.variant === 'boss' || a.hp <= 0 || a.removed) continue;
+      if (!a.carGuard) { inside++; continue; }
+      men.push(a);
+      if (a.hp < a.maxHp) shot = true;
+    }
+    if (!men.length) return;
+    c.guardT = (c.guardT === undefined ? GUARD_FIRST : c.guardT) - dt;
+    if (!shot && (c.guardT > 0 || inside >= GUARD_HUNTERS)) return;
+    c.guardT = GUARD_GAP;
+    men.sort((a, b) => a.xp - b.xp);   // the one nearest the door goes first
+    for (const a of shot ? men : men.slice(0, 1)) { a.carGuard = false; a.ai_mode = AI_TARGET; }
+    men[0].actorScan(tx('guardGo'));
   },
   // Where a wave-5 enemy steps out: next to the car
   carSpot(i) { return this.carParkX() - 30 - i * 26; },
@@ -9263,6 +9285,7 @@ Object.assign(Game.prototype, {
       if (c.x < this.cam.x - 80) this.car = null;
     } else if (c.mode === 'park') {
       if (c.target !== undefined && this.carDrive(c, dt, c.target)) c.target = undefined;
+      this.updateGuards(dt);
     } else if (c.mode === 'wait') {
       if (p.hp > 0 && !p.inCar && p.on_ground && p.yp >= STREET_Y - 2 && Math.abs(p.xp - c.x) < CAR_ENTER_R && !this.respawnTimer) {
         c.mode = 'go'; c.t = 0; c.dir = 1; c.v = 0;
@@ -9291,9 +9314,9 @@ Object.assign(Game.prototype, {
   },
 });
 
-// The squad at the exit car guards it and never follows Otto into the building (a chase up
-// the floors used to leave the Commander walking back and forth). They fight once Otto is out
-// on the road by the car; the Commander stays behind his men until they are down or Otto
+// Men not sent in yet (see updateGuards) hold the exit car and fight once Otto is out on the
+// road by it. The Commander never follows Otto into the building (a chase up the floors used
+// to leave him walking back and forth); he stays behind his men until they are down or Otto
 // reaches him. Returns true while the guard only holds his post.
 function carGuardHold(a, player) {
   if (!a.carGuard) return false;
@@ -11455,14 +11478,14 @@ class Renderer {
     }
   }
 
-  // Remaining lives as small pixel hearts; the one just lost blinks until Otto is back
+  // Spare lives as small pixel hearts; the one just lost blinks until Otto is back
   drawLives(g, x, y, blink) {
     const game = this.game;
-    const slots = Math.max(difficulty().lives, game.lives);
+    const spare = game.lives - PLAYER_LIVES, lost = game.lifeLostAt - PLAYER_LIVES;
     const px = 2, size = 7 * px + 4;
-    for (let i = 0; i < slots; i++) {
-      let col = i < game.lives ? ROSA : '#3a1f27';
-      if (i === game.lifeLostAt && game.respawnTimer > 0) col = blink ? '#ffffff' : '#3a1f27';
+    for (let i = 0; i < MAX_SPARE; i++) {
+      let col = i < spare ? ROSA : '#3a1f27';
+      if (i === lost && game.respawnTimer > 0) col = blink ? '#ffffff' : '#3a1f27';
       this.heart(g, x + i * size, y - 6, px, col);
     }
   }
@@ -11572,7 +11595,7 @@ class Renderer {
     this.drawLives(g, hx, rows[0], blink);
     if (wide) {
       // Bomb stock (phones show it on the bomb button instead)
-      const bxx = hx + Math.max(difficulty().lives, game.lives) * 18 + 10;
+      const bxx = hx + MAX_SPARE * 18 + 10;
       g.fillStyle = '#3d5a2e'; g.fillRect(bxx, rows[0] - 4, 8, 8); g.fillRect(bxx + 2, rows[0] - 6, 4, 2);
       g.fillStyle = '#9aa39a'; g.fillRect(bxx + 3, rows[0] - 8, 2, 2);
       g.font = F(fs + 1); g.fillStyle = p.bombs > 0 ? '#ffffff' : '#8f8187';
