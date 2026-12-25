@@ -193,7 +193,7 @@ Kimlik girilmeden yapılan derlemeler Google'ın **test reklamlarını** göster
 6. Uygulamanın App Store sayfasındaki geliştirici web sitesinin kök dizinine bir `app-ads.txt` dosyası koy (AdMob bu dosyanın satırını verir). Örnek adres: `https://mifarosa.com/app-ads.txt`.
 7. **App Store Connect → App Privacy:** gizlilik politikası adresini gir. Veri türleri olarak *Identifiers → Device ID*, *Usage Data → Advertising Data* ve *Diagnostics* seç; her biri *Third-Party Advertising* amacıyla ve *Used for tracking* olarak işaretlenir.
 
-Bir sonraki push'ta iş akışları kimlikleri `mobile/scripts/ads-config.js` ile `app.json` dosyasına yazar.
+iOS kimlikleri `mobile/app.json` içindedir; Android hâlâ test reklamı gösterir. Yukarıdaki değişkenler girilirse `mobile/scripts/ads-config.js` derlemede onları kullanır.
 
 ## iOS uygulaması ve TestFlight
 

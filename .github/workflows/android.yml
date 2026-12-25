@@ -48,7 +48,7 @@ jobs:
       - name: Bundle the game
         run: npm run -s sync-game
 
-      # AdMob ids come from repository variables; without them Google's test ads are used
+      # AdMob ids are in app.json; repository variables override them
       - name: Set AdMob ids
         env:
           ADMOB_IOS_APP_ID: ${{ vars.ADMOB_IOS_APP_ID }}

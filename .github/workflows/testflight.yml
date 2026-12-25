@@ -6,7 +6,7 @@
 # Needs, under repo Settings -> Secrets and variables -> Actions:
 #   secret   EXPO_TOKEN  (expo.dev -> Account settings -> Access tokens)
 #   ASC_APP_ID, as a variable or a secret (App Store Connect -> the app -> App Information -> Apple ID)
-# Optional variables for real ads: ADMOB_IOS_APP_ID, ADMOB_IOS_REWARDED_ID (see README).
+# Optional variables to override the AdMob ids of app.json: ADMOB_IOS_APP_ID, ADMOB_IOS_REWARDED_ID.
 name: TestFlight
 
 on:
@@ -69,7 +69,7 @@ jobs:
       - name: Bundle the game
         run: npm run -s sync-game
 
-      # AdMob ids come from repository variables; without them Google's test ads are used
+      # AdMob ids are in app.json; repository variables override them
       - name: Set AdMob ids
         env:
           ADMOB_IOS_APP_ID: ${{ vars.ADMOB_IOS_APP_ID }}
