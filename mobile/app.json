@@ -42,7 +42,7 @@
         "react-native-google-mobile-ads",
         {
           "androidAppId": "ca-app-pub-3940256099942544~3347511713",
-          "iosAppId": "ca-app-pub-3644579635384474~6753898885",
+          "iosAppId": "ca-app-pub-1672861293331033~2138343942",
           "delayAppMeasurementInit": true,
           "skAdNetworkItems": [
             "cstr6suwn9.skadnetwork",
@@ -107,8 +107,14 @@
     ],
     "extra": {
       "admob": {
-        "iosRewarded": "ca-app-pub-3644579635384474/2371800745",
-        "androidRewarded": ""
+        "ios": {
+          "rewarded": "ca-app-pub-1672861293331033/5886017268",
+          "full": "ca-app-pub-1672861293331033/3273818874"
+        },
+        "android": {
+          "rewarded": "",
+          "full": ""
+        }
       }
     },
     "locales": {

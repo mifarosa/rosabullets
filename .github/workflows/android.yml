@@ -53,8 +53,10 @@ jobs:
         env:
           ADMOB_IOS_APP_ID: ${{ vars.ADMOB_IOS_APP_ID }}
           ADMOB_IOS_REWARDED_ID: ${{ vars.ADMOB_IOS_REWARDED_ID }}
+          ADMOB_IOS_FULL_ID: ${{ vars.ADMOB_IOS_FULL_ID }}
           ADMOB_ANDROID_APP_ID: ${{ vars.ADMOB_ANDROID_APP_ID }}
           ADMOB_ANDROID_REWARDED_ID: ${{ vars.ADMOB_ANDROID_REWARDED_ID }}
+          ADMOB_ANDROID_FULL_ID: ${{ vars.ADMOB_ANDROID_FULL_ID }}
         run: node scripts/ads-config.js
 
       - name: Generate the native Android project

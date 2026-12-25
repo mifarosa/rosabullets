@@ -61,7 +61,8 @@ export default function App() {
     if (msg.type === 'haptic') haptic(msg);
     else if (msg.type === 'keep') keep(msg);
     else if (msg.type === 'hello') ads.current.hello();
-    else if (msg.type === 'ad') ads.current.show();
+    else if (msg.type === 'ad') ads.current.show(!!msg.full);
+    else if (msg.type === 'adLoad') ads.current.prepare();
     else if (msg.type === 'adPrivacy') ads.current.privacyForm();
     else if (msg.type === 'openUrl' && OPEN_OK.test(String(msg.url))) Linking.openURL(msg.url).catch(() => {});
     // Result card from the game: the system share sheet

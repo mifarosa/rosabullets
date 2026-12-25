@@ -6,7 +6,7 @@
 # Needs, under repo Settings -> Secrets and variables -> Actions:
 #   secret   EXPO_TOKEN  (expo.dev -> Account settings -> Access tokens)
 #   ASC_APP_ID, as a variable or a secret (App Store Connect -> the app -> App Information -> Apple ID)
-# Optional variables to override the AdMob ids of app.json: ADMOB_IOS_APP_ID, ADMOB_IOS_REWARDED_ID.
+# Optional variables to override the AdMob ids of app.json: ADMOB_IOS_APP_ID, ADMOB_IOS_REWARDED_ID, ADMOB_IOS_FULL_ID.
 name: TestFlight
 
 on:
@@ -74,8 +74,10 @@ jobs:
         env:
           ADMOB_IOS_APP_ID: ${{ vars.ADMOB_IOS_APP_ID }}
           ADMOB_IOS_REWARDED_ID: ${{ vars.ADMOB_IOS_REWARDED_ID }}
+          ADMOB_IOS_FULL_ID: ${{ vars.ADMOB_IOS_FULL_ID }}
           ADMOB_ANDROID_APP_ID: ${{ vars.ADMOB_ANDROID_APP_ID }}
           ADMOB_ANDROID_REWARDED_ID: ${{ vars.ADMOB_ANDROID_REWARDED_ID }}
+          ADMOB_ANDROID_FULL_ID: ${{ vars.ADMOB_ANDROID_FULL_ID }}
         run: node scripts/ads-config.js
 
       # app.json in the repo has no projectId: link to the existing Expo project by slug

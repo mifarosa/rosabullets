@@ -3,7 +3,7 @@ module.exports = {
   bundleId: 'com.mifarosa.rosabullets', version: '1.0.0', copyright: '2026 mifarosa',
   categories: { primaryCategory: 'GAMES', primarySubcategoryOne: 'GAMES_ACTION', primarySubcategoryTwo: 'GAMES_CASUAL' },
   privacy: 'https://mifarosa.com/rosabullets/privacy.html', support: 'https://mifarosa.com',
-  // Pixel people hit and shoot each other all the time; no blood, no chat, no purchases, optional ads
+  // Pixel people hit and shoot each other all the time; no blood, no chat, no purchases, ads by AdMob
   age: {
     violenceCartoonOrFantasy: 'FREQUENT_OR_INTENSE', gunsOrOtherWeapons: 'FREQUENT_OR_INTENSE', advertising: true,
     violenceRealistic: 'NONE', violenceRealisticProlongedGraphicOrSadistic: 'NONE', horrorOrFearThemes: 'NONE', matureOrSuggestiveThemes: 'NONE',
@@ -35,7 +35,7 @@ You start with no spare life. Play a building well and you earn one, three at mo
 
 - Plays offline
 - Upright or sideways
-- Ads are optional: you watch one only when you want its reward
+- No ads during a fight: a short one may appear between runs, the rest are your choice
 - No account, no in-app purchases
 - English and Turkish`,
     },
@@ -62,7 +62,7 @@ Yedek cansız başlarsın. Binayı iyi oynarsan bir can kazanırsın, en fazla �
 
 - İnternetsiz oynanır
 - Dik ya da yatay
-- Reklamlar isteğe bağlı: yalnızca ödülünü istersen izlersin
+- Dövüşte reklam çıkmaz: koşular arasında kısa bir reklam gelebilir, gerisi senin seçimin
 - Hesap yok, uygulama içi satın alma yok
 - Türkçe ve İngilizce`,
     },

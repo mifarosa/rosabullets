@@ -166,13 +166,14 @@ Tüm grafikler kodla çizilir, tüm sesler ve müzik Web Audio ile sentezlenir. 
 
 ## Reklamlı ödüller
 
-Reklamlar yalnızca iOS ve Android uygulamasında ve yalnızca oyuncu isterse gösterilir (ödüllü reklam, Google AdMob). Tarayıcıda reklam yoktur; test için sayfa `?fakeads` ile açılırsa sahte bir reklam oynar.
+Reklamlar yalnızca iOS ve Android uygulamasında gösterilir (Google AdMob). İki tür vardır: oyuncunun isteyerek izlediği ödüllü reklam ve koşular arasındaki geçiş reklamı. Tarayıcıda reklam yoktur; test için sayfa `?fakeads` ile açılırsa sahte bir reklam oynar.
 
 - **Son şans:** Son can gidince 8 saniyelik bir ekran çıkar; reklam izlenirse 1 canla kaldığı yerden devam edilir. Her koşuda bir kez.
 - **2 kat kredi:** Oyun sonu ekranında, o koşuda kazanılan krediler bir kez ikiye katlanır.
 - **Güç paketi:** Duraklatma ekranında, her binada bir kez: +2 bomba, 1 zaman durdurma, 1 dalga temizleme.
 - **Ücretsiz kredi:** Mağazada reklam başına ◆40, günde en çok 5 kez.
 - **Silah kirala:** Cephanelikte Sopa, Nunçaku, Tabanca, Mızrak ve Katana kartlarında reklam başına 1 el. Kiralık silahı bitmiş oyuncuya oyun sonu ekranında "sonraki oyuna TABANCA ile başla" teklifi çıkar.
+- **Geçiş reklamı (ödülsüz):** Yalnızca oyun sonu ekranından çıkarken. İlk 3 koşuda hiç çıkmaz; başka bir reklamın üstünden en az 4 dakika geçmelidir. Koşu bitince yüklenir, oyun sırasında bellek kullanmaz. Sınırlar `FULL_FREE` ve `FULL_GAP` sabitleridir.
 - **Gizlilik:** Ayarlar'da GİZLİLİK düğmesi politika sayfasını açar. Avrupa'da onay gerekiyorsa REKLAM İZİNLERİ düğmesi de görünür. iPhone'da reklamlardan önce App Tracking Transparency izni sorulur.
 
 Gizlilik politikası `docs/privacy.html` dosyasındadır. Yayın adresi: https://mifarosa.github.io/rosabullets/privacy.html. Bu adres, depoda Settings → Pages → Source: *Deploy from a branch*, Branch: `main`, klasör `/docs` seçilince çalışır.
@@ -183,13 +184,15 @@ Kimlik girilmeden yapılan derlemeler Google'ın **test reklamlarını** göster
 
 1. https://admob.google.com adresinde hesap aç ve ödeme bilgilerini gir.
 2. **Uygulamalar → Uygulama ekle:** iOS için bir tane (App Store'daki RosaBullets) ve Android için bir tane ekle. Her birinin **Uygulama kimliği** `ca-app-pub-…~…` biçimindedir.
-3. Her uygulamada **Reklam birimleri → Ödüllü** bir birim oluştur. **Reklam birimi kimliği** `ca-app-pub-…/…` biçimindedir. Ödül miktarını 1 bırakabilirsin; ödülü oyun kendisi belirler.
+3. Her uygulamada **Reklam birimleri** altında bir *Ödüllü*, bir *Geçiş reklamı* birimi oluştur. **Reklam birimi kimliği** `ca-app-pub-…/…` biçimindedir. Ödül miktarını 1 bırakabilirsin; ödülü oyun kendisi belirler.
 4. **Gizlilik ve mesajlaşma:** bir *GDPR (Avrupa) mesajı* ve bir *IDFA açıklama mesajı* oluşturup yayınla. Gizlilik politikası adresi olarak yukarıdaki adresi ver.
-5. GitHub'da depo → **Settings → Secrets and variables → Actions → Variables** altına şu dört değişkeni ekle. Bunlar gizli bilgi değildir, uygulamanın içinde zaten görünürler:
+5. GitHub'da depo → **Settings → Secrets and variables → Actions → Variables** altına şu değişkenleri ekle. Bunlar gizli bilgi değildir, uygulamanın içinde zaten görünürler:
    - `ADMOB_IOS_APP_ID`
    - `ADMOB_IOS_REWARDED_ID`
+   - `ADMOB_IOS_FULL_ID`
    - `ADMOB_ANDROID_APP_ID`
    - `ADMOB_ANDROID_REWARDED_ID`
+   - `ADMOB_ANDROID_FULL_ID`
 6. Uygulamanın App Store sayfasındaki geliştirici web sitesinin kök dizinine bir `app-ads.txt` dosyası koy (AdMob bu dosyanın satırını verir). Örnek adres: `https://mifarosa.com/app-ads.txt`.
 7. **App Store Connect → App Privacy:** gizlilik politikası adresini gir. Veri türleri olarak *Identifiers → Device ID*, *Usage Data → Advertising Data* ve *Diagnostics* seç; her biri *Third-Party Advertising* amacıyla ve *Used for tracking* olarak işaretlenir.
 

@@ -4916,11 +4916,11 @@ class Game {
     click('btnMetroGo', () => this.startMetro());
     click('btnMetroCont', () => this.continueMetro());
     click('btnMetroBack', () => this.showScreen('menu'));
-    click('btnRetry', () => this.restartRun());
+    click('btnRetry', () => this.leaveOver(() => this.restartRun()));
     click('btnResume', () => this.resume());
     click('btnRestart', () => this.restartRun());
     click('btnQuit', () => this.toMenu());
-    click('btnOverMenu', () => this.toMenu());
+    click('btnOverMenu', () => this.leaveOver(() => this.toMenu()));
     click('btnBriefGo', () => this.briefGo());
     click('btnEndGo', () => this.endGo());
     click('btnEndMenu', () => this.toMenu());
@@ -5011,6 +5011,8 @@ class Game {
 
   gameOver() {
     this.setUIState('gameover');
+    this.loadFullAd();
+    WALLET.runs = (WALLET.runs | 0) + 1;   // saved with the result below
     const p = this.player;
     if (this.metroMode) { this.metroOver(); return; }
     this.overCard(tx('stStageL'), tx('stBestL'));
@@ -6101,6 +6103,7 @@ class Game {
     p.key_left = p.key_right = p.key_up = p.key_down = p.key_attack = p.key_pickup = false;
     this.lives = Math.max(0, this.lives - 1);
     this.lifeLostAt = this.lives;
+    if (!this.lives && !this.canRevive()) this.loadFullAd();
     this.tally.lost++;
     this.audio.death();
     this.bt.active = false;
@@ -6352,7 +6355,7 @@ class Game {
       if (input.consume('Enter') || input.consume('KeyA') || input.consume('Space') || input.consume('KeyS')) this.pickPatch(this.patchChoice.sel);
     }
     if (input.consume('Enter')) {
-      if (this.screen === 'over') this.restartRun();
+      if (this.screen === 'over') this.leaveOver(() => this.restartRun());
       else if (this.screen === 'menu') { if (latestRun() !== null) this.continueLatest(); else this.play(); }
     }
     if (this.touch) this.touch.update();
@@ -6982,34 +6985,40 @@ Object.assign(Game.prototype, {
   },
 });
 // =====================================================================
-// Rewarded ads. Only the native app shows ads: it tells the page whether
-// one is ready ({type: 'adState'}) and answers each request with
+// Ads. Only the native app shows them: it tells the page which kinds are
+// ready ({type: 'adState'}) and answers each request with
 // {type: 'adResult', ok}. In a plain browser there are none, unless the
 // page is opened with ?fakeads, which plays a stand-in ad for testing.
 // Rewards: one revive per run, double credits at game over, +2 bombs
 // once per building, a few free credits a day in the shop, and one run
 // with a rented weapon (from the shop card, or offered at game over to
 // a player who would start the next run empty-handed).
+// Full-screen ad: only when leaving the result card, never in the first
+// FULL_FREE runs, and never within FULL_GAP of any other ad. It is
+// loaded when a run ends, so it takes no memory while playing.
 // =====================================================================
 const AD_COINS = 40, AD_COINS_DAY = 5, AD_BOMBS = 2, REVIVE_TIME = 8;
+const FULL_FREE = 3, FULL_GAP = 4 * 60000;
 const PRIVACY_URL = 'https://mifarosa.github.io/rosabullets/privacy.html';
 
 const ADS = {
   native: !!(window.ReactNativeWebView && window.ReactNativeWebView.postMessage),
   fake: /[?&]fakeads\b/.test(location.search),
-  ready: false,     // an ad is loaded and can be shown now
+  ready: false,     // a rewarded ad is loaded and can be shown now
+  full: false,      // a full-screen ad is loaded
   privacy: false,   // the consent rules ask for a way to change ad choices
   busy: null,       // {done} while an ad is on screen
   onChange: null,
   post(msg) { if (this.native) window.ReactNativeWebView.postMessage(JSON.stringify(msg)); },
 };
-ADS.ready = ADS.fake;
+ADS.ready = ADS.full = ADS.fake;
 
 // Called by the native app
 window.__rbNative = msg => {
   if (!msg || typeof msg !== 'object') return;
   if (msg.type === 'adState') {
     ADS.ready = !!msg.ready;
+    ADS.full = !!msg.full;
     ADS.privacy = !!msg.privacy;
     if (ADS.onChange) ADS.onChange();
   } else if (msg.type === 'adResult' && ADS.busy) {
@@ -7024,9 +7033,16 @@ function adCoinsLeft() {
 }
 
 Object.assign(Game.prototype, {
-  // Show an ad; resolves true when the player earned the reward
-  watchAd() {
-    if (ADS.busy || !ADS.ready) return Promise.resolve(false);
+  // Show a rewarded ad; resolves true when the player earned the reward
+  async watchAd() {
+    if (ADS.busy || !ADS.ready) return false;
+    const ok = await this.playAd('ready');
+    if (!ok) this.adToast(tx('adNone'));
+    return ok;
+  },
+
+  // kind: 'ready' (rewarded) or 'full'; resolves when the ad is gone
+  playAd(kind) {
     return new Promise(resolve => {
       const wasMuted = this.audio.ctx && this.audio.ctx.state === 'running';
       if (wasMuted) { this.audio.held = true; this.audio.ctx.suspend().catch(() => {}); }
@@ -7037,8 +7053,8 @@ Object.assign(Game.prototype, {
           ADS.busy = null;
           this.audio.held = false;
           if (wasMuted && this.audio.ctx) this.audio.ctx.resume().catch(() => {});
+          if (ok) { WALLET.adAt = Date.now(); saveWallet(); }
           this.updateAdButtons();
-          if (!ok) this.adToast(tx('adNone'));
           resolve(ok);
         },
       };
@@ -7046,7 +7062,7 @@ Object.assign(Game.prototype, {
       timer = setTimeout(() => ADS.busy && ADS.busy.done(false), 120000);
       this.updateAdButtons();
       if (ADS.fake) this.fakeAd();
-      else { ADS.ready = false; ADS.post({ type: 'ad' }); }
+      else { ADS[kind] = false; ADS.post({ type: 'ad', full: kind === 'full' }); }
     });
   },
 
@@ -7078,6 +7094,19 @@ Object.assign(Game.prototype, {
     set('btnAdArm', can && this.state === 'gameover' && WALLET.loadout === 'none');   // the next run would start empty-handed
     if (this.shopUI && this.screen === 'shop') this.shopUI.refresh();
     document.getElementById('btnReviveYes').disabled = !can;
+  },
+
+  // ---------- full-screen ad between runs ----------
+  // runs: finished runs, the one just ended included
+  fullAdDue(runs) {
+    const since = Date.now() - (WALLET.adAt || 0);
+    return runs > FULL_FREE && (since >= FULL_GAP || since < 0);   // below zero: the clock was set back
+  },
+  loadFullAd() { if (this.fullAdDue((WALLET.runs | 0) + 1)) ADS.post({ type: 'adLoad' }); },
+  async leaveOver(next) {
+    if (ADS.busy) return;
+    if (ADS.full && this.fullAdDue(WALLET.runs | 0)) await this.playAd('full');
+    if (this.screen === 'over') next();
   },
 
   // ---------- revive: offered once per run when the last life is gone ----------
