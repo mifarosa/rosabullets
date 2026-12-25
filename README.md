@@ -211,6 +211,20 @@ npx eas-cli@latest build --platform ios --profile production --auto-submit
 
 `build` komutu ilk seferde Apple hesabıyla giriş ister. Sertifika, provisioning profile ve bundle ID'yi kendisi oluşturur. `--auto-submit` derleme bitince uygulamayı App Store Connect'e yükler. Ardından App Store Connect → TestFlight bölümünden test kullanıcılarını ekleyin ve iPhone'a TestFlight uygulamasını kurun.
 
+### App Store sayfası
+
+`magaza/listing.js` mağazadaki her şeyi tutar: ad, açıklama, anahtar kelimeler, kategori, yaş sınırı cevapları (Türkçe ve İngilizce). Görseller oyunun gerçek ekranından üretilir.
+
+```bash
+node reklam/page.js && node reklam/store.js
+```
+
+```bash
+node magaza/push.js
+```
+
+İkinci komut sayfayı App Store Connect'e taslak olarak yazar; tekrar çalıştırmak güvenlidir, uygulamayı incelemeye göndermez. Ortamda `ASC_ISSUER_ID`, `ASC_KEY_ID` ve `ASC_PRIVATE_KEY` tanımlı olmalıdır; anahtar depoya konmaz.
+
 ### Android APK (GitHub'dan)
 
 `.github/workflows/android.yml`, `main` dalına `index.html` ya da `mobile/` değiştiğinde GitHub'ın Linux makinesinde Android APK'sı derler. Expo hesabı ya da Play Console gerekmez. **Actions → Android APK →** son çalışma **→ Artifacts → RosaBullets-android** ile indirilen zip'in içindeki APK telefona kopyalanıp kurulur (telefonda "bilinmeyen kaynaklardan yükleme" izni istenir). APK test anahtarıyla imzalıdır: dağıtmak için değil, denemek içindir. Play Store için ayrı bir yükleme anahtarı ve AAB derlemesi gerekir.

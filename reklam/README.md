@@ -25,7 +25,7 @@ node reklam/render.js reel full tr
 node reklam/still.js tr
 ```
 
-Bu komut post ve kapak görsellerini üretir.
+Bu komut post ve kapak görsellerini üretir. App Store ekran görüntüleri için `node reklam/store.js` kullanılır (`reklam/out/store/`).
 
 | Dosya | Ne yapar |
 |---|---|
